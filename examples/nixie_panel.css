@@ -97,6 +97,13 @@ stop[stop-color="#0A5A2A"] { stop-color: var(--e-dark); }
   --eye-text: color-mix(in srgb, var(--e-mid), black 62%); --phosphor: #FFB040; --phosphor-hot: #FFF6E4; --crt: #2A1A06; --crt-edge: #060402;
   --brush: 0.55; --sheen: 0.8;
 }
+/* A glow other than Classic colours the scope too: its phosphor, its hot
+   core and the tint of its screen (after the finishes, so it wins over the
+   Brushed Steel's amber). */
+:root[data-glow="orange"], :root[data-glow="red"], :root[data-glow="green"], :root[data-glow="blue"] {
+  --phosphor: var(--g-text); --phosphor-hot: var(--g-core);
+  --crt: color-mix(in srgb, var(--g-dark), black 80%); --crt-edge: color-mix(in srgb, var(--g-dark), black 95%);
+}
 html, body { margin: 0; background: #121314; }
 [hidden] { display: none !important; }
 .rg-placeholder { transition: none; }

@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=480">
+<meta name="rg-design-size" content="480x1920">
+<meta name="rg-layouts" content="480x1920 960x1180 1440x880 2880x560">
+<meta name="rg-group-size" content="430x320+120">
+<title>Roman Mosaic Sensor Panel</title>
+<!--
+  Roman Mosaic sensor panel for the rg-Sens CSS Template displayer, 480x1920
+  portrait: a Roman floor mosaic seen from above. Small square stone tiles on
+  a 5 px grid with grout between them, each a slightly different shade; flat
+  figures in black, terracotta, ochre, blue and teal on a cream ground; values
+  shown by which tiles are coloured; lettering carved into white marble
+  tablets set into the floor. A sun clock (a ring of minute tiles, two hands,
+  a blue seconds tile) over a date tablet; amphorae for the temperatures with
+  bars of tiles for load, clock and power; four rosettes for the fans; three
+  urns for memory, video memory and disk; a sea whose waves are the last
+  minute of network traffic; an uptime tablet. A sibling of the other example
+  panels: the same placeholders 0-73 and the same setup.
+
+  Setup: give the panel a Combination source, choose this file as the template
+  under Display, and press Scan Placeholders. That adds the sensors below under
+  Content (ones you already have are kept and reused) and binds every
+  placeholder to the sensor with the matching source and metric:
+
+    Clock      time (ring, hands, date tablet), day name, day, month
+    CPU        three sensors: temperature, usage, frequency
+    GPU        five sensors: temperature, utilization, core clock, power usage,
+               memory used
+    Fan Speed  up to four fans (the sensor's caption names the fan)
+    Memory     used
+    Disk       used
+    Network    two sensors: download speed, upload speed
+    Uptime     one sensor
+
+  Anything left unbound is hidden: an amphora, a bar, a rosette, an urn, a
+  whole group. The processor's power row has no rg-Sens source and stays
+  hidden unless you bind a sensor to it by hand.
+
+  Everything in the mosaic steps in whole tiles; the carved numbers carry the
+  exact values. An amphora fills from 20 to 100 degrees (blue to 50, teal to
+  72, ochre to 85, red above) and its reading turns a brighter red from 85. A
+  bar lays round(share x 20) tiles of its full scale (the sensor's maximum,
+  else the options below); an urn fills 0 to 100 %, all red from 90 %. The
+  sea keeps the last minute (31 readings, 2 s apart): the inbound wave on the
+  minute's peak rounded up to 1, 2 or 5 times a power of ten (or a fixed full
+  scale), the outbound wave in front on its own, in MB/s whatever unit the
+  sensor reports. The small Latin line under the uptime gives it in Roman
+  numerals.
+
+  How the tiles are laid: each group keeps its picture as a hidden flat
+  drawing; when a value changes the page's script draws it, takes one colour
+  per 5 px cell and lays those tiles, with grout and a per-tile shade, on a
+  canvas inside the group. The floor and its border are laid the same way to
+  the panel's size.
+
+  Motion: the seconds tile steps round the ring and each rosette turns once
+  every 9600 / rpm seconds, its colours stepping through the fixed tiles, at
+  --motion-fps frames a second. 0 stops the motion, as do the panel's
+  Animation switch and the system's reduced-motion setting.
+
+  Options (the panel's Display tab, or the top of mosaic_panel.css): the
+  stone (Pompeii, Sea Villa, Basalt), how the design fits the panel, the
+  frame rate and the full scales.
+
+  Size: the design is drawn for 480x1920, but its six groups re-arrange to
+  suit the panel: one column of six, two of three, three of two or six side
+  by side. The floor and its border cover any size.
+
+  Font: Cinzel, bundled under examples/fonts (SIL Open Font License).
+  Nothing is fetched from the network.
+-->
+
+<link rel="stylesheet" href="mosaic_panel.css">
+</head>
+<body>
+<div class="panel">
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute"><defs>
+      
+      
+      
+      
+      
+      
+      
+      
+      <filter id="mo-wobble" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="12" result="n"></feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+      
+      <filter id="mo-noise" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.47" numOctaves="2" seed="31"></feTurbulence><feColorMatrix type="matrix" values="1.5 0 0 0 -0.25  1.5 0 0 0 -0.25  1.5 0 0 0 -0.25  0 0 0 0 1"></feColorMatrix></filter>
+      <pattern id="mo-grout" width="5" height="5" patternUnits="userSpaceOnUse">
+        <path d="M0 4.5 H5 M4.5 0 V5" stroke="#978B74" stroke-width="1.1"></path>
+        <path d="M0 0.3 H4 M0.3 0 V4" stroke="#FFF" stroke-width="0.6" opacity="0.22"></path>
+        <path d="M0 3.7 H4 M3.7 0 V4" stroke="#000" stroke-width="0.5" opacity="0.14"></path>
+      </pattern>
+      <filter id="mo-speck" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.16  0 0 0 0 0.1  1.5 0 0 0 -0.62"></feColorMatrix></filter>
+      <filter id="mo-stain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="4" seed="19"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.14  0 0 0 0 0.06  1.9 0 0 0 -0.85"></feColorMatrix></filter>
+      <filter id="mo-vein" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="5" seed="7"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.44  0 0 0 0 0.5  1 0 0 0 0"></feColorMatrix><feComponentTransfer><feFuncA type="table" tableValues="0 0 0 0 0.1 0.7 0.1 0 0.25 0 0 0"></feFuncA></feComponentTransfer><feComposite in2="SourceAlpha" operator="in"></feComposite></filter>
+      <filter id="mo-cloud" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.03" numOctaves="3" seed="23"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.48  0 0 0 0 0.44  0.8 0 0 0 -0.3"></feColorMatrix><feComposite in2="SourceAlpha" operator="in"></feComposite></filter>
+      <linearGradient id="mo-bevel" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFF" stop-opacity="0.9"></stop>
+        <stop offset="0.5" stop-color="#FFF" stop-opacity="0"></stop>
+        <stop offset="1" stop-color="#000" stop-opacity="0.45"></stop>
+      </linearGradient>
+      <linearGradient id="mo-sheen" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFF" stop-opacity="0.1"></stop>
+        <stop offset="0.4" stop-color="#FFF" stop-opacity="0"></stop>
+        <stop offset="1" stop-color="#000" stop-opacity="0.18"></stop>
+      </linearGradient>
+      <clipPath id="mo-amph"><path d="M28 0 H62 V10 H57 V45 C57 60 85 75 85 110 C85 160 62 215 55 240 H60 V255 H30 V240 H35 C28 215 5 160 5 110 C5 75 33 60 33 45 V10 H28 Z"></path></clipPath>
+      <clipPath id="mo-urn"><path d="M5 0 H105 V12 H95 C92 30 85 40 85 50 C100 70 100 120 85 150 C78 170 70 180 68 195 H85 V215 H25 V195 H42 C40 180 32 170 25 150 C10 120 10 70 25 50 C25 40 18 30 15 12 H5 Z"></path></clipPath>
+      <clipPath id="mo-chart"><rect x="35" y="1455" width="410" height="240"></rect></clipPath>
+    <pattern id="mo-cloudP" width="512" height="512" patternUnits="userSpaceOnUse"><image data-noise="mo-cloud" width="512" height="512"></image></pattern><pattern id="mo-veinP" width="512" height="512" patternUnits="userSpaceOnUse"><image data-noise="mo-vein" width="512" height="512"></image></pattern><pattern id="mo-speckP" width="512" height="512" patternUnits="userSpaceOnUse"><image data-noise="mo-speck" width="512" height="512"></image></pattern></defs></svg>
+  <canvas class="mo-floor" aria-hidden="true"></canvas>
+  <header class="mo-head"><svg class="mo-art mo-headart" viewBox="45 40 390 82" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(50 45)">
+        <rect x="-1.5" y="-1.5" width="383" height="75" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="380" height="72" rx="1" fill="#EFEAE0"></rect>
+        <rect width="380" height="72" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="380" height="72" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="380" height="72" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="378.4" height="70.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-val" x="240.0" y="85.7" text-anchor="middle" font-size="30" font-weight="900" letter-spacing="3">SYSTEM SENSORS</text><text class="mo-t mo-lab" x="240.0" y="105.9" text-anchor="middle" font-size="10.5" letter-spacing="2.4">TEMPVS · CALOR · VENTVS · COPIA · RETE</text></svg></header>
+  <div class="groups">
+<!--rg-groups 0-73-->
+<section class="mo-group" data-section="clock"><div class="mo-fill" data-need="0"><div class="mo-piece"><canvas class="mo-tiles" width="720" height="760"></canvas><svg class="mo-art" viewBox="60 145 360 380" preserveAspectRatio="xMidYMid meet" role="img"><g class="mo-src" style="display: none"><circle cx="240" cy="300" r="152.5" fill="#2A2622"></circle><circle cx="240" cy="300" r="147.5" fill="#F6F2E8"></circle><path data-seg="0" data-time="0" d="M240.0 167.5 L240.0 152.5 A147.5 147.5 0 0 1 255.4 153.3 L253.9 168.2 A132.5 132.5 0 0 0 240.0 167.5 Z" fill="#B4472A"></path><path data-seg="1" data-time="0" d="M253.9 168.2 L255.4 153.3 A147.5 147.5 0 0 1 270.7 155.7 L267.5 170.4 A132.5 132.5 0 0 0 253.9 168.2 Z" fill="#B4472A"></path><path data-seg="2" data-time="0" d="M267.5 170.4 L270.7 155.7 A147.5 147.5 0 0 1 285.6 159.7 L280.9 174.0 A132.5 132.5 0 0 0 267.5 170.4 Z" fill="#B4472A"></path><path data-seg="3" data-time="0" d="M280.9 174.0 L285.6 159.7 A147.5 147.5 0 0 1 300.0 165.3 L293.9 179.0 A132.5 132.5 0 0 0 280.9 174.0 Z" fill="#B4472A"></path><path data-seg="4" data-time="0" d="M293.9 179.0 L300.0 165.3 A147.5 147.5 0 0 1 313.8 172.3 L306.2 185.3 A132.5 132.5 0 0 0 293.9 179.0 Z" fill="#B4472A"></path><path data-seg="5" data-time="0" d="M306.2 185.3 L313.8 172.3 A147.5 147.5 0 0 1 326.7 180.7 L317.9 192.8 A132.5 132.5 0 0 0 306.2 185.3 Z" fill="#B4472A"></path><path data-seg="6" data-time="0" d="M317.9 192.8 L326.7 180.7 A147.5 147.5 0 0 1 338.7 190.4 L328.7 201.5 A132.5 132.5 0 0 0 317.9 192.8 Z" fill="#B4472A"></path><path data-seg="7" data-time="0" d="M328.7 201.5 L338.7 190.4 A147.5 147.5 0 0 1 349.6 201.3 L338.5 211.3 A132.5 132.5 0 0 0 328.7 201.5 Z" fill="#B4472A"></path><path data-seg="8" data-time="0" d="M338.5 211.3 L349.6 201.3 A147.5 147.5 0 0 1 359.3 213.3 L347.2 222.1 A132.5 132.5 0 0 0 338.5 211.3 Z" fill="#B4472A"></path><path data-seg="9" data-time="0" d="M347.2 222.1 L359.3 213.3 A147.5 147.5 0 0 1 367.7 226.2 L354.7 233.8 A132.5 132.5 0 0 0 347.2 222.1 Z" fill="#B4472A"></path><path data-seg="10" data-time="0" d="M354.7 233.8 L367.7 226.2 A147.5 147.5 0 0 1 374.7 240.0 L361.0 246.1 A132.5 132.5 0 0 0 354.7 233.8 Z" fill="#B4472A"></path><path data-seg="11" data-time="0" d="M361.0 246.1 L374.7 240.0 A147.5 147.5 0 0 1 380.3 254.4 L366.0 259.1 A132.5 132.5 0 0 0 361.0 246.1 Z" fill="#B4472A"></path><path data-seg="12" data-time="0" d="M366.0 259.1 L380.3 254.4 A147.5 147.5 0 0 1 384.3 269.3 L369.6 272.5 A132.5 132.5 0 0 0 366.0 259.1 Z" fill="#B4472A"></path><path data-seg="13" data-time="0" d="M369.6 272.5 L384.3 269.3 A147.5 147.5 0 0 1 386.7 284.6 L371.8 286.1 A132.5 132.5 0 0 0 369.6 272.5 Z" fill="#B4472A"></path><path data-seg="14" data-time="0" d="M371.8 286.1 L386.7 284.6 A147.5 147.5 0 0 1 387.5 300.0 L372.5 300.0 A132.5 132.5 0 0 0 371.8 286.1 Z" fill="#B4472A"></path><path data-seg="15" data-time="0" d="M372.5 300.0 L387.5 300.0 A147.5 147.5 0 0 1 386.7 315.4 L371.8 313.9 A132.5 132.5 0 0 0 372.5 300.0 Z" fill="#2A2622"></path><path data-seg="16" data-time="0" d="M371.8 313.9 L386.7 315.4 A147.5 147.5 0 0 1 384.3 330.7 L369.6 327.5 A132.5 132.5 0 0 0 371.8 313.9 Z" fill="#F6F2E8"></path><path data-seg="17" data-time="0" d="M369.6 327.5 L384.3 330.7 A147.5 147.5 0 0 1 380.3 345.6 L366.0 340.9 A132.5 132.5 0 0 0 369.6 327.5 Z" fill="#2A2622"></path><path data-seg="18" data-time="0" d="M366.0 340.9 L380.3 345.6 A147.5 147.5 0 0 1 374.7 360.0 L361.0 353.9 A132.5 132.5 0 0 0 366.0 340.9 Z" fill="#F6F2E8"></path><path data-seg="19" data-time="0" d="M361.0 353.9 L374.7 360.0 A147.5 147.5 0 0 1 367.7 373.8 L354.7 366.2 A132.5 132.5 0 0 0 361.0 353.9 Z" fill="#2A2622"></path><path data-seg="20" data-time="0" d="M354.7 366.2 L367.7 373.8 A147.5 147.5 0 0 1 359.3 386.7 L347.2 377.9 A132.5 132.5 0 0 0 354.7 366.2 Z" fill="#F6F2E8"></path><path data-seg="21" data-time="0" d="M347.2 377.9 L359.3 386.7 A147.5 147.5 0 0 1 349.6 398.7 L338.5 388.7 A132.5 132.5 0 0 0 347.2 377.9 Z" fill="#2A2622"></path><path data-seg="22" data-time="0" d="M338.5 388.7 L349.6 398.7 A147.5 147.5 0 0 1 338.7 409.6 L328.7 398.5 A132.5 132.5 0 0 0 338.5 388.7 Z" fill="#F6F2E8"></path><path data-seg="23" data-time="0" d="M328.7 398.5 L338.7 409.6 A147.5 147.5 0 0 1 326.7 419.3 L317.9 407.2 A132.5 132.5 0 0 0 328.7 398.5 Z" fill="#2A2622"></path><path data-seg="24" data-time="0" d="M317.9 407.2 L326.7 419.3 A147.5 147.5 0 0 1 313.8 427.7 L306.2 414.7 A132.5 132.5 0 0 0 317.9 407.2 Z" fill="#F6F2E8"></path><path data-seg="25" data-time="0" d="M306.2 414.7 L313.8 427.7 A147.5 147.5 0 0 1 300.0 434.7 L293.9 421.0 A132.5 132.5 0 0 0 306.2 414.7 Z" fill="#2A2622"></path><path data-seg="26" data-time="0" d="M293.9 421.0 L300.0 434.7 A147.5 147.5 0 0 1 285.6 440.3 L280.9 426.0 A132.5 132.5 0 0 0 293.9 421.0 Z" fill="#F6F2E8"></path><path data-seg="27" data-time="0" d="M280.9 426.0 L285.6 440.3 A147.5 147.5 0 0 1 270.7 444.3 L267.5 429.6 A132.5 132.5 0 0 0 280.9 426.0 Z" fill="#2A2622"></path><path data-seg="28" data-time="0" d="M267.5 429.6 L270.7 444.3 A147.5 147.5 0 0 1 255.4 446.7 L253.9 431.8 A132.5 132.5 0 0 0 267.5 429.6 Z" fill="#F6F2E8"></path><path data-seg="29" data-time="0" d="M253.9 431.8 L255.4 446.7 A147.5 147.5 0 0 1 240.0 447.5 L240.0 432.5 A132.5 132.5 0 0 0 253.9 431.8 Z" fill="#2A2622"></path><path data-seg="30" data-time="0" d="M240.0 432.5 L240.0 447.5 A147.5 147.5 0 0 1 224.6 446.7 L226.1 431.8 A132.5 132.5 0 0 0 240.0 432.5 Z" fill="#F6F2E8"></path><path data-seg="31" data-time="0" d="M226.1 431.8 L224.6 446.7 A147.5 147.5 0 0 1 209.3 444.3 L212.5 429.6 A132.5 132.5 0 0 0 226.1 431.8 Z" fill="#2A2622"></path><path data-seg="32" data-time="0" d="M212.5 429.6 L209.3 444.3 A147.5 147.5 0 0 1 194.4 440.3 L199.1 426.0 A132.5 132.5 0 0 0 212.5 429.6 Z" fill="#F6F2E8"></path><path data-seg="33" data-time="0" d="M199.1 426.0 L194.4 440.3 A147.5 147.5 0 0 1 180.0 434.7 L186.1 421.0 A132.5 132.5 0 0 0 199.1 426.0 Z" fill="#2A2622"></path><path data-seg="34" data-time="0" d="M186.1 421.0 L180.0 434.7 A147.5 147.5 0 0 1 166.2 427.7 L173.8 414.7 A132.5 132.5 0 0 0 186.1 421.0 Z" fill="#F6F2E8"></path><path data-seg="35" data-time="0" d="M173.8 414.7 L166.2 427.7 A147.5 147.5 0 0 1 153.3 419.3 L162.1 407.2 A132.5 132.5 0 0 0 173.8 414.7 Z" fill="#2A2622"></path><path data-seg="36" data-time="0" d="M162.1 407.2 L153.3 419.3 A147.5 147.5 0 0 1 141.3 409.6 L151.3 398.5 A132.5 132.5 0 0 0 162.1 407.2 Z" fill="#F6F2E8"></path><path data-seg="37" data-time="0" d="M151.3 398.5 L141.3 409.6 A147.5 147.5 0 0 1 130.4 398.7 L141.5 388.7 A132.5 132.5 0 0 0 151.3 398.5 Z" fill="#2A2622"></path><path data-seg="38" data-time="0" d="M141.5 388.7 L130.4 398.7 A147.5 147.5 0 0 1 120.7 386.7 L132.8 377.9 A132.5 132.5 0 0 0 141.5 388.7 Z" fill="#F6F2E8"></path><path data-seg="39" data-time="0" d="M132.8 377.9 L120.7 386.7 A147.5 147.5 0 0 1 112.3 373.8 L125.3 366.3 A132.5 132.5 0 0 0 132.8 377.9 Z" fill="#2A2622"></path><path data-seg="40" data-time="0" d="M125.3 366.3 L112.3 373.8 A147.5 147.5 0 0 1 105.3 360.0 L119.0 353.9 A132.5 132.5 0 0 0 125.3 366.3 Z" fill="#F6F2E8"></path><path data-seg="41" data-time="0" d="M119.0 353.9 L105.3 360.0 A147.5 147.5 0 0 1 99.7 345.6 L114.0 340.9 A132.5 132.5 0 0 0 119.0 353.9 Z" fill="#2A2622"></path><path data-seg="42" data-time="0" d="M114.0 340.9 L99.7 345.6 A147.5 147.5 0 0 1 95.7 330.7 L110.4 327.5 A132.5 132.5 0 0 0 114.0 340.9 Z" fill="#F6F2E8"></path><path data-seg="43" data-time="0" d="M110.4 327.5 L95.7 330.7 A147.5 147.5 0 0 1 93.3 315.4 L108.2 313.9 A132.5 132.5 0 0 0 110.4 327.5 Z" fill="#2A2622"></path><path data-seg="44" data-time="0" d="M108.2 313.9 L93.3 315.4 A147.5 147.5 0 0 1 92.5 300.0 L107.5 300.0 A132.5 132.5 0 0 0 108.2 313.9 Z" fill="#F6F2E8"></path><path data-seg="45" data-time="0" d="M107.5 300.0 L92.5 300.0 A147.5 147.5 0 0 1 93.3 284.6 L108.2 286.1 A132.5 132.5 0 0 0 107.5 300.0 Z" fill="#2A2622"></path><path data-seg="46" data-time="0" d="M108.2 286.1 L93.3 284.6 A147.5 147.5 0 0 1 95.7 269.3 L110.4 272.5 A132.5 132.5 0 0 0 108.2 286.1 Z" fill="#F6F2E8"></path><path data-seg="47" data-time="0" d="M110.4 272.5 L95.7 269.3 A147.5 147.5 0 0 1 99.7 254.4 L114.0 259.1 A132.5 132.5 0 0 0 110.4 272.5 Z" fill="#2A2622"></path><path data-seg="48" data-time="0" d="M114.0 259.1 L99.7 254.4 A147.5 147.5 0 0 1 105.3 240.0 L119.0 246.1 A132.5 132.5 0 0 0 114.0 259.1 Z" fill="#F6F2E8"></path><path data-seg="49" data-time="0" d="M119.0 246.1 L105.3 240.0 A147.5 147.5 0 0 1 112.3 226.2 L125.3 233.8 A132.5 132.5 0 0 0 119.0 246.1 Z" fill="#2A2622"></path><path data-seg="50" data-time="0" d="M125.3 233.8 L112.3 226.2 A147.5 147.5 0 0 1 120.7 213.3 L132.8 222.1 A132.5 132.5 0 0 0 125.3 233.8 Z" fill="#F6F2E8"></path><path data-seg="51" data-time="0" d="M132.8 222.1 L120.7 213.3 A147.5 147.5 0 0 1 130.4 201.3 L141.5 211.3 A132.5 132.5 0 0 0 132.8 222.1 Z" fill="#2A2622"></path><path data-seg="52" data-time="0" d="M141.5 211.3 L130.4 201.3 A147.5 147.5 0 0 1 141.3 190.4 L151.3 201.5 A132.5 132.5 0 0 0 141.5 211.3 Z" fill="#F6F2E8"></path><path data-seg="53" data-time="0" d="M151.3 201.5 L141.3 190.4 A147.5 147.5 0 0 1 153.3 180.7 L162.1 192.8 A132.5 132.5 0 0 0 151.3 201.5 Z" fill="#2A2622"></path><path data-seg="54" data-time="0" d="M162.1 192.8 L153.3 180.7 A147.5 147.5 0 0 1 166.2 172.3 L173.7 185.3 A132.5 132.5 0 0 0 162.1 192.8 Z" fill="#F6F2E8"></path><path data-seg="55" data-time="0" d="M173.7 185.3 L166.2 172.3 A147.5 147.5 0 0 1 180.0 165.3 L186.1 179.0 A132.5 132.5 0 0 0 173.7 185.3 Z" fill="#2A2622"></path><path data-seg="56" data-time="0" d="M186.1 179.0 L180.0 165.3 A147.5 147.5 0 0 1 194.4 159.7 L199.1 174.0 A132.5 132.5 0 0 0 186.1 179.0 Z" fill="#F6F2E8"></path><path data-seg="57" data-time="0" d="M199.1 174.0 L194.4 159.7 A147.5 147.5 0 0 1 209.3 155.7 L212.5 170.4 A132.5 132.5 0 0 0 199.1 174.0 Z" fill="#2A2622"></path><path data-seg="58" data-time="0" d="M212.5 170.4 L209.3 155.7 A147.5 147.5 0 0 1 224.6 153.3 L226.1 168.2 A132.5 132.5 0 0 0 212.5 170.4 Z" fill="#F6F2E8"></path><path data-seg="59" data-time="0" d="M226.1 168.2 L224.6 153.3 A147.5 147.5 0 0 1 240.0 152.5 L240.0 167.5 A132.5 132.5 0 0 0 226.1 168.2 Z" fill="#2A2622"></path><circle cx="240" cy="300" r="132.5" fill="#2A2622"></circle><circle cx="240" cy="300" r="127.5" fill="#E6DCC4"></circle><path d="M288.3 202.6 L296.3 194.6 L304.3 202.6 L296.3 210.6 Z M329.4 243.8 L337.4 235.8 L345.4 243.8 L337.4 251.8 Z M329.4 356.3 L337.4 348.3 L345.4 356.3 L337.4 364.3 Z M288.3 397.4 L296.3 389.4 L304.3 397.4 L296.3 405.4 Z M175.8 397.4 L183.8 389.4 L191.8 397.4 L183.8 405.4 Z M134.6 356.3 L142.6 348.3 L150.6 356.3 L142.6 364.3 Z M134.6 243.8 L142.6 235.8 L150.6 243.8 L142.6 251.8 Z M175.7 202.6 L183.7 194.6 L191.7 202.6 L183.7 210.6 Z " fill="#2A2622"></path><path d="M227.0 187.5 L240.0 174.5 L253.0 187.5 L240.0 200.5 Z M339.5 300.0 L352.5 287.0 L365.5 300.0 L352.5 313.0 Z M227.0 412.5 L240.0 399.5 L253.0 412.5 L240.0 425.5 Z M114.5 300.0 L127.5 287.0 L140.5 300.0 L127.5 313.0 Z " fill="#B4472A"></path><path d="M231.6 240.6 L240.0 200.0 L248.4 240.6 Z M276.1 252.1 L310.7 229.3 L287.9 263.9 Z M299.4 291.6 L340.0 300.0 L299.4 308.4 Z M287.9 336.1 L310.7 370.7 L276.1 347.9 Z M248.4 359.4 L240.0 400.0 L231.6 359.4 Z M203.9 347.9 L169.3 370.7 L192.1 336.1 Z M180.6 308.4 L140.0 300.0 L180.6 291.6 Z M192.1 263.9 L169.3 229.3 L203.9 252.1 Z " fill="#D69A2E"></path><path d="M255.0 241.9 L273.7 218.7 L270.5 248.3 Z M291.7 269.5 L321.3 266.3 L298.1 285.0 Z M298.1 315.0 L321.3 333.7 L291.7 330.5 Z M270.5 351.7 L273.7 381.3 L255.0 358.1 Z M225.0 358.1 L206.3 381.3 L209.5 351.7 Z M188.3 330.5 L158.7 333.7 L181.9 315.0 Z M181.9 285.0 L158.7 266.3 L188.3 269.5 Z M209.5 248.3 L206.3 218.7 L225.0 241.9 Z " fill="#B4472A"></path><circle cx="240" cy="300" r="62.5" fill="#2A2622"></circle><circle cx="240" cy="300" r="57.5" fill="#D69A2E"></circle><circle cx="240" cy="300" r="42.5" fill="#EEC050"></circle>
+        <g data-hand="h" data-time="0" transform="translate(240 300) rotate(157)"><path d="M-10 15 L-10 -52 L0 -78 L10 -52 L10 15 Z" fill="#2A2622" stroke="#F6F2E8" stroke-width="8" stroke-linejoin="miter"></path><path d="M-10 15 L-10 -52 L0 -78 L10 -52 L10 15 Z" fill="#2A2622"></path></g>
+        <g data-hand="m" data-time="0" transform="translate(240 300) rotate(84)"><path d="M-7.5 20 L-7.5 -96 L0 -120 L7.5 -96 L7.5 20 Z" fill="#2A2622" stroke="#F6F2E8" stroke-width="8" stroke-linejoin="miter"></path><path d="M-7.5 20 L-7.5 -96 L0 -120 L7.5 -96 L7.5 20 Z" fill="#2A2622"></path></g>
+        <circle cx="240" cy="300" r="12.5" fill="#9E2A1E"></circle>
+        <g data-sec transform="translate(240 300) rotate(0)"><g><rect x="-5" y="-145" width="10" height="10" fill="#2E6E8E"></rect></g></g>
+      <path d="M40 505 H440 V510 H40 Z" fill="#2A2622"></path><path d="M45 515 h10 v5 h-10 Z M65 515 h10 v5 h-10 Z M85 515 h10 v5 h-10 Z M105 515 h10 v5 h-10 Z M125 515 h10 v5 h-10 Z M145 515 h10 v5 h-10 Z M165 515 h10 v5 h-10 Z M185 515 h10 v5 h-10 Z M205 515 h10 v5 h-10 Z M225 515 h10 v5 h-10 Z M245 515 h10 v5 h-10 Z M265 515 h10 v5 h-10 Z M285 515 h10 v5 h-10 Z M305 515 h10 v5 h-10 Z M325 515 h10 v5 h-10 Z M345 515 h10 v5 h-10 Z M365 515 h10 v5 h-10 Z M385 515 h10 v5 h-10 Z M405 515 h10 v5 h-10 Z M425 515 h10 v5 h-10 Z" fill="#D69A2E"></path></g><g transform="translate(130 465)">
+        <rect x="-1.5" y="-1.5" width="223" height="33" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="220" height="30" rx="1" fill="#EFEAE0"></rect>
+        <rect width="220" height="30" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="220" height="30" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="220" height="30" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="218.4" height="28.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-val" x="240.0" y="485.8" text-anchor="middle" font-size="15" letter-spacing="2" data-date data-time="0" data-day-name="1" data-day="2" data-month="3">FRI 13 NOV · 17:14</text></svg></div></div></section>
+<section class="mo-group" data-section="temps"><div class="mo-fill"><div class="mo-piece"><canvas class="mo-tiles" width="860" height="650"></canvas><svg class="mo-art" viewBox="25 520 430 325" preserveAspectRatio="xMidYMid meet" role="img"><g class="mo-src" style="display: none"><g data-need="5"><g transform="translate(35 575)">
+            <path d="M33 18 C8 16 4 52 18 76 M57 18 C82 16 86 52 72 76" fill="none" stroke="#2A2622" stroke-width="6"></path>
+            <path d="M28 0 H62 V10 H57 V45 C57 60 85 75 85 110 C85 160 62 215 55 240 H60 V255 H30 V240 H35 C28 215 5 160 5 110 C5 75 33 60 33 45 V10 H28 Z" fill="#D2C4A2"></path>
+            <g clip-path="url(#mo-amph)" data-amph="5" data-unit-of="6">
+              <rect x="0" y="160" width="90" height="90" fill="#2E6E8E"></rect><rect x="0" y="135" width="90" height="25" fill="#4E9A8E"></rect><rect x="0" y="240" width="90" height="20" fill="#2E6E8E"></rect>
+              <rect x="0" y="130" width="90" height="5" fill="#F6F2E8"></rect>
+            </g>
+            <path d="M28 0 H62 V10 H57 V45 C57 60 85 75 85 110 C85 160 62 215 55 240 H60 V255 H30 V240 H35 C28 215 5 160 5 110 C5 75 33 60 33 45 V10 H28 Z" fill="none" stroke="#2A2622" stroke-width="5"></path>
+            <path d="M33 45 H57 M30 240 H60" stroke="#2A2622" stroke-width="5"></path>
+          </g></g><g data-need="9"><rect x="135" y="690" width="100" height="10" fill="#D2C4A2"></rect><rect data-bar="9" data-max="11" data-scale="100" x="135" y="690" width="35" height="10" fill="#B4472A"></rect><path d="M130 690 h5 v10 h-5 Z M235 690 h5 v10 h-5 Z" fill="#2A2622"></path></g><g data-need="13"><rect x="135" y="735" width="100" height="10" fill="#D2C4A2"></rect><rect data-bar="13" data-max="15" data-scale="--cpu-clock-max" data-ghz="14" x="135" y="735" width="75" height="10" fill="#4E9A8E"></rect><path d="M130 735 h5 v10 h-5 Z M235 735 h5 v10 h-5 Z" fill="#2A2622"></path></g><g data-need="17"><rect x="135" y="780" width="100" height="10" fill="#D2C4A2"></rect><rect data-bar="17" data-max="19" data-scale="--cpu-power-max" x="135" y="780" width="50" height="10" fill="#D69A2E"></rect><path d="M130 780 h5 v10 h-5 Z M235 780 h5 v10 h-5 Z" fill="#2A2622"></path></g><g data-need="21"><g transform="translate(250 575)">
+            <path d="M33 18 C8 16 4 52 18 76 M57 18 C82 16 86 52 72 76" fill="none" stroke="#2A2622" stroke-width="6"></path>
+            <path d="M28 0 H62 V10 H57 V45 C57 60 85 75 85 110 C85 160 62 215 55 240 H60 V255 H30 V240 H35 C28 215 5 160 5 110 C5 75 33 60 33 45 V10 H28 Z" fill="#D2C4A2"></path>
+            <g clip-path="url(#mo-amph)" data-amph="21" data-unit-of="22">
+              <rect x="0" y="160" width="90" height="90" fill="#2E6E8E"></rect><rect x="0" y="120" width="90" height="45" fill="#4E9A8E"></rect><rect x="0" y="240" width="90" height="20" fill="#2E6E8E"></rect>
+              <rect x="0" y="115" width="90" height="5" fill="#F6F2E8"></rect>
+            </g>
+            <path d="M28 0 H62 V10 H57 V45 C57 60 85 75 85 110 C85 160 62 215 55 240 H60 V255 H30 V240 H35 C28 215 5 160 5 110 C5 75 33 60 33 45 V10 H28 Z" fill="none" stroke="#2A2622" stroke-width="5"></path>
+            <path d="M33 45 H57 M30 240 H60" stroke="#2A2622" stroke-width="5"></path>
+          </g></g><g data-need="25"><rect x="350" y="690" width="100" height="10" fill="#D2C4A2"></rect><rect data-bar="25" data-max="27" data-scale="100" x="350" y="690" width="35" height="10" fill="#B4472A"></rect><path d="M345 690 h5 v10 h-5 Z M450 690 h5 v10 h-5 Z" fill="#2A2622"></path></g><g data-need="29"><rect x="350" y="735" width="100" height="10" fill="#D2C4A2"></rect><rect data-bar="29" data-max="31" data-scale="--gpu-clock-max" data-ghz="30" x="350" y="735" width="75" height="10" fill="#4E9A8E"></rect><path d="M345 735 h5 v10 h-5 Z M450 735 h5 v10 h-5 Z" fill="#2A2622"></path></g><g data-need="33"><rect x="350" y="780" width="100" height="10" fill="#D2C4A2"></rect><rect data-bar="33" data-max="35" data-scale="--gpu-power-max" x="350" y="780" width="50" height="10" fill="#D69A2E"></rect><path d="M345 780 h5 v10 h-5 Z M450 780 h5 v10 h-5 Z" fill="#2A2622"></path></g><path d="M40 840 H440 V845 H40 Z" fill="#2A2622"></path><path d="M45 850 h10 v5 h-10 Z M65 850 h10 v5 h-10 Z M85 850 h10 v5 h-10 Z M105 850 h10 v5 h-10 Z M125 850 h10 v5 h-10 Z M145 850 h10 v5 h-10 Z M165 850 h10 v5 h-10 Z M185 850 h10 v5 h-10 Z M205 850 h10 v5 h-10 Z M225 850 h10 v5 h-10 Z M245 850 h10 v5 h-10 Z M265 850 h10 v5 h-10 Z M285 850 h10 v5 h-10 Z M305 850 h10 v5 h-10 Z M325 850 h10 v5 h-10 Z M345 850 h10 v5 h-10 Z M365 850 h10 v5 h-10 Z M385 850 h10 v5 h-10 Z M405 850 h10 v5 h-10 Z M425 850 h10 v5 h-10 Z" fill="#D69A2E"></path></g><g transform="translate(120 525)">
+        <rect x="-1.5" y="-1.5" width="243" height="33" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="240" height="30" rx="1" fill="#EFEAE0"></rect>
+        <rect width="240" height="30" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="240" height="30" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="240" height="30" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="238.4" height="28.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="240.0" y="546.3" text-anchor="middle" font-size="17" letter-spacing="3">TEMPERATURES</text><g data-need="5"><g transform="translate(135 575)">
+        <rect x="-1.5" y="-1.5" width="103" height="81" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="100" height="78" rx="1" fill="#EFEAE0"></rect>
+        <rect width="100" height="78" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="100" height="78" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="100" height="78" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="98.4" height="76.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="143.0" y="594.8" text-anchor="start" font-size="14" letter-spacing="2">CPU</text><text class="mo-t mo-val" x="229.0" y="640.5" text-anchor="end" font-size="44" font-weight="900" data-temp="5" data-unit-of="6">58°</text></g><g data-need="9"><g transform="translate(135 665)">
+        <rect x="-1.5" y="-1.5" width="103" height="23" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="100" height="20" rx="1" fill="#EFEAE0"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="98.4" height="18.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="141.0" y="679.4" text-anchor="start" font-size="11" letter-spacing="1">LOAD</text><text class="mo-t mo-val" x="229.0" y="679.4" text-anchor="end" font-size="12" data-stat="9" data-kind="pct" data-unit-of="10">34%</text></g><g data-need="13"><g transform="translate(135 710)">
+        <rect x="-1.5" y="-1.5" width="103" height="23" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="100" height="20" rx="1" fill="#EFEAE0"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="98.4" height="18.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="141.0" y="724.4" text-anchor="start" font-size="11" letter-spacing="1">GHZ</text><text class="mo-t mo-val" x="229.0" y="724.4" text-anchor="end" font-size="12" data-stat="13" data-kind="ghz" data-unit-of="14" data-ghz="14">4.21</text></g><g data-need="17"><g transform="translate(135 755)">
+        <rect x="-1.5" y="-1.5" width="103" height="23" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="100" height="20" rx="1" fill="#EFEAE0"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="98.4" height="18.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="141.0" y="769.4" text-anchor="start" font-size="11" letter-spacing="1">WATTS</text><text class="mo-t mo-val" x="229.0" y="769.4" text-anchor="end" font-size="12" data-stat="17" data-kind="int" data-unit-of="18">65</text></g><g data-need="21"><g transform="translate(350 575)">
+        <rect x="-1.5" y="-1.5" width="103" height="81" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="100" height="78" rx="1" fill="#EFEAE0"></rect>
+        <rect width="100" height="78" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="100" height="78" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="100" height="78" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="98.4" height="76.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="358.0" y="594.8" text-anchor="start" font-size="14" letter-spacing="2">GPU</text><text class="mo-t mo-val" x="444.0" y="640.5" text-anchor="end" font-size="44" font-weight="900" data-temp="21" data-unit-of="22">64°</text></g><g data-need="25"><g transform="translate(350 665)">
+        <rect x="-1.5" y="-1.5" width="103" height="23" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="100" height="20" rx="1" fill="#EFEAE0"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="98.4" height="18.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="356.0" y="679.4" text-anchor="start" font-size="11" letter-spacing="1">LOAD</text><text class="mo-t mo-val" x="444.0" y="679.4" text-anchor="end" font-size="12" data-stat="25" data-kind="pct" data-unit-of="26">71%</text></g><g data-need="29"><g transform="translate(350 710)">
+        <rect x="-1.5" y="-1.5" width="103" height="23" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="100" height="20" rx="1" fill="#EFEAE0"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="98.4" height="18.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="356.0" y="724.4" text-anchor="start" font-size="11" letter-spacing="1">GHZ</text><text class="mo-t mo-val" x="444.0" y="724.4" text-anchor="end" font-size="12" data-stat="29" data-kind="ghz" data-unit-of="30" data-ghz="30">1.92</text></g><g data-need="33"><g transform="translate(350 755)">
+        <rect x="-1.5" y="-1.5" width="103" height="23" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="100" height="20" rx="1" fill="#EFEAE0"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="98.4" height="18.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="356.0" y="769.4" text-anchor="start" font-size="11" letter-spacing="1">WATTS</text><text class="mo-t mo-val" x="444.0" y="769.4" text-anchor="end" font-size="12" data-stat="33" data-kind="int" data-unit-of="34">182</text></g></svg></div></div></section>
+<section class="mo-group" data-section="fans"><div class="mo-fill"><div class="mo-piece"><canvas class="mo-tiles" width="880" height="420"></canvas><svg class="mo-art" viewBox="20 855 440 210" preserveAspectRatio="xMidYMid meet" role="img"><g class="mo-src" style="display: none"><g data-need="37"><g transform="translate(75 950)"><circle r="47.5" fill="#2A2622"></circle><circle r="42.5" fill="#F6F2E8"></circle>
+          <g data-fan="37" transform="rotate(0)"><path d="M0 0 C14.0 -14.0 34.0 -16.0 41.0 0.0 C30.0 4.0 14.0 6.0 0 0 Z M0 0 C14.0 14.0 16.0 34.0 0.0 41.0 C-4.0 30.0 -6.0 14.0 0 0 Z M0 0 C-14.0 14.0 -34.0 16.0 -41.0 0.0 C-30.0 -4.0 -14.0 -6.0 0 0 Z M0 0 C-14.0 -14.0 -16.0 -34.0 -0.0 -41.0 C4.0 -30.0 6.0 -14.0 0 0 Z " fill="#B4472A"></path><path d="M0 0 C19.8 -0.0 35.4 12.7 29.0 29.0 C18.4 24.0 5.7 14.1 0 0 Z M0 0 C0.0 19.8 -12.7 35.4 -29.0 29.0 C-24.0 18.4 -14.1 5.7 0 0 Z M0 0 C-19.8 0.0 -35.4 -12.7 -29.0 -29.0 C-18.4 -24.0 -5.7 -14.1 0 0 Z M0 0 C-0.0 -19.8 12.7 -35.4 29.0 -29.0 C24.0 -18.4 14.1 -5.7 0 0 Z " fill="#2A2622"></path><circle r="9" fill="#D69A2E"></circle><circle r="4" fill="#2A2622"></circle></g></g></g><g data-need="41"><g transform="translate(185 950)"><circle r="47.5" fill="#2A2622"></circle><circle r="42.5" fill="#F6F2E8"></circle>
+          <g data-fan="41" transform="rotate(0)"><path d="M0 0 C14.0 -14.0 34.0 -16.0 41.0 0.0 C30.0 4.0 14.0 6.0 0 0 Z M0 0 C14.0 14.0 16.0 34.0 0.0 41.0 C-4.0 30.0 -6.0 14.0 0 0 Z M0 0 C-14.0 14.0 -34.0 16.0 -41.0 0.0 C-30.0 -4.0 -14.0 -6.0 0 0 Z M0 0 C-14.0 -14.0 -16.0 -34.0 -0.0 -41.0 C4.0 -30.0 6.0 -14.0 0 0 Z " fill="#2E6E8E"></path><path d="M0 0 C19.8 -0.0 35.4 12.7 29.0 29.0 C18.4 24.0 5.7 14.1 0 0 Z M0 0 C0.0 19.8 -12.7 35.4 -29.0 29.0 C-24.0 18.4 -14.1 5.7 0 0 Z M0 0 C-19.8 0.0 -35.4 -12.7 -29.0 -29.0 C-18.4 -24.0 -5.7 -14.1 0 0 Z M0 0 C-0.0 -19.8 12.7 -35.4 29.0 -29.0 C24.0 -18.4 14.1 -5.7 0 0 Z " fill="#2A2622"></path><circle r="9" fill="#D69A2E"></circle><circle r="4" fill="#2A2622"></circle></g></g></g><g data-need="45"><g transform="translate(295 950)"><circle r="47.5" fill="#2A2622"></circle><circle r="42.5" fill="#F6F2E8"></circle>
+          <g data-fan="45" transform="rotate(0)"><path d="M0 0 C14.0 -14.0 34.0 -16.0 41.0 0.0 C30.0 4.0 14.0 6.0 0 0 Z M0 0 C14.0 14.0 16.0 34.0 0.0 41.0 C-4.0 30.0 -6.0 14.0 0 0 Z M0 0 C-14.0 14.0 -34.0 16.0 -41.0 0.0 C-30.0 -4.0 -14.0 -6.0 0 0 Z M0 0 C-14.0 -14.0 -16.0 -34.0 -0.0 -41.0 C4.0 -30.0 6.0 -14.0 0 0 Z " fill="#D69A2E"></path><path d="M0 0 C19.8 -0.0 35.4 12.7 29.0 29.0 C18.4 24.0 5.7 14.1 0 0 Z M0 0 C0.0 19.8 -12.7 35.4 -29.0 29.0 C-24.0 18.4 -14.1 5.7 0 0 Z M0 0 C-19.8 0.0 -35.4 -12.7 -29.0 -29.0 C-18.4 -24.0 -5.7 -14.1 0 0 Z M0 0 C-0.0 -19.8 12.7 -35.4 29.0 -29.0 C24.0 -18.4 14.1 -5.7 0 0 Z " fill="#2A2622"></path><circle r="9" fill="#D69A2E"></circle><circle r="4" fill="#2A2622"></circle></g></g></g><g data-need="49"><g transform="translate(405 950)"><circle r="47.5" fill="#2A2622"></circle><circle r="42.5" fill="#F6F2E8"></circle>
+          <g data-fan="49" transform="rotate(0)"><path d="M0 0 C14.0 -14.0 34.0 -16.0 41.0 0.0 C30.0 4.0 14.0 6.0 0 0 Z M0 0 C14.0 14.0 16.0 34.0 0.0 41.0 C-4.0 30.0 -6.0 14.0 0 0 Z M0 0 C-14.0 14.0 -34.0 16.0 -41.0 0.0 C-30.0 -4.0 -14.0 -6.0 0 0 Z M0 0 C-14.0 -14.0 -16.0 -34.0 -0.0 -41.0 C4.0 -30.0 6.0 -14.0 0 0 Z " fill="#4E9A8E"></path><path d="M0 0 C19.8 -0.0 35.4 12.7 29.0 29.0 C18.4 24.0 5.7 14.1 0 0 Z M0 0 C0.0 19.8 -12.7 35.4 -29.0 29.0 C-24.0 18.4 -14.1 5.7 0 0 Z M0 0 C-19.8 0.0 -35.4 -12.7 -29.0 -29.0 C-18.4 -24.0 -5.7 -14.1 0 0 Z M0 0 C-0.0 -19.8 12.7 -35.4 29.0 -29.0 C24.0 -18.4 14.1 -5.7 0 0 Z " fill="#2A2622"></path><circle r="9" fill="#D69A2E"></circle><circle r="4" fill="#2A2622"></circle></g></g></g><path d="M40 1060 H440 V1065 H40 Z" fill="#2A2622"></path><path d="M45 1070 h10 v5 h-10 Z M65 1070 h10 v5 h-10 Z M85 1070 h10 v5 h-10 Z M105 1070 h10 v5 h-10 Z M125 1070 h10 v5 h-10 Z M145 1070 h10 v5 h-10 Z M165 1070 h10 v5 h-10 Z M185 1070 h10 v5 h-10 Z M205 1070 h10 v5 h-10 Z M225 1070 h10 v5 h-10 Z M245 1070 h10 v5 h-10 Z M265 1070 h10 v5 h-10 Z M285 1070 h10 v5 h-10 Z M305 1070 h10 v5 h-10 Z M325 1070 h10 v5 h-10 Z M345 1070 h10 v5 h-10 Z M365 1070 h10 v5 h-10 Z M385 1070 h10 v5 h-10 Z M405 1070 h10 v5 h-10 Z M425 1070 h10 v5 h-10 Z" fill="#D69A2E"></path></g><g transform="translate(175 860)">
+        <rect x="-1.5" y="-1.5" width="133" height="33" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="130" height="30" rx="1" fill="#EFEAE0"></rect>
+        <rect width="130" height="30" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="130" height="30" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="130" height="30" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="128.4" height="28.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="240.0" y="881.3" text-anchor="middle" font-size="17" letter-spacing="3">FANS</text><g data-need="37"><g transform="translate(30 1010)">
+        <rect x="-1.5" y="-1.5" width="93" height="43" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="90" height="40" rx="1" fill="#EFEAE0"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="88.4" height="38.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="75.0" y="1024.9" text-anchor="middle" font-size="10" letter-spacing="1" data-cap="36" data-maxlen="10">CPU FAN</text><text class="mo-t mo-val" x="75.0" y="1043.8" text-anchor="middle" font-size="18" data-rpm="37">1,240</text></g><g data-need="41"><g transform="translate(140 1010)">
+        <rect x="-1.5" y="-1.5" width="93" height="43" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="90" height="40" rx="1" fill="#EFEAE0"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="88.4" height="38.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="185.0" y="1024.9" text-anchor="middle" font-size="10" letter-spacing="1" data-cap="40" data-maxlen="10">GPU FAN</text><text class="mo-t mo-val" x="185.0" y="1043.8" text-anchor="middle" font-size="18" data-rpm="41">1,680</text></g><g data-need="45"><g transform="translate(250 1010)">
+        <rect x="-1.5" y="-1.5" width="93" height="43" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="90" height="40" rx="1" fill="#EFEAE0"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="88.4" height="38.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="295.0" y="1024.9" text-anchor="middle" font-size="10" letter-spacing="1" data-cap="44" data-maxlen="10">INTAKE</text><text class="mo-t mo-val" x="295.0" y="1043.8" text-anchor="middle" font-size="18" data-rpm="45">860</text></g><g data-need="49"><g transform="translate(360 1010)">
+        <rect x="-1.5" y="-1.5" width="93" height="43" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="90" height="40" rx="1" fill="#EFEAE0"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="88.4" height="38.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="405.0" y="1024.9" text-anchor="middle" font-size="10" letter-spacing="1" data-cap="48" data-maxlen="10">EXHAUST</text><text class="mo-t mo-val" x="405.0" y="1043.8" text-anchor="middle" font-size="18" data-rpm="49">920</text></g></svg></div></div></section>
+<section class="mo-group" data-section="storage"><div class="mo-fill"><div class="mo-piece"><canvas class="mo-tiles" width="880" height="650"></canvas><svg class="mo-art" viewBox="20 1075 440 325" preserveAspectRatio="xMidYMid meet" role="img"><g class="mo-src" style="display: none"><g data-need="53"><g transform="translate(30 1120)">
+            <path d="M22 62 C-4 62 -4 110 20 110 M88 62 C114 62 114 110 90 110" fill="none" stroke="#2A2622" stroke-width="6"></path>
+            <path d="M5 0 H105 V12 H95 C92 30 85 40 85 50 C100 70 100 120 85 150 C78 170 70 180 68 195 H85 V215 H25 V195 H42 C40 180 32 170 25 150 C10 120 10 70 25 50 C25 40 18 30 15 12 H5 Z" fill="#D2C4A2"></path>
+            <g clip-path="url(#mo-urn)" data-urn="53" data-max="55" data-c1="#B4472A" data-c2="#D69A2E">
+              <rect x="0" y="90" width="110" height="130" fill="#B4472A"></rect>
+              <rect x="0" y="90" width="110" height="5" fill="#F6F2E8"></rect>
+              <path d="M0 115 l10 -10 l10 10 l-10 10 Z M0 145 l10 -10 l10 10 l-10 10 Z M0 175 l10 -10 l10 10 l-10 10 Z M20 115 l10 -10 l10 10 l-10 10 Z M20 145 l10 -10 l10 10 l-10 10 Z M20 175 l10 -10 l10 10 l-10 10 Z M40 115 l10 -10 l10 10 l-10 10 Z M40 145 l10 -10 l10 10 l-10 10 Z M40 175 l10 -10 l10 10 l-10 10 Z M60 115 l10 -10 l10 10 l-10 10 Z M60 145 l10 -10 l10 10 l-10 10 Z M60 175 l10 -10 l10 10 l-10 10 Z M80 115 l10 -10 l10 10 l-10 10 Z M80 145 l10 -10 l10 10 l-10 10 Z M80 175 l10 -10 l10 10 l-10 10 Z M100 115 l10 -10 l10 10 l-10 10 Z M100 145 l10 -10 l10 10 l-10 10 Z M100 175 l10 -10 l10 10 l-10 10 Z " fill="#D69A2E"></path>
+            </g>
+            <path d="M5 0 H105 V12 H95 C92 30 85 40 85 50 C100 70 100 120 85 150 C78 170 70 180 68 195 H85 V215 H25 V195 H42 C40 180 32 170 25 150 C10 120 10 70 25 50 C25 40 18 30 15 12 H5 Z" fill="none" stroke="#2A2622" stroke-width="5"></path>
+            <path d="M15 12 H95 M42 195 H68" stroke="#2A2622" stroke-width="5"></path>
+          </g></g><g data-need="57"><g transform="translate(185 1120)">
+            <path d="M22 62 C-4 62 -4 110 20 110 M88 62 C114 62 114 110 90 110" fill="none" stroke="#2A2622" stroke-width="6"></path>
+            <path d="M5 0 H105 V12 H95 C92 30 85 40 85 50 C100 70 100 120 85 150 C78 170 70 180 68 195 H85 V215 H25 V195 H42 C40 180 32 170 25 150 C10 120 10 70 25 50 C25 40 18 30 15 12 H5 Z" fill="#D2C4A2"></path>
+            <g clip-path="url(#mo-urn)" data-urn="57" data-max="59" data-c1="#2E6E8E" data-c2="#4E9A8E">
+              <rect x="0" y="125" width="110" height="95" fill="#2E6E8E"></rect>
+              <rect x="0" y="125" width="110" height="5" fill="#F6F2E8"></rect>
+              <path d="M0 150 l10 -10 l10 10 l-10 10 Z M0 180 l10 -10 l10 10 l-10 10 Z M20 150 l10 -10 l10 10 l-10 10 Z M20 180 l10 -10 l10 10 l-10 10 Z M40 150 l10 -10 l10 10 l-10 10 Z M40 180 l10 -10 l10 10 l-10 10 Z M60 150 l10 -10 l10 10 l-10 10 Z M60 180 l10 -10 l10 10 l-10 10 Z M80 150 l10 -10 l10 10 l-10 10 Z M80 180 l10 -10 l10 10 l-10 10 Z M100 150 l10 -10 l10 10 l-10 10 Z M100 180 l10 -10 l10 10 l-10 10 Z " fill="#4E9A8E"></path>
+            </g>
+            <path d="M5 0 H105 V12 H95 C92 30 85 40 85 50 C100 70 100 120 85 150 C78 170 70 180 68 195 H85 V215 H25 V195 H42 C40 180 32 170 25 150 C10 120 10 70 25 50 C25 40 18 30 15 12 H5 Z" fill="none" stroke="#2A2622" stroke-width="5"></path>
+            <path d="M15 12 H95 M42 195 H68" stroke="#2A2622" stroke-width="5"></path>
+          </g></g><g data-need="61"><g transform="translate(340 1120)">
+            <path d="M22 62 C-4 62 -4 110 20 110 M88 62 C114 62 114 110 90 110" fill="none" stroke="#2A2622" stroke-width="6"></path>
+            <path d="M5 0 H105 V12 H95 C92 30 85 40 85 50 C100 70 100 120 85 150 C78 170 70 180 68 195 H85 V215 H25 V195 H42 C40 180 32 170 25 150 C10 120 10 70 25 50 C25 40 18 30 15 12 H5 Z" fill="#D2C4A2"></path>
+            <g clip-path="url(#mo-urn)" data-urn="61" data-max="63" data-c1="#D69A2E" data-c2="#B4472A">
+              <rect x="0" y="120" width="110" height="100" fill="#D69A2E"></rect>
+              <rect x="0" y="120" width="110" height="5" fill="#F6F2E8"></rect>
+              <path d="M0 145 l10 -10 l10 10 l-10 10 Z M0 175 l10 -10 l10 10 l-10 10 Z M20 145 l10 -10 l10 10 l-10 10 Z M20 175 l10 -10 l10 10 l-10 10 Z M40 145 l10 -10 l10 10 l-10 10 Z M40 175 l10 -10 l10 10 l-10 10 Z M60 145 l10 -10 l10 10 l-10 10 Z M60 175 l10 -10 l10 10 l-10 10 Z M80 145 l10 -10 l10 10 l-10 10 Z M80 175 l10 -10 l10 10 l-10 10 Z M100 145 l10 -10 l10 10 l-10 10 Z M100 175 l10 -10 l10 10 l-10 10 Z " fill="#B4472A"></path>
+            </g>
+            <path d="M5 0 H105 V12 H95 C92 30 85 40 85 50 C100 70 100 120 85 150 C78 170 70 180 68 195 H85 V215 H25 V195 H42 C40 180 32 170 25 150 C10 120 10 70 25 50 C25 40 18 30 15 12 H5 Z" fill="none" stroke="#2A2622" stroke-width="5"></path>
+            <path d="M15 12 H95 M42 195 H68" stroke="#2A2622" stroke-width="5"></path>
+          </g></g><path d="M40 1395 H440 V1400 H40 Z" fill="#2A2622"></path><path d="M45 1405 h10 v5 h-10 Z M65 1405 h10 v5 h-10 Z M85 1405 h10 v5 h-10 Z M105 1405 h10 v5 h-10 Z M125 1405 h10 v5 h-10 Z M145 1405 h10 v5 h-10 Z M165 1405 h10 v5 h-10 Z M185 1405 h10 v5 h-10 Z M205 1405 h10 v5 h-10 Z M225 1405 h10 v5 h-10 Z M245 1405 h10 v5 h-10 Z M265 1405 h10 v5 h-10 Z M285 1405 h10 v5 h-10 Z M305 1405 h10 v5 h-10 Z M325 1405 h10 v5 h-10 Z M345 1405 h10 v5 h-10 Z M365 1405 h10 v5 h-10 Z M385 1405 h10 v5 h-10 Z M405 1405 h10 v5 h-10 Z M425 1405 h10 v5 h-10 Z" fill="#D69A2E"></path></g><g transform="translate(155 1080)">
+        <rect x="-1.5" y="-1.5" width="173" height="33" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="170" height="30" rx="1" fill="#EFEAE0"></rect>
+        <rect width="170" height="30" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="170" height="30" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="170" height="30" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="168.4" height="28.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="240.0" y="1101.3" text-anchor="middle" font-size="17" letter-spacing="3">STORAGE</text><g data-need="53"><g transform="translate(25 1345)">
+        <rect x="-1.5" y="-1.5" width="123" height="45" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="120" height="42" rx="1" fill="#EFEAE0"></rect>
+        <rect width="120" height="42" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="120" height="42" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="120" height="42" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="118.4" height="40.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-val" x="85.0" y="1360.9" text-anchor="middle" font-size="12.5" letter-spacing="1" data-pct="53" data-max="55" data-prefix="MEMORY">MEMORY 57%</text><text class="mo-t mo-lab" x="85.0" y="1378.9" text-anchor="middle" font-size="11" data-of="53" data-max="55" data-unit-of="54">18.2 / 32 GB</text></g><g data-need="57"><g transform="translate(180 1345)">
+        <rect x="-1.5" y="-1.5" width="123" height="45" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="120" height="42" rx="1" fill="#EFEAE0"></rect>
+        <rect width="120" height="42" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="120" height="42" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="120" height="42" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="118.4" height="40.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-val" x="240.0" y="1360.9" text-anchor="middle" font-size="12.5" letter-spacing="1" data-pct="57" data-max="59" data-prefix="VIDEO">VIDEO 38%</text><text class="mo-t mo-lab" x="240.0" y="1378.9" text-anchor="middle" font-size="11" data-of="57" data-max="59" data-unit-of="58">6.1 / 16 GB</text></g><g data-need="61"><g transform="translate(335 1345)">
+        <rect x="-1.5" y="-1.5" width="123" height="45" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="120" height="42" rx="1" fill="#EFEAE0"></rect>
+        <rect width="120" height="42" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="120" height="42" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="120" height="42" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="118.4" height="40.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-val" x="395.0" y="1360.9" text-anchor="middle" font-size="12.5" letter-spacing="1" data-pct="61" data-max="63" data-prefix="DISK">DISK 41%</text><text class="mo-t mo-lab" x="395.0" y="1378.9" text-anchor="middle" font-size="11" data-of="61" data-max="63" data-unit-of="62">412 / 1000 GB</text></g></svg></div></div></section>
+<section class="mo-group" data-section="network"><div class="mo-fill" data-need="65"><div class="mo-piece"><canvas class="mo-tiles" width="860" height="700"></canvas><svg class="mo-art" viewBox="25 1405 430 350" preserveAspectRatio="xMidYMid meet" role="img"><g class="mo-src" style="display: none"><rect x="30" y="1450" width="420" height="250" fill="#2A2622"></rect><rect x="35" y="1455" width="410" height="240" fill="#EDE6D2"></rect><g clip-path="url(#mo-chart)" data-sea data-in="65" data-in-unit="66" data-out="69" data-out-unit="70"><path d="M35 1582.5 H445 v5 H35 Z M35 1472.5 H445 v5 H35 Z" fill="#D2C4A2"></path><path d="M35.0 1536.3 L48.7 1519.3 L62.3 1572.5 L76.0 1567.6 L89.7 1569.4 L103.3 1571.4 L117.0 1545.1 L130.7 1603.8 L144.3 1652.1 L158.0 1649.8 L171.7 1660.4 L185.3 1607.6 L199.0 1581.3 L212.7 1615.4 L226.3 1596.4 L240.0 1590.1 L253.7 1563.0 L267.3 1501.5 L281.0 1532.5 L294.7 1567.8 L308.3 1586.9 L322.0 1627.1 L335.7 1594.5 L349.3 1588.4 L363.0 1636.0 L376.7 1640.1 L390.3 1664.4 L404.0 1642.5 L417.7 1565.8 L431.3 1563.4 L445.0 1524.5 L445 1695 L35 1695 Z" fill="#2E6E8E"></path><path d="M35.0 1621.9 L48.7 1610.8 L62.3 1645.4 L76.0 1642.2 L89.7 1643.3 L103.3 1644.7 L117.0 1627.5 L130.7 1665.8 L144.3 1697.1 L158.0 1695.6 L171.7 1702.5 L185.3 1668.2 L199.0 1651.1 L212.7 1673.3 L226.3 1660.9 L240.0 1656.8 L253.7 1639.2 L267.3 1599.3 L281.0 1619.4 L294.7 1642.3 L308.3 1654.8 L322.0 1680.9 L335.7 1659.6 L349.3 1655.7 L363.0 1686.6 L376.7 1689.3 L390.3 1705.1 L404.0 1690.9 L417.7 1641.0 L431.3 1639.4 L445.0 1614.2 L445 1695 L35 1695 Z" fill="#4E9A8E"></path><path d="M35.0 1536.3 L48.7 1519.3 L62.3 1572.5 L76.0 1567.6 L89.7 1569.4 L103.3 1571.4 L117.0 1545.1 L130.7 1603.8 L144.3 1652.1 L158.0 1649.8 L171.7 1660.4 L185.3 1607.6 L199.0 1581.3 L212.7 1615.4 L226.3 1596.4 L240.0 1590.1 L253.7 1563.0 L267.3 1501.5 L281.0 1532.5 L294.7 1567.8 L308.3 1586.9 L322.0 1627.1 L335.7 1594.5 L349.3 1588.4 L363.0 1636.0 L376.7 1640.1 L390.3 1664.4 L404.0 1642.5 L417.7 1565.8 L431.3 1563.4 L445.0 1524.5" fill="none" stroke="#F6F2E8" stroke-width="5" stroke-linejoin="round"></path><path d="M35.0 1666.0 L48.7 1663.7 L62.3 1676.6 L76.0 1686.2 L89.7 1681.7 L103.3 1681.2 L117.0 1688.4 L130.7 1683.6 L144.3 1669.1 L158.0 1666.6 L171.7 1671.4 L185.3 1666.1 L199.0 1661.8 L212.7 1673.3 L226.3 1684.2 L240.0 1681.1 L253.7 1680.5 L267.3 1688.9 L281.0 1686.4 L294.7 1672.1 L308.3 1667.9 L322.0 1672.2 L335.7 1666.8 L349.3 1660.4 L363.0 1670.1 L376.7 1681.9 L390.3 1680.1 L404.0 1679.4 L417.7 1688.7 L431.3 1688.7 L445.0 1678.5 L445 1695 L35 1695 Z" fill="#B4472A"></path><path d="M35.0 1666.0 L48.7 1663.7 L62.3 1676.6 L76.0 1686.2 L89.7 1681.7 L103.3 1681.2 L117.0 1688.4 L130.7 1683.6 L144.3 1669.1 L158.0 1666.6 L171.7 1671.4 L185.3 1666.1 L199.0 1661.8 L212.7 1673.3 L226.3 1684.2 L240.0 1681.1 L253.7 1680.5 L267.3 1688.9 L281.0 1686.4 L294.7 1672.1 L308.3 1667.9 L322.0 1672.2 L335.7 1666.8 L349.3 1660.4 L363.0 1670.1 L376.7 1681.9 L390.3 1680.1 L404.0 1679.4 L417.7 1688.7 L431.3 1688.7 L445.0 1678.5" fill="none" stroke="#D69A2E" stroke-width="5" stroke-linejoin="round"></path><rect data-sea-dot x="435" y="1520" width="10" height="10" fill="#9E2A1E"></rect></g><path d="M40 1750 H440 V1755 H40 Z" fill="#2A2622"></path><path d="M45 1760 h10 v5 h-10 Z M65 1760 h10 v5 h-10 Z M85 1760 h10 v5 h-10 Z M105 1760 h10 v5 h-10 Z M125 1760 h10 v5 h-10 Z M145 1760 h10 v5 h-10 Z M165 1760 h10 v5 h-10 Z M185 1760 h10 v5 h-10 Z M205 1760 h10 v5 h-10 Z M225 1760 h10 v5 h-10 Z M245 1760 h10 v5 h-10 Z M265 1760 h10 v5 h-10 Z M285 1760 h10 v5 h-10 Z M305 1760 h10 v5 h-10 Z M325 1760 h10 v5 h-10 Z M345 1760 h10 v5 h-10 Z M365 1760 h10 v5 h-10 Z M385 1760 h10 v5 h-10 Z M405 1760 h10 v5 h-10 Z M425 1760 h10 v5 h-10 Z" fill="#D69A2E"></path></g><g transform="translate(155 1410)">
+        <rect x="-1.5" y="-1.5" width="173" height="33" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="170" height="30" rx="1" fill="#EFEAE0"></rect>
+        <rect width="170" height="30" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="170" height="30" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="170" height="30" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="168.4" height="28.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="240.0" y="1431.3" text-anchor="middle" font-size="17" letter-spacing="3">NETWORK</text><g transform="translate(40 1708)">
+        <rect x="-1.5" y="-1.5" width="198" height="33" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="195" height="30" rx="1" fill="#EFEAE0"></rect>
+        <rect width="195" height="30" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="195" height="30" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="195" height="30" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="193.4" height="28.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><g transform="translate(245 1708)">
+        <rect x="-1.5" y="-1.5" width="198" height="33" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="195" height="30" rx="1" fill="#EFEAE0"></rect>
+        <rect width="195" height="30" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="195" height="30" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="195" height="30" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="193.4" height="28.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="50.0" y="1728.9" text-anchor="start" font-size="13" letter-spacing="1">IN</text><text class="mo-t mo-val" x="227.0" y="1728.9" text-anchor="end" font-size="15" fill="#1E5A7A" data-net="65" data-unit-of="66">12.4 MB/s</text><text class="mo-t mo-lab" x="255.0" y="1728.9" text-anchor="start" font-size="13" letter-spacing="1">OUT</text><text class="mo-t mo-val" x="432.0" y="1728.9" text-anchor="end" font-size="15" data-net="69" data-unit-of="70">1.1 MB/s</text></svg></div></div></section>
+<section class="mo-group" data-section="uptime"><div class="mo-fill" data-need="73"><div class="mo-piece"><canvas class="mo-tiles" width="700" height="210"></canvas><svg class="mo-art" viewBox="65 1770 350 105" preserveAspectRatio="xMidYMid meet" role="img"><g class="mo-src" style="display: none"></g><g transform="translate(70 1778)">
+        <rect x="-1.5" y="-1.5" width="343" height="95" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="340" height="92" rx="1" fill="#EFEAE0"></rect>
+        <rect width="340" height="92" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="340" height="92" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="340" height="92" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="338.4" height="90.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="240.0" y="1805.9" text-anchor="middle" font-size="13" letter-spacing="6">UPTIME</text><text class="mo-t mo-val" x="240.0" y="1845.7" text-anchor="middle" font-size="32" font-weight="900" letter-spacing="2" data-uptime="73">4 DAYS · 7 HRS</text><text class="mo-t mo-lab" x="240.0" y="1861.9" text-anchor="middle" font-size="9.5" letter-spacing="3" data-latin="73">DIES IV · HORAE VII</text></svg></div></div></section>
+<!--/rg-groups-->
+  </div>
+  <svg class="mo-wear" aria-hidden="true" width="100%" height="100%"><rect data-rg-bake width="100%" height="100%" filter="url(#mo-stain)" opacity="0.6"></rect><rect data-rg-bake width="100%" height="100%" filter="url(#mo-speck)" opacity="0.5"></rect></svg>
+</div>
+<template data-rg-group="tablet" data-rg-label="Marble heading">
+  <section class="mo-group mo-shell" data-section><h2 class="mo-title"><span>{{title}}</span></h2><!--rg-items--></section>
+</template>
+<template data-rg-group="plain" data-rg-label="Bare floor">
+  <section class="mo-group mo-shell" data-section><!--rg-items--></section>
+</template>
+<template data-rg-widget="clock" data-rg-label="Sun clock" data-rg-size="large" data-rg-sources="clock" data-rg-group="plain" data-rg-width="360" data-rg-height="380">
+  <div class="mo-w" data-need="{{time}}"><div class="mo-piece"><canvas class="mo-tiles" width="720" height="760"></canvas><svg class="mo-art" viewBox="60 145 360 380" preserveAspectRatio="xMidYMid meet" role="img"><g class="mo-src" style="display: none"><circle cx="240" cy="300" r="152.5" fill="#2A2622"></circle><circle cx="240" cy="300" r="147.5" fill="#F6F2E8"></circle><path data-seg="0" data-time="{{time}}" d="M240.0 167.5 L240.0 152.5 A147.5 147.5 0 0 1 255.4 153.3 L253.9 168.2 A132.5 132.5 0 0 0 240.0 167.5 Z" fill="#B4472A"></path><path data-seg="1" data-time="{{time}}" d="M253.9 168.2 L255.4 153.3 A147.5 147.5 0 0 1 270.7 155.7 L267.5 170.4 A132.5 132.5 0 0 0 253.9 168.2 Z" fill="#B4472A"></path><path data-seg="2" data-time="{{time}}" d="M267.5 170.4 L270.7 155.7 A147.5 147.5 0 0 1 285.6 159.7 L280.9 174.0 A132.5 132.5 0 0 0 267.5 170.4 Z" fill="#B4472A"></path><path data-seg="3" data-time="{{time}}" d="M280.9 174.0 L285.6 159.7 A147.5 147.5 0 0 1 300.0 165.3 L293.9 179.0 A132.5 132.5 0 0 0 280.9 174.0 Z" fill="#B4472A"></path><path data-seg="4" data-time="{{time}}" d="M293.9 179.0 L300.0 165.3 A147.5 147.5 0 0 1 313.8 172.3 L306.2 185.3 A132.5 132.5 0 0 0 293.9 179.0 Z" fill="#B4472A"></path><path data-seg="5" data-time="{{time}}" d="M306.2 185.3 L313.8 172.3 A147.5 147.5 0 0 1 326.7 180.7 L317.9 192.8 A132.5 132.5 0 0 0 306.2 185.3 Z" fill="#B4472A"></path><path data-seg="6" data-time="{{time}}" d="M317.9 192.8 L326.7 180.7 A147.5 147.5 0 0 1 338.7 190.4 L328.7 201.5 A132.5 132.5 0 0 0 317.9 192.8 Z" fill="#B4472A"></path><path data-seg="7" data-time="{{time}}" d="M328.7 201.5 L338.7 190.4 A147.5 147.5 0 0 1 349.6 201.3 L338.5 211.3 A132.5 132.5 0 0 0 328.7 201.5 Z" fill="#B4472A"></path><path data-seg="8" data-time="{{time}}" d="M338.5 211.3 L349.6 201.3 A147.5 147.5 0 0 1 359.3 213.3 L347.2 222.1 A132.5 132.5 0 0 0 338.5 211.3 Z" fill="#B4472A"></path><path data-seg="9" data-time="{{time}}" d="M347.2 222.1 L359.3 213.3 A147.5 147.5 0 0 1 367.7 226.2 L354.7 233.8 A132.5 132.5 0 0 0 347.2 222.1 Z" fill="#B4472A"></path><path data-seg="10" data-time="{{time}}" d="M354.7 233.8 L367.7 226.2 A147.5 147.5 0 0 1 374.7 240.0 L361.0 246.1 A132.5 132.5 0 0 0 354.7 233.8 Z" fill="#B4472A"></path><path data-seg="11" data-time="{{time}}" d="M361.0 246.1 L374.7 240.0 A147.5 147.5 0 0 1 380.3 254.4 L366.0 259.1 A132.5 132.5 0 0 0 361.0 246.1 Z" fill="#B4472A"></path><path data-seg="12" data-time="{{time}}" d="M366.0 259.1 L380.3 254.4 A147.5 147.5 0 0 1 384.3 269.3 L369.6 272.5 A132.5 132.5 0 0 0 366.0 259.1 Z" fill="#B4472A"></path><path data-seg="13" data-time="{{time}}" d="M369.6 272.5 L384.3 269.3 A147.5 147.5 0 0 1 386.7 284.6 L371.8 286.1 A132.5 132.5 0 0 0 369.6 272.5 Z" fill="#B4472A"></path><path data-seg="14" data-time="{{time}}" d="M371.8 286.1 L386.7 284.6 A147.5 147.5 0 0 1 387.5 300.0 L372.5 300.0 A132.5 132.5 0 0 0 371.8 286.1 Z" fill="#B4472A"></path><path data-seg="15" data-time="{{time}}" d="M372.5 300.0 L387.5 300.0 A147.5 147.5 0 0 1 386.7 315.4 L371.8 313.9 A132.5 132.5 0 0 0 372.5 300.0 Z" fill="#2A2622"></path><path data-seg="16" data-time="{{time}}" d="M371.8 313.9 L386.7 315.4 A147.5 147.5 0 0 1 384.3 330.7 L369.6 327.5 A132.5 132.5 0 0 0 371.8 313.9 Z" fill="#F6F2E8"></path><path data-seg="17" data-time="{{time}}" d="M369.6 327.5 L384.3 330.7 A147.5 147.5 0 0 1 380.3 345.6 L366.0 340.9 A132.5 132.5 0 0 0 369.6 327.5 Z" fill="#2A2622"></path><path data-seg="18" data-time="{{time}}" d="M366.0 340.9 L380.3 345.6 A147.5 147.5 0 0 1 374.7 360.0 L361.0 353.9 A132.5 132.5 0 0 0 366.0 340.9 Z" fill="#F6F2E8"></path><path data-seg="19" data-time="{{time}}" d="M361.0 353.9 L374.7 360.0 A147.5 147.5 0 0 1 367.7 373.8 L354.7 366.2 A132.5 132.5 0 0 0 361.0 353.9 Z" fill="#2A2622"></path><path data-seg="20" data-time="{{time}}" d="M354.7 366.2 L367.7 373.8 A147.5 147.5 0 0 1 359.3 386.7 L347.2 377.9 A132.5 132.5 0 0 0 354.7 366.2 Z" fill="#F6F2E8"></path><path data-seg="21" data-time="{{time}}" d="M347.2 377.9 L359.3 386.7 A147.5 147.5 0 0 1 349.6 398.7 L338.5 388.7 A132.5 132.5 0 0 0 347.2 377.9 Z" fill="#2A2622"></path><path data-seg="22" data-time="{{time}}" d="M338.5 388.7 L349.6 398.7 A147.5 147.5 0 0 1 338.7 409.6 L328.7 398.5 A132.5 132.5 0 0 0 338.5 388.7 Z" fill="#F6F2E8"></path><path data-seg="23" data-time="{{time}}" d="M328.7 398.5 L338.7 409.6 A147.5 147.5 0 0 1 326.7 419.3 L317.9 407.2 A132.5 132.5 0 0 0 328.7 398.5 Z" fill="#2A2622"></path><path data-seg="24" data-time="{{time}}" d="M317.9 407.2 L326.7 419.3 A147.5 147.5 0 0 1 313.8 427.7 L306.2 414.7 A132.5 132.5 0 0 0 317.9 407.2 Z" fill="#F6F2E8"></path><path data-seg="25" data-time="{{time}}" d="M306.2 414.7 L313.8 427.7 A147.5 147.5 0 0 1 300.0 434.7 L293.9 421.0 A132.5 132.5 0 0 0 306.2 414.7 Z" fill="#2A2622"></path><path data-seg="26" data-time="{{time}}" d="M293.9 421.0 L300.0 434.7 A147.5 147.5 0 0 1 285.6 440.3 L280.9 426.0 A132.5 132.5 0 0 0 293.9 421.0 Z" fill="#F6F2E8"></path><path data-seg="27" data-time="{{time}}" d="M280.9 426.0 L285.6 440.3 A147.5 147.5 0 0 1 270.7 444.3 L267.5 429.6 A132.5 132.5 0 0 0 280.9 426.0 Z" fill="#2A2622"></path><path data-seg="28" data-time="{{time}}" d="M267.5 429.6 L270.7 444.3 A147.5 147.5 0 0 1 255.4 446.7 L253.9 431.8 A132.5 132.5 0 0 0 267.5 429.6 Z" fill="#F6F2E8"></path><path data-seg="29" data-time="{{time}}" d="M253.9 431.8 L255.4 446.7 A147.5 147.5 0 0 1 240.0 447.5 L240.0 432.5 A132.5 132.5 0 0 0 253.9 431.8 Z" fill="#2A2622"></path><path data-seg="30" data-time="{{time}}" d="M240.0 432.5 L240.0 447.5 A147.5 147.5 0 0 1 224.6 446.7 L226.1 431.8 A132.5 132.5 0 0 0 240.0 432.5 Z" fill="#F6F2E8"></path><path data-seg="31" data-time="{{time}}" d="M226.1 431.8 L224.6 446.7 A147.5 147.5 0 0 1 209.3 444.3 L212.5 429.6 A132.5 132.5 0 0 0 226.1 431.8 Z" fill="#2A2622"></path><path data-seg="32" data-time="{{time}}" d="M212.5 429.6 L209.3 444.3 A147.5 147.5 0 0 1 194.4 440.3 L199.1 426.0 A132.5 132.5 0 0 0 212.5 429.6 Z" fill="#F6F2E8"></path><path data-seg="33" data-time="{{time}}" d="M199.1 426.0 L194.4 440.3 A147.5 147.5 0 0 1 180.0 434.7 L186.1 421.0 A132.5 132.5 0 0 0 199.1 426.0 Z" fill="#2A2622"></path><path data-seg="34" data-time="{{time}}" d="M186.1 421.0 L180.0 434.7 A147.5 147.5 0 0 1 166.2 427.7 L173.8 414.7 A132.5 132.5 0 0 0 186.1 421.0 Z" fill="#F6F2E8"></path><path data-seg="35" data-time="{{time}}" d="M173.8 414.7 L166.2 427.7 A147.5 147.5 0 0 1 153.3 419.3 L162.1 407.2 A132.5 132.5 0 0 0 173.8 414.7 Z" fill="#2A2622"></path><path data-seg="36" data-time="{{time}}" d="M162.1 407.2 L153.3 419.3 A147.5 147.5 0 0 1 141.3 409.6 L151.3 398.5 A132.5 132.5 0 0 0 162.1 407.2 Z" fill="#F6F2E8"></path><path data-seg="37" data-time="{{time}}" d="M151.3 398.5 L141.3 409.6 A147.5 147.5 0 0 1 130.4 398.7 L141.5 388.7 A132.5 132.5 0 0 0 151.3 398.5 Z" fill="#2A2622"></path><path data-seg="38" data-time="{{time}}" d="M141.5 388.7 L130.4 398.7 A147.5 147.5 0 0 1 120.7 386.7 L132.8 377.9 A132.5 132.5 0 0 0 141.5 388.7 Z" fill="#F6F2E8"></path><path data-seg="39" data-time="{{time}}" d="M132.8 377.9 L120.7 386.7 A147.5 147.5 0 0 1 112.3 373.8 L125.3 366.3 A132.5 132.5 0 0 0 132.8 377.9 Z" fill="#2A2622"></path><path data-seg="40" data-time="{{time}}" d="M125.3 366.3 L112.3 373.8 A147.5 147.5 0 0 1 105.3 360.0 L119.0 353.9 A132.5 132.5 0 0 0 125.3 366.3 Z" fill="#F6F2E8"></path><path data-seg="41" data-time="{{time}}" d="M119.0 353.9 L105.3 360.0 A147.5 147.5 0 0 1 99.7 345.6 L114.0 340.9 A132.5 132.5 0 0 0 119.0 353.9 Z" fill="#2A2622"></path><path data-seg="42" data-time="{{time}}" d="M114.0 340.9 L99.7 345.6 A147.5 147.5 0 0 1 95.7 330.7 L110.4 327.5 A132.5 132.5 0 0 0 114.0 340.9 Z" fill="#F6F2E8"></path><path data-seg="43" data-time="{{time}}" d="M110.4 327.5 L95.7 330.7 A147.5 147.5 0 0 1 93.3 315.4 L108.2 313.9 A132.5 132.5 0 0 0 110.4 327.5 Z" fill="#2A2622"></path><path data-seg="44" data-time="{{time}}" d="M108.2 313.9 L93.3 315.4 A147.5 147.5 0 0 1 92.5 300.0 L107.5 300.0 A132.5 132.5 0 0 0 108.2 313.9 Z" fill="#F6F2E8"></path><path data-seg="45" data-time="{{time}}" d="M107.5 300.0 L92.5 300.0 A147.5 147.5 0 0 1 93.3 284.6 L108.2 286.1 A132.5 132.5 0 0 0 107.5 300.0 Z" fill="#2A2622"></path><path data-seg="46" data-time="{{time}}" d="M108.2 286.1 L93.3 284.6 A147.5 147.5 0 0 1 95.7 269.3 L110.4 272.5 A132.5 132.5 0 0 0 108.2 286.1 Z" fill="#F6F2E8"></path><path data-seg="47" data-time="{{time}}" d="M110.4 272.5 L95.7 269.3 A147.5 147.5 0 0 1 99.7 254.4 L114.0 259.1 A132.5 132.5 0 0 0 110.4 272.5 Z" fill="#2A2622"></path><path data-seg="48" data-time="{{time}}" d="M114.0 259.1 L99.7 254.4 A147.5 147.5 0 0 1 105.3 240.0 L119.0 246.1 A132.5 132.5 0 0 0 114.0 259.1 Z" fill="#F6F2E8"></path><path data-seg="49" data-time="{{time}}" d="M119.0 246.1 L105.3 240.0 A147.5 147.5 0 0 1 112.3 226.2 L125.3 233.8 A132.5 132.5 0 0 0 119.0 246.1 Z" fill="#2A2622"></path><path data-seg="50" data-time="{{time}}" d="M125.3 233.8 L112.3 226.2 A147.5 147.5 0 0 1 120.7 213.3 L132.8 222.1 A132.5 132.5 0 0 0 125.3 233.8 Z" fill="#F6F2E8"></path><path data-seg="51" data-time="{{time}}" d="M132.8 222.1 L120.7 213.3 A147.5 147.5 0 0 1 130.4 201.3 L141.5 211.3 A132.5 132.5 0 0 0 132.8 222.1 Z" fill="#2A2622"></path><path data-seg="52" data-time="{{time}}" d="M141.5 211.3 L130.4 201.3 A147.5 147.5 0 0 1 141.3 190.4 L151.3 201.5 A132.5 132.5 0 0 0 141.5 211.3 Z" fill="#F6F2E8"></path><path data-seg="53" data-time="{{time}}" d="M151.3 201.5 L141.3 190.4 A147.5 147.5 0 0 1 153.3 180.7 L162.1 192.8 A132.5 132.5 0 0 0 151.3 201.5 Z" fill="#2A2622"></path><path data-seg="54" data-time="{{time}}" d="M162.1 192.8 L153.3 180.7 A147.5 147.5 0 0 1 166.2 172.3 L173.7 185.3 A132.5 132.5 0 0 0 162.1 192.8 Z" fill="#F6F2E8"></path><path data-seg="55" data-time="{{time}}" d="M173.7 185.3 L166.2 172.3 A147.5 147.5 0 0 1 180.0 165.3 L186.1 179.0 A132.5 132.5 0 0 0 173.7 185.3 Z" fill="#2A2622"></path><path data-seg="56" data-time="{{time}}" d="M186.1 179.0 L180.0 165.3 A147.5 147.5 0 0 1 194.4 159.7 L199.1 174.0 A132.5 132.5 0 0 0 186.1 179.0 Z" fill="#F6F2E8"></path><path data-seg="57" data-time="{{time}}" d="M199.1 174.0 L194.4 159.7 A147.5 147.5 0 0 1 209.3 155.7 L212.5 170.4 A132.5 132.5 0 0 0 199.1 174.0 Z" fill="#2A2622"></path><path data-seg="58" data-time="{{time}}" d="M212.5 170.4 L209.3 155.7 A147.5 147.5 0 0 1 224.6 153.3 L226.1 168.2 A132.5 132.5 0 0 0 212.5 170.4 Z" fill="#F6F2E8"></path><path data-seg="59" data-time="{{time}}" d="M226.1 168.2 L224.6 153.3 A147.5 147.5 0 0 1 240.0 152.5 L240.0 167.5 A132.5 132.5 0 0 0 226.1 168.2 Z" fill="#2A2622"></path><circle cx="240" cy="300" r="132.5" fill="#2A2622"></circle><circle cx="240" cy="300" r="127.5" fill="#E6DCC4"></circle><path d="M288.3 202.6 L296.3 194.6 L304.3 202.6 L296.3 210.6 Z M329.4 243.8 L337.4 235.8 L345.4 243.8 L337.4 251.8 Z M329.4 356.3 L337.4 348.3 L345.4 356.3 L337.4 364.3 Z M288.3 397.4 L296.3 389.4 L304.3 397.4 L296.3 405.4 Z M175.8 397.4 L183.8 389.4 L191.8 397.4 L183.8 405.4 Z M134.6 356.3 L142.6 348.3 L150.6 356.3 L142.6 364.3 Z M134.6 243.8 L142.6 235.8 L150.6 243.8 L142.6 251.8 Z M175.7 202.6 L183.7 194.6 L191.7 202.6 L183.7 210.6 Z " fill="#2A2622"></path><path d="M227.0 187.5 L240.0 174.5 L253.0 187.5 L240.0 200.5 Z M339.5 300.0 L352.5 287.0 L365.5 300.0 L352.5 313.0 Z M227.0 412.5 L240.0 399.5 L253.0 412.5 L240.0 425.5 Z M114.5 300.0 L127.5 287.0 L140.5 300.0 L127.5 313.0 Z " fill="#B4472A"></path><path d="M231.6 240.6 L240.0 200.0 L248.4 240.6 Z M276.1 252.1 L310.7 229.3 L287.9 263.9 Z M299.4 291.6 L340.0 300.0 L299.4 308.4 Z M287.9 336.1 L310.7 370.7 L276.1 347.9 Z M248.4 359.4 L240.0 400.0 L231.6 359.4 Z M203.9 347.9 L169.3 370.7 L192.1 336.1 Z M180.6 308.4 L140.0 300.0 L180.6 291.6 Z M192.1 263.9 L169.3 229.3 L203.9 252.1 Z " fill="#D69A2E"></path><path d="M255.0 241.9 L273.7 218.7 L270.5 248.3 Z M291.7 269.5 L321.3 266.3 L298.1 285.0 Z M298.1 315.0 L321.3 333.7 L291.7 330.5 Z M270.5 351.7 L273.7 381.3 L255.0 358.1 Z M225.0 358.1 L206.3 381.3 L209.5 351.7 Z M188.3 330.5 L158.7 333.7 L181.9 315.0 Z M181.9 285.0 L158.7 266.3 L188.3 269.5 Z M209.5 248.3 L206.3 218.7 L225.0 241.9 Z " fill="#B4472A"></path><circle cx="240" cy="300" r="62.5" fill="#2A2622"></circle><circle cx="240" cy="300" r="57.5" fill="#D69A2E"></circle><circle cx="240" cy="300" r="42.5" fill="#EEC050"></circle>
+        <g data-hand="h" data-time="{{time}}" transform="translate(240 300) rotate(157)"><path d="M-10 15 L-10 -52 L0 -78 L10 -52 L10 15 Z" fill="#2A2622" stroke="#F6F2E8" stroke-width="8" stroke-linejoin="miter"></path><path d="M-10 15 L-10 -52 L0 -78 L10 -52 L10 15 Z" fill="#2A2622"></path></g>
+        <g data-hand="m" data-time="{{time}}" transform="translate(240 300) rotate(84)"><path d="M-7.5 20 L-7.5 -96 L0 -120 L7.5 -96 L7.5 20 Z" fill="#2A2622" stroke="#F6F2E8" stroke-width="8" stroke-linejoin="miter"></path><path d="M-7.5 20 L-7.5 -96 L0 -120 L7.5 -96 L7.5 20 Z" fill="#2A2622"></path></g>
+        <circle cx="240" cy="300" r="12.5" fill="#9E2A1E"></circle>
+        <g data-sec transform="translate(240 300) rotate(0)"><g><rect x="-5" y="-145" width="10" height="10" fill="#2E6E8E"></rect></g></g>
+      <path d="M40 505 H440 V510 H40 Z" fill="#2A2622"></path><path d="M45 515 h10 v5 h-10 Z M65 515 h10 v5 h-10 Z M85 515 h10 v5 h-10 Z M105 515 h10 v5 h-10 Z M125 515 h10 v5 h-10 Z M145 515 h10 v5 h-10 Z M165 515 h10 v5 h-10 Z M185 515 h10 v5 h-10 Z M205 515 h10 v5 h-10 Z M225 515 h10 v5 h-10 Z M245 515 h10 v5 h-10 Z M265 515 h10 v5 h-10 Z M285 515 h10 v5 h-10 Z M305 515 h10 v5 h-10 Z M325 515 h10 v5 h-10 Z M345 515 h10 v5 h-10 Z M365 515 h10 v5 h-10 Z M385 515 h10 v5 h-10 Z M405 515 h10 v5 h-10 Z M425 515 h10 v5 h-10 Z" fill="#D69A2E"></path></g><g transform="translate(130 465)">
+        <rect x="-1.5" y="-1.5" width="223" height="33" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="220" height="30" rx="1" fill="#EFEAE0"></rect>
+        <rect width="220" height="30" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="220" height="30" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="220" height="30" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="218.4" height="28.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-val" x="240.0" y="485.8" text-anchor="middle" font-size="15" letter-spacing="2" data-date data-time="{{time}}" data-day-name="{{day_name}}" data-day="{{day}}" data-month="{{month_name}}">FRI 13 NOV · 17:14</text></svg></div></div>
+</template>
+<template data-rg-widget="gauge" data-rg-label="Amphora" data-rg-size="large" data-rg-width="210" data-rg-height="265">
+  <div class="mo-w" data-need="{{value}}"><div class="mo-piece"><canvas class="mo-tiles" width="420" height="530"></canvas><svg class="mo-art" viewBox="30 570 210 265" preserveAspectRatio="xMidYMid meet" role="img"><g class="mo-src" style="display: none"><g transform="translate(35 575)">
+            <path d="M33 18 C8 16 4 52 18 76 M57 18 C82 16 86 52 72 76" fill="none" stroke="#2A2622" stroke-width="6"></path>
+            <path d="M28 0 H62 V10 H57 V45 C57 60 85 75 85 110 C85 160 62 215 55 240 H60 V255 H30 V240 H35 C28 215 5 160 5 110 C5 75 33 60 33 45 V10 H28 Z" fill="#D2C4A2"></path>
+            <g clip-path="url(#mo-amph)" data-amph="{{value}}" data-unit-of="{{unit}}">
+              <rect x="0" y="160" width="90" height="90" fill="#2E6E8E"></rect><rect x="0" y="135" width="90" height="25" fill="#4E9A8E"></rect><rect x="0" y="240" width="90" height="20" fill="#2E6E8E"></rect>
+              <rect x="0" y="130" width="90" height="5" fill="#F6F2E8"></rect>
+            </g>
+            <path d="M28 0 H62 V10 H57 V45 C57 60 85 75 85 110 C85 160 62 215 55 240 H60 V255 H30 V240 H35 C28 215 5 160 5 110 C5 75 33 60 33 45 V10 H28 Z" fill="none" stroke="#2A2622" stroke-width="5"></path>
+            <path d="M33 45 H57 M30 240 H60" stroke="#2A2622" stroke-width="5"></path>
+          </g></g><g transform="translate(135 575)">
+        <rect x="-1.5" y="-1.5" width="103" height="81" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="100" height="78" rx="1" fill="#EFEAE0"></rect>
+        <rect width="100" height="78" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="100" height="78" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="100" height="78" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="98.4" height="76.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="143.0" y="594.8" text-anchor="start" font-size="14" letter-spacing="2" data-cap="{{caption}}" data-maxlen="7">CPU</text><text class="mo-t mo-val" x="229.0" y="640.5" text-anchor="end" font-size="44" font-weight="900" data-temp="{{value}}" data-unit-of="{{unit}}">58°</text></svg></div></div>
+</template>
+<template data-rg-widget="bar" data-rg-label="Tile bar" data-rg-size="small" data-rg-stretch data-rg-colors="#B4472A #4E9A8E #D69A2E #2E6E8E" data-rg-width="120" data-rg-height="45">
+  <div class="mo-w" data-need="{{value}}"><div class="mo-piece"><canvas class="mo-tiles" width="240" height="90"></canvas><svg class="mo-art" viewBox="125 660 120 45" preserveAspectRatio="xMidYMid meet" role="img"><g class="mo-src" style="display: none"><rect x="135" y="690" width="100" height="10" fill="#D2C4A2"></rect><rect data-bar="{{value}}" data-max="{{max}}" data-scale="100" data-ghz="{{unit}}" x="135" y="690" width="35" height="10" fill="{{color}}"></rect><path d="M130 690 h5 v10 h-5 Z M235 690 h5 v10 h-5 Z" fill="#2A2622"></path></g><g transform="translate(135 665)">
+        <rect x="-1.5" y="-1.5" width="103" height="23" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="100" height="20" rx="1" fill="#EFEAE0"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="100" height="20" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="98.4" height="18.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="141.0" y="679.4" text-anchor="start" font-size="11" letter-spacing="1" data-cap="{{caption}}" data-maxlen="7">LOAD</text><text class="mo-t mo-val" x="229.0" y="679.4" text-anchor="end" font-size="12" data-stat="{{value}}" data-kind="auto" data-unit-of="{{unit}}" data-ghz="{{unit}}">34%</text></svg></div></div>
+</template>
+<template data-rg-widget="fan" data-rg-label="Rosette" data-rg-size="medium" data-rg-sources="fan" data-rg-colors="#B4472A #2E6E8E #D69A2E #4E9A8E" data-rg-width="100" data-rg-height="155">
+  <div class="mo-w" data-need="{{value}}"><div class="mo-piece"><canvas class="mo-tiles" width="200" height="310"></canvas><svg class="mo-art" viewBox="25 900 100 155" preserveAspectRatio="xMidYMid meet" role="img"><g class="mo-src" style="display: none"><g transform="translate(75 950)"><circle r="47.5" fill="#2A2622"></circle><circle r="42.5" fill="#F6F2E8"></circle>
+          <g data-fan="{{value}}" transform="rotate(0)"><path d="M0 0 C14.0 -14.0 34.0 -16.0 41.0 0.0 C30.0 4.0 14.0 6.0 0 0 Z M0 0 C14.0 14.0 16.0 34.0 0.0 41.0 C-4.0 30.0 -6.0 14.0 0 0 Z M0 0 C-14.0 14.0 -34.0 16.0 -41.0 0.0 C-30.0 -4.0 -14.0 -6.0 0 0 Z M0 0 C-14.0 -14.0 -16.0 -34.0 -0.0 -41.0 C4.0 -30.0 6.0 -14.0 0 0 Z " fill="{{color}}"></path><path d="M0 0 C19.8 -0.0 35.4 12.7 29.0 29.0 C18.4 24.0 5.7 14.1 0 0 Z M0 0 C0.0 19.8 -12.7 35.4 -29.0 29.0 C-24.0 18.4 -14.1 5.7 0 0 Z M0 0 C-19.8 0.0 -35.4 -12.7 -29.0 -29.0 C-18.4 -24.0 -5.7 -14.1 0 0 Z M0 0 C-0.0 -19.8 12.7 -35.4 29.0 -29.0 C24.0 -18.4 14.1 -5.7 0 0 Z " fill="#2A2622"></path><circle r="9" fill="#D69A2E"></circle><circle r="4" fill="#2A2622"></circle></g></g></g><g transform="translate(30 1010)">
+        <rect x="-1.5" y="-1.5" width="93" height="43" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="90" height="40" rx="1" fill="#EFEAE0"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="88.4" height="38.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="75.0" y="1024.9" text-anchor="middle" font-size="10" letter-spacing="1" data-cap="{{caption}}" data-maxlen="10">CPU FAN</text><text class="mo-t mo-val" x="75.0" y="1043.8" text-anchor="middle" font-size="18" data-rpm="{{value}}">1,240</text></svg></div></div>
+</template>
+<template data-rg-widget="pool" data-rg-label="Urn" data-rg-size="medium" data-rg-default-for="memory disk" data-rg-colors="#B4472A #2E6E8E #D69A2E" data-rg-width="120" data-rg-height="275">
+  <div class="mo-w" data-need="{{value}}"><div class="mo-piece"><canvas class="mo-tiles" width="240" height="550"></canvas><svg class="mo-art" viewBox="25 1115 120 275" preserveAspectRatio="xMidYMid meet" role="img"><g class="mo-src" style="display: none"><g transform="translate(30 1120)">
+            <path d="M22 62 C-4 62 -4 110 20 110 M88 62 C114 62 114 110 90 110" fill="none" stroke="#2A2622" stroke-width="6"></path>
+            <path d="M5 0 H105 V12 H95 C92 30 85 40 85 50 C100 70 100 120 85 150 C78 170 70 180 68 195 H85 V215 H25 V195 H42 C40 180 32 170 25 150 C10 120 10 70 25 50 C25 40 18 30 15 12 H5 Z" fill="#D2C4A2"></path>
+            <g clip-path="url(#mo-urn)" data-urn="{{value}}" data-max="{{max}}" data-c1="{{color}}" data-c2="#D69A2E">
+              <rect x="0" y="90" width="110" height="130" fill="{{color}}"></rect>
+              <rect x="0" y="90" width="110" height="5" fill="#F6F2E8"></rect>
+              <path d="M0 115 l10 -10 l10 10 l-10 10 Z M0 145 l10 -10 l10 10 l-10 10 Z M0 175 l10 -10 l10 10 l-10 10 Z M20 115 l10 -10 l10 10 l-10 10 Z M20 145 l10 -10 l10 10 l-10 10 Z M20 175 l10 -10 l10 10 l-10 10 Z M40 115 l10 -10 l10 10 l-10 10 Z M40 145 l10 -10 l10 10 l-10 10 Z M40 175 l10 -10 l10 10 l-10 10 Z M60 115 l10 -10 l10 10 l-10 10 Z M60 145 l10 -10 l10 10 l-10 10 Z M60 175 l10 -10 l10 10 l-10 10 Z M80 115 l10 -10 l10 10 l-10 10 Z M80 145 l10 -10 l10 10 l-10 10 Z M80 175 l10 -10 l10 10 l-10 10 Z M100 115 l10 -10 l10 10 l-10 10 Z M100 145 l10 -10 l10 10 l-10 10 Z M100 175 l10 -10 l10 10 l-10 10 Z " fill="#D69A2E"></path>
+            </g>
+            <path d="M5 0 H105 V12 H95 C92 30 85 40 85 50 C100 70 100 120 85 150 C78 170 70 180 68 195 H85 V215 H25 V195 H42 C40 180 32 170 25 150 C10 120 10 70 25 50 C25 40 18 30 15 12 H5 Z" fill="none" stroke="#2A2622" stroke-width="5"></path>
+            <path d="M15 12 H95 M42 195 H68" stroke="#2A2622" stroke-width="5"></path>
+          </g></g><g transform="translate(25 1345)">
+        <rect x="-1.5" y="-1.5" width="123" height="45" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="120" height="42" rx="1" fill="#EFEAE0"></rect>
+        <rect width="120" height="42" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="120" height="42" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="120" height="42" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="118.4" height="40.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-val" x="85.0" y="1360.9" text-anchor="middle" font-size="12.5" letter-spacing="1" data-pct="{{value}}" data-max="{{max}}" data-cap="{{caption}}" data-maxlen="9">MEMORY 57%</text><text class="mo-t mo-lab" x="85.0" y="1378.9" text-anchor="middle" font-size="11" data-of="{{value}}" data-max="{{max}}" data-unit-of="{{unit}}">18.2 / 32 GB</text></svg></div></div>
+</template>
+<template data-rg-widget="graph" data-rg-label="Sea" data-rg-size="large" data-rg-default-for="network" data-rg-width="430" data-rg-height="300">
+  <div class="mo-w" data-need="{{value}}"><div class="mo-piece"><canvas class="mo-tiles" width="860" height="600"></canvas><svg class="mo-art" viewBox="25 1445 430 300" preserveAspectRatio="xMidYMid meet" role="img"><g class="mo-src" style="display: none"><rect x="30" y="1450" width="420" height="250" fill="#2A2622"></rect><rect x="35" y="1455" width="410" height="240" fill="#EDE6D2"></rect><g clip-path="url(#mo-chart)" data-sea data-in="{{value}}" data-in-unit="{{unit}}"><path d="M35 1582.5 H445 v5 H35 Z M35 1472.5 H445 v5 H35 Z" fill="#D2C4A2"></path><path d="M35.0 1536.3 L48.7 1519.3 L62.3 1572.5 L76.0 1567.6 L89.7 1569.4 L103.3 1571.4 L117.0 1545.1 L130.7 1603.8 L144.3 1652.1 L158.0 1649.8 L171.7 1660.4 L185.3 1607.6 L199.0 1581.3 L212.7 1615.4 L226.3 1596.4 L240.0 1590.1 L253.7 1563.0 L267.3 1501.5 L281.0 1532.5 L294.7 1567.8 L308.3 1586.9 L322.0 1627.1 L335.7 1594.5 L349.3 1588.4 L363.0 1636.0 L376.7 1640.1 L390.3 1664.4 L404.0 1642.5 L417.7 1565.8 L431.3 1563.4 L445.0 1524.5 L445 1695 L35 1695 Z" fill="#2E6E8E"></path><path d="M35.0 1621.9 L48.7 1610.8 L62.3 1645.4 L76.0 1642.2 L89.7 1643.3 L103.3 1644.7 L117.0 1627.5 L130.7 1665.8 L144.3 1697.1 L158.0 1695.6 L171.7 1702.5 L185.3 1668.2 L199.0 1651.1 L212.7 1673.3 L226.3 1660.9 L240.0 1656.8 L253.7 1639.2 L267.3 1599.3 L281.0 1619.4 L294.7 1642.3 L308.3 1654.8 L322.0 1680.9 L335.7 1659.6 L349.3 1655.7 L363.0 1686.6 L376.7 1689.3 L390.3 1705.1 L404.0 1690.9 L417.7 1641.0 L431.3 1639.4 L445.0 1614.2 L445 1695 L35 1695 Z" fill="#4E9A8E"></path><path d="M35.0 1536.3 L48.7 1519.3 L62.3 1572.5 L76.0 1567.6 L89.7 1569.4 L103.3 1571.4 L117.0 1545.1 L130.7 1603.8 L144.3 1652.1 L158.0 1649.8 L171.7 1660.4 L185.3 1607.6 L199.0 1581.3 L212.7 1615.4 L226.3 1596.4 L240.0 1590.1 L253.7 1563.0 L267.3 1501.5 L281.0 1532.5 L294.7 1567.8 L308.3 1586.9 L322.0 1627.1 L335.7 1594.5 L349.3 1588.4 L363.0 1636.0 L376.7 1640.1 L390.3 1664.4 L404.0 1642.5 L417.7 1565.8 L431.3 1563.4 L445.0 1524.5" fill="none" stroke="#F6F2E8" stroke-width="5" stroke-linejoin="round"></path><rect data-sea-dot x="435" y="1520" width="10" height="10" fill="#9E2A1E"></rect></g></g><g transform="translate(40 1708)">
+        <rect x="-1.5" y="-1.5" width="198" height="33" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="195" height="30" rx="1" fill="#EFEAE0"></rect>
+        <rect width="195" height="30" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="195" height="30" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="195" height="30" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="193.4" height="28.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="50.0" y="1728.9" text-anchor="start" font-size="13" letter-spacing="1" data-cap="{{caption}}" data-maxlen="8">IN</text><text class="mo-t mo-val" x="227.0" y="1728.9" text-anchor="end" font-size="15" fill="#1E5A7A" data-net="{{value}}" data-unit-of="{{unit}}">12.4 MB/s</text></svg></div></div>
+</template>
+<template data-rg-widget="reading" data-rg-label="Marble tablet" data-rg-size="small" data-rg-width="100" data-rg-height="50">
+  <div class="mo-w" data-need="{{value}}"><div class="mo-piece"><canvas class="mo-tiles" width="200" height="100"></canvas><svg class="mo-art" viewBox="25 1005 100 50" preserveAspectRatio="xMidYMid meet" role="img"><g class="mo-src" style="display: none"></g><g transform="translate(30 1010)">
+        <rect x="-1.5" y="-1.5" width="93" height="43" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="90" height="40" rx="1" fill="#EFEAE0"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="90" height="40" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="88.4" height="38.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="75.0" y="1024.9" text-anchor="middle" font-size="10" letter-spacing="1" data-cap="{{caption}}" data-maxlen="10">CPU FAN</text><text class="mo-t mo-val" x="75.0" y="1043.8" text-anchor="middle" font-size="18" data-reading="{{value}}" data-unit-of="{{unit}}">1,240</text></svg></div></div>
+</template>
+<template data-rg-widget="uptime" data-rg-label="Uptime tablet" data-rg-size="large" data-rg-sources="uptime" data-rg-width="350" data-rg-height="105">
+  <div class="mo-w" data-need="{{seconds}}"><div class="mo-piece"><canvas class="mo-tiles" width="700" height="210"></canvas><svg class="mo-art" viewBox="65 1770 350 105" preserveAspectRatio="xMidYMid meet" role="img"><g class="mo-src" style="display: none"></g><g transform="translate(70 1778)">
+        <rect x="-1.5" y="-1.5" width="343" height="95" rx="1.5" fill="#3A342C" opacity="0.85"></rect>
+        <rect width="340" height="92" rx="1" fill="#EFEAE0"></rect>
+        <rect width="340" height="92" rx="1" fill="url(#mo-cloudP)" opacity="0.5"></rect>
+        <rect width="340" height="92" rx="1" fill="url(#mo-veinP)" opacity="0.7"></rect>
+        <rect width="340" height="92" rx="1" fill="url(#mo-speckP)" opacity="0.35"></rect>
+        <rect x="0.8" y="0.8" width="338.4" height="90.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
+      </g><text class="mo-t mo-lab" x="240.0" y="1805.9" text-anchor="middle" font-size="13" letter-spacing="6">UPTIME</text><text class="mo-t mo-val" x="240.0" y="1845.7" text-anchor="middle" font-size="32" font-weight="900" letter-spacing="2" data-uptime="{{seconds}}">4 DAYS · 7 HRS</text><text class="mo-t mo-lab" x="240.0" y="1861.9" text-anchor="middle" font-size="9.5" letter-spacing="3" data-latin="{{seconds}}">DIES IV · HORAE VII</text></svg></div></div>
+</template>
+<script type="application/json" id="rg-template-options">
+[
+    {"id": "stone", "label": "Stone", "type": "choice", "var": "--stone", "default": "pompeii", "choices": [{"value": "pompeii", "label": "Pompeii"}, {"value": "sea", "label": "Sea Villa"}, {"value": "basalt", "label": "Basalt"}]},
+    {"id": "fit", "label": "Fit to panel", "type": "choice", "var": "--rg-fit", "default": "fill", "help": "How the design is fitted to the panel's size", "choices": [{"value": "fill", "label": "Arrange and stretch to fit"}, {"value": "cover", "label": "Fill the panel (crop)"}, {"value": "contain", "label": "Fit inside (bands)"}, {"value": "stretch", "label": "Stretch"}]},
+    {"id": "columns", "label": "Layout", "type": "choice", "var": "--rg-columns", "default": "0", "help": "How many columns the groups are arranged in", "choices": [{"value": "0", "label": "Automatic"}, {"value": "1", "label": "One column (1 x 6)"}, {"value": "2", "label": "Two columns (2 x 3)"}, {"value": "3", "label": "Three columns (3 x 2)"}, {"value": "6", "label": "Six columns (6 x 1)"}]},
+    {"id": "fps", "label": "Motion frames per second", "type": "number", "var": "--motion-fps", "min": 0, "max": 30, "step": 1, "default": 10, "help": "The seconds tile and the rosettes; 0 stops them"},
+    {"id": "cpu_clock_max", "label": "CPU clock full scale (GHz)", "type": "number", "var": "--cpu-clock-max", "min": 1, "max": 10, "step": 0.1, "default": 5.5, "help": "Used when the sensor has no maximum of its own"},
+    {"id": "cpu_power_max", "label": "CPU power full scale (W)", "type": "number", "var": "--cpu-power-max", "min": 10, "max": 1000, "step": 5, "default": 125},
+    {"id": "gpu_clock_max", "label": "GPU clock full scale (GHz)", "type": "number", "var": "--gpu-clock-max", "min": 0.5, "max": 10, "step": 0.1, "default": 2.6},
+    {"id": "gpu_power_max", "label": "GPU power full scale (W)", "type": "number", "var": "--gpu-power-max", "min": 10, "max": 1500, "step": 5, "default": 300},
+    {"id": "net_max", "label": "Sea scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the inbound wave to the minute's peak"}
+]
+</script>
+
+<script type="application/json" id="rg-placeholder-config">
+{
+    "0": {"hint": "Clock - Time", "source": "clock", "instance": 1, "field": "time"},
+    "1": {"hint": "Clock - Day name", "source": "clock", "instance": 1, "field": "day_name"},
+    "2": {"hint": "Clock - Day of month", "source": "clock", "instance": 1, "field": "day", "format": "{:.0}"},
+    "3": {"hint": "Clock - Month name", "source": "clock", "instance": 1, "field": "month_name"},
+    "4": {"hint": "CPU temperature (gauge) - Caption", "source": "cpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "5": {"hint": "CPU temperature (gauge) - Value", "source": "cpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "6": {"hint": "CPU temperature (gauge) - Unit", "source": "cpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "7": {"hint": "CPU temperature (gauge) - Max", "source": "cpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "8": {"hint": "CPU usage - Caption", "source": "cpu", "metric": "usage", "instance": 0, "field": "caption"},
+    "9": {"hint": "CPU usage - Value", "source": "cpu", "metric": "usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "10": {"hint": "CPU usage - Unit", "source": "cpu", "metric": "usage", "instance": 0, "field": "unit"},
+    "11": {"hint": "CPU usage - Max", "source": "cpu", "metric": "usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "12": {"hint": "CPU frequency - Caption", "source": "cpu", "metric": "frequency", "instance": 0, "field": "caption"},
+    "13": {"hint": "CPU frequency - Value", "source": "cpu", "metric": "frequency", "instance": 0, "field": "value", "format": "{:.2}"},
+    "14": {"hint": "CPU frequency - Unit", "source": "cpu", "metric": "frequency", "instance": 0, "field": "unit"},
+    "15": {"hint": "CPU frequency - Max", "source": "cpu", "metric": "frequency", "instance": 0, "field": "max", "format": "{:.2}"},
+    "16": {"hint": "CPU power (no source; map by hand) - Caption", "source": "", "instance": 0, "field": "caption"},
+    "17": {"hint": "CPU power (no source; map by hand) - Value", "source": "", "instance": 0, "field": "value", "format": "{:.0}"},
+    "18": {"hint": "CPU power (no source; map by hand) - Unit", "source": "", "instance": 0, "field": "unit"},
+    "19": {"hint": "CPU power (no source; map by hand) - Max", "source": "", "instance": 0, "field": "max", "format": "{:.0}"},
+    "20": {"hint": "GPU temperature (gauge) - Caption", "source": "gpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "21": {"hint": "GPU temperature (gauge) - Value", "source": "gpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "22": {"hint": "GPU temperature (gauge) - Unit", "source": "gpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "23": {"hint": "GPU temperature (gauge) - Max", "source": "gpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "24": {"hint": "GPU utilisation - Caption", "source": "gpu", "metric": "utilization", "instance": 0, "field": "caption"},
+    "25": {"hint": "GPU utilisation - Value", "source": "gpu", "metric": "utilization", "instance": 0, "field": "value", "format": "{:.0}"},
+    "26": {"hint": "GPU utilisation - Unit", "source": "gpu", "metric": "utilization", "instance": 0, "field": "unit"},
+    "27": {"hint": "GPU utilisation - Max", "source": "gpu", "metric": "utilization", "instance": 0, "field": "max", "format": "{:.0}"},
+    "28": {"hint": "GPU core clock - Caption", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "caption"},
+    "29": {"hint": "GPU core clock - Value", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "value", "format": "{:.0}"},
+    "30": {"hint": "GPU core clock - Unit", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "unit"},
+    "31": {"hint": "GPU core clock - Max", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "max", "format": "{:.0}"},
+    "32": {"hint": "GPU power - Caption", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "caption"},
+    "33": {"hint": "GPU power - Value", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "34": {"hint": "GPU power - Unit", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "unit"},
+    "35": {"hint": "GPU power - Max", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "36": {"hint": "Fan 1 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "37": {"hint": "Fan 1 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "38": {"hint": "Fan 1 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "39": {"hint": "Fan 1 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "40": {"hint": "Fan 2 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "41": {"hint": "Fan 2 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "42": {"hint": "Fan 2 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "43": {"hint": "Fan 2 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "44": {"hint": "Fan 3 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "45": {"hint": "Fan 3 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "46": {"hint": "Fan 3 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "47": {"hint": "Fan 3 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "48": {"hint": "Fan 4 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "49": {"hint": "Fan 4 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "50": {"hint": "Fan 4 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "51": {"hint": "Fan 4 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "52": {"hint": "Memory used - Caption", "source": "memory", "metric": "used", "instance": 0, "field": "caption"},
+    "53": {"hint": "Memory used - Value", "source": "memory", "metric": "used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "54": {"hint": "Memory used - Unit", "source": "memory", "metric": "used", "instance": 0, "field": "unit"},
+    "55": {"hint": "Memory used - Max", "source": "memory", "metric": "used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "56": {"hint": "GPU memory used - Caption", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "caption"},
+    "57": {"hint": "GPU memory used - Value", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "58": {"hint": "GPU memory used - Unit", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "unit"},
+    "59": {"hint": "GPU memory used - Max", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "60": {"hint": "Disk used - Caption", "source": "disk", "metric": "used", "instance": 0, "field": "caption"},
+    "61": {"hint": "Disk used - Value", "source": "disk", "metric": "used", "instance": 0, "field": "value", "format": "{:.0}"},
+    "62": {"hint": "Disk used - Unit", "source": "disk", "metric": "used", "instance": 0, "field": "unit"},
+    "63": {"hint": "Disk used - Max", "source": "disk", "metric": "used", "instance": 0, "field": "max", "format": "{:.0}"},
+    "64": {"hint": "Network download - Caption", "source": "network", "metric": "download_speed", "instance": 0, "field": "caption"},
+    "65": {"hint": "Network download - Value", "source": "network", "metric": "download_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "66": {"hint": "Network download - Unit", "source": "network", "metric": "download_speed", "instance": 0, "field": "unit"},
+    "67": {"hint": "Network download - Max", "source": "network", "metric": "download_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "68": {"hint": "Network upload - Caption", "source": "network", "metric": "upload_speed", "instance": 0, "field": "caption"},
+    "69": {"hint": "Network upload - Value", "source": "network", "metric": "upload_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "70": {"hint": "Network upload - Unit", "source": "network", "metric": "upload_speed", "instance": 0, "field": "unit"},
+    "71": {"hint": "Network upload - Max", "source": "network", "metric": "upload_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "72": {"hint": "Clock - Hour (for morning / afternoon / evening / night)", "source": "clock", "instance": 1, "field": "hour", "format": "{:.0}"},
+    "73": {"hint": "Uptime - Seconds", "source": "uptime", "instance": 1, "field": "seconds", "format": "{:.0}"}
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var T_MIN = 20, T_MAX = 100, HOT = 85;
+  var SAMPLES = 31, SAMPLE_MS = 2000;   // one minute of sea
+  var root = document.documentElement;
+  var css = getComputedStyle(root);
+  function cssNum(name, fallback) { var n = parseFloat(css.getPropertyValue(name)); return isFinite(n) ? n : fallback; }
+  var stone = (css.getPropertyValue('--stone') || 'pompeii').trim() || 'pompeii';
+  root.setAttribute('data-stone', stone);
+
+  function num(v) {
+    if (v === undefined || v === null) return NaN;
+    var n = parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? n : NaN;
+  }
+  function fmt(n, places) {
+    if (!isFinite(n)) return '--';
+    var p = Math.abs(n) >= 100 ? 0 : places;
+    return n.toLocaleString('en-US', { maximumFractionDigits: p });
+  }
+  function known(s) { return s !== undefined && s !== null && s !== '' && s !== '--'; }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function attr(el, name, value) { if (el.getAttribute(name) !== value) { el.setAttribute(name, value); dirty(el); } }
+  function text(el, value) { if (el.textContent !== value) el.textContent = value; }
+  function each(sel, fn, scope) { Array.prototype.forEach.call((scope || document).querySelectorAll(sel), fn); }
+  function hide(el, on) { if (el.hasAttribute('hidden') !== on) { el.toggleAttribute('hidden', on); dirty(el); } }
+  function isMhz(u) { return /^mhz$/i.test(String(u || '').trim()); }
+  function unitWord(u) { u = String(u || '').trim(); return /^°?[CFK]$/i.test(u.replace(/\s/g, '')) ? '' : u; }
+  function isTemp(u) { return /^°?[CFK]$|CELSIUS|FAHRENHEIT|KELVIN/.test(String(u || '').replace(/\s/g, '').toUpperCase()); }
+  function degC(t, u) {
+    u = String(u || '').replace(/\s/g, '').toUpperCase();
+    return /F/.test(u) ? (t - 32) * 5 / 9 : /^K$|KELVIN/.test(u) ? t - 273.15 : t;
+  }
+  function fit(s, n) {
+    s = String(s).toUpperCase().replace(/_/g, ' ');
+    if (!(n > 0) || s.length <= n) return s;
+    var fan = /\b(?:FAN|PUMP)\s*\d*$/.exec(s);                 // "it87952 Fan 2": the fan is the name
+    if (fan && fan[0].length <= n && fan.index > 0) return fan[0];
+    var first = s.split(/[\s·-]+/)[0];
+    return first && first.length <= n ? first : s.slice(0, n - 1).replace(/[\s·-]+$/, '') + '…';
+  }
+  function speedFactor(unit) {
+    var u = String(unit == null ? '' : unit).replace(/\s/g, '').toUpperCase();
+    return u === 'B/S' ? 1 / 1048576 : u === 'KB/S' ? 1 / 1024 : u === 'MB/S' ? 1 : u === 'GB/S' ? 1024 : NaN;
+  }
+  function nice(peak) {
+    var want = Math.max(peak * 1.05, 0.01), p = Math.pow(10, Math.floor(Math.log(want) / Math.LN10));
+    var steps = [1, 2, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= want) return steps[i] * p;
+    return 10 * p;
+  }
+  function snap(v) { return Math.round(v / 5) * 5; }
+  function hash(i, j) { var x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  // ------------------------------------------------------- the stones
+  // The drawing carries Pompeii's colours; each floor maps them.
+  var P = { ground: '#E6DCC4', ground2: '#D2C4A2', line: '#2A2622', terra: '#B4472A', ochre: '#D69A2E', sun: '#EEC050',
+            blue: '#2E6E8E', teal: '#4E9A8E', white: '#F6F2E8', red: '#9E2A1E', sky: '#EDE6D2', grout: '#978B74' };
+  var STONES = {
+    pompeii: P,
+    sea: { ground: '#ECE9E0', ground2: '#D4D6D0', line: '#1E2A36', terra: '#C8683A', ochre: '#E0B040', sun: '#F2CC5A',
+           blue: '#1E5E9E', teal: '#3EA0A8', white: '#FFFFFF', red: '#B03028', sky: '#F2F2EC', grout: '#A2A29A' },
+    basalt: { ground: '#3C3C3E', ground2: '#56565A', line: '#E8E0CC', terra: '#C8583A', ochre: '#E0A83A', sun: '#F0C458',
+              blue: '#4E8EB8', teal: '#5EB0A0', white: '#F6F2E8', red: '#D0402E', sky: '#2A2A2C', grout: '#1C1C1E' }
+  };
+  var S = STONES[stone] || P, MAP = {};
+  Object.keys(P).forEach(function (k) { MAP[P[k].toUpperCase()] = S[k]; });
+  function recolour(s) { return s.replace(/#[0-9A-Fa-f]{6}/g, function (c) { return MAP[c.toUpperCase()] || c; }); }
+
+  // ------------------------------------------------------- tesserae
+  // A picture becomes tiles: drawn at one pixel a unit, one sample per 5 x 5
+  // cell (its centre), each cell laid as a tile 10 px a side on the canvas,
+  // then a per-tile shade and the grout over the tiles only.
+  var ser = new XMLSerializer();
+  function refs(textIn, seen) {
+    var out = '';
+    textIn.replace(/(?:url\(#|href="#)([\w-]+)/g, function (m, id) {
+      if (seen[id]) return m;
+      seen[id] = true;
+      var el = document.getElementById(id);
+      if (!el) return m;
+      var t = ser.serializeToString(el);
+      out += refs(t, seen) + t;
+      return m;
+    });
+    return out;
+  }
+  function overlay(nx, ny) {
+    var c = document.createElement('canvas'), ctx;
+    c.width = nx * 10; c.height = ny * 10;
+    ctx = c.getContext('2d');
+    for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+      var r = hash(i, j), x = i * 10, y = j * 10;
+      ctx.fillStyle = r > 0.5 ? 'rgba(255,255,255,' + ((r - 0.5) * 0.3).toFixed(3) + ')' : 'rgba(0,0,0,' + ((0.5 - r) * 0.28).toFixed(3) + ')';
+      ctx.fillRect(x, y, 10, 10);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(x, y, 8, 1.2); ctx.fillRect(x, y, 1.2, 8);
+      ctx.fillStyle = 'rgba(0,0,0,0.14)'; ctx.fillRect(x, y + 7, 8, 1); ctx.fillRect(x + 7, y, 1, 8);
+      ctx.fillStyle = S.grout; ctx.fillRect(x, y + 7.8, 10, 2.2); ctx.fillRect(x + 7.8, y, 2.2, 10);
+    }
+    return c;
+  }
+  function lay(canvas, data, w, h, ox, oy) {
+    // data: RGBA at one pixel a unit, (ox, oy) the unit the first cell starts at
+    var nx = Math.floor(w / 5), ny = Math.floor(h / 5);
+    var small = document.createElement('canvas');
+    small.width = nx; small.height = ny;
+    var sctx = small.getContext('2d'), img = sctx.createImageData(nx, ny), d = img.data;
+    for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+      var sx = ox + i * 5 + 2, sy = oy + j * 5 + 2, k = (sy * w + sx) * 4, o = (j * nx + i) * 4;
+      if (data[k + 3] < 128) continue;
+      d[o] = data[k]; d[o + 1] = data[k + 1]; d[o + 2] = data[k + 2]; d[o + 3] = 255;
+    }
+    sctx.putImageData(img, 0, 0);
+    if (!canvas.over || canvas.over.width !== nx * 10 || canvas.over.height !== ny * 10) canvas.over = overlay(nx, ny);
+    var ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(small, 0, 0, nx * 10, ny * 10);
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.drawImage(canvas.over, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function render(piece) {
+    var src = piece.querySelector('.mo-src'), canvas = piece.previousElementSibling, vb = piece.viewBox.baseVal;
+    if (!src || !canvas || !vb || !vb.width) return;
+    if (piece.busy) { piece.again = true; return; }
+    piece.busy = true;
+    var copy = src.cloneNode(true);
+    each('[hidden]', function (el) { el.parentNode.removeChild(el); }, copy);
+    var body = recolour(copy.innerHTML), defs = recolour(refs(body, {}));
+    var w = Math.round(vb.width), h = Math.round(vb.height), img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      var ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      lay(canvas, ctx.getImageData(0, 0, w, h).data, w, h, 0, 0);
+      piece.busy = false;
+      if (piece.again) { piece.again = false; render(piece); }
+    };
+    img.onerror = function () { piece.busy = false; };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="' + vb.x + ' ' + vb.y + ' ' + w + ' ' + h +
+      '" shape-rendering="crispEdges"><defs>' + defs + '</defs>' + body + '</svg>');
+  }
+  // a change inside a picture marks its drawing for a redraw at the next frame
+  var pending = [];
+  function dirty(el) {
+    var src = el.closest && el.closest('.mo-src');
+    if (!src) return;
+    var piece = src.ownerSVGElement;
+    if (pending.indexOf(piece) < 0) pending.push(piece);
+  }
+  function flush() { var list = pending; pending = []; list.forEach(render); }
+  each('svg.mo-art', function (s) { if (s.querySelector('.mo-src')) render(s); });
+
+
+  // ------------------------------------------------------- the floor
+  // Ground everywhere, a line at the edge and another 25 px in, wolf's teeth
+  // between them, drawn straight into tiles to the panel's size.
+  var panel = document.querySelector('.panel');
+  function rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function drawFloor() {
+    var c = document.querySelector('.mo-floor');
+    if (!c || !panel) return;
+    var W = Math.floor(panel.offsetWidth / 5) * 5, H = Math.floor(panel.offsetHeight / 5) * 5, key = W + 'x' + H;
+    if (!(W > 60 && H > 60) || c.getAttribute('data-size') === key) return;
+    c.setAttribute('data-size', key);
+    c.width = W * 2; c.height = H * 2;
+    c.style.width = W + 'px'; c.style.height = H + 'px';
+    var g = rgb(S.ground), l = rgb(S.line), t = rgb(S.terra), data = new Uint8ClampedArray(W * H * 4);
+    function colourAt(x, y) {
+      var d = Math.min(x, y, W - x, H - y);
+      if (d < 5 || (d >= 25 && d < 30)) return l;
+      if (d < 25 && d >= 10) {
+        // teeth along whichever edge is nearest: 20 px wide, alternating
+        var along = d === y || d === H - y ? x : y, depth = d - 10, k = Math.floor((along - 10) / 20);
+        var mid = 10 + 20 * k + 10;
+        if (Math.abs(along - mid) <= 10 * (15 - depth) / 15) return (k % 2 + 2) % 2 ? l : t;
+      }
+      return g;
+    }
+    for (var y = 2; y < H; y += 5) for (var x = 2; x < W; x += 5) {
+      var col = colourAt(x, y), k = (y * W + x) * 4;
+      data[k] = col[0]; data[k + 1] = col[1]; data[k + 2] = col[2]; data[k + 3] = 255;
+    }
+    lay(c, data, W, H, 0, 0);
+  }
+  if (window.ResizeObserver && panel) new ResizeObserver(drawFloor).observe(panel);
+  drawFloor();
+
+  // the marble's clouding, veins and speckle: each noise drawn once, seamless
+  each('image[data-noise]', function (im) {
+    var f = document.getElementById(im.getAttribute('data-noise'));
+    if (!f) return;
+    var t = ser.serializeToString(f).replace(/<feTurbulence /g, '<feTurbulence stitchTiles="stitch" ');
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas'), url;
+      c.width = 512; c.height = 512;
+      c.getContext('2d').drawImage(img, 0, 0);
+      try { url = c.toDataURL('image/png'); } catch (e) { return; }
+      im.setAttribute('href', url);
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><defs>' + t +
+      '</defs><rect width="512" height="512" filter="url(#' + f.id + ')"></rect></svg>');
+  });
+
+  // ------------------------------------------------------- the sea
+  // Each traced sensor keeps its last minute, in MB/s for a rate (rg-Sens
+  // network sensors default to KB/s; 1 MB = 1024 KB as the source counts):
+  // inbound over 220 px on the minute's peak (or a fixed scale), outbound in
+  // front over 60 px on its own.
+  var hist = {}, latest = {}, everMapped = false, STORE = 'rg-mosaic-history';
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+    if (saved && Date.now() - saved.at < 90000 && saved.hist) {
+      Object.keys(saved.hist).forEach(function (id) {
+        if (Array.isArray(saved.hist[id])) hist[id] = saved.hist[id].filter(isFinite).slice(-SAMPLES);
+      });
+    }
+  } catch (e) { /* no storage: the sea starts calm */ }
+  function wave(ys) {
+    var d = 'M35 ' + ys[0].toFixed(1);
+    for (var i = 1; i < ys.length; i++) d += ' L' + (35 + i * 410 / (SAMPLES - 1)).toFixed(1) + ' ' + ys[i].toFixed(1);
+    return d;
+  }
+  function drawSeas() {
+    if (!everMapped) return;
+    each('[data-sea]', function (g) {
+      var inL = hist[g.getAttribute('data-in')] || [], outId = g.getAttribute('data-out'), outL = outId ? hist[outId] || [] : [];
+      if (!inL.length) return;
+      function pad(l) { var o = l.slice(-SAMPLES); while (o.length < SAMPLES) o.unshift(o[0] || 0); return o; }
+      var fixed = cssNum('--net-max', 0), full = fixed > 0 ? fixed : nice(Math.max.apply(null, inL.concat([0])));
+      var yi = pad(inL).map(function (v) { return 1695 - clamp01(v / full) * 220; });
+      var yt = yi.map(function (y) { return 1695 - 0.46 * (1695 - y); });
+      var paths = g.querySelectorAll('path[d^="M35.0"], path[data-wave]');
+      var shape = function (ys) { return wave(ys) + ' L445 1700 L35 1700 Z'; };
+      var list = [shape(yi), shape(yt), wave(yi)];
+      if (outId && outL.length) {
+        var fo = nice(Math.max.apply(null, outL.concat([0]))), yo = pad(outL).map(function (v) { return 1695 - clamp01(v / fo) * 60; });
+        list.push(shape(yo), wave(yo));
+      }
+      Array.prototype.forEach.call(paths, function (p, k) { if (list[k]) { p.setAttribute('data-wave', ''); attr(p, 'd', list[k]); } });
+      each('[data-sea-dot]', function (r) { attr(r, 'y', String(snap(yi[SAMPLES - 1]) - 5)); }, g);
+    });
+    flush();
+  }
+  function sample() {
+    var any = false;
+    Object.keys(latest).forEach(function (id) {
+      var n = latest[id];
+      if (!isFinite(n)) return;
+      var list = hist[id] || (hist[id] = []);
+      list.push(Math.round(n * 1000) / 1000);
+      if (list.length > SAMPLES) list.shift();
+      any = true;
+    });
+    if (!any) return;
+    drawSeas();
+    try { sessionStorage.setItem(STORE, JSON.stringify({ at: Date.now(), hist: hist })); } catch (e) { /* ignore */ }
+  }
+  setInterval(sample, SAMPLE_MS);
+
+  // ------------------------------------------------------- values
+  var MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function roman(n) {
+    if (!(n > 0)) return 'NVLLA';
+    var r = '', table = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+    table.forEach(function (p) { while (n >= p[0]) { r += p[1]; n -= p[0]; } });
+    return r;
+  }
+  function share(v, id, maxId, fallback) {
+    var val = num(v[id]), max = num(v[maxId]);
+    return isFinite(val) ? clamp01(val / (max > 0 ? max : fallback)) : NaN;
+  }
+  function rects(g, list) {
+    var html = list.map(function (r) { return '<rect x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" fill="' + r[4] + '"></rect>'; }).join('');
+    if (g.lastHtml !== html) { g.lastHtml = html; g.innerHTML = html; dirty(g); }
+  }
+  window.updateValues = function (v) {
+    if (!v || typeof v !== 'object') return;
+    var anyMapped = Object.keys(v).some(function (k) { return known(v[k]); });
+    if (!anyMapped) return;                      // nothing bound: the design's own floor stays
+
+    // The sun clock ("9:24 PM" reads 21:24).
+    function time(el) {
+      var raw = v[el.getAttribute('data-time') || '0'], m = /(\d{1,2}):(\d{2})/.exec(known(raw) ? String(raw) : '');
+      if (!m) return null;
+      var h = +m[1];
+      if (/pm/i.test(raw) && h < 12) h += 12;
+      if (/am/i.test(raw) && h === 12) h = 0;
+      return { h: h, m: +m[2] };
+    }
+    each('[data-seg][data-time]', function (p) {
+      var t = time(p), i = +p.getAttribute('data-seg');
+      if (t) attr(p, 'fill', i <= t.m ? P.terra : i % 2 ? P.line : P.white);
+    });
+    each('[data-hand][data-time]', function (g) {
+      var t = time(g);
+      if (t) attr(g, 'transform', 'translate(240 300) rotate(' + (g.getAttribute('data-hand') === 'h' ? ((t.h % 12) + t.m / 60) * 30 : t.m * 6).toFixed(1) + ')');
+    });
+    each('[data-date]', function (el) {
+      var dn = v[el.getAttribute('data-day-name')], d = num(v[el.getAttribute('data-day')]), mo = v[el.getAttribute('data-month')];
+      var mon = known(mo) ? (isFinite(num(mo)) ? MONTHS[(num(mo) - 1 + 12) % 12] : String(mo).slice(0, 3).toUpperCase()) : '';
+      var t = time(el), parts = [known(dn) ? String(dn).slice(0, 3).toUpperCase() : '', isFinite(d) ? String(Math.round(d)) : '', mon].filter(Boolean);
+      var s = parts.join(' ') + (t ? (parts.length ? ' · ' : '') + two(t.h) + ':' + two(t.m) : '');
+      if (s) text(el, s);
+    });
+
+    // Amphorae: 20 to 100 over 220 px from the foot, blue to 50, teal to 72,
+    // ochre to 85, red above, a white line on top (shown for something else,
+    // 0 to 100 on the same scale).
+    each('[data-amph]', function (g) {
+      var t = num(v[g.getAttribute('data-amph')]), u = v[g.getAttribute('data-unit-of')], other = known(u) && !isTemp(u);
+      var c = !isFinite(t) ? T_MIN : other ? T_MIN + (T_MAX - T_MIN) * clamp01(t / 100) : degC(t, u);
+      function y(at) { return snap(240 - clamp01((at - T_MIN) / (T_MAX - T_MIN)) * 220); }
+      var top = y(c), list = [];
+      [[50, P.blue, 260], [72, P.teal, y(50)], [85, P.ochre, y(72)], [999, P.red, y(85)]].forEach(function (b) {
+        var lo = Math.max(top, b[0] === 999 ? -99 : y(b[0])), hi = b[2];
+        if (b[0] === 999) lo = top;
+        if (hi > lo) list.push([0, lo, 90, hi - lo, b[1]]);
+      });
+      list.push([0, top - 5, 90, 5, P.white]);
+      rects(g, list);
+    });
+    each('[data-temp]', function (el) {
+      var t = num(v[el.getAttribute('data-temp')]), u = v[el.getAttribute('data-unit-of')], other = known(u) && !isTemp(u);
+      text(el, !isFinite(t) ? '--' : other ? fmt(t, 1) + (unitWord(u) === '%' ? '%' : '') : Math.round(t) + '°');
+      el.classList.toggle('mo-hot', isFinite(t) && !other && degC(t, u) >= HOT);
+    });
+
+    // Bars of tiles: round(share x 20) tiles of the full scale.
+    each('[data-bar]', function (r) {
+      var val = num(v[r.getAttribute('data-bar')]), max = num(v[r.getAttribute('data-max')]);
+      var ghz = r.getAttribute('data-ghz');
+      if (ghz && isMhz(v[ghz])) { val /= 1000; max /= 1000; }
+      var scale = r.getAttribute('data-scale') || '100', fb = scale.charAt(0) === '-' ? cssNum(scale, 100) : +scale;
+      attr(r, 'width', String(Math.round((isFinite(val) ? clamp01(val / (max > 0 ? max : fb)) : 0) * 20) * 5));
+    });
+    each('[data-stat]', function (el) {
+      var val = num(v[el.getAttribute('data-stat')]), kind = el.getAttribute('data-kind'), s;
+      var ghz = el.getAttribute('data-ghz'), mhz = ghz && isMhz(v[ghz]);
+      if (mhz) val /= 1000;
+      if (!isFinite(val)) s = '--';
+      else if (kind === 'pct') s = Math.round(val) + '%';
+      else if (kind === 'ghz') s = fmt(val, 2);
+      else if (kind === 'int') s = String(Math.round(val));
+      else {
+        var un = mhz ? 'GHz' : unitWord(v[el.getAttribute('data-unit-of')]);
+        s = fmt(val, 1) + (un === '%' ? '%' : un ? ' ' + un : '');
+      }
+      text(el, s);
+    });
+    each('[data-cap]', function (el) {
+      if (el.hasAttribute('data-pct')) return;
+      var c = v[el.getAttribute('data-cap')];
+      if (!el.hasAttribute('data-default')) el.setAttribute('data-default', el.textContent);
+      text(el, known(c) ? fit(c, +el.getAttribute('data-maxlen')) : el.getAttribute('data-default'));
+    });
+
+    // Rosettes: the rpm carved, the rosette's speed.
+    each('[data-rpm]', function (el) {
+      var r = num(v[el.getAttribute('data-rpm')]);
+      text(el, isFinite(r) ? Math.round(r).toLocaleString('en-US') : '--');
+    });
+    each('[data-reading]', function (el) {
+      var r = num(v[el.getAttribute('data-reading')]), u = v[el.getAttribute('data-unit-of')];
+      if (isMhz(u)) { r /= 1000; u = 'GHz'; }
+      var w = isTemp(u) ? '°' : unitWord(u);
+      text(el, !isFinite(r) ? '--' : fmt(r, 1) + (w === '°' || w === '%' ? w : w ? ' ' + w : ''));
+    });
+    each('[data-fan]', function (g) { var r = num(v[g.getAttribute('data-fan')]); g.rpm = isFinite(r) ? Math.max(0, r) : 0; });
+
+    // Urns: 0 to 100 % over 180 px in whole tiles, a diamond pattern, a white
+    // line on top; all red from 90 %.
+    each('[data-urn]', function (g) {
+      var f = share(v, g.getAttribute('data-urn'), g.getAttribute('data-max'), 100);
+      if (!isFinite(f)) return;
+      var top = Math.floor((195 - f * 180) / 5) * 5, red = f >= 0.9;
+      var c1 = red ? P.red : g.getAttribute('data-c1'), c2 = red ? P.red : g.getAttribute('data-c2');
+      var html = '<rect x="0" y="' + top + '" width="110" height="' + (220 - top) + '" fill="' + c1 + '"></rect>', d = '';
+      for (var y = top + 25; y + 10 <= 220; y += 30) for (var x = 0; x <= 100; x += 20) d += 'M' + x + ' ' + y + ' l10 -10 l10 10 l-10 10 Z ';
+      if (d) html += '<path d="' + d + '" fill="' + c2 + '"></path>';
+      html += '<rect x="0" y="' + top + '" width="110" height="5" fill="' + P.white + '"></rect>';
+      if (g.lastHtml !== html) { g.lastHtml = html; g.innerHTML = html; dirty(g); }
+    });
+    each('[data-pct]', function (el) {
+      var f = share(v, el.getAttribute('data-pct'), el.getAttribute('data-max'), 100);
+      var capId = el.getAttribute('data-cap'), pre = capId && known(v[capId]) ? fit(v[capId], +el.getAttribute('data-maxlen') || 8) : el.getAttribute('data-prefix') || '';
+      text(el, (pre ? pre + ' ' : '') + (isFinite(f) ? Math.round(f * 100) + '%' : '--'));
+    });
+    each('[data-of]', function (el) {
+      var val = num(v[el.getAttribute('data-of')]), max = num(v[el.getAttribute('data-max')]), u = v[el.getAttribute('data-unit-of')];
+      text(el, isFinite(val) ? fmt(val, 1) + (max > 0 ? ' / ' + fmt(max, 1) : '') + (known(u) ? ' ' + String(u).toUpperCase() : '') : '--');
+    });
+
+    // Network: the latest reading of each traced sensor, carved below the sea.
+    each('[data-sea]', function (g) {
+      [['data-in', 'data-in-unit'], ['data-out', 'data-out-unit']].forEach(function (a) {
+        var id = g.getAttribute(a[0]);
+        if (!id) return;
+        var f = speedFactor(v[g.getAttribute(a[1])]);
+        latest[id] = num(v[id]) * (isFinite(f) ? f : 1);
+      });
+    });
+    each('[data-net]', function (el) {
+      var f = speedFactor(v[el.getAttribute('data-unit-of')]), n = num(v[el.getAttribute('data-net')]) * (isFinite(f) ? f : 1);
+      text(el, isFinite(n) ? fmt(n, Math.abs(n) < 1 ? 2 : 1) + ' MB/s' : '--');
+    });
+    if (!everMapped) { everMapped = true; drawSeas(); }
+
+    // Uptime: days and hours (hours and minutes on the first day), and the
+    // same in Roman numerals beneath.
+    each('[data-uptime]', function (el) {
+      var sec = num(v[el.getAttribute('data-uptime')]);
+      if (!isFinite(sec)) return;
+      var d = Math.floor(sec / 86400), h = Math.floor(sec / 3600) % 24, m = Math.floor(sec / 60) % 60;
+      text(el, d ? d + (d === 1 ? ' DAY · ' : ' DAYS · ') + h + (h === 1 ? ' HR' : ' HRS') : h + (h === 1 ? ' HR · ' : ' HRS · ') + m + ' MIN');
+    });
+    each('[data-latin]', function (el) {
+      var sec = num(v[el.getAttribute('data-latin')]);
+      if (!isFinite(sec)) return;
+      var d = Math.floor(sec / 86400), h = Math.floor(sec / 3600) % 24, m = Math.floor(sec / 60) % 60;
+      text(el, d ? 'DIES ' + roman(d) + ' · HORAE ' + roman(h) : 'HORAE ' + roman(h) + ' · MINVTAE ' + roman(m));
+    });
+
+    // Hide what has no data.
+    each('[data-need]', function (el) {
+      var raw = v[el.getAttribute('data-need')];
+      hide(el, !isFinite(num(raw)) && !known(raw));
+    });
+    each('[data-section]', function (el) {
+      var gone = el.querySelector('[data-need]') !== null && el.querySelector('[data-need]:not([hidden])') === null;
+      if (el.hasAttribute('hidden') !== gone) el.toggleAttribute('hidden', gone);
+    });
+    flush();
+  };
+
+  // ------------------------------------------------------- motion
+  // The tiles never move: a turning rosette's colours step through them.
+  var fps = cssNum('--motion-fps', 0);
+  var reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduced = !!(reducedQuery && reducedQuery.matches);
+  var enabled = true, speed = 1, timer = null, last = 0;
+  function frame() {
+    var now = Date.now(), dt = Math.min((now - last) / 1000, 1);
+    last = now;
+    var s = (Math.floor(now / 1000) % 60) * 6;
+    each('[data-sec]', function (g) { attr(g, 'transform', 'translate(240 300) rotate(' + s + ')'); });
+    // one turn every 9600 / rpm seconds
+    each('[data-fan]', function (g) {
+      if (!(g.rpm > 0) || g.closest('[hidden]')) return;
+      g.turn = ((g.turn || 0) + dt * speed * g.rpm * 0.0375) % 360;
+      attr(g, 'transform', 'rotate(' + g.turn.toFixed(1) + ')');
+    });
+    flush();
+  }
+  function applyMotion() {
+    var on = enabled && !reduced && fps > 0;
+    root.classList.toggle('still', !on);
+    if (timer) { clearInterval(timer); timer = null; }
+    if (!on) return;
+    last = Date.now();
+    timer = setInterval(frame, 1000 / Math.min(fps, 30));
+    frame();
+  }
+  window.addEventListener('rg-motion', function (e) {
+    enabled = !!e.detail.enabled;
+    speed = e.detail.speed > 0 ? e.detail.speed : 1;
+    applyMotion();
+  });
+  if (reducedQuery && reducedQuery.addEventListener) {
+    reducedQuery.addEventListener('change', function (e) { reduced = e.matches; applyMotion(); });
+  }
+  if (root.getAttribute('data-rg-motion') === 'off') enabled = false;
+  applyMotion();
+})();
+</script>
+
+</body>
+</html>

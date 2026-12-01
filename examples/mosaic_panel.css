@@ -1,0 +1,87 @@
+/* Roman Mosaic Sensor Panel: stylesheet for mosaic_panel.html (rg-Sens CSS
+   Template displayer). The three stones, the font, the floor and the carved
+   lettering. The tesserae are laid by the page's script from the pictures
+   drawn in the HTML. Setup notes are at the top of the HTML file. */
+
+/* Bundled font: Cinzel, SIL Open Font License (OFL.txt in its folder).
+   Keep the fonts folder next to this file. */
+@font-face { font-family: "Cinzel"; font-weight: 400 900; font-style: normal;
+  src: local("Cinzel"), url("fonts/cinzel/Cinzel%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Stone: pompeii (Pompeii), sea (Sea Villa) or basalt (Basalt). */
+  --stone: pompeii;
+  /* Frames a second for the seconds tile and the rosettes; 0 stops them. */
+  --motion-fps: 10;
+  /* Tile bars' full scale when a sensor has no maximum of its own. Clocks are
+     in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The sea's inbound full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  --ground: #E6DCC4;
+}
+:root[data-stone="sea"] { --ground: #ECE9E0; }
+:root[data-stone="basalt"] { --ground: #3C3C3E; }
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- carved lettering on marble: red-brown values, dark labels */
+.mo-t { font-family: Cinzel, Georgia, serif; font-weight: 700; paint-order: stroke; stroke: rgba(255,255,255,0.55); stroke-width: 0.7px; }
+.mo-val { fill: #8A2A1A; }
+.mo-lab { fill: #3A2E26; }
+.mo-hot { fill: #C8281A; }
+svg text { font-variant-numeric: lining-nums; }
+
+/* ---- the floor (tiles laid by the script to the panel's size), the groups,
+   the wear (stains and speckle, baked once by rg-Sens) over all */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--ground); display: flex; flex-direction: column; padding: 35px 30px 30px; }
+.mo-floor { position: absolute; top: 0; left: 0; pointer-events: none; }
+.mo-wear { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.mo-head { position: relative; flex: none; height: 86px; display: flex; justify-content: center; }
+.mo-headart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left over. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.mo-group { position: relative; min-height: 0; box-sizing: border-box; padding: 2px 4px; display: flex; flex-direction: column; }
+.mo-fill { flex: 1; min-height: 0; display: flex; }
+.mo-piece { position: relative; flex: 1 1 0; min-height: 0; display: flex; width: 100%; height: 100%; }
+.mo-tiles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.mo-piece > svg { position: relative; }
+.mo-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 260px; }
+.groups > [data-section="temps"] { min-height: 220px; }
+.groups > [data-section="fans"] { min-height: 140px; }
+.groups > [data-section="storage"] { min-height: 220px; }
+.groups > [data-section="network"] { min-height: 230px; }
+.groups > [data-section="uptime"] { min-height: 70px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page. A group's name is carved on a marble tablet; each picture is scaled
+   to the cells it is given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.mo-shell { padding: 6px 10px; }
+.mo-title { margin: 0 auto 6px; flex: none; max-width: 80%; }
+.mo-title > span { display: block; padding: 4px 22px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 17px; letter-spacing: 3px; text-transform: uppercase; color: #3A2E26;
+  background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0) 50%, rgba(0,0,0,0.12)), #EFEAE0;
+  box-shadow: 0 0 0 1.5px rgba(58,52,44,0.85); }
+.mo-group > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .mo-w { width: 100%; height: 100%; display: flex; }
+.mo-w > .mo-piece > svg { width: 100%; height: 100%; display: block; overflow: visible; }

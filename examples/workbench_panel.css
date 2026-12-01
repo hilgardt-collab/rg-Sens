@@ -1,0 +1,101 @@
+/* Workbench Sensor Panel: stylesheet for workbench_panel.html (rg-Sens CSS
+   Template displayer). The three boards, the fonts, the board layers and the
+   classes the page's script switches (a reading warm or hot). The tools are
+   drawn in the HTML. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, all SIL Open Font License (OFL.txt in each folder): Stardos
+   Stencil (stencil paint), Barlow Condensed (label tape), Architects
+   Daughter (handwriting). Keep the fonts folder next to this file. */
+@font-face { font-family: "Stardos Stencil"; font-weight: 700; font-style: normal;
+  src: local("Stardos Stencil Bold"), url("fonts/stardos-stencil/StardosStencil-Bold.ttf") format("truetype"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: normal;
+  src: local("Barlow Condensed SemiBold"), url("fonts/barlow-condensed/BarlowCondensed-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-style: normal;
+  src: local("Barlow Condensed Bold"), url("fonts/barlow-condensed/BarlowCondensed-Bold.ttf") format("truetype"); }
+@font-face { font-family: "Architects Daughter"; font-weight: 400; font-style: normal;
+  src: local("Architects Daughter"), url("fonts/architects-daughter/ArchitectsDaughter-Regular.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Board: hardboard (Hardboard), white (White Pegboard) or green (Shop Green). */
+  --board: hardboard;
+  /* Frames a second for the second hand and the saw blades; 0 stops them. */
+  --motion-fps: 10;
+  /* Tape measures' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The graph's full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  /* Hardboard */
+  --boardc: #B8905A; --fibre: 0.5;
+}
+:root[data-board="white"] { --boardc: #E4E0D4; --fibre: 0.25; }
+:root[data-board="green"] { --boardc: #5E7A62; --fibre: 0.35; }
+
+html, body { margin: 0; background: var(--boardc); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- lettering: stencil paint, embossed label tape, handwriting */
+.wb-stencil { font-family: "Stardos Stencil", serif; font-weight: 700; }
+.wb-label { font-family: "Barlow Condensed", sans-serif; paint-order: stroke; stroke: rgba(0,0,0,0.35); stroke-width: 0.8px; }
+.wb-hand { font-family: "Architects Daughter", cursive; }
+svg text { font-variant-numeric: tabular-nums; }
+
+/* a thermometer's spirit and its reading card: orange from 72 degrees, red from 85 */
+.wb-spirit { fill: #C8201A; }
+.wb-spirit.warm { fill: #F08A1E; }
+.wb-spirit.hot { fill: #D81E1E; }
+.wb-card { fill: #F6F0DC; }
+.warm .wb-card { fill: #F6D890; }
+.hot .wb-card { fill: #F4B0A0; }
+.wb-hand, .wb-blade { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the pegboard (fibre and blotches baked once by rg-Sens, the drilled
+   holes a pattern), the groups over it */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--boardc); display: flex; flex-direction: column; padding: 18px 0 0; }
+.wb-board { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; background: var(--boardc); }
+.wb-board > image:first-child, .wb-board > rect[data-rg-bake]:first-of-type { opacity: var(--fibre); }
+.wb-head { position: relative; flex: none; height: 82px; display: flex; justify-content: center; }
+.wb-headart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left over. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.wb-group { position: relative; min-height: 0; box-sizing: border-box; padding: 2px 4px; display: flex; flex-direction: column; }
+.wb-fill { flex: 1; min-height: 0; display: flex; }
+.wb-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+.groups > [data-section="uptime"] { padding: 0; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 280px; }
+.groups > [data-section="temps"] { min-height: 240px; }
+.groups > [data-section="fans"] { min-height: 150px; }
+.groups > [data-section="storage"] { min-height: 240px; }
+.groups > [data-section="network"] { min-height: 220px; }
+.groups > [data-section="uptime"] { min-height: 90px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page. A group's name is embossed on a strip of label tape; each tool is
+   scaled to the cells it is given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.wb-shell { padding: 6px 10px; }
+.wb-title { margin: 0 auto 6px; flex: none; max-width: 80%; filter: drop-shadow(1.5px 3px 2px rgba(0,0,0,0.45)); }
+.wb-title > span { display: block; padding: 3px 16px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 16px; letter-spacing: 3px; text-transform: uppercase; color: #F6F6F2;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.6), 0 -1px 0 rgba(255,255,255,0.25);
+  background: linear-gradient(180deg, rgba(255,255,255,0.25), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2)), #2A2E32; border-radius: 2px; }
+.wb-group > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .wb-w { width: 100%; height: 100%; }
+.wb-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }

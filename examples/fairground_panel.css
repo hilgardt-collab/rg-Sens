@@ -1,0 +1,122 @@
+/* Fairground Sensor Panel: stylesheet for fairground_panel.html (rg-Sens CSS
+   Template displayer). The three paint schemes, the fonts, the wall, the
+   border board and the classes the page's script switches (lamps lit, a
+   reading hot). The rides are drawn in the HTML. Setup notes are at the top
+   of the HTML file. */
+
+/* Bundled fonts, all SIL Open Font License (OFL.txt in each folder): Rye
+   (title), Alfa Slab One (labels), Abril Fatface (numerals). Keep the fonts
+   folder next to this file. */
+@font-face { font-family: "Rye"; font-weight: 400; font-style: normal;
+  src: local("Rye"), url("fonts/rye/Rye-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Alfa Slab One"; font-weight: 400; font-style: normal;
+  src: local("Alfa Slab One"), url("fonts/alfa-slab-one/AlfaSlabOne-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Abril Fatface"; font-weight: 400; font-style: normal;
+  src: local("Abril Fatface"), url("fonts/abril-fatface/AbrilFatface-Regular.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Paint: red (Big Top Red), blue (Seaside Blue) or midnight (Midnight). */
+  --paint: red;
+  /* Frames a second for the border lamps, the seconds lamp and the Ferris wheels; 0 stops them. */
+  --motion-fps: 10;
+  /* Lamp rails' full scale when a sensor has no maximum of its own. Clocks are
+     in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The lamp board's inbound full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  /* Big Top Red */
+  --wall: #7E1A1C; --accent: #C8281E; --cream: #F2E4C0; --gold: #E0B040; --board: #1E2A44; --sign: #7A1410;
+}
+:root[data-paint="blue"] { --wall: #1E6A78; --accent: #E8604A; --cream: #F6EAD0; --gold: #E8C050; --board: #12343E; --sign: #0E4A56; }
+:root[data-paint="midnight"] { --wall: #1A2244; --accent: #C8961E; --cream: #EFE2C0; --gold: #E8C050; --board: #0C1024; --sign: #1A2244; }
+
+html, body { margin: 0; background: var(--wall); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* The drawing carries the red scheme as attributes; these follow the paint. */
+[fill="#7E1A1C"] { fill: var(--wall); }
+[fill="#C8281E"] { fill: var(--accent); } [stroke="#C8281E"] { stroke: var(--accent); }
+[fill="#F2E4C0"] { fill: var(--cream); } [stroke="#F2E4C0"] { stroke: var(--cream); }
+[fill="#E0B040"] { fill: var(--gold); } [stroke="#E0B040"] { stroke: var(--gold); }
+[fill="#1E2A44"] { fill: var(--board); }
+stop[stop-color="#E0B040"] { stop-color: var(--gold); }
+stop[stop-color="#C8281E"] { stop-color: var(--accent); }
+
+/* ---- sign-painting */
+.fg-rye { font-family: Rye, serif; }
+.fg-alfa { font-family: "Alfa Slab One", serif; }
+.fg-abril { font-family: "Abril Fatface", serif; }
+.fg-sign { fill: var(--sign); }
+.fg-creamt { fill: var(--cream); }
+.fg-goldt { fill: var(--gold); }
+.fg-soft-t { paint-order: stroke; stroke: rgba(0,0,0,0.35); stroke-width: 1.2px; }
+svg text { font-variant-numeric: lining-nums; }
+
+/* ---- lamps: the lit glass and its halo show with `on` */
+.fg-lamp .fg-lit { display: none; }
+.fg-lamp.on .fg-lit { display: inline; }
+/* a reading sign: amber from 72 degrees, red with cream lettering from 85 */
+[data-sign-of].warm [fill="#F2E4C0"] { fill: #F0A020; }
+[data-sign-of].hot [fill="#F2E4C0"] { fill: #D8281E; }
+.fg-hot-text { fill: var(--cream) !important; }
+/* a ride or cabinet in a custom layout takes its chosen colour */
+.fg-ride { fill: var(--ride, var(--accent)); }
+.fg-ride-s { stroke: var(--ride, var(--accent)); }
+.rc-red { --ride: #D8281E; } .rc-blue { --ride: #2A7AC8; } .rc-gold { --ride: #E0A020; } .rc-green { --ride: #3A9A4A; }
+
+.fg-hand, .fg-wheel { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the wall (grain, grime and chips baked once by rg-Sens), the border
+   board and its chasing lamps, the groups, a vignette over all */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--wall); display: flex; flex-direction: column; padding: 30px 26px 26px; }
+.fg-wall { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; background: var(--wall); }
+.fg-border { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; border: 22px solid var(--cream);
+  box-shadow: inset 0 0 0 1px var(--gold), inset 0 0 0 3px var(--gold), inset 0 0 12px 4px rgba(0,0,0,0.45); }
+.fg-chase { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.fg-vig { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none;
+  background: radial-gradient(80% 70% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.35)); }
+.fg-head { position: relative; flex: none; height: 86px; display: flex; justify-content: center; }
+.fg-headart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left over. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.fg-group { position: relative; min-height: 0; box-sizing: border-box; padding: 2px 4px; display: flex; flex-direction: column; }
+.fg-fill { flex: 1; min-height: 0; display: flex; }
+.fg-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 250px; }
+.groups > [data-section="temps"] { min-height: 180px; }
+.groups > [data-section="fans"] { min-height: 130px; }
+.groups > [data-section="storage"] { min-height: 170px; }
+.groups > [data-section="network"] { min-height: 210px; }
+.groups > [data-section="uptime"] { min-height: 70px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page. A group's name is painted on a cream ribbon with forked ends; each
+   ride is scaled to the cells it is given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.fg-shell { padding: 6px 10px; }
+.fg-title { margin: 0 auto 6px; flex: none; max-width: 80%; filter: drop-shadow(2px 4px 2px rgba(0,0,0,0.5)); }
+.fg-title > span { display: block; padding: 4px 26px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: "Alfa Slab One", serif; font-size: 18px; letter-spacing: 2px; text-transform: uppercase; color: var(--sign);
+  background: linear-gradient(135deg, rgba(255,255,255,0.35), rgba(255,255,255,0) 40%, rgba(255,255,255,0.15) 55%, rgba(0,0,0,0.1)), var(--cream);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%); }
+.fg-group > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .fg-w { width: 100%; height: 100%; }
+.fg-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }

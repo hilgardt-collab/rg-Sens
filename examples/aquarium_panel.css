@@ -1,0 +1,119 @@
+/* Nautilus Aquarium Sensor Panel: stylesheet for aquarium_panel.html (rg-Sens
+   CSS Template displayer). The three waters, the font, the iron frame and the
+   window, the page layers (water, seabed, caustics, vignette) and the
+   lettering. The parts are drawn in the HTML. Setup notes are at the top of
+   the HTML file. */
+
+/* Bundled font: Cinzel, SIL Open Font License (OFL.txt in its folder).
+   Keep the fonts folder next to this file. */
+@font-face { font-family: "Cinzel"; font-weight: 400 900; font-style: normal;
+  src: local("Cinzel"), url("fonts/cinzel/Cinzel%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Water: ocean (Open Ocean), kelp (Kelp Forest) or abyss (Abyss). */
+  --water: ocean;
+  /* Frames a second for the second hand, the bubbles, the fish and the plants; 0 stops them. */
+  --motion-fps: 10;
+  /* Sight glasses' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The shoals' full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  /* Open Ocean */
+  --w1: #5AB8E0; --w2: #1E7EB8; --w3: #0C4A84; --w4: #041C3C;
+  --haze: #03182E; --caustic: 0.3; --sand1: #B8B49A; --sand2: #5E6A6A;
+}
+:root[data-water="kelp"] {
+  --w1: #7AD0A8; --w2: #2A9A84; --w3: #0E5E5A; --w4: #04282C;
+  --haze: #03201E; --caustic: 0.3; --sand1: #C0BA94; --sand2: #5A6A58;
+}
+:root[data-water="abyss"] {
+  --w1: #2A4A8A; --w2: #14285E; --w3: #0A1438; --w4: #03060F;
+  --haze: #01030A; --caustic: 0.14; --sand1: #6A7088; --sand2: #2A2E40;
+}
+
+html, body { margin: 0; background: #14171B; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- lettering: engraved on brass (a pale line below), etched gold on glass */
+.aq-t { font-family: Cinzel, Georgia, serif; }
+.aq-eng { fill: #2E1E04; paint-order: stroke; stroke: rgba(255,244,190,0.55); stroke-width: 0.6px; }
+.aq-gold { fill: #F6E7B4; filter: url(#aq-etch); }
+.aq-hot { fill: #FFB24A; }
+.aq-alarm { fill: #FF6A7A; }
+svg text { font-variant-numeric: lining-nums tabular-nums; }
+.aq-haze { fill: var(--haze); }
+.aq-haze-s { stroke: var(--haze); }
+.aq-hand, .aq-sway, .aq-bub { transform-box: view-box; transform-origin: 0 0; }
+.aq-spirit { fill: #2A8CE0; }
+.aq-spirit.warm { fill: #F08A1E; }
+.aq-spirit.hot { fill: #D81E1E; }
+
+/* ---- the iron frame: the page itself (pitting and rust baked once by
+   rg-Sens), rivets along it; the window inset with a brass rim. Nothing in
+   the window may start a stacking context, or the caustics' blend stops. */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: linear-gradient(180deg, #3E464E, #262B31 50%, #14171B); }
+.aq-iron, .aq-rivets { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.aq-head { position: relative; flex: none; height: 64px; display: flex; justify-content: center; align-items: center; }
+.aq-headart { height: 46px; width: auto; max-width: 100%; overflow: visible; }
+.aq-foot { position: relative; flex: none; height: 50px; display: flex; justify-content: center; align-items: center; }
+.aq-footart { height: 46px; width: auto; max-width: 100%; overflow: visible; }
+.aq-window { position: relative; flex: 1; min-height: 0; margin: 0 18px; display: flex; flex-direction: column;
+  border: 4px solid #C8A24A; border-image: linear-gradient(90deg, #6E5018, #F6E3A0 30%, #C8A24A 60%, #5E4414) 1;
+  box-shadow: inset 0 0 22px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,0,0,0.7); overflow: hidden; }
+.aq-water { position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(75% 38% at 50% 0, rgba(255,255,255,0.5), rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%),
+              linear-gradient(180deg, var(--w1), var(--w2) 16%, var(--w3) 50%, var(--w4)); }
+.aq-sea { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.aq-seabed { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; pointer-events: none; }
+.aq-seabed svg { position: absolute; bottom: 0; overflow: visible; }
+.aq-sand { left: 0; width: 100%; height: 84px; }
+.aq-bed-l { left: 0; height: 180px; width: 212px; }
+.aq-bed-r { right: 0; height: 180px; width: 212px; }
+.aq-caustic { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
+  mix-blend-mode: screen; opacity: var(--caustic);
+  -webkit-mask-image: linear-gradient(180deg, #000, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0.12));
+  mask-image: linear-gradient(180deg, #000, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0.12)); }
+.aq-vignette { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 2;
+  background: radial-gradient(80% 80% at 50% 40%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.5)); }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left over. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 0; align-content: stretch; padding-bottom: 78px; }
+.groups > * { min-width: 0; }
+.aq-group { position: relative; min-height: 0; box-sizing: border-box; padding: 2px 4px; display: flex; flex-direction: column; }
+.aq-fill { flex: 1; min-height: 0; display: flex; }
+.aq-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 360px; }
+.groups > [data-section="temps"] { min-height: 240px; }
+.groups > [data-section="fans"] { min-height: 230px; }
+.groups > [data-section="storage"] { min-height: 220px; }
+.groups > [data-section="network"] { min-height: 216px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page. A group's name is etched in gold between two rules; each part is
+   scaled to the cells it is given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.aq-shell { padding: 6px 10px; }
+.aq-title { margin: 0 0 4px; flex: none; display: flex; align-items: center; gap: 12px; }
+.aq-title::before, .aq-title::after { content: ""; flex: 1; height: 1px; background: rgba(244,226,168,0.6); }
+.aq-title > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%;
+  font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 17px; letter-spacing: 4px; text-transform: uppercase; color: #F6E7B4;
+  text-shadow: 0 1px 4px rgba(0,10,20,0.85), 0 0 2px rgba(0,10,20,0.7); }
+.aq-group > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .aq-w { width: 100%; height: 100%; }
+.aq-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
