@@ -18,6 +18,8 @@
   --rg-columns: 0;
   /* Paint: haze (Haze Grey), green (Engine Room Green) or blue (Deep Blue). */
   --paint: haze;
+  /* Metal: brass, copper, bronze, nickel or gunmetal. */
+  --metal: brass;
   /* Frames a second for the sonar sweep, bubbles, seconds hand and lamp; 0 stops them. */
   --motion-fps: 10;
   /* Small gauges' full scale when a sensor has no maximum of its own. Clocks
@@ -66,6 +68,33 @@ stop[stop-color="#3C8C88"] { stop-color: var(--water); }
 [fill="#4CFF6A"] { fill: var(--lamp); }
 .alarm [fill="#4CFF6A"] { fill: var(--alarm); }
 [data-temp].hot { fill: #B8231C; }
+
+/* <metals> */
+/* metals: written by css/Submarine/_build/sub_gen.py; the drawing carries brass,
+   and each brass tone follows the Metal option through a variable */
+stop[stop-color="#FFF0C0"] { stop-color: var(--m-FFF0C0, #FFF0C0); } [fill="#FFF0C0"] { fill: var(--m-FFF0C0, #FFF0C0); } [stroke="#FFF0C0"] { stroke: var(--m-FFF0C0, #FFF0C0); }
+stop[stop-color="#FFE7A8"] { stop-color: var(--m-FFE7A8, #FFE7A8); } [fill="#FFE7A8"] { fill: var(--m-FFE7A8, #FFE7A8); } [stroke="#FFE7A8"] { stroke: var(--m-FFE7A8, #FFE7A8); }
+stop[stop-color="#F6DA98"] { stop-color: var(--m-F6DA98, #F6DA98); } [fill="#F6DA98"] { fill: var(--m-F6DA98, #F6DA98); } [stroke="#F6DA98"] { stroke: var(--m-F6DA98, #F6DA98); }
+stop[stop-color="#F2D490"] { stop-color: var(--m-F2D490, #F2D490); } [fill="#F2D490"] { fill: var(--m-F2D490, #F2D490); } [stroke="#F2D490"] { stroke: var(--m-F2D490, #F2D490); }
+stop[stop-color="#E8C47A"] { stop-color: var(--m-E8C47A, #E8C47A); } [fill="#E8C47A"] { fill: var(--m-E8C47A, #E8C47A); } [stroke="#E8C47A"] { stroke: var(--m-E8C47A, #E8C47A); }
+stop[stop-color="#C9973E"] { stop-color: var(--m-C9973E, #C9973E); } [fill="#C9973E"] { fill: var(--m-C9973E, #C9973E); } [stroke="#C9973E"] { stroke: var(--m-C9973E, #C9973E); }
+stop[stop-color="#B8883A"] { stop-color: var(--m-B8883A, #B8883A); } [fill="#B8883A"] { fill: var(--m-B8883A, #B8883A); } [stroke="#B8883A"] { stroke: var(--m-B8883A, #B8883A); }
+stop[stop-color="#9A7028"] { stop-color: var(--m-9A7028, #9A7028); } [fill="#9A7028"] { fill: var(--m-9A7028, #9A7028); } [stroke="#9A7028"] { stroke: var(--m-9A7028, #9A7028); }
+stop[stop-color="#7E5A1C"] { stop-color: var(--m-7E5A1C, #7E5A1C); } [fill="#7E5A1C"] { fill: var(--m-7E5A1C, #7E5A1C); } [stroke="#7E5A1C"] { stroke: var(--m-7E5A1C, #7E5A1C); }
+stop[stop-color="#6E4E18"] { stop-color: var(--m-6E4E18, #6E4E18); } [fill="#6E4E18"] { fill: var(--m-6E4E18, #6E4E18); } [stroke="#6E4E18"] { stroke: var(--m-6E4E18, #6E4E18); }
+stop[stop-color="#5A4218"] { stop-color: var(--m-5A4218, #5A4218); } [fill="#5A4218"] { fill: var(--m-5A4218, #5A4218); } [stroke="#5A4218"] { stroke: var(--m-5A4218, #5A4218); }
+stop[stop-color="#5E4012"] { stop-color: var(--m-5E4012, #5E4012); } [fill="#5E4012"] { fill: var(--m-5E4012, #5E4012); } [stroke="#5E4012"] { stroke: var(--m-5E4012, #5E4012); }
+stop[stop-color="#5A3E10"] { stop-color: var(--m-5A3E10, #5A3E10); } [fill="#5A3E10"] { fill: var(--m-5A3E10, #5A3E10); } [stroke="#5A3E10"] { stroke: var(--m-5A3E10, #5A3E10); }
+stop[stop-color="#4A320C"] { stop-color: var(--m-4A320C, #4A320C); } [fill="#4A320C"] { fill: var(--m-4A320C, #4A320C); } [stroke="#4A320C"] { stroke: var(--m-4A320C, #4A320C); }
+stop[stop-color="#3A2808"] { stop-color: var(--m-3A2808, #3A2808); } [fill="#3A2808"] { fill: var(--m-3A2808, #3A2808); } [stroke="#3A2808"] { stroke: var(--m-3A2808, #3A2808); }
+stop[stop-color="#2A1C06"] { stop-color: var(--m-2A1C06, #2A1C06); } [fill="#2A1C06"] { fill: var(--m-2A1C06, #2A1C06); } [stroke="#2A1C06"] { stroke: var(--m-2A1C06, #2A1C06); }
+:root[data-metal="copper"] { --m-FFF0C0: #FFC6AE; --m-FFE7A8: #FFB697; --m-F6DA98: #F5AA89; --m-F2D490: #F0A382; --m-E8C47A: #E6926E; --m-C9973E: #C56237; --m-B8883A: #B15C38; --m-9A7028: #944726; --m-7E5A1C: #79371B; --m-6E4E18: #6A3017; --m-5A4218: #562A17; --m-5E4012: #5A2711; --m-5A3E10: #56250F; --m-4A320C: #471D0C; --m-3A2808: #381608; --m-2A1C06: #281006; }
+:root[data-metal="bronze"] { --m-FFF0C0: #DFB790; --m-FFE7A8: #DAAD81; --m-F6DA98: #CEA379; --m-F2D490: #C89E74; --m-E8C47A: #BC9167; --m-C9973E: #8D6C4A; --m-B8883A: #806347; --m-9A7028: #695036; --m-7E5A1C: #553F29; --m-6E4E18: #4A3724; --m-5A4218: #3E2F20; --m-5E4012: #3F2E1D; --m-5A3E10: #3C2B1B; --m-4A320C: #312315; --m-3A2808: #261B10; --m-2A1C06: #1C140C; }
+:root[data-metal="nickel"] { --m-FFF0C0: #E0E2E4; --m-FFE7A8: #D4D8DA; --m-F6DA98: #C8CCCF; --m-F2D490: #C2C7CA; --m-E8C47A: #B3B8BB; --m-C9973E: #888E92; --m-B8883A: #7F8589; --m-9A7028: #686E73; --m-7E5A1C: #575C60; --m-6E4E18: #4E5356; --m-5A4218: #45494C; --m-5E4012: #44494C; --m-5A3E10: #414649; --m-4A320C: #393D3F; --m-3A2808: #303336; --m-2A1C06: #282B2D; }
+:root[data-metal="gunmetal"] { --m-FFF0C0: #8A959F; --m-FFE7A8: #828D99; --m-F6DA98: #7B8690; --m-F2D490: #78828C; --m-E8C47A: #6F7880; --m-C9973E: #575C61; --m-B8883A: #51555A; --m-9A7028: #42464A; --m-7E5A1C: #363A3E; --m-6E4E18: #303437; --m-5A4218: #2B2E30; --m-5E4012: #2A2D30; --m-5A3E10: #282B2E; --m-4A320C: #222528; --m-3A2808: #1C1F21; --m-2A1C06: #17191B; }
+/* lettering on the metal (tags, nameplate, log, plate scales) turns light on dark gunmetal */
+:root[data-metal="gunmetal"] [fill="#1A140A"] { fill: #ECEAE4; }
+/* </metals> */
 svg text { font-variant-numeric: lining-nums; }
 
 /* Needles and water ease to a new reading; the sweep, seconds hand and
