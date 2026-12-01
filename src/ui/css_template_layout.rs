@@ -24,6 +24,13 @@
 //! widgets exactly as it reads hand-written ones. `{{field:.1}}` asks for a
 //! number format, `{{slot}}` is the slot's name (for ids).
 //!
+//! A prototype with `data-rg-traces="N"` (a graph) can draw up to N slots:
+//! the user lists the others in the widget's `with`, and `{{field@2}}` is
+//! that field of the first of them, `@3` of the next (`{{{{caption@2}}}}`
+//! as text). A token for a trace the widget is not given becomes empty, so
+//! `data-need="{{value@2}}"` hides that trace's parts. `{{traces}}` is how
+//! many it draws.
+//!
 //! Nothing here runs for a template without prototypes or a panel left on
 //! the template's own layout: that document is untouched.
 
@@ -50,6 +57,9 @@ pub const SIZES: [(&str, &str); 3] = [
 
 /// The most cells a widget can take either way.
 pub const MAX_SPAN: u32 = 8;
+
+/// The most slots one widget can draw (`data-rg-traces`).
+pub const MAX_TRACES: usize = 4;
 
 /// The size that stands for a square block of `span` cells a side.
 pub fn size_for(span: u32) -> Option<&'static str> {
@@ -80,7 +90,7 @@ static GROUPS_REGION: Lazy<Regex> = Lazy::new(|| {
 static ITEMS_MARK: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"<!--\s*rg-items\s*-->").expect("Invalid items regex"));
 static TOKEN: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"\{\{([a-z_][a-z0-9_]*)(?::(\.\d))?\}\}").expect("Invalid token regex")
+    Regex::new(r"\{\{([a-z_][a-z0-9_]*)(?:@([1-9]))?(?::(\.\d))?\}\}").expect("Invalid token regex")
 });
 static GROUP_SIZE_META: Lazy<Regex> = Lazy::new(|| {
     Regex::new(r#"<meta\s+name="rg-group-size"\s+content="(\d+)x(\d+)(?:\+(\d+))?"\s*/?>"#)
@@ -119,6 +129,8 @@ pub struct WidgetProto {
     /// wide block (a bar whose track takes the extra width) rather than only
     /// being scaled whole.
     pub stretch: bool,
+    /// The most slots it draws (`data-rg-traces`), 1 for most widgets.
+    pub traces: usize,
     html: String,
 }
 
@@ -206,6 +218,17 @@ impl LayoutSpec {
                     .and_then(|w| known(&w.size))
             })
             .unwrap_or("medium")
+    }
+
+    /// The most slots a widget of `kind` draws: 1 unless every drawing of
+    /// it declares more (`data-rg-traces`).
+    pub fn traces_of(&self, kind: &str) -> usize {
+        self.widgets
+            .iter()
+            .filter(|w| w.kind == kind)
+            .map(|w| w.traces)
+            .min()
+            .unwrap_or(1)
     }
 
     /// The colours the widget a choice names can be drawn in.
@@ -348,6 +371,7 @@ impl LayoutSpec {
                     span: c
                         .span
                         .map(|(w, h)| (w.clamp(1, MAX_SPAN), h.clamp(1, MAX_SPAN))),
+                    with: c.with.clone(),
                 };
                 if self.colors_of(&kept).contains(&c.color) {
                     kept.color = c.color.clone();
@@ -388,6 +412,7 @@ pub fn coerce_layout(
         bound.peek().is_some() && bound.all(|m| !spec.own_indices.contains(&m.index))
     };
     let mut counts: Vec<u32> = Vec::new();
+    let mut fresh: Vec<&crate::ui::css_template_display::SlotKind> = Vec::new();
     for slot in slots {
         let Some((group, position)) = parse_slot(&slot.prefix) else {
             continue;
@@ -403,11 +428,96 @@ pub fn coerce_layout(
                 ..Default::default()
             }
         } else {
+            if chosen.is_none() {
+                fresh.push(slot);
+            }
             spec.coerce(chosen, &slot.source, &slot.metric, position)
         };
         layout.widgets.insert(slot.prefix.clone(), choice);
     }
     layout.sync(counts);
+    for (host, joined) in auto_traces(&fresh, layout, spec) {
+        if let Some(w) = layout.widgets.get_mut(&host) {
+            w.with.push(joined);
+        }
+    }
+    coerce_traces(layout, spec);
+}
+
+/// Which slots a fresh layout draws together: `(host, joined)` pairs, the
+/// joined slot becoming a further trace of the host's widget. `fresh` are
+/// the slots that had no widget until now, in panel order, with the widget
+/// each was just given in `layout`. Only fresh slots are paired, so a slot
+/// the user took out of a graph stays out.
+fn auto_traces(
+    fresh: &[&crate::ui::css_template_display::SlotKind],
+    layout: &CssLayoutConfig,
+    spec: &LayoutSpec,
+) -> Vec<(String, String)> {
+    use rg_sens_types::display_configs::css_template::parse_slot;
+    let mut pairs: Vec<(String, String)> = Vec::new();
+    // A graph takes the network sensors that follow it in its group
+    // (download and upload, as Scan Placeholders sets them up), up to the
+    // traces its prototype draws.
+    let mut host: Option<(&str, usize, usize)> = None; // (slot, group, traces left)
+    for slot in fresh {
+        let Some((group, _)) = parse_slot(&slot.prefix) else {
+            continue;
+        };
+        let Some(choice) = layout.widgets.get(&slot.prefix) else {
+            continue;
+        };
+        let traces = spec.traces_of(&choice.kind);
+        let network = slot.source == "network";
+        match host {
+            Some((h, g, left))
+                if network
+                    && g == group
+                    && left > 0
+                    && layout.widgets.get(h).is_some_and(|w| w.kind == choice.kind) =>
+            {
+                pairs.push((h.to_string(), slot.prefix.clone()));
+                host = Some((h, g, left - 1));
+            }
+            _ => {
+                host = (network && traces > 1).then_some((slot.prefix.as_str(), group, traces - 1));
+            }
+        }
+    }
+    pairs
+}
+
+/// Keep every widget's further traces (`with`) to what it can draw: slots
+/// that exist, are not itself, are not drawn in another graph already and
+/// are not graphs with traces of their own, up to its prototype's traces.
+fn coerce_traces(layout: &mut CssLayoutConfig, spec: &LayoutSpec) {
+    let hosts: Vec<String> = layout
+        .widgets
+        .iter()
+        .filter(|(_, w)| !w.with.is_empty())
+        .map(|(slot, _)| slot.clone())
+        .collect();
+    let mut taken: std::collections::HashSet<String> = hosts.iter().cloned().collect();
+    for host in hosts {
+        let Some(w) = layout.widgets.get(&host) else {
+            continue;
+        };
+        let room = if w.kind == HIDDEN {
+            0
+        } else {
+            spec.traces_of(&w.kind) - 1
+        };
+        let mut kept: Vec<String> = Vec::new();
+        for slot in &w.with {
+            if kept.len() < room && layout.widgets.contains_key(slot) && !taken.contains(slot) {
+                taken.insert(slot.clone());
+                kept.push(slot.clone());
+            }
+        }
+        if let Some(w) = layout.widgets.get_mut(&host) {
+            w.with = kept;
+        }
+    }
 }
 
 /// A template as Scan Placeholders would set a new panel up for it.
@@ -540,6 +650,7 @@ pub fn layout_spec(html: &str) -> LayoutSpec {
                 stretch: cap[1]
                     .split_whitespace()
                     .any(|t| t == "data-rg-stretch" || t.starts_with("data-rg-stretch=")),
+                traces: get("traces").parse().unwrap_or(1).clamp(1, MAX_TRACES),
                 html: body,
             });
         } else if let Some(id) = a.get("group").filter(|k| !k.is_empty()) {
@@ -711,6 +822,15 @@ pub fn expand_layout(html: &str, layout: &CssLayoutConfig) -> Option<Expanded> {
     let mut next = FIRST_INDEX;
     let mut groups_html = String::from(LAYOUT_CSS);
     let mut shown_groups = 0;
+    // The slots drawn as further traces of another widget are not drawn
+    // on their own.
+    let traced: std::collections::HashSet<&str> = layout
+        .widgets
+        .values()
+        .filter(|w| w.kind != HIDDEN)
+        .flat_map(|w| w.with.iter().take(spec.traces_of(&w.kind) - 1))
+        .map(String::as_str)
+        .collect();
     for (g, count) in layout.item_counts.iter().enumerate() {
         let group = layout.groups.get(g).cloned().unwrap_or_default();
         // The widgets that are drawn, then where each goes.
@@ -718,7 +838,10 @@ pub fn expand_layout(html: &str, layout: &CssLayoutConfig) -> Option<Expanded> {
         for i in 0..*count as usize {
             let slot = format!("group{}_{}", g + 1, i + 1);
             let choice = layout.widgets.get(&slot);
-            if choice.is_some_and(|c| c.kind == HIDDEN) || drawn.len() == CSS_LAYOUT_MAX_ITEMS {
+            if choice.is_some_and(|c| c.kind == HIDDEN)
+                || traced.contains(slot.as_str())
+                || drawn.len() == CSS_LAYOUT_MAX_ITEMS
+            {
                 continue;
             }
             if let Some(proto) = spec.widget(choice) {
@@ -763,8 +886,13 @@ pub fn expand_layout(html: &str, layout: &CssLayoutConfig) -> Option<Expanded> {
                     .iter()
                     .filter(|w| w.kind == proto.kind && !std::ptr::eq(*w, *proto)),
             );
-            // One placeholder per (field, format) the widget reads.
-            let mut taken: HashMap<(String, Option<String>), u32> = HashMap::new();
+            // Its slot, then the slots it draws as further traces.
+            let mut series: Vec<String> = vec![slot.clone()];
+            if let Some(c) = choice {
+                series.extend(c.with.iter().take(proto.traces.saturating_sub(1)).cloned());
+            }
+            // One placeholder per (slot, field, format) the widget reads.
+            let mut taken: HashMap<(String, String, Option<String>), u32> = HashMap::new();
             let mut boxes = String::new();
             for (n, alt) in alternatives.iter().enumerate() {
                 // Its own colour, else the template's colours in turn.
@@ -777,21 +905,29 @@ pub fn expand_layout(html: &str, layout: &CssLayoutConfig) -> Option<Expanded> {
                     .unwrap_or("");
                 let body = TOKEN.replace_all(&alt.html, |caps: &regex::Captures| {
                     let field = &caps[1];
-                    if field == "slot" {
-                        return slot.clone();
-                    }
                     if field == "color" {
                         return color.to_string();
                     }
-                    let format = caps.get(2).map(|m| format!("{{:{}}}", m.as_str()));
+                    if field == "traces" {
+                        return series.len().to_string();
+                    }
+                    // `@2` and up: a further trace, empty when not given.
+                    let nth = caps.get(2).map_or(1, |m| m.as_str().parse().unwrap_or(1));
+                    let Some(source) = series.get(nth - 1) else {
+                        return String::new();
+                    };
+                    if field == "slot" {
+                        return source.clone();
+                    }
+                    let format = caps.get(3).map(|m| format!("{{:{}}}", m.as_str()));
                     let index = *taken
-                        .entry((field.to_string(), format.clone()))
+                        .entry((source.clone(), field.to_string(), format.clone()))
                         .or_insert_with(|| {
                             let index = next;
                             next += 1;
                             mappings.push(PlaceholderMapping {
                                 index,
-                                slot_prefix: slot.clone(),
+                                slot_prefix: source.clone(),
                                 field: field.to_string(),
                                 format,
                             });
@@ -799,6 +935,8 @@ pub fn expand_layout(html: &str, layout: &CssLayoutConfig) -> Option<Expanded> {
                         });
                     index.to_string()
                 });
+                // a text token of a trace not given (`{{{{caption@2}}}}`)
+                let body = body.replace("{{}}", "");
                 let mut attrs = alt
                     .natural
                     .map(|(w, h)| {
@@ -935,7 +1073,93 @@ mod tests {
             color: String::new(),
             pos: None,
             span: None,
+            with: Vec::new(),
         }
+    }
+
+    const GRAPHS: &str = r#"<html><body>
+<!--rg-groups 0-3--><section>own</section><!--/rg-groups-->
+<template data-rg-group="plain"><section><!--rg-items--></section></template>
+<template data-rg-widget="graph" data-rg-traces="3" data-rg-default-for="network"><svg data-rg-graph="{{value}}" data-more="{{value@2}}|{{value@3}}" data-n="{{traces}}"><text>{{{{caption@2}}}}</text></svg></template>
+<template data-rg-widget="bar"><i data-bar="{{value}}"></i></template>
+</body></html>"#;
+
+    fn slot(prefix: &str, source: &str) -> crate::ui::css_template_display::SlotKind {
+        crate::ui::css_template_display::SlotKind {
+            prefix: prefix.to_string(),
+            source: source.to_string(),
+            metric: String::new(),
+            label: prefix.to_string(),
+        }
+    }
+
+    #[test]
+    fn a_graph_draws_the_slots_it_traces() {
+        let spec = layout_spec(GRAPHS);
+        assert_eq!(spec.traces_of("graph"), 3);
+        assert_eq!(spec.traces_of("bar"), 1);
+        // A fresh layout gives a graph the network sensors that follow it in
+        // its group, up to its traces; the bar and the next group's stay apart.
+        let slots = [
+            slot("group1_1", "network"),
+            slot("group1_2", "network"),
+            slot("group1_3", "network"),
+            slot("group1_4", "network"),
+            slot("group1_5", "cpu"),
+            slot("group2_1", "network"),
+        ];
+        let mut layout = CssLayoutConfig {
+            custom: true,
+            ..Default::default()
+        };
+        coerce_layout(&mut layout, &spec, &slots, &[]);
+        assert_eq!(layout.widgets["group1_1"].with, ["group1_2", "group1_3"]);
+        assert_eq!(layout.widgets["group1_4"].with, Vec::<String>::new());
+        assert_eq!(layout.traced_by("group1_3"), Some("group1_1"));
+        assert!(layout.widgets["group2_1"].with.is_empty());
+
+        // The page: one graph for the three, the fourth its own graph.
+        let out = expand_layout(GRAPHS, &layout).unwrap();
+        assert!(!out.html.contains(r#"data-rg-slot="group1_2""#));
+        assert!(out.html.contains(r#"data-rg-slot="group1_4""#));
+        let bound = |slot: &str| {
+            out.mappings
+                .iter()
+                .filter(|m| m.slot_prefix == slot)
+                .count()
+        };
+        assert_eq!(bound("group1_2"), 2); // value@2, caption@2
+        assert_eq!(bound("group1_3"), 1);
+        assert!(out.html.contains(r#"data-n="3""#));
+        // a graph given one sensor: its further traces are empty
+        assert!(out.html.contains(r#"data-n="1""#));
+        assert!(out.html.contains(r#"data-more="|""#));
+        assert!(!out.html.contains("{{}}"));
+
+        // The user's own choice is kept, and a slot the user took out of a
+        // graph is not put back; a list longer than the graph draws is cut.
+        layout.widgets.get_mut("group1_1").unwrap().with = vec!["group1_3".into()];
+        coerce_layout(&mut layout, &spec, &slots, &[]);
+        assert_eq!(layout.widgets["group1_1"].with, ["group1_3"]);
+        layout.widgets.get_mut("group1_1").unwrap().with = vec![
+            "group1_1".into(),
+            "group1_2".into(),
+            "group9_9".into(),
+            "group1_3".into(),
+            "group1_4".into(),
+        ];
+        coerce_layout(&mut layout, &spec, &slots, &[]);
+        assert_eq!(layout.widgets["group1_1"].with, ["group1_2", "group1_3"]);
+        // a bar draws no further traces
+        layout.widgets.get_mut("group1_5").unwrap().with = vec!["group2_1".into()];
+        coerce_layout(&mut layout, &spec, &slots, &[]);
+        assert!(layout.widgets["group1_5"].with.is_empty());
+
+        // Reordering follows the traced slots too.
+        layout.swap_items(0, 1, 3);
+        assert_eq!(layout.widgets["group1_1"].with, ["group1_4", "group1_3"]);
+        layout.swap_groups(0, 1);
+        assert_eq!(layout.widgets["group2_1"].with, ["group2_4", "group2_3"]);
     }
 
     fn layout() -> CssLayoutConfig {
@@ -1439,7 +1663,11 @@ mod tests {
         // the template's own widgets are gone, the footer's uptime is not
         assert!(!built.contains(r#"data-gauge="5""#));
         assert!(built.contains(r#"data-uptime="73""#));
-        let shown = layout.widgets.values().filter(|w| w.kind != HIDDEN).count();
+        let shown = layout
+            .widgets
+            .iter()
+            .filter(|(slot, w)| w.kind != HIDDEN && layout.traced_by(slot).is_none())
+            .count();
         assert_eq!(built.matches(r#"class="rg-item "#).count(), shown);
         assert_eq!(
             built.matches("data-section").count() + built.matches(r#"class="poster""#).count(),
@@ -1520,8 +1748,10 @@ mod tests {
             // a history graph, the network's first choice (asked for by the
             // user, Nov 2026: a custom layout had nowhere to show a trace)
             assert!(
-                spec.widgets.iter().any(|w| (w.kind == "graph" || w.kind == "tv")
-                    && w.default_for.iter().any(|s| s == "network")),
+                spec.widgets
+                    .iter()
+                    .any(|w| (w.kind == "graph" || w.kind == "tv")
+                        && w.default_for.iter().any(|s| s == "network")),
                 "{name}: no history graph for the network"
             );
 
@@ -1554,7 +1784,11 @@ mod tests {
                 !GROUPS_REGION.is_match(&out.html),
                 "{name}: the region is still there"
             );
-            let shown = layout.widgets.values().filter(|w| w.kind != HIDDEN).count();
+            let shown = layout
+                .widgets
+                .iter()
+                .filter(|(slot, w)| w.kind != HIDDEN && layout.traced_by(slot).is_none())
+                .count();
             assert!(shown > 0, "{name}: nothing is shown");
             assert_eq!(built.matches(r#"class="rg-item "#).count(), shown, "{name}");
             // the generated numbers are clear of the template's own

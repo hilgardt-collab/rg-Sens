@@ -166,3 +166,6 @@ svg text { font-variant-numeric: lining-nums tabular-nums; }
 .rg-fit > .gl-w { width: 100%; height: 100%; position: relative; }
 .gl-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .gl-w > .gl-over, .gl-w > .gl-spin { position: absolute; top: 0; left: 0; }
+
+/* the graph widget given one sensor or two (download, upload) */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

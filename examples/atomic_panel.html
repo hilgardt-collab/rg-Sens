@@ -420,13 +420,13 @@
 <template data-rg-widget="glass" data-rg-label="Martini glass" data-rg-size="small" data-rg-default-for="memory disk" data-rg-colors="mint pink gold" data-rg-width="116" data-rg-height="198">
   <div class="glass w-glass" data-need="{{value}}"><svg aria-hidden="true" width="112" height="156" viewBox="0 0 112 156" data-glass="{{value}}" data-max="{{max}}"><use href="#am-glassBack"></use><path class="drink {{color}}" data-liquid d=""></path><ellipse data-surface cx="56" cy="86" rx="0" ry="2.6" fill="#FFFFFF" opacity="0.95"></ellipse><use href="#am-pick"></use><use href="#am-olive" data-olive transform="translate(52 68)"></use><use href="#am-glassFront"></use></svg><b><span data-pct="{{value}}" data-max="{{max}}">--</span><small>%</small></b><span class="name" data-cap="{{caption}}" data-default=""></span></div>
 </template>
-<template data-rg-widget="tv" data-rg-label="Television" data-rg-size="medium" data-rg-default-for="network" data-rg-width="378" data-rg-height="238">
-  <div class="w-tv" data-need="{{value}}">
-    <div><span class="lbl" data-cap="{{caption}}" data-default=""></span><span class="val"><span data-num="{{value}}" data-places="1" data-unit-of="{{unit}}">--</span><small> <span data-unit="{{unit}}" data-default=""></span></small></span></div>
+<template data-rg-widget="tv" data-rg-traces="2" data-rg-label="Television" data-rg-size="medium" data-rg-default-for="network" data-rg-width="378" data-rg-height="238">
+  <div class="w-tv" data-need="{{value}}" data-traces="{{traces}}">
+    <div><span class="lbl" data-cap="{{caption}}" data-default=""></span><span class="val"><span data-num="{{value}}" data-places="1" data-unit-of="{{unit}}">--</span><small> <span data-unit="{{unit}}" data-default=""></span></small><small data-trace2> · <span data-num="{{value@2}}" data-places="1">--</span> <span data-unit="{{unit@2}}" data-default=""></span></small></span></div>
     <div class="tv" data-tv data-max="{{max}}">
       <svg aria-hidden="true" width="378" height="204" viewBox="0 0 392 212"><use href="#am-tvBack"></use></svg>
           <svg aria-hidden="true" width="378" height="204"><rect data-rg-bake x="7.7" y="38.6" width="362.6" height="135" rx="19.3" filter="url(#am-teakGrain)" opacity="0.65"></rect></svg>
-          <svg aria-hidden="true" width="378" height="204" viewBox="0 0 392 212"><use href="#am-tvCase"></use><rect class="glow" x="27" y="58" width="232" height="104" rx="20" fill="url(#am-screen) #0C1614"></rect><g filter="url(#am-traceGlow)"><path class="in" data-trace="{{value}}" data-demo="high" d=""></path><circle class="dot" data-dot="{{value}}" r="3.4" hidden></circle></g><use href="#am-tvFront"></use></svg>
+          <svg aria-hidden="true" width="378" height="204" viewBox="0 0 392 212"><use href="#am-tvCase"></use><rect class="glow" x="27" y="58" width="232" height="104" rx="20" fill="url(#am-screen) #0C1614"></rect><g filter="url(#am-traceGlow)"><path class="out" data-trace2 data-trace="{{value@2}}" data-demo="low" d=""></path><path class="in" data-trace="{{value}}" data-demo="high" d=""></path><circle class="dot" data-dot="{{value}}" r="3.4" hidden></circle></g><use href="#am-tvFront"></use></svg>
     </div>
   </div>
 </template>

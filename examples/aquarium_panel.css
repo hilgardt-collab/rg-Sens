@@ -108,6 +108,8 @@ svg text { font-variant-numeric: lining-nums tabular-nums; }
    scaled to the cells it is given. */
 .groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
 .groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the uptime is a widget of its own there */
+.panel:has(.rg-items) .aq-foot svg { visibility: hidden; }
 .aq-shell { padding: 6px 10px; }
 .aq-title { margin: 0 0 4px; flex: none; display: flex; align-items: center; gap: 12px; }
 .aq-title::before, .aq-title::after { content: ""; flex: 1; height: 1px; background: rgba(244,226,168,0.6); }
@@ -117,3 +119,6 @@ svg text { font-variant-numeric: lining-nums tabular-nums; }
 .aq-group > .rg-items { flex: 1; min-height: 0; }
 .rg-fit > .aq-w { width: 100%; height: 100%; }
 .aq-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* the graph widget given one sensor or two (download, upload) */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

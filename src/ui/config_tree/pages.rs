@@ -1230,14 +1230,16 @@ impl State {
                 }
                 holder.append(&self.css_layout_board(holder, group, &cfg, &spec));
                 let count = cfg.layout.item_counts.get(group).copied().unwrap_or(0) as usize;
-                let drawn = (1..=count)
-                    .filter(|i| {
-                        cfg.layout
-                            .widgets
-                            .get(&format!("group{}_{}", group + 1, i))
-                            .is_none_or(|w| w.kind != crate::ui::css_template_layout::HIDDEN)
-                    })
-                    .count();
+                let drawn =
+                    (1..=count)
+                        .filter(|i| {
+                            let slot = format!("group{}_{}", group + 1, i);
+                            cfg.layout.traced_by(&slot).is_none()
+                                && cfg.layout.widgets.get(&slot).is_none_or(|w| {
+                                    w.kind != crate::ui::css_template_layout::HIDDEN
+                                })
+                        })
+                        .count();
                 holder.append(&hint(&if drawn > CSS_LAYOUT_MAX_ITEMS {
                     format!(
                         "A group shows at most {CSS_LAYOUT_MAX_ITEMS} widgets; this one has \
@@ -1261,6 +1263,36 @@ impl State {
                     .map(|s| s.source_id.clone())
                     .unwrap_or_default();
                 let current = cfg.layout.widgets.get(slot).cloned().unwrap_or_default();
+                let labels = self.slot_labels();
+                // Drawn as a further trace of another widget's graph.
+                if let Some(host) = cfg.layout.traced_by(slot).map(str::to_string) {
+                    let name = labels.get(&host).cloned().unwrap_or_else(|| host.clone());
+                    holder.append(&hint(&format!(
+                        "Drawn as a trace in the graph of \"{name}\" (set on that item's page), \
+                         so it has no widget of its own."
+                    )));
+                    let button = Button::with_label("Draw on its own");
+                    button.set_halign(gtk4::Align::Start);
+                    let weak = Rc::downgrade(self);
+                    let (slot, weak_holder) = (slot.clone(), holder.downgrade());
+                    button.connect_clicked(move |_| {
+                        let Some(s) = weak.upgrade() else { return };
+                        let (host, key) = (host.clone(), slot.clone());
+                        s.edit_css_layout(move |layout| {
+                            if let Some(w) = layout.widgets.get_mut(&host) {
+                                w.with.retain(|x| *x != key);
+                            }
+                        });
+                        let (holder, slot) = (weak_holder.clone(), slot.clone());
+                        s.defer(move |s| {
+                            if let Some(holder) = holder.upgrade() {
+                                s.fill_css_layout_rows(&holder, &CssRows::Item(slot));
+                            }
+                        });
+                    });
+                    holder.append(&button);
+                    return;
+                }
                 // Another widget or size offers other sizes and colours.
                 let refill: Rc<dyn Fn(&Rc<State>)> = {
                     let (holder, slot) = (holder.downgrade(), slot.clone());
@@ -1371,8 +1403,78 @@ impl State {
                         });
                     });
                 }
+
+                // A graph that draws several sensors: the others it traces.
+                let room = spec.traces_of(&current.kind).saturating_sub(1);
+                if current.kind != crate::ui::css_template_layout::HIDDEN && room > 0 {
+                    holder.append(&heading("Also trace"));
+                    holder.append(&hint(&format!(
+                        "Up to {room} more sensors drawn in this graph, on its scale (download \
+                         and upload in one). A sensor ticked here is not drawn on its own."
+                    )));
+                    let mut others: Vec<(String, String)> = labels
+                        .iter()
+                        .filter(|(other, _)| {
+                            *other != slot
+                                && cfg
+                                    .layout
+                                    .widgets
+                                    .get(*other)
+                                    .is_none_or(|w| w.with.is_empty())
+                                && cfg.layout.traced_by(other).is_none_or(|h| h == slot)
+                        })
+                        .map(|(k, v)| (k.clone(), v.clone()))
+                        .collect();
+                    others.sort_by_key(|(k, _)| {
+                        rg_sens_types::display_configs::css_template::parse_slot(k)
+                    });
+                    let full = current.with.len() >= room;
+                    for (other, name) in others {
+                        let ticked = current.with.contains(&other);
+                        let check = CheckButton::with_label(&name);
+                        check.set_active(ticked);
+                        check.set_sensitive(ticked || !full);
+                        let weak = Rc::downgrade(self);
+                        let (slot, refill) = (slot.clone(), refill.clone());
+                        check.connect_toggled(move |c| {
+                            let Some(s) = weak.upgrade() else { return };
+                            let (key, other, on) = (slot.clone(), other.clone(), c.is_active());
+                            s.edit_css_layout(move |layout| {
+                                let w = layout.widgets.entry(key).or_default();
+                                w.with.retain(|x| *x != other);
+                                if on {
+                                    w.with.push(other);
+                                }
+                            });
+                            refill(&s);
+                        });
+                        holder.append(&check);
+                    }
+                }
             }
         }
+    }
+
+    /// Each slot's name as the dialog shows it: its caption, else its
+    /// source and position.
+    fn slot_labels(&self) -> HashMap<String, String> {
+        self.combo_source
+            .borrow()
+            .as_ref()
+            .map(|cs| {
+                combo_slot_kinds(cs)
+                    .into_iter()
+                    .map(|k| {
+                        let caption = cs
+                            .slots
+                            .get(&k.prefix)
+                            .map(|s| s.caption_override.clone())
+                            .filter(|c| !c.is_empty());
+                        (k.prefix, caption.unwrap_or(k.label))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
     }
 
     /// The group's widgets on its grid of square cells: drag a box to put
@@ -1421,31 +1523,17 @@ impl State {
             },
         }
 
-        let labels: HashMap<String, String> = self
-            .combo_source
-            .borrow()
-            .as_ref()
-            .map(|cs| {
-                combo_slot_kinds(cs)
-                    .into_iter()
-                    .map(|k| {
-                        let caption = cs
-                            .slots
-                            .get(&k.prefix)
-                            .map(|s| s.caption_override.clone())
-                            .filter(|c| !c.is_empty());
-                        (k.prefix, caption.unwrap_or(k.label))
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
+        let labels = self.slot_labels();
         let kind_labels: HashMap<String, String> = spec.kinds().into_iter().collect();
         let count = cfg.layout.item_counts.get(group).copied().unwrap_or(0) as usize;
         let mut drawn: Vec<(String, rg_sens_types::display_configs::CssWidgetChoice)> = Vec::new();
         for index in 0..count {
             let slot = format!("group{}_{}", group + 1, index + 1);
             let choice = cfg.layout.widgets.get(&slot).cloned().unwrap_or_default();
-            if choice.kind != HIDDEN && drawn.len() < CSS_LAYOUT_MAX_ITEMS {
+            if choice.kind != HIDDEN
+                && cfg.layout.traced_by(&slot).is_none()
+                && drawn.len() < CSS_LAYOUT_MAX_ITEMS
+            {
                 drawn.push((slot, choice));
             }
         }
@@ -1459,7 +1547,12 @@ impl State {
             .into_iter()
             .zip(&placement.cells)
             .map(|((slot, choice), cell)| BoardItem {
-                label: labels.get(&slot).cloned().unwrap_or_else(|| slot.clone()),
+                // a graph names every sensor it traces
+                label: std::iter::once(&slot)
+                    .chain(&choice.with)
+                    .map(|s| labels.get(s).cloned().unwrap_or_else(|| s.clone()))
+                    .collect::<Vec<_>>()
+                    .join(" + "),
                 kind: kind_labels.get(&choice.kind).cloned().unwrap_or_default(),
                 slot,
                 cell: *cell,

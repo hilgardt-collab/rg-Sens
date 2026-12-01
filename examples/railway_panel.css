@@ -99,3 +99,6 @@ svg text { font-variant-numeric: lining-nums; }
 .rw-group > .rg-items { flex: 1; min-height: 0; }
 .rg-fit > .rw-w { width: 100%; height: 100%; }
 .rw-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* the graph widget given one sensor or two (download, upload) */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

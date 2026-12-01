@@ -1,0 +1,91 @@
+/* Knitted Wool Sensor Panel: stylesheet for knit_panel.html (rg-Sens CSS
+   Template displayer). The three yarns, the font, the knitted floor and the
+   woven labels. The stitches are laid by the page's script from the pictures
+   drawn in the HTML. Setup notes are at the top of the HTML file. */
+
+/* Bundled font: Josefin Sans, SIL Open Font License (OFL.txt in its folder).
+   Keep the fonts folder next to this file. */
+@font-face { font-family: "Josefin Sans"; font-weight: 100 700; font-style: normal;
+  src: local("Josefin Sans"), url("fonts/josefin-sans/JosefinSans%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Yarn: nordic (Nordic), heather (Heather) or midnight (Midnight). */
+  --yarn: nordic;
+  /* Frames a second for the stitch marker and the pom-poms; 0 stops them. */
+  --motion-fps: 10;
+  /* Bars' full scale when a sensor has no maximum of its own. Clocks are in
+     GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The band's inbound full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  --ground: #EDE4D0;
+}
+:root[data-yarn="heather"] { --ground: #B8B4B8; }
+:root[data-yarn="midnight"] { --ground: #1E2A48; }
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- woven labels: red capitals, sewn on */
+.kn-t { font-family: "Josefin Sans", sans-serif; font-weight: 700; fill: #A8242A; }
+svg text { font-variant-numeric: lining-nums; }
+.kn-hand, .kn-pom { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the knitted floor (stitches laid by the script to the panel's size),
+   the groups knitted the same way, a soft darkening at the edges */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--ground); display: flex; flex-direction: column; }
+.kn-floor { position: absolute; top: 0; left: 0; pointer-events: none; }
+.kn-vig { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none;
+  background: radial-gradient(85% 85% at 50% 40%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.3)); }
+.kn-head { position: relative; flex: none; height: 259px; display: flex; }
+.kn-foot { position: relative; flex: none; height: 98px; display: flex; }
+.kn-head > .kn-piece, .kn-foot > .kn-piece { flex: 1; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left over. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.kn-group { position: relative; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; }
+.kn-fill { flex: 1; min-height: 0; display: flex; }
+.kn-piece { position: relative; flex: 1 1 0; min-height: 0; display: flex; width: 100%; height: 100%; }
+.kn-tiles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; image-rendering: auto; }
+.kn-piece > svg { position: relative; }
+.kn-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 300px; }
+.groups > [data-section="temps"] { min-height: 330px; }
+.groups > [data-section="fans"] { min-height: 170px; }
+.groups > [data-section="storage"] { min-height: 190px; }
+.groups > [data-section="network"] { min-height: 210px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page. A group's name is on a woven label; each piece is scaled to the
+   cells it is given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the uptime is a widget of its own there */
+.panel:has(.rg-items) .kn-foot { visibility: hidden; }
+.kn-shell { padding: 6px 10px; }
+.kn-title { margin: 0 auto 6px; flex: none; max-width: 80%; filter: drop-shadow(1.5px 3px 2px rgba(0,0,0,0.4)); }
+.kn-title > span { display: block; padding: 5px 18px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: "Josefin Sans", sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: #A8242A;
+  background: repeating-linear-gradient(180deg, rgba(0,0,0,0.04) 0 1px, rgba(0,0,0,0) 1px 2px), #F6EFDD; border-radius: 1.5px;
+  box-shadow: inset 0 1.4px 0 rgba(255,255,255,0.5), 0 0 0 0.6px rgba(0,0,0,0.3); }
+.kn-group > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .kn-w { width: 100%; height: 100%; display: flex; }
+.kn-w > .kn-piece > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* the graph widget given one sensor or two (download, upload) */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

@@ -139,6 +139,12 @@ pub struct CssWidgetChoice {
     /// size's square.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub span: Option<(u32, u32)>,
+    /// Further slots this widget draws as traces of its own (a graph with
+    /// download and upload): `{{field@2}}` in its markup is the first of
+    /// them, `@3` the next. A slot listed here is not drawn on its own.
+    /// Only a prototype that declares `data-rg-traces` takes any.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub with: Vec<String>,
 }
 
 /// A custom-layout group shows at most this many widgets.
@@ -183,10 +189,14 @@ impl CssLayoutConfig {
         }
         self.groups
             .resize(item_counts.len(), CssGroupLayout::default());
-        self.widgets.retain(|slot, _| {
+        let exists = |slot: &str| {
             parse_slot(slot)
                 .is_some_and(|(g, i)| item_counts.get(g).is_some_and(|n| i < *n as usize))
-        });
+        };
+        self.widgets.retain(|slot, _| exists(slot));
+        for widget in self.widgets.values_mut() {
+            widget.with.retain(|slot| exists(slot));
+        }
         self.item_counts = item_counts;
     }
 
@@ -221,7 +231,12 @@ impl CssLayoutConfig {
         }
         self.widgets = std::mem::take(&mut self.widgets)
             .into_iter()
-            .map(|(slot, w)| (remap_group_swap(&slot, a + 1, b + 1), w))
+            .map(|(slot, mut w)| {
+                for other in &mut w.with {
+                    *other = remap_group_swap(other, a + 1, b + 1);
+                }
+                (remap_group_swap(&slot, a + 1, b + 1), w)
+            })
             .collect();
     }
 
@@ -229,8 +244,22 @@ impl CssLayoutConfig {
         use crate::combo::reorder::remap_item_swap;
         self.widgets = std::mem::take(&mut self.widgets)
             .into_iter()
-            .map(|(slot, w)| (remap_item_swap(&slot, group + 1, i + 1, j + 1), w))
+            .map(|(slot, mut w)| {
+                for other in &mut w.with {
+                    *other = remap_item_swap(other, group + 1, i + 1, j + 1);
+                }
+                (remap_item_swap(&slot, group + 1, i + 1, j + 1), w)
+            })
             .collect();
+    }
+
+    /// The widget whose graph `slot` is drawn in, if another widget traces
+    /// it (`CssWidgetChoice::with`).
+    pub fn traced_by(&self, slot: &str) -> Option<&str> {
+        self.widgets
+            .iter()
+            .find(|(host, w)| host.as_str() != slot && w.with.iter().any(|s| s == slot))
+            .map(|(host, _)| host.as_str())
     }
 }
 

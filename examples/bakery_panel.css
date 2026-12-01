@@ -1,0 +1,114 @@
+/* Bakery Window Sensor Panel: stylesheet for bakery_panel.html (rg-Sens CSS
+   Template displayer). The three paints, the fonts, the shopfront and the
+   window's layers, the lettering. The window display is drawn in the HTML.
+   Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, all SIL Open Font License (OFL.txt in each folder): Abril
+   Fatface (gilding, numerals), Playfair Display (lettering on the glass),
+   Caveat (handwritten cards). Keep the fonts folder next to this file. */
+@font-face { font-family: "Abril Fatface"; font-weight: 400; font-style: normal;
+  src: local("Abril Fatface"), url("fonts/abril-fatface/AbrilFatface-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Playfair Display"; font-weight: 400 900; font-style: normal;
+  src: local("Playfair Display"), url("fonts/playfair-display/PlayfairDisplay%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "Caveat"; font-weight: 400 700; font-style: normal;
+  src: local("Caveat"), url("fonts/caveat/Caveat%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Paint: green (Racing Green), burgundy (Burgundy) or navy (Navy). */
+  --paint: green;
+  /* Frames a second for the coffee bean and the whisks; 0 stops them. */
+  --motion-fps: 10;
+  /* Macaron rows' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The baguettes' full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  /* Racing Green */
+  --shop: #1C3A2A; --stripe: #1C3A2A; --gold: #E2BE62;
+}
+:root[data-paint="burgundy"] { --shop: #5A1620; --stripe: #8A1E2A; --gold: #E6C46A; }
+:root[data-paint="navy"] { --shop: #172846; --stripe: #1E3A6A; --gold: #E2C06A; }
+
+html, body { margin: 0; background: var(--shop); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* The drawing carries Racing Green as attributes; these follow the paint. */
+[fill="#1C3A2A"] { fill: var(--stripe); }
+[fill="#E2BE62"] { fill: var(--gold); } [stroke="#E2BE62"] { stroke: var(--gold); }
+
+/* ---- lettering: gilded, on the glass, handwritten */
+.by-abril { font-family: "Abril Fatface", serif; }
+.by-play { font-family: "Playfair Display", serif; font-weight: 700; }
+.by-hand { font-family: Caveat, cursive; font-weight: 700; }
+.by-glass { paint-order: stroke; stroke: rgba(40,22,6,0.7); stroke-width: 0.6px; }
+.by-gold { fill: var(--gold); }
+svg text { font-variant-numeric: lining-nums; }
+.by-hand, .by-whisk { transform-box: view-box; transform-origin: 0 0; }
+text.by-hand { transform-box: initial; }
+
+/* ---- the shopfront (painted wood, gilded fascia, awning, riser) round the
+   window; inside, the tiled wall lit in bays, the groups, then the glass
+   with its dawn reflection over all */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(0,0,0,0.25)), var(--shop); }
+.by-head { position: relative; flex: none; height: 104px; display: flex; justify-content: center;
+  background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.02) 20%, rgba(0,0,0,0.3)), var(--shop); }
+.by-headart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+.by-foot { position: relative; flex: none; height: 60px; display: flex; justify-content: center;
+  background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.02) 20%, rgba(0,0,0,0.3)), var(--shop); }
+.by-footart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+.by-window { position: relative; flex: 1; min-height: 0; margin: 0 16px; display: flex; flex-direction: column;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.18), inset 0 0 0 2px rgba(0,0,0,0.6); overflow: hidden; }
+.by-wall { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.by-awning { position: absolute; top: 0; left: 0; width: 100%; height: 44px; z-index: 1; pointer-events: none; }
+.by-dawn { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 2;
+  background: linear-gradient(180deg, rgba(190,215,235,0.28), rgba(190,215,235,0) 20%),
+              radial-gradient(100% 70% at 50% 50%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.35)); }
+.by-reflect { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left
+   over; each a bay lit from just below the shelf above. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 0; align-content: stretch; padding-top: 42px; }
+.groups > * { min-width: 0; }
+.by-group { position: relative; min-height: 0; box-sizing: border-box; padding: 2px 4px; display: flex; flex-direction: column;
+  background: radial-gradient(60% 45% at 50% 0, rgba(255,214,150,0.35), rgba(255,214,150,0) 100%),
+              linear-gradient(180deg, rgba(30,14,2,0.35), rgba(255,220,160,0.12) 4%, rgba(30,14,2,0.18)); }
+.by-fill { flex: 1; min-height: 0; display: flex; }
+.by-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 300px; }
+.groups > [data-section="temps"] { min-height: 230px; }
+.groups > [data-section="fans"] { min-height: 160px; }
+.groups > [data-section="storage"] { min-height: 250px; }
+.groups > [data-section="network"] { min-height: 320px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page. A group's name is lettered on the glass; each piece is scaled to the
+   cells it is given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the uptime is a widget of its own there */
+.panel:has(.rg-items) .by-foot svg { visibility: hidden; }
+.by-shell { padding: 6px 10px; }
+.by-title { margin: 0 auto 6px; flex: none; max-width: 90%; }
+.by-title > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: "Playfair Display", serif; font-weight: 700; font-size: 20px; letter-spacing: 5px; text-transform: uppercase; color: #FFF9E6;
+  text-shadow: 1px 1px 0 rgba(40,22,6,0.95), -0.6px -0.6px 0 rgba(40,22,6,0.6), 2px 3px 4px rgba(0,0,0,0.4); }
+.by-group > .rg-items { flex: 1; min-height: 0; }
+/* the bread counter given one sensor or two (download, upload) */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+.rg-fit > .by-w { width: 100%; height: 100%; }
+.by-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }

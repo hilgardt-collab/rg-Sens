@@ -255,3 +255,6 @@ html, body { margin: 0; background: var(--paper); }
 /* sensor captions are long ("GPU · Memory used"): closer letters, more room */
 .rg-item .lbl { letter-spacing: 0.08em; }
 .w-bar .val { font-size: 15px; }
+
+/* the television given one sensor or two (download, upload) */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

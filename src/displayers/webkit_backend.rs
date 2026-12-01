@@ -833,16 +833,21 @@ mod tests {
         let fairground = include_str!("../../examples/fairground_panel.html");
         let mosaic = include_str!("../../examples/mosaic_panel.html");
         let workbench = include_str!("../../examples/workbench_panel.html");
+        let bakery = include_str!("../../examples/bakery_panel.html");
+        let knit = include_str!("../../examples/knit_panel.html");
+        let observatory = include_str!("../../examples/observatory_panel.html");
         for panel in [
             hifi, atomic, blueprint, nixie, memphis, cockpit, porcelain, watch, submarine, railway,
             camera, embroidery, paper, pcb, glass, bricks, aquarium, fairground, mosaic, workbench,
+            bakery, knit, observatory,
         ] {
             assert!(detect_placeholders(panel).is_empty());
             assert!(!panel.contains("fonts.googleapis.com"));
         }
         for plain in [
             hifi, atomic, nixie, memphis, cockpit, porcelain, watch, submarine, railway, camera,
-            embroidery, paper, glass, bricks, aquarium, fairground, mosaic, workbench,
+            embroidery, paper, glass, bricks, aquarium, fairground, mosaic, workbench, bakery,
+            knit, observatory,
         ] {
             assert_eq!(extract_placeholder_defaults(plain).len(), deco.len());
         }
@@ -873,7 +878,8 @@ mod tests {
             nouveau, steampunk, neon, lcars, warrior, leather, lcd, victorian, mughal, bauhaus,
             gothic, western, japandi, gumdrop, filigree, brutalist, hifi, atomic, blueprint, nixie,
             memphis, cockpit, porcelain, watch, submarine, railway, camera, embroidery, paper, pcb,
-            glass, bricks, aquarium, fairground, mosaic, workbench,
+            glass, bricks, aquarium, fairground, mosaic, workbench, bakery, knit,
+            observatory,
         ] {
             let other = extract_placeholder_defaults(other);
             for (index, default) in &deco {

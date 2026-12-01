@@ -458,6 +458,31 @@ colour, not an SVG gradient: a gradient defined in the first widget stops
 painting for every other widget once that first one is hidden. A
 test checks that every panel has the graph.
 
+A graph can draw more than one sensor (download and upload in one). Its
+prototype says how many with `data-rg-traces="N"` (at most 4), and the item
+page of a graph in Panel Properties gets an "Also trace" list of the panel's
+other sensors; a ticked sensor is drawn in that graph and has no widget of
+its own (its own item page says so and offers "Draw on its own"). A fresh
+custom layout does this by itself for network sensors that follow a graph in
+its group, as Scan Placeholders sets up download and upload; the choice is
+`CssWidgetChoice::with`, kept through reorders. In the prototype, `{{field@2}}`
+is that field of the second sensor and `@3`, `@4` of the next
+(`{{{{caption@2}}}}` as text); a token for a sensor the graph was not given
+becomes empty, and `{{traces}}` is how many it draws. The graph module takes
+the further sensors from `data-rg-graph-more="{{value@2}}|{{value@3}}|{{value@4}}"`
+with `-more-unit` and `-more-caption` alongside, draws each with a dashed copy
+of the line and the dot (`data-rg-trace="2"` to `"4"`, coloured from the first
+trace unless the template styles them) on one scale, and names them in a
+legend at the box's top right (`.rg-graph-legend`). A panel that draws its own
+chart (the shoal of fish, the lamp board, the bread counter) offers two
+traces: the design's download and upload, the upload's parts marked
+`data-trace2` under an element carrying `data-traces="{{traces}}"`, and the
+stylesheet hides them while the graph is given one sensor:
+
+```css
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+```
+
 To look at a layout without the app:
 
 ```bash
@@ -643,8 +668,8 @@ bitmap is put where the first marked element was. Small filtered shapes
 inside a card are not worth marking. Opened in a browser, the attribute does
 nothing. The Japandi, Gothic, Western, Filigree, Brutalist, Memphis, Cockpit,
 Porcelain, Submarine, Railway, Camera, Embroidery, Paper, PCB, Stained
-Glass, Toy Bricks, Nautilus Aquarium, Fairground, Roman Mosaic and
-Workbench examples use it.
+Glass, Toy Bricks, Nautilus Aquarium, Fairground, Roman Mosaic, Workbench
+and Observatory examples use it.
 
 ### Memory Usage
 
@@ -761,8 +786,11 @@ CSS Template panels are enabled by default; start rg-Sens with
   [Toy Bricks](../examples/bricks_panel.html),
   [Nautilus Aquarium](../examples/aquarium_panel.html),
   [Fairground](../examples/fairground_panel.html),
-  [Roman Mosaic](../examples/mosaic_panel.html) and
-  [Workbench](../examples/workbench_panel.html) panel examples - full 480x1920
+  [Roman Mosaic](../examples/mosaic_panel.html),
+  [Workbench](../examples/workbench_panel.html),
+  [Bakery Window](../examples/bakery_panel.html),
+  [Knitted Wool](../examples/knit_panel.html) and
+  [Observatory](../examples/observatory_panel.html) panel examples - full 480x1920
   panels sharing one placeholder mapping: gauges, fan meters, bars, sections
   that hide when unmapped; setup steps are in the comment at the top of each.
   They load their fonts from `examples/fonts/` (SIL Open Font License; Special

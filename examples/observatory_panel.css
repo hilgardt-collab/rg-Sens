@@ -1,0 +1,146 @@
+/* Observatory Sensor Panel: stylesheet for observatory_panel.html (rg-Sens CSS
+   Template displayer). The three charts, the fonts, the chart's layers, the
+   ruling and the mahogany frame, the lettering. The instruments are drawn in
+   the HTML. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, both SIL Open Font License (OFL.txt in each folder): Cinzel
+   (headings, engraving), Cormorant Garamond italic (annotations, values).
+   Keep the fonts folder next to this file. */
+@font-face { font-family: "Cinzel"; font-weight: 400 900; font-style: normal;
+  src: local("Cinzel"), url("fonts/cinzel/Cinzel%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 300 700; font-style: italic;
+  src: url("fonts/cormorant-garamond/CormorantGaramond-Italic%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Chart: midnight (Midnight Blue), black (Black Sky) or sepia (Sepia). */
+  --chart: midnight;
+  /* Frames a second for the seconds star, the orreries and the twinkling
+     stars; 0 stops them. */
+  --motion-fps: 10;
+  /* Rows of stars' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The constellations' full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  /* Midnight Blue */
+  --paper: #0C1838; --ink: #E8CC84; --star: #FFFFFF; --milky: 0.5;
+}
+:root[data-chart="black"] { --paper: #06070C; --ink: #C8D0DC; --star: #FFFFFF; --milky: 0.4; }
+:root[data-chart="sepia"] { --paper: #2A1C10; --ink: #E8C890; --star: #FFF2D0; --milky: 0.3; }
+
+html, body { margin: 0; background: #1E0A04; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* The drawing carries Midnight Blue's ink and stars as attributes; these
+   follow the chart. */
+[stroke="#E8CC84"] { stroke: var(--ink); } [fill="#E8CC84"] { fill: var(--ink); } [color="#E8CC84"] { color: var(--ink); }
+[fill="#FFFFFF"] { fill: var(--star); } [color="#FFFFFF"] { color: var(--star); }
+
+/* ---- lettering: Cinzel capitals, Cormorant italic; gold ink, star-white
+   values, dark engraving on brass */
+.ob-cin { font-family: Cinzel, serif; }
+.ob-cor { font-family: "Cormorant Garamond", serif; font-style: italic; }
+.ob-ink { fill: var(--ink); }
+.ob-val { fill: var(--star); }
+svg text { font-variant-numeric: lining-nums; }
+.ob-hand, .ob-arm { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the chart: paper, Milky Way, grain, the sky (a picture repeated down
+   any size), the twinkling stars on a layer of their own (only its opacity
+   changes, so nothing is redrawn), a vignette, the ruled border with its
+   scale; the frame over everything */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; padding: 50px 30px 30px; background: var(--paper); }
+.ob-milky, .ob-grain, .ob-sky, .ob-twk, .ob-vig, .ob-ruling, .ob-frame { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.ob-milky { opacity: var(--milky); }
+.ob-grain { opacity: 0.12; }
+/* (the brightest stars' layer pulses 100 % to 45 % over 3.2 s, stepped by the
+   page script at the motion frame rate: a CSS animation would run at 60 fps) */
+.ob-twk { will-change: opacity; }
+.ob-vig { background: radial-gradient(80% 80% at 50% 40%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.5)); }
+/* the ruled double line at 24 and 29 px, a tick every 10 px, a longer one every 50 */
+.ob-ruling { top: 24px; left: 24px; width: auto; height: auto; right: 24px; bottom: 24px; opacity: 0.8;
+  border: 1.4px solid var(--ink); box-sizing: border-box;
+  --t: var(--ink);
+  background:
+    repeating-linear-gradient(180deg, var(--t) 0 0.6px, transparent 0.6px 10px) left top / 3px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--t) 0 0.6px, transparent 0.6px 50px) left top / 5px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--t) 0 0.6px, transparent 0.6px 10px) right top / 3px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--t) 0 0.6px, transparent 0.6px 50px) right top / 5px 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--t) 0 0.6px, transparent 0.6px 10px) left top / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, var(--t) 0 0.6px, transparent 0.6px 50px) left top / 100% 5px no-repeat,
+    repeating-linear-gradient(90deg, var(--t) 0 0.6px, transparent 0.6px 10px) left bottom / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, var(--t) 0 0.6px, transparent 0.6px 50px) left bottom / 100% 5px no-repeat; }
+.ob-ruling > i { position: absolute; top: 3.6px; left: 3.6px; right: 3.6px; bottom: 3.6px; border: 0.5px solid var(--ink); }
+/* mahogany, 14 px, a brass inner edge, a brass plate with a screw in each corner */
+.ob-frame { z-index: 3; box-sizing: border-box; border: 14px solid transparent;
+  border-image: linear-gradient(90deg, #5A2A14, #3A180A 50%, #1E0A04) 1;
+  box-shadow: inset 0 0 10px 5px rgba(0,0,0,0.55); }
+.ob-frame::before { content: ""; position: absolute; top: -14px; left: -14px; right: -14px; bottom: -14px; pointer-events: none;
+  border: 14px solid transparent; box-sizing: border-box;
+  border-image: repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 3px, rgba(255,200,150,0.05) 3px 4px, transparent 4px 7px) 14; }
+.ob-frame > i { position: absolute; top: -1px; left: -1px; right: -1px; bottom: -1px; border: 2px solid #C8A048;
+  border-color: #F2DA90 #8A6620 #6A4C14 #E2BC5E; }
+.ob-frame > b { position: absolute; width: 34px; height: 34px; }
+.ob-frame > b::after { content: ""; position: absolute; width: 6px; height: 6px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #FFFBE0, #F0C850 35%, #8A6418 80%, #3A2806);
+  box-shadow: 0.6px 1px 1px rgba(0,0,0,0.5); }
+.ob-tl { top: -14px; left: -14px; background: linear-gradient(135deg, #FFF4C0, #DDB658 22%, #96701E 48%, transparent 48.5%); }
+.ob-tr { top: -14px; right: -14px; background: linear-gradient(225deg, #FFF4C0, #DDB658 22%, #96701E 48%, transparent 48.5%); }
+.ob-bl { bottom: -14px; left: -14px; background: linear-gradient(45deg, #E2BC5E, #96701E 30%, #5E4412 48%, transparent 48.5%); }
+.ob-br { bottom: -14px; right: -14px; background: linear-gradient(315deg, #E2BC5E, #96701E 30%, #5E4412 48%, transparent 48.5%); }
+.ob-tl::after { top: 5px; left: 5px; } .ob-tr::after { top: 5px; right: 5px; }
+.ob-bl::after { bottom: 5px; left: 5px; } .ob-br::after { bottom: 5px; right: 5px; }
+
+.ob-head { position: relative; z-index: 1; flex: none; height: 72px; display: flex; justify-content: center; }
+.ob-headart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+.ob-foot { position: relative; z-index: 1; flex: none; height: 140px; margin-bottom: 18px; display: flex; flex-direction: column; align-items: center; }
+.ob-plate { flex: none; height: 82px; width: 100%; display: flex; justify-content: center; }
+.ob-motto { flex: none; height: 48px; margin-top: 10px; width: 100%; display: flex; justify-content: center; }
+.ob-foot .ob-art { height: 100%; width: auto; max-width: 100%; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left
+   over. */
+.groups { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.ob-group { position: relative; min-height: 0; box-sizing: border-box; padding: 2px 4px; display: flex; flex-direction: column; }
+.ob-fill { flex: 1; min-height: 0; display: flex; }
+.ob-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 240px; }
+.groups > [data-section="temps"] { min-height: 230px; }
+.groups > [data-section="fans"] { min-height: 160px; }
+.groups > [data-section="storage"] { min-height: 170px; }
+.groups > [data-section="network"] { min-height: 240px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page. A group's name is a ruled heading in gold ink; each piece is scaled
+   to the cells it is given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the uptime is a widget of its own there */
+.panel:has(.rg-items) .ob-plate { visibility: hidden; }
+.ob-shell { padding: 6px 12px; }
+.ob-title { margin: 0 0 6px; flex: none; display: flex; align-items: center; gap: 10px; }
+.ob-title::before, .ob-title::after { content: ""; flex: 1; min-width: 12px; height: 0.8px; background: var(--ink); opacity: 0.8; }
+.ob-title > span { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: Cinzel, serif; font-weight: 600; font-size: 17px; letter-spacing: 5px; text-transform: uppercase; color: var(--ink);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
+.ob-group > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .ob-w { width: 100%; height: 100%; }
+.ob-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* the graph widget given one sensor or two (download, upload) */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
