@@ -351,7 +351,7 @@
 <!--rg-graph-widget-->
 <template data-rg-widget="graph" data-rg-label="Chart" data-rg-size="medium" data-rg-default-for="network" data-rg-stretch data-rg-width="260" data-rg-height="130">
   <div data-need="{{value}}" style="width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px;">
-    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; "><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: Jost, Futura, sans-serif; font-size: 15px; font-weight: 500; color: var(--ink); text-transform: lowercase;">{{{{caption}}}}</span><span style="white-space: nowrap; font-family: Jost, Futura, sans-serif; font-size: 24px; font-weight: 700; line-height: 1; color: var(--ink);">{{{{value}}}}<span style="font-family: Jost, Futura, sans-serif; font-size: 13px; font-weight: 500; color: var(--sub);"> {{{{unit}}}}</span></span></div>
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; "><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: Jost, Futura, sans-serif; font-size: 15px; font-weight: 500; color: var(--ink); text-transform: lowercase;">{{{{caption}}}}</span><span style="white-space: nowrap; font-family: Jost, Futura, sans-serif; font-size: 24px; font-weight: 700; line-height: 1; color: var(--ink);"><span data-rg-graph-num="{{value}}">--</span><span style="font-family: Jost, Futura, sans-serif; font-size: 13px; font-weight: 500; color: var(--sub);"> {{{{unit}}}}</span></span></div>
     <div style="position: relative; flex: 1; min-height: 0; background: var(--paper2); border: 3px solid var(--ink);">
       <svg aria-hidden="true" data-rg-graph="{{value}}" data-rg-graph-unit="{{unit}}" data-rg-graph-max="{{max}}" viewBox="0 0 200 80" preserveAspectRatio="none" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible"><path d="M0 24.3 H200 M0 42 H200 M0 59.7 H200" fill="none" vector-effect="non-scaling-stroke" stroke-width="1" stroke-dasharray="2 4" style="stroke: color-mix(in srgb, var(--ink) 30%, transparent)"></path><path data-rg-area d="" style="fill: var(--blue)"></path><path data-rg-line d="" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="stroke: var(--ink); stroke-width: 2.5px"></path><path data-rg-dot d="" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" style="stroke: var(--red); stroke-width: 6px"></path></svg>
       <span data-rg-graph-scale="{{value}}" style="position: absolute; top: 4px; left: 7px; top: 0; left: 0; padding: 2px 6px; background: var(--yellow); border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); font-family: Jost, sans-serif; font-size: 10px; font-weight: 700; color: var(--ink);"></span>
@@ -831,6 +831,13 @@
                   max: num(v[svg.getAttribute('data-rg-graph-max')]) };
     });
     latest = now;
+    // The reading beside the caption: whole numbers from 100, one decimal
+    // below, two under 1 (a raw value can carry a dozen digits).
+    each('[data-rg-graph-num]', function (el) {
+      var n = num(v[el.getAttribute('data-rg-graph-num')]);
+      var t = !isFinite(n) ? '--' : n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) >= 100 ? 0 : Math.abs(n) >= 1 ? 1 : 2 });
+      if (el.textContent !== t) el.textContent = t;
+    });
     if (!everMapped && Object.keys(v).some(function (k) { return known(v[k]); })) { everMapped = true; draw(); }
   }
   function sample() {

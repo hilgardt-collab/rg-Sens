@@ -1,0 +1,133 @@
+/* Submarine Control Room Sensor Panel: stylesheet for submarine_panel.html
+   (rg-Sens CSS Template displayer). Paints, fonts, the bulkhead, the riveted
+   plates and the classes the page's script switches. The instruments are
+   drawn in the HTML. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts: Oswald and Stardos Stencil, both SIL Open Font License
+   (OFL.txt in each folder). Keep the fonts folder next to this file. */
+@font-face { font-family: "Oswald"; font-weight: 200 700; font-style: normal;
+  src: local("Oswald"), url("fonts/oswald/Oswald%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "Stardos Stencil"; font-weight: 700; font-style: normal;
+  src: local("Stardos Stencil Bold"), url("fonts/stardos-stencil/StardosStencil-Bold.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Paint: haze (Haze Grey), green (Engine Room Green) or blue (Deep Blue). */
+  --paint: haze;
+  /* Frames a second for the sonar sweep, bubbles, seconds hand and lamp; 0 stops them. */
+  --motion-fps: 10;
+  /* Small gauges' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* Sonar full scales in MB/s; 0 scales a trace to the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Haze Grey */
+  --bulk: #7C8689; --hi: #A6B0B3; --lo: #4E575A;
+  --stencil: #F2F0E8;
+  --water: #3C8C88; --water-dk: #1C4E4C; --meniscus: #8ED8D0;
+  --phosphor: #6BFF8E;
+  --lamp: #4CFF6A;
+  --alarm: #FF3A2A;
+}
+:root[data-paint="green"] {
+  --bulk: #5E7A68; --hi: #86A28E; --lo: #3A4E42; --stencil: #F4F0DE;
+  --water: #3A7EA0; --water-dk: #1A4460; --meniscus: #9AD4F0;
+  --phosphor: #7CFF6A; --lamp: #FFB020;
+}
+:root[data-paint="blue"] {
+  --bulk: #3C4C62; --hi: #5C708A; --lo: #222C3A; --stencil: #E8ECF2;
+  --water: #3C9C8C; --water-dk: #1A5248; --meniscus: #9AF0DC;
+  --phosphor: #6BFFC8; --lamp: #FF4A3A;
+}
+
+html, body { margin: 0; background: var(--lo); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* The drawing carries the Haze Grey colours as attributes; these follow the paint. */
+stop[stop-color="#A6B0B3"] { stop-color: var(--hi); }
+stop[stop-color="#7C8689"] { stop-color: var(--bulk); }
+stop[stop-color="#4E575A"] { stop-color: var(--lo); }
+[fill="#F2F0E8"] { fill: var(--stencil); }
+stop[stop-color="#1C4E4C"] { stop-color: var(--water-dk); }
+stop[stop-color="#3C8C88"] { stop-color: var(--water); }
+[fill="#8ED8D0"] { fill: var(--meniscus); }
+[fill="#6BFF8E"] { fill: var(--phosphor); }
+[stroke="#6BFF8E"] { stroke: var(--phosphor); }
+[fill="#4CFF6A"] { fill: var(--lamp); }
+.alarm [fill="#4CFF6A"] { fill: var(--alarm); }
+[data-temp].hot { fill: #B8231C; }
+svg text { font-variant-numeric: lining-nums; }
+
+/* Needles and water ease to a new reading; the sweep, seconds hand and
+   bubbles are stepped by the page's script. */
+.sb-hand, .sb-sweep { transform-box: view-box; transform-origin: 0 0; }
+.sb-hand { transition: transform 0.3s ease-in-out; }
+[data-clock-hand="s"], .sb-sweep { transition: none; }
+[data-water] { transition: y 0.3s ease-in-out, height 0.3s ease-in-out; }
+.still .sb-hand, .still [data-water] { transition: none; }
+.still .sb-bubbles { display: none; }
+@media (prefers-reduced-motion: reduce) { .sb-hand, [data-water] { transition: none; } }
+
+/* ---- the bulkhead: naval paint with an orange-peel texture, grime, rust
+   streaks and chips showing primer and bare steel (baked once by rg-Sens) */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  font-family: Oswald, sans-serif; background: var(--bulk); display: flex; flex-direction: column; }
+.sb-bulk { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; }
+
+.sb-head { position: relative; z-index: 1; flex: none; height: 112px; display: flex; justify-content: center;
+  border-bottom: 5px solid color-mix(in srgb, var(--lo) 70%, transparent);
+  box-shadow: 0 1.6px 0 color-mix(in srgb, var(--hi) 60%, transparent); }
+.sb-headart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left over. */
+.groups { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+
+/* A plate of the bulkhead: weld seams round it (a dark bead with a lit edge)
+   and a row of rivets along its top and bottom; the stencilled section name
+   in its corner. It stretches to its cell; the instruments keep their
+   proportions. */
+.sb-plate { position: relative; min-height: 0; box-sizing: border-box; padding: 20px 6px 14px; display: flex; flex-direction: column; gap: 0;
+  border-bottom: 5px solid color-mix(in srgb, var(--lo) 70%, transparent);
+  border-right: 5px solid color-mix(in srgb, var(--lo) 70%, transparent);
+  box-shadow: inset 0 -1.6px 0 color-mix(in srgb, var(--hi) 60%, transparent), 0 1.6px 0 color-mix(in srgb, var(--hi) 60%, transparent); }
+.sb-plate::before, .sb-plate::after { content: ""; position: absolute; left: 10px; right: 10px; height: 10px; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, var(--hi) 0, var(--bulk) 1.8px, var(--lo) 3.3px, rgba(0,0,0,0.35) 3.9px, transparent 4.4px) 0 0 / 24px 10px space no-repeat;
+  background-repeat: space no-repeat; }
+.sb-plate::before { top: 3px; }
+.sb-plate::after { bottom: 2px; }
+.sb-title { margin: 0 0 0 16px; flex: none; font-family: "Stardos Stencil", Impact, sans-serif; font-weight: 700; font-size: 15px;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--stencil); opacity: 0.85; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; position: relative; z-index: 1; }
+.sb-bare { padding-top: 14px; }
+.sb-fill { flex: 1; min-height: 0; display: flex; }
+.sb-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 330px; }
+.groups > [data-section="temps"] { min-height: 400px; }
+.groups > [data-section="fans"] { min-height: 210px; }
+.groups > [data-section="storage"] { min-height: 330px; }
+.groups > [data-section="network"] { min-height: 320px; }
+.groups > [data-section="uptime"] { min-height: 140px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page. A group is a riveted plate with its stencilled title (the clock
+   sits on the bare bulkhead); each instrument is scaled to the cells it is
+   given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.sb-plate > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .sb-w { width: 100%; height: 100%; }
+.sb-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }

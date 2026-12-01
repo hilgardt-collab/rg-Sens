@@ -605,7 +605,7 @@ artwork follows the box is worth copying:
 | Strips down the sides | an SVG per side, `height="100%"`, `preserveAspectRatio="xMinYMin slice"` (cut off, not squeezed), the right one mirrored | Art Deco, Art Nouveau, Gothic |
 | Generated over the real box | the page's script scatters or tiles it from a seeded generator once it knows the box's size, and again on `resize` / `rg-layout` | Memphis (confetti), Porcelain (bamboo slats) |
 | One drawing per group | each group is an SVG with a `viewBox` in the design's own units, growing from a zero flex basis with `min-height: 0` (an SVG's aspect ratio is otherwise its minimum height) | Memphis, Porcelain, Hi-Fi |
-| Plates that stretch | the plate is HTML (colour, rim, a baked crinkle texture), its screws pinned to the corners, the instruments one SVG on it | Aircraft Cockpit, Watch (brushed bridges: an SVG noise tile as a CSS background image, which the engine rasterises once, so the streaks cost nothing on a repaint) |
+| Plates that stretch | the plate is HTML (colour, rim, a baked crinkle texture), its screws pinned to the corners, the instruments one SVG on it | Aircraft Cockpit, Submarine (each group a riveted plate of the bulkhead: weld seams as CSS borders, rivet rows as a `space`-repeated radial gradient, over a baked full-page paint texture), Watch (brushed bridges: an SVG noise tile as a CSS background image, which the engine rasterises once, so the streaks cost nothing on a repaint) |
 | Corner pieces | an SVG per corner, placed by CSS; one drawing `<use>`d four times and mirrored with `scaleX(-1)` / `scaleY(-1)` fits any box | Art Deco, Art Nouveau, Gothic, Filigree, Mughal Peacock (feathers in two corners, the drawing generated once by the page) |
 | A rim or inlay | a CSS border | Art Nouveau, Leather & Wood |
 | A frame with notches | drawn by the script on the `rg-layout` event | Warrior |
@@ -641,8 +641,8 @@ whose look comes from the filter (a fill colour from the stylesheet is
 carried over), and keep them the first drawn content of their `<svg>`: the
 bitmap is put where the first marked element was. Small filtered shapes
 inside a card are not worth marking. Opened in a browser, the attribute does
-nothing. The Japandi, Gothic, Western, Filigree, Brutalist, Memphis, Cockpit and
-Porcelain examples use it.
+nothing. The Japandi, Gothic, Western, Filigree, Brutalist, Memphis, Cockpit,
+Porcelain and Submarine examples use it.
 
 ### Memory Usage
 
@@ -747,8 +747,9 @@ CSS Template panels are enabled by default; start rg-Sens with
   [Nixie](../examples/nixie_panel.html),
   [Memphis](../examples/memphis_panel.html),
   [Aircraft Cockpit](../examples/cockpit_panel.html),
-  [Blue & White Porcelain](../examples/porcelain_panel.html) and
-  [Watch Movement](../examples/watch_panel.html) panel examples - full 480x1920
+  [Blue & White Porcelain](../examples/porcelain_panel.html),
+  [Watch Movement](../examples/watch_panel.html) and
+  [Submarine Control Room](../examples/submarine_panel.html) panel examples - full 480x1920
   panels sharing one placeholder mapping: gauges, fan meters, bars, sections
   that hide when unmapped; setup steps are in the comment at the top of each.
   They load their fonts from `examples/fonts/` (SIL Open Font License; Special

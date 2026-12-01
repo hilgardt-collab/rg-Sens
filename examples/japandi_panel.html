@@ -681,7 +681,7 @@
 <!--rg-graph-widget-->
 <template data-rg-widget="graph" data-rg-label="Paper chart" data-rg-size="medium" data-rg-default-for="network" data-rg-stretch data-rg-width="260" data-rg-height="130">
   <div data-need="{{value}}" style="width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 7px;">
-    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; "><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: Manrope, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.22em; color: var(--sub); text-transform: uppercase;">{{{{caption}}}}</span><span style="white-space: nowrap; font-family: 'Shippori Mincho', serif; font-size: 22px; line-height: 1; color: var(--ink);">{{{{value}}}}<span style="font-family: Manrope, sans-serif; font-size: 11px; color: var(--sub);"> {{{{unit}}}}</span></span></div>
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; "><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: Manrope, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.22em; color: var(--sub); text-transform: uppercase;">{{{{caption}}}}</span><span style="white-space: nowrap; font-family: 'Shippori Mincho', serif; font-size: 22px; line-height: 1; color: var(--ink);"><span data-rg-graph-num="{{value}}">--</span><span style="font-family: Manrope, sans-serif; font-size: 11px; color: var(--sub);"> {{{{unit}}}}</span></span></div>
     <div style="position: relative; flex: 1; min-height: 0; background: var(--card); border: 3px solid var(--oak-2); box-shadow: inset 0 0 0 1px var(--oak-3), 0 2px 6px var(--shade-2); border-radius: 2px;">
       <svg aria-hidden="true" data-rg-graph="{{value}}" data-rg-graph-unit="{{unit}}" data-rg-graph-max="{{max}}" viewBox="0 0 200 80" preserveAspectRatio="none" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible"><path d="M0 24.3 H200 M0 42 H200 M0 59.7 H200" fill="none" vector-effect="non-scaling-stroke" stroke-width="1" stroke-dasharray="2 4" style="stroke: var(--faint)"></path><path data-rg-area d="" style="fill: color-mix(in srgb, var(--leaf-1) 30%, transparent)"></path><path data-rg-line d="" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="stroke: var(--ink); stroke-width: 1.6px"></path><path data-rg-dot d="" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" style="stroke: var(--hot); stroke-width: 6px"></path></svg>
       <span data-rg-graph-scale="{{value}}" style="position: absolute; top: 4px; left: 7px; font-family: Manrope, sans-serif; font-size: 9px; letter-spacing: 0.14em; color: var(--sub);"></span>
@@ -1163,6 +1163,13 @@
                   max: num(v[svg.getAttribute('data-rg-graph-max')]) };
     });
     latest = now;
+    // The reading beside the caption: whole numbers from 100, one decimal
+    // below, two under 1 (a raw value can carry a dozen digits).
+    each('[data-rg-graph-num]', function (el) {
+      var n = num(v[el.getAttribute('data-rg-graph-num')]);
+      var t = !isFinite(n) ? '--' : n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) >= 100 ? 0 : Math.abs(n) >= 1 ? 1 : 2 });
+      if (el.textContent !== t) el.textContent = t;
+    });
     if (!everMapped && Object.keys(v).some(function (k) { return known(v[k]); })) { everMapped = true; draw(); }
   }
   function sample() {
