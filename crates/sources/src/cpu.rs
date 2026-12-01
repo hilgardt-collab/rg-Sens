@@ -40,6 +40,43 @@ struct CpuHardwareInfo {
     core_usage_keys: Vec<String>,
     /// Pre-computed per-core field metadata (avoids format! allocation in fields())
     core_field_metadata: Vec<FieldMetadata>,
+    /// The processor's brand string, tidied ("AMD Ryzen 9 7950X"); empty if unknown
+    model: String,
+    /// The maker: "amd", "intel", "arm" or "" (from the vendor id)
+    vendor: String,
+}
+
+/// The brand string without its boilerplate ("16-Core Processor", "(R)",
+/// "CPU @ 3.60GHz"), so it fits a label.
+fn tidy_cpu_model(brand: &str) -> String {
+    let mut s = brand
+        .replace("(R)", "")
+        .replace("(TM)", "")
+        .replace("(tm)", "");
+    for cut in [" CPU @", " @ ", " with Radeon", " w/ Radeon"] {
+        if let Some(i) = s.find(cut) {
+            s.truncate(i);
+        }
+    }
+    let words: Vec<&str> = s
+        .split_whitespace()
+        .filter(|w| !w.ends_with("-Core") && *w != "Processor" && *w != "CPU")
+        .collect();
+    words.join(" ")
+}
+
+/// The maker from the vendor id or, failing that, the brand.
+fn cpu_vendor(vendor_id: &str, brand: &str) -> String {
+    let both = format!("{vendor_id} {brand}").to_lowercase();
+    if both.contains("authenticamd") || both.contains("amd") {
+        "amd".into()
+    } else if both.contains("genuineintel") || both.contains("intel") {
+        "intel".into()
+    } else if both.contains("arm") || both.contains("apple") || both.contains("qualcomm") {
+        "arm".into()
+    } else {
+        String::new()
+    }
 }
 
 /// Global cache for CPU hardware info (discovered once at startup)
@@ -54,6 +91,16 @@ static CPU_HARDWARE_INFO: Lazy<CpuHardwareInfo> = Lazy::new(|| {
     let system =
         System::new_with_specifics(RefreshKind::new().with_cpu(CpuRefreshKind::everything()));
     let core_count = system.cpus().len();
+    let (model, vendor) = system
+        .cpus()
+        .first()
+        .map(|c| {
+            (
+                tidy_cpu_model(c.brand()),
+                cpu_vendor(c.vendor_id(), c.brand()),
+            )
+        })
+        .unwrap_or_default();
 
     // Pre-compute per-core usage key names to avoid format! allocation in hot path
     let core_usage_keys: Vec<String> = (0..core_count)
@@ -84,6 +131,8 @@ static CPU_HARDWARE_INFO: Lazy<CpuHardwareInfo> = Lazy::new(|| {
         core_count,
         core_usage_keys,
         core_field_metadata,
+        model,
+        vendor,
     }
 });
 
@@ -386,6 +435,20 @@ impl DataSource for CpuSource {
                 FieldType::Text,
                 FieldPurpose::Unit,
             ),
+            FieldMetadata::new(
+                "model",
+                "Model",
+                "The processor's model, e.g. \"AMD Ryzen 9 7950X\"",
+                FieldType::Text,
+                FieldPurpose::Other,
+            ),
+            FieldMetadata::new(
+                "vendor",
+                "Vendor",
+                "The processor's maker: amd, intel or arm (empty if unknown)",
+                FieldType::Text,
+                FieldPurpose::Other,
+            ),
         ];
 
         // Add per-core usage fields from cached metadata (avoids format! allocations)
@@ -468,6 +531,14 @@ impl DataSource for CpuSource {
 
         // Build values HashMap (reuse allocation, just clear and refill)
         self.values.clear();
+        self.values.insert(
+            "model".to_string(),
+            Value::from(CPU_HARDWARE_INFO.model.as_str()),
+        );
+        self.values.insert(
+            "vendor".to_string(),
+            Value::from(CPU_HARDWARE_INFO.vendor.as_str()),
+        );
 
         // Determine which data to use based on core selection
         let usage_value = match &self.config.core_selection {
@@ -617,5 +688,38 @@ impl DataSource for CpuSource {
 
     fn get_typed_config(&self) -> Option<SourceConfig> {
         Some(SourceConfig::Cpu(self.config.clone()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{cpu_vendor, tidy_cpu_model};
+
+    #[test]
+    fn cpu_model_loses_its_boilerplate() {
+        assert_eq!(
+            tidy_cpu_model("AMD Ryzen 9 7950X 16-Core Processor"),
+            "AMD Ryzen 9 7950X"
+        );
+        assert_eq!(
+            tidy_cpu_model("Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz"),
+            "Intel Core i7-8700K"
+        );
+        assert_eq!(
+            tidy_cpu_model("AMD Ryzen 7 5700U with Radeon Graphics"),
+            "AMD Ryzen 7 5700U"
+        );
+        assert_eq!(
+            tidy_cpu_model("13th Gen Intel(R) Core(TM) i9-13900K"),
+            "13th Gen Intel Core i9-13900K"
+        );
+    }
+
+    #[test]
+    fn cpu_vendor_from_id_or_brand() {
+        assert_eq!(cpu_vendor("AuthenticAMD", "AMD Ryzen 9 7950X"), "amd");
+        assert_eq!(cpu_vendor("GenuineIntel", "Intel Core i7"), "intel");
+        assert_eq!(cpu_vendor("", "Apple M2"), "arm");
+        assert_eq!(cpu_vendor("", "Mystery Chip"), "");
     }
 }

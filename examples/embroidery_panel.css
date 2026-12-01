@@ -1,0 +1,110 @@
+/* Hand Embroidery Sensor Panel: stylesheet for embroidery_panel.html
+   (rg-Sens CSS Template displayer). Cloths, the hems, the thread colours
+   and the classes the page's script switches. The stitches are drawn in the
+   HTML; there are no fonts. Setup notes are at the top of the HTML file. */
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Cloth: linen (Natural Linen), denim (Indigo Denim) or aida (Black Aida). */
+  --cloth: linen;
+  /* Frames a second for the seconds bead, the pinwheels and the needle; 0 stops them. */
+  --motion-fps: 10;
+  /* Bars' full scale when a sensor has no maximum of its own. Clocks are in
+     GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The chart's full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  /* Natural Linen */
+  --cloth-c: #D9CCB2;
+  --t-main: #28387A; --t-red: #B6282E; --t-teal: #1C7C7A; --t-gold: #C28E22; --t-green: #4E8A3A;
+  --t-ink: #4A3626; --t-guide: #8A7654;
+}
+:root[data-cloth="denim"] {
+  --cloth-c: #2E4068;
+  --t-main: #F2EEE2; --t-red: #F0625A; --t-teal: #5AD0C0; --t-gold: #F2C24A; --t-green: #8ACA6A;
+  --t-ink: #E6E0D0; --t-guide: #8A9AC0;
+}
+:root[data-cloth="aida"] {
+  --cloth-c: #202022;
+  --t-main: #F4F0E4; --t-red: #FF5A5A; --t-teal: #3AE0D0; --t-gold: #FFD04A; --t-green: #7AE05A;
+  --t-ink: #D8D4C8; --t-guide: #6A6A70;
+}
+
+html, body { margin: 0; background: var(--cloth-c); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* The drawing carries the Natural Linen threads as attributes; these follow
+   the cloth. (The spools' wound threads keep their own dyes.) */
+[stroke="#28387A"] { stroke: var(--t-main); }          [fill="#28387A"] { fill: var(--t-main); }
+[stroke="#B6282E"] { stroke: var(--t-red); }           [fill="#B6282E"]:not([data-spool]) { fill: var(--t-red); }
+[stroke="#1C7C7A"] { stroke: var(--t-teal); }          [fill="#1C7C7A"] { fill: var(--t-teal); }
+[stroke="#C28E22"] { stroke: var(--t-gold); }          [fill="#C28E22"] { fill: var(--t-gold); }
+[stroke="#4E8A3A"] { stroke: var(--t-green); }         [fill="#4E8A3A"] { fill: var(--t-green); }
+[stroke="#4A3626"] { stroke: var(--t-ink); }
+[stroke="#8A7654"] { stroke: var(--t-guide); }
+/* The woven label is cream on every cloth: its lettering stays indigo. */
+.em-label [stroke="#28387A"] { stroke: #28387A; }
+
+/* A thermometer's thread (and its big reading): teal, gold from 72, red from 85. */
+path[data-heat="warm"].em-thermo { fill: var(--t-gold); }
+path[data-heat="hot"].em-thermo { fill: var(--t-red); }
+path[data-xs-temp][data-heat="warm"] { stroke: var(--t-gold); }
+path[data-xs-temp][data-heat="hot"] { stroke: var(--t-red); }
+
+/* Hands and fills ease to a new reading; the bead, wheels and needle are
+   stepped by the page's script. */
+.em-hand, .em-wheel { transform-box: view-box; transform-origin: 0 0; }
+.em-hand { transition: transform 0.3s ease-in-out; }
+[data-clock-hand="s"] { transition: none; }
+.still .em-hand { transition: none; }
+@media (prefers-reduced-motion: reduce) { .em-hand { transition: none; } }
+
+/* ---- the cloth: woven, with slubs and soft folds (baked once by rg-Sens),
+   and a hem down each side */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--cloth-c); display: flex; flex-direction: column; }
+.panel::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: 0; pointer-events: none; z-index: 2;
+  background: linear-gradient(90deg, rgba(0,0,0,0.08) 0 14px, rgba(0,0,0,0.2) 14px 15.2px, transparent 15.2px calc(100% - 15.2px),
+    rgba(0,0,0,0.2) calc(100% - 15.2px) calc(100% - 14px), rgba(0,0,0,0.08) calc(100% - 14px)); }
+.em-cloth { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; }
+.em-head { position: relative; z-index: 1; flex: none; height: 124px; display: flex; justify-content: center; }
+.em-headart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left over. */
+.groups { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.em-group { position: relative; min-height: 0; box-sizing: border-box; padding: 4px 6px; display: flex; flex-direction: column; }
+.em-fill { flex: 1; min-height: 0; display: flex; position: relative; }
+/* turning pinwheels: a layer of their own over the stitches */
+.em-over { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
+.em-w { position: relative; }
+.em-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 390px; }
+.groups > [data-section="temps"] { min-height: 360px; }
+.groups > [data-section="fans"] { min-height: 200px; }
+.groups > [data-section="storage"] { min-height: 320px; }
+.groups > [data-section="network"] { min-height: 330px; }
+.groups > [data-section="uptime"] { min-height: 104px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page. A group's title is stitched (by the page's script) above a gold
+   running stitch; each piece is scaled to the cells it is given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.em-shell { padding-top: 10px; border-top: 1.6px dashed var(--t-gold); border-image: repeating-linear-gradient(90deg, var(--t-gold) 0 6px, transparent 6px 11px) 1; margin: 0 14px; }
+.em-title { flex: none; height: 18px; width: 100%; overflow: visible; }
+.em-group > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .em-w { width: 100%; height: 100%; }
+.em-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }

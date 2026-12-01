@@ -1,0 +1,101 @@
+/* Railway Departure Board Sensor Panel: stylesheet for railway_panel.html
+   (rg-Sens CSS Template displayer). Liveries, fonts, the wall, the enamel
+   sign titles and the classes the page's script switches. The instruments
+   and flap tiles are drawn in the HTML. Setup notes are at the top of the
+   HTML file. */
+
+/* Bundled fonts: Oswald and Barlow Condensed, both SIL Open Font License
+   (OFL.txt in each folder). Keep the fonts folder next to this file. */
+@font-face { font-family: "Oswald"; font-weight: 200 700; font-style: normal;
+  src: local("Oswald"), url("fonts/oswald/Oswald%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: normal;
+  src: local("Barlow Condensed SemiBold"), url("fonts/barlow-condensed/BarlowCondensed-SemiBold.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Livery: green (Station Green), maroon (Maroon) or blue (Night Blue). */
+  --livery: green;
+  /* Frames a second for the seconds hand, the signals and the flaps; 0 stops them. */
+  --motion-fps: 10;
+  /* The CPU clock row's full scale when a sensor has no maximum of its own. */
+  --cpu-clock-max: 5.5;
+  /* The departures level bar's full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  /* Station Green */
+  --wall: #2F4C3C; --wall-dk: #1A2C22;
+  --sign: #1B2F62;
+  --flap: #F4F2EA;
+  --band: #2F6A4A;
+  --letter: #F6F2E6;
+}
+:root[data-livery="maroon"] { --wall: #5C2226; --wall-dk: #321012; --sign: #16181C; --flap: #F4F2EA; --band: #8A2A2E; }
+:root[data-livery="blue"] { --wall: #202C44; --wall-dk: #101826; --sign: #7C1C20; --flap: #FFD84A; --band: #2A4A8A; }
+
+html, body { margin: 0; background: var(--wall-dk); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* The drawing carries the Station Green colours as attributes; these follow the livery. */
+[fill="#1B2F62"] { fill: var(--sign); }
+[fill="#F4F2EA"] { fill: var(--flap); }
+[fill="#1A2C22"] { fill: var(--wall-dk); }
+.rw-band { fill: var(--band); }
+.rw-hand.hot path[fill="#141414"] { fill: #C6241C; }
+[data-lamp][data-state="stop"] { fill: #FF3A2A; }
+svg text { font-variant-numeric: lining-nums; }
+
+/* Needles and arms ease to a new reading; the seconds hand and the bob are
+   stepped by the page's script. */
+.rw-hand, .rw-bob { transform-box: view-box; transform-origin: 0 0; }
+.rw-hand { transition: transform 0.3s ease-in-out; }
+[data-clock-hand="s"] { transition: none; }
+.still .rw-hand { transition: none; }
+@media (prefers-reduced-motion: reduce) { .rw-hand { transition: none; } }
+
+/* ---- the wall: painted tongue-and-groove boards with a light paint texture
+   and grime (the texture baked once by rg-Sens) */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  font-family: Oswald, sans-serif; background: var(--wall); display: flex; flex-direction: column; }
+.rw-wall { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; }
+.rw-head { position: relative; z-index: 1; flex: none; height: 112px; display: flex; justify-content: center; }
+.rw-headart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left over. */
+.groups { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+
+/* A group: its instruments on the wall under an enamel section plate (the
+   livery's colour, a white inner border and lettering, a soft gloss). */
+.rw-group { position: relative; min-height: 0; box-sizing: border-box; padding: 10px 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.rw-title { margin: 0 0 0 14px; flex: none; align-self: flex-start; max-width: calc(100% - 28px); position: relative; z-index: 1;
+  padding: 3px; border-radius: 3px; background: linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0.06) 18%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.3)), var(--sign);
+  box-shadow: 2px 3px 4px rgba(0,0,0,0.5); }
+.rw-title > span { display: block; padding: 2px 12px 1px; border: 1px solid var(--letter); border-radius: 1.5px; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; font-family: Oswald, sans-serif; font-weight: 600; font-size: 11.5px; letter-spacing: 2.4px; text-transform: uppercase; color: var(--letter); }
+.rw-bare { padding-top: 4px; }
+.rw-ledge { padding: 0; }
+.rw-fill { flex: 1; min-height: 0; display: flex; }
+.rw-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 370px; }
+.groups > [data-section="temps"] { min-height: 380px; }
+.groups > [data-section="fans"] { min-height: 280px; }
+.groups > [data-section="storage"] { min-height: 300px; }
+.groups > [data-section="network"] { min-height: 330px; }
+.groups > [data-section="uptime"] { min-height: 120px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page. A group is an enamel section plate over its instruments (the clock
+   sits on the bare wall); each instrument is scaled to the cells it is given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.rw-group > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .rw-w { width: 100%; height: 100%; }
+.rw-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }

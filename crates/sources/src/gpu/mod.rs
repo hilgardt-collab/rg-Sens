@@ -59,6 +59,10 @@ pub struct GpuSource {
 
     // Cached static info (doesn't change, avoids mutex lock in hot paths)
     cached_vendor: String,
+    /// The card's name ("NVIDIA GeForce RTX 4080") and maker ("nvidia",
+    /// "amd", "intel" or ""), published as the `model` and `vendor` fields
+    cached_model: String,
+    cached_maker: String,
 
     // Cached values (read from backend after update)
     temperature: Option<f32>,
@@ -104,12 +108,15 @@ impl GpuSource {
             .first()
             .map(|info| info.vendor.as_str().to_string())
             .unwrap_or_else(|| "GPU".to_string());
+        let (cached_model, cached_maker) = gpu_identity(0);
 
         Self {
             metadata,
             config: GpuSourceConfig::default(),
             backend,
             cached_vendor,
+            cached_model,
+            cached_maker,
             temperature: None,
             utilization: None,
             memory_used: None,
@@ -157,6 +164,7 @@ impl GpuSource {
                 .get(config.gpu_index as usize)
                 .map(|info| info.vendor.as_str().to_string())
                 .unwrap_or_else(|| "GPU".to_string());
+            (self.cached_model, self.cached_maker) = gpu_identity(config.gpu_index as usize);
         }
         self.config = config;
     }
@@ -224,6 +232,14 @@ impl GpuSource {
         format!("{}{}", gpu_prefix, field_type)
     }
 
+    /// Publish the card's identity (every update, whatever the metric).
+    fn insert_identity(&mut self) {
+        self.values
+            .insert("model".into(), Value::from(self.cached_model.as_str()));
+        self.values
+            .insert("vendor".into(), Value::from(self.cached_maker.as_str()));
+    }
+
     /// Helper to insert N/A values for unavailable metrics (reduces code duplication)
     #[inline]
     fn insert_na_values(values: &mut HashMap<String, Value>, caption: String) {
@@ -253,7 +269,25 @@ impl GpuSource {
             .cloned()
             .unwrap_or_else(|| self.generate_auto_caption());
         Self::insert_na_values(&mut self.values, caption);
+        self.insert_identity();
     }
+}
+
+/// The name and maker of GPU `index`, from the startup detection.
+fn gpu_identity(index: usize) -> (String, String) {
+    GPU_MANAGER
+        .gpu_info
+        .get(index)
+        .map(|info| {
+            let maker = match info.vendor {
+                backend::GpuVendor::Nvidia => "nvidia",
+                backend::GpuVendor::Amd => "amd",
+                backend::GpuVendor::Intel => "intel",
+                backend::GpuVendor::Unknown => "",
+            };
+            (info.name.clone(), maker.to_string())
+        })
+        .unwrap_or_default()
 }
 
 impl Default for GpuSource {
@@ -289,6 +323,20 @@ impl DataSource for GpuSource {
                 "Unit of measurement for the configured value",
                 FieldType::Text,
                 FieldPurpose::Unit,
+            ),
+            FieldMetadata::new(
+                "model",
+                "Model",
+                "The card's name, e.g. \"NVIDIA GeForce RTX 4080\"",
+                FieldType::Text,
+                FieldPurpose::Other,
+            ),
+            FieldMetadata::new(
+                "vendor",
+                "Vendor",
+                "The card's maker: nvidia, amd or intel (empty if unknown)",
+                FieldType::Text,
+                FieldPurpose::Other,
             ),
         ]
     }
@@ -332,6 +380,7 @@ impl DataSource for GpuSource {
 
         // Build values HashMap (reuse allocation, just clear and refill)
         self.values.clear();
+        self.insert_identity();
 
         let caption = self
             .config

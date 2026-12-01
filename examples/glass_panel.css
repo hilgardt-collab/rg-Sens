@@ -1,0 +1,168 @@
+/* Stained Glass Sensor Panel: stylesheet for glass_panel.html (rg-Sens CSS
+   Template displayer). The three glasses, the font, the leads, the glass
+   texture and the classes the page's script switches (panes lit, a reading
+   hot). The panels are drawn in the HTML. Setup notes are at the top of the
+   HTML file. */
+
+/* Bundled font: Cinzel, SIL Open Font License (OFL.txt in its folder).
+   Keep the fonts folder next to this file. */
+@font-face { font-family: "Cinzel"; font-weight: 400 900; font-style: normal;
+  src: local("Cinzel"), url("fonts/cinzel/Cinzel%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Glass: cathedral (Cathedral), sunrise (Sunrise) or deepsea (Deep Sea). */
+  --glass: cathedral;
+  /* Frames a second for the seconds jewel and the pinwheels; 0 stops them. */
+  --motion-fps: 10;
+  /* Pane rows' full scale when a sensor has no maximum of its own. Clocks are
+     in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The landscape's full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  /* Cathedral */
+  --bg1: #C9D6DC; --bg2: #B9CAD2; --bg3: #D8E0DE; --bg4: #AFC2CC;
+  --pale: #F3E6B8; --unlit: #D5DCD8;
+  --ruby: #C0182C; --blue: #1F4FB8; --teal: #1E8C92; --green: #2E9A4E;
+  --amber: #F2B431; --orange: #E87A22; --violet: #7A3FA8;
+  --sky: #7FB2E0; --hills: #2E9A4E; --front: #C8862A;
+  --paint: #2A1A10; --stone: #1A1816; --lead: #17181B;
+}
+:root[data-glass="sunrise"] {
+  --bg1: #F1E4C8; --bg2: #EAD8B4; --bg3: #F6ECD6; --bg4: #E2CCA4;
+  --pale: #FFF2CC; --unlit: #EFE6D6;
+  --ruby: #D03A4A; --blue: #3A7AC8; --teal: #3AA8A0; --green: #6AB04C;
+  --amber: #F7C23C; --orange: #F08A3C; --violet: #B45A9A;
+  --sky: #F8C8A0; --hills: #D05A6A; --front: #7A3FA8;
+  --paint: #3A1E12; --stone: #241A14; --lead: #1A1716;
+}
+:root[data-glass="deepsea"] {
+  --bg1: #BFE0DC; --bg2: #A8D2D0; --bg3: #D0EAE4; --bg4: #98C8C8;
+  --pale: #E8F4D8; --unlit: #D0E2DE;
+  --ruby: #C8386A; --blue: #1C5AA8; --teal: #1A9A9A; --green: #3AA870;
+  --amber: #E8D05A; --orange: #E89A4A; --violet: #5A4AB8;
+  --sky: #5AA8D8; --hills: #1A9A9A; --front: #1C5AA8;
+  --paint: #10242A; --stone: #12181A; --lead: #15181A;
+}
+
+html, body { margin: 0; background: var(--stone); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- panes: a token, nudged lighter (l) or darker (d) as in the design */
+.gl-p { --j: #FFF 0%; fill: color-mix(in srgb, var(--c), var(--j)); }
+.gl-p.pale { --c: var(--pale); }   .gl-p.unlit { --c: var(--unlit); }
+.gl-p.ruby { --c: var(--ruby); }   .gl-p.blue { --c: var(--blue); }
+.gl-p.teal { --c: var(--teal); }   .gl-p.green { --c: var(--green); }
+.gl-p.amber { --c: var(--amber); } .gl-p.orange { --c: var(--orange); }
+.gl-p.violet { --c: var(--violet); }
+.gl-p.sky { --c: var(--sky); }     .gl-p.hills { --c: var(--hills); }
+.gl-p.front { --c: var(--front); }
+.l2 { --j: #FFF 2%; } .l4 { --j: #FFF 4%; } .l6 { --j: #FFF 6%; } .l8 { --j: #FFF 8%; }
+.l10 { --j: #FFF 10%; } .l12 { --j: #FFF 12%; } .l14 { --j: #FFF 14%; } .l16 { --j: #FFF 16%; }
+.d2 { --j: #000 2%; } .d4 { --j: #000 4%; } .d6 { --j: #000 6%; } .d8 { --j: #000 8%; }
+.d10 { --j: #000 10%; } .d12 { --j: #000 12%; } .d14 { --j: #000 14%; } .d16 { --j: #000 16%; }
+.d18 { --j: #000 18%; } .d20 { --j: #000 20%; } .d22 { --j: #000 22%; } .d24 { --j: #000 24%; }
+.d26 { --j: #000 26%; }
+/* A pane that shows a value: unlit until the script lights it. */
+.gl-v { fill: color-mix(in srgb, var(--unlit), var(--j)); transition: fill 0.3s; }
+.gl-v.on { fill: color-mix(in srgb, var(--c), var(--j)); }
+/* A reading pane turns ruby from 85 degrees; its lettering turns pale. */
+.hot .gl-p { --c: var(--ruby); }
+.gl-t.hot { fill: var(--pale); }
+.gl-dot { fill: #FFFFFF; }
+
+/* ---- leads: a soft shadow, the lead, a highlight up and to the left */
+.gl-ls, .gl-ols, .gl-qls { fill: none; stroke: #000; stroke-linejoin: round; stroke-linecap: round; }
+.gl-ls { stroke-width: 5.5; opacity: 0.3; filter: url(#gl-leadSh); }
+.gl-ols { stroke-width: 8; opacity: 0.32; filter: url(#gl-leadSh); }
+.gl-l, .gl-ol, .gl-ql { fill: none; stroke: var(--lead); stroke-linejoin: round; stroke-linecap: round; }
+.gl-l { stroke-width: 3; } .gl-ol { stroke-width: 4.6; }
+.gl-lh, .gl-olh, .gl-qlh { fill: none; stroke: #9A9EA6; }
+.gl-lh { stroke-width: 0.7; opacity: 0.55; transform: translate(-0.7px, -0.7px); }
+.gl-olh { stroke-width: 0.9; opacity: 0.55; transform: translate(-0.9px, -0.9px); }
+.gl-paint { fill: none; stroke: var(--paint); stroke-linecap: round; }
+/* the quarries' leads are drawn in a pattern: the shadow is a plain wide stroke */
+.gl-qls { stroke-width: 5; opacity: 0.14; }
+.gl-ql { stroke-width: 2.6; }
+.gl-qlh { stroke-width: 0.6; opacity: 0.5; transform: translate(-0.6px, -0.6px); }
+.gl-q1 { fill: var(--bg1); } .gl-q2 { fill: var(--bg2); } .gl-q3 { fill: var(--bg3); } .gl-q4 { fill: var(--bg4); }
+.gl-hub { fill: var(--amber); stroke: var(--lead); stroke-width: 3; }
+
+/* ---- lettering, painted on the panes */
+.gl-t { font-family: Cinzel, Georgia, serif; font-weight: 700; fill: var(--paint); opacity: 0.92; }
+svg text { font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---- wrought iron: hands, saddle bars */
+.gl-iron { fill: #141416; }
+.gl-ironhi { fill: none; stroke: #8A8E96; stroke-width: 0.8; opacity: 0.7; }
+.gl-ironhi-dot { fill: #8A8E96; }
+.gl-hshadow { fill: #000; opacity: 0.4; filter: url(#gl-soft); }
+.gl-jewel { fill: #FFFFFF; stroke: var(--lead); stroke-width: 1.6; }
+.gl-hand, .gl-fan { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the window: stone surround, a border of small panes (drawn by the
+   script to any size), the quarries, the groups; then the glass texture over
+   all of it, and the iron over that. Nothing between the panel and the
+   texture may start a stacking context, or the blend stops at it. */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--stone); display: flex; flex-direction: column; padding: 25px; }
+.gl-stone, .gl-frame { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.gl-quarries { position: absolute; top: 25px; left: 25px; width: calc(100% - 50px); height: calc(100% - 50px); pointer-events: none; }
+.gl-glass { position: absolute; top: 25px; left: 25px; right: 25px; bottom: 25px; pointer-events: none; }
+.gl-tex { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
+.gl-ripple { mix-blend-mode: overlay; }
+.gl-cloudl, .gl-seeds, .gl-rays { mix-blend-mode: soft-light; }
+.gl-cloudd { mix-blend-mode: multiply; }
+.gl-rays { opacity: 0.6; }
+.gl-bars { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
+/* each group is lit from behind: brighter in the middle, darker at the edges */
+.gl-back { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; mix-blend-mode: soft-light;
+  background: radial-gradient(75% 75% at 50% 45%, rgba(255,255,255,0.5), rgba(255,255,255,0.05) 55%, rgba(0,0,0,0.5)); }
+
+.gl-head { position: relative; flex: none; height: 91px; display: flex; justify-content: center; align-items: center; }
+.gl-headart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left over. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 6px; align-content: stretch; margin-top: 6px; }
+.groups > * { min-width: 0; }
+.gl-group { position: relative; min-height: 0; box-sizing: border-box; padding: 2px 4px; display: flex; flex-direction: column; }
+.gl-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.gl-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+/* the hands and jewel ride over the texture, exactly over the rose */
+.gl-over { position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; }
+/* the pinwheels turn in a drawing of their own, under the texture */
+.gl-spin { position: absolute; top: 0; left: 0; pointer-events: none; }
+.gl-rs { fill: none; stroke: #000; stroke-width: 7; opacity: 0.2; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 390px; }
+.groups > [data-section="temps"] { min-height: 376px; }
+.groups > [data-section="fans"] { min-height: 150px; }
+.groups > [data-section="storage"] { min-height: 256px; }
+.groups > [data-section="network"] { min-height: 310px; }
+.groups > [data-section="uptime"] { min-height: 74px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page. A group's name is painted on a pale banner; each part is scaled to
+   the cells it is given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.gl-shell { padding: 6px 8px; }
+.gl-title { margin: 0 auto 4px; flex: none; max-width: 90%; background: var(--pale); border: 3px solid var(--lead); border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4), inset 1px 1px 0 rgba(255,255,255,0.4); }
+.gl-title > span { display: block; padding: 2px 14px 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--paint); }
+.gl-group > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .gl-w { width: 100%; height: 100%; position: relative; }
+.gl-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.gl-w > .gl-over, .gl-w > .gl-spin { position: absolute; top: 0; left: 0; }

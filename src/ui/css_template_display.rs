@@ -1532,6 +1532,34 @@ mod tests {
                 include_str!("../../examples/submarine_panel.html"),
                 include_str!("../../examples/submarine_panel.css"),
             ),
+            (
+                include_str!("../../examples/railway_panel.html"),
+                include_str!("../../examples/railway_panel.css"),
+            ),
+            (
+                include_str!("../../examples/camera_panel.html"),
+                include_str!("../../examples/camera_panel.css"),
+            ),
+            (
+                include_str!("../../examples/embroidery_panel.html"),
+                include_str!("../../examples/embroidery_panel.css"),
+            ),
+            (
+                include_str!("../../examples/paper_panel.html"),
+                include_str!("../../examples/paper_panel.css"),
+            ),
+            (
+                include_str!("../../examples/pcb_panel.html"),
+                include_str!("../../examples/pcb_panel.css"),
+            ),
+            (
+                include_str!("../../examples/glass_panel.html"),
+                include_str!("../../examples/glass_panel.css"),
+            ),
+            (
+                include_str!("../../examples/bricks_panel.html"),
+                include_str!("../../examples/bricks_panel.css"),
+            ),
         ];
         for (html, css) in panels {
             assert!(html.contains(r#"<meta name="rg-design-size" content="480x1920">"#));

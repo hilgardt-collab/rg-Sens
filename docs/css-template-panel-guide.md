@@ -642,7 +642,8 @@ carried over), and keep them the first drawn content of their `<svg>`: the
 bitmap is put where the first marked element was. Small filtered shapes
 inside a card are not worth marking. Opened in a browser, the attribute does
 nothing. The Japandi, Gothic, Western, Filigree, Brutalist, Memphis, Cockpit,
-Porcelain and Submarine examples use it.
+Porcelain, Submarine, Railway, Camera, Embroidery, Paper, PCB, Stained
+Glass and Toy Bricks examples use it.
 
 ### Memory Usage
 
@@ -748,8 +749,15 @@ CSS Template panels are enabled by default; start rg-Sens with
   [Memphis](../examples/memphis_panel.html),
   [Aircraft Cockpit](../examples/cockpit_panel.html),
   [Blue & White Porcelain](../examples/porcelain_panel.html),
-  [Watch Movement](../examples/watch_panel.html) and
-  [Submarine Control Room](../examples/submarine_panel.html) panel examples - full 480x1920
+  [Watch Movement](../examples/watch_panel.html),
+  [Submarine Control Room](../examples/submarine_panel.html),
+  [Railway Departure Board](../examples/railway_panel.html),
+  [Vintage Camera](../examples/camera_panel.html),
+  [Hand Embroidery](../examples/embroidery_panel.html),
+  [Cut-Paper Diorama](../examples/paper_panel.html),
+  [Circuit Board](../examples/pcb_panel.html),
+  [Stained Glass](../examples/glass_panel.html) and
+  [Toy Bricks](../examples/bricks_panel.html) panel examples - full 480x1920
   panels sharing one placeholder mapping: gauges, fan meters, bars, sections
   that hide when unmapped; setup steps are in the comment at the top of each.
   They load their fonts from `examples/fonts/` (SIL Open Font License; Special

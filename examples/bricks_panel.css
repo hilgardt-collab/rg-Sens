@@ -1,0 +1,106 @@
+/* Toy Bricks Sensor Panel: stylesheet for bricks_panel.html (rg-Sens CSS
+   Template displayer). The baseplates, the font, the part colours, the
+   layers over the build and the classes the page's script switches (studs
+   lit, a reading hot). The parts are drawn in the HTML, the ones that show
+   values by its script. Setup notes are at the top of the HTML file. */
+
+/* Bundled font: Fredoka, SIL Open Font License (OFL.txt in its folder).
+   Keep the fonts folder next to this file. */
+@font-face { font-family: "Fredoka"; font-weight: 300 700; font-stretch: 75% 125%; font-style: normal;
+  src: local("Fredoka"), url("fonts/fredoka/Fredoka%5Bwdth,wght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Baseplate: green (Green), grey (Grey) or blue (Blue). */
+  --plate: green;
+  /* Frames a second for the seconds stud and the turntables; 0 stops them. */
+  --motion-fps: 10;
+  /* Stat bars' full scale when a sensor has no maximum of its own. Clocks are
+     in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The inbound columns' full scale in MB/s; 0 follows the last minute's peak. */
+  --net-max: 0;
+
+  /* Green */
+  --base: #2E8B47; --dial: #1B2A34;
+}
+:root[data-plate="grey"] { --base: #A0A5A9; --dial: #1B2A34; }
+:root[data-plate="blue"] { --base: #1E63C0; --dial: #F4F4F4; }
+
+html, body { margin: 0; background: var(--base); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* Part colours: the same on every plate. */
+.bk-red { fill: #C91A09; } .bk-blue { fill: #0055BF; } .bk-azure { fill: #3CA8D8; } .bk-yellow { fill: #F2CD37; }
+.bk-lime { fill: #A5CA18; } .bk-orange { fill: #FE8A18; } .bk-white { fill: #F4F4F4; }
+.bk-dial { fill: var(--dial); }
+/* A minute stud: dark grey, yellow up to the minute. */
+.bk-ms .bk-mc { fill: #6C6E68; }
+.bk-ms.on .bk-mc { fill: #F2CD37; }
+/* A reading tile: white, orange from 72 degrees, red from 85 (white print). */
+.bk-warm .bk-tc { fill: #FE8A18; }
+.bk-hot .bk-tc { fill: #C91A09; }
+.bk-t.bk-hot { fill: #FFFFFF; }
+
+/* Print: black on light parts, white on dark ones. */
+.bk-t { font-family: Fredoka, sans-serif; }
+.bk-pb { fill: #1B1D20; } .bk-pw { fill: #FFFFFF; }
+svg text { font-variant-numeric: tabular-nums; }
+.bk-hand { transform-box: view-box; transform-origin: 0 0; }
+/* a turntable's disc: light grey */
+.bk-disc { fill: #A0A5A9; }
+
+/* ---- the build: the baseplate with its studs (grain baked once by rg-Sens),
+   the groups, then scratches and dust and the room light over all of it */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--base); display: flex; flex-direction: column; padding: 0 4px 6px; }
+.bk-plate { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; background: var(--base); }
+.bk-wear, .bk-light { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+.bk-wear path:first-child { fill: none; stroke: #FFF; stroke-width: 0.5; stroke-opacity: 0.16; stroke-linecap: round; }
+.bk-wear path + path { fill: none; stroke: #FFF; stroke-width: 1.2; stroke-opacity: 0.25; stroke-linecap: round; }
+.bk-head { position: relative; z-index: 1; flex: none; height: 104px; display: flex; justify-content: center; }
+.bk-headart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left over. */
+.groups { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.bk-group { position: relative; min-height: 0; box-sizing: border-box; padding: 2px 4px; display: flex; flex-direction: column; }
+.bk-fill { flex: 1; min-height: 0; display: flex; }
+.bk-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 300px; }
+.groups > [data-section="temps"] { min-height: 210px; }
+.groups > [data-section="fans"] { min-height: 150px; }
+.groups > [data-section="storage"] { min-height: 240px; }
+.groups > [data-section="network"] { min-height: 320px; }
+.groups > [data-section="uptime"] { min-height: 56px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page. A group's name is printed on a white tile with a brick at each end;
+   each part is scaled to the cells it is given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.bk-shell { padding: 8px 10px 6px; }
+.bk-title { position: relative; margin: 0 auto 6px; flex: none; max-width: 80%; padding: 0 44px; }
+.bk-title > span { display: block; padding: 6px 14px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: Fredoka, sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 1px; text-transform: uppercase; color: #1B1D20;
+  background: linear-gradient(135deg, rgba(255,255,255,0.5), rgba(255,255,255,0.06) 30%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0) 62%, rgba(0,0,0,0.14)), #F4F4F4;
+  border-radius: 2px; box-shadow: 0 3px 0 #B9B9B9, 3px 6px 6px rgba(0,0,0,0.45), inset 1px 1px 0 rgba(255,255,255,0.8); }
+.bk-title::before, .bk-title::after { content: ""; position: absolute; top: 0; width: 34px; bottom: 0; border-radius: 2px;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.3), 3px 6px 6px rgba(0,0,0,0.45), inset 1px 1px 0 rgba(255,255,255,0.6);
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.35) 0 3px, transparent 4px) 0 0 / 17px 50%, var(--brick, #C91A09); }
+.bk-title::before { left: 0; }
+.bk-title::after { right: 0; --brick: #0055BF; }
+.bk-group > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .bk-w { width: 100%; height: 100%; }
+.bk-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }

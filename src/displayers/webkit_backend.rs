@@ -810,7 +810,8 @@ mod tests {
         let brutalist_defaults = extract_placeholder_defaults(brutalist);
         assert_eq!(brutalist_defaults.len(), deco.len() + 1);
         assert_eq!(brutalist_defaults[&90].field, "year");
-        // Hi-Fi, Atomic, Nixie, Memphis, Cockpit, Porcelain, Watch and Submarine keep to the shared 74;
+        // Hi-Fi, Atomic, Nixie, Memphis, Cockpit, Porcelain, Watch, Submarine, Railway, Camera,
+        // Embroidery, Paper and PCB keep to the shared 74;
         // Blueprint has the year on 90.
         let hifi = include_str!("../../examples/hifi_panel.html");
         let atomic = include_str!("../../examples/atomic_panel.html");
@@ -821,12 +822,45 @@ mod tests {
         let porcelain = include_str!("../../examples/porcelain_panel.html");
         let watch = include_str!("../../examples/watch_panel.html");
         let submarine = include_str!("../../examples/submarine_panel.html");
-        for panel in [hifi, atomic, blueprint, nixie, memphis, cockpit, porcelain, watch, submarine] {
+        let railway = include_str!("../../examples/railway_panel.html");
+        let camera = include_str!("../../examples/camera_panel.html");
+        let embroidery = include_str!("../../examples/embroidery_panel.html");
+        let paper = include_str!("../../examples/paper_panel.html");
+        let pcb = include_str!("../../examples/pcb_panel.html");
+        let glass = include_str!("../../examples/glass_panel.html");
+        let bricks = include_str!("../../examples/bricks_panel.html");
+        for panel in [
+            hifi, atomic, blueprint, nixie, memphis, cockpit, porcelain, watch, submarine, railway,
+            camera, embroidery, paper, pcb, glass, bricks,
+        ] {
             assert!(detect_placeholders(panel).is_empty());
             assert!(!panel.contains("fonts.googleapis.com"));
         }
-        for plain in [hifi, atomic, nixie, memphis, cockpit, porcelain, watch, submarine] {
+        for plain in [
+            hifi, atomic, nixie, memphis, cockpit, porcelain, watch, submarine, railway, camera,
+            embroidery, paper, glass, bricks,
+        ] {
             assert_eq!(extract_placeholder_defaults(plain).len(), deco.len());
+        }
+        // PCB adds the chips' identity on 92-95: model and vendor of the CPU
+        // and GPU, read from their temperature sensors' slots.
+        let pcb_defaults = extract_placeholder_defaults(pcb);
+        assert_eq!(pcb_defaults.len(), deco.len() + 4);
+        for (index, source, field) in [
+            (92, "cpu", "model"),
+            (93, "cpu", "vendor"),
+            (94, "gpu", "model"),
+            (95, "gpu", "vendor"),
+        ] {
+            let default = &pcb_defaults[&index];
+            assert_eq!(
+                (default.source.as_str(), default.field.as_str()),
+                (source, field)
+            );
+            assert_eq!(
+                (default.metric.as_str(), default.instance),
+                ("temperature", 1)
+            );
         }
         let blueprint_defaults = extract_placeholder_defaults(blueprint);
         assert_eq!(blueprint_defaults.len(), deco.len() + 1);
@@ -834,7 +868,8 @@ mod tests {
         for other in [
             nouveau, steampunk, neon, lcars, warrior, leather, lcd, victorian, mughal, bauhaus,
             gothic, western, japandi, gumdrop, filigree, brutalist, hifi, atomic, blueprint, nixie,
-            memphis, cockpit, porcelain, watch, submarine,
+            memphis, cockpit, porcelain, watch, submarine, railway, camera, embroidery, paper, pcb,
+            glass, bricks,
         ] {
             let other = extract_placeholder_defaults(other);
             for (index, default) in &deco {

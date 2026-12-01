@@ -1,0 +1,101 @@
+/* Circuit Board Sensor Panel: stylesheet for pcb_panel.html (rg-Sens CSS
+   Template displayer). Solder masks, the font, the board layers, mounting
+   holes, and the classes the page's script switches (LEDs on, displays
+   hot). The parts are drawn in the HTML. Setup notes are at the top of the
+   HTML file. */
+
+/* Bundled font: B612 Mono, SIL Open Font License (OFL.txt in its folder).
+   Keep the fonts folder next to this file. */
+@font-face { font-family: "B612 Mono"; font-weight: 400; font-style: normal;
+  src: local("B612 Mono"), url("fonts/b612-mono/B612Mono-Regular.ttf") format("truetype"); }
+@font-face { font-family: "B612 Mono"; font-weight: 700; font-style: normal;
+  src: local("B612 Mono Bold"), url("fonts/b612-mono/B612Mono-Bold.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Solder mask: green (Green), black (Matte Black) or blue (Blue). */
+  --mask: green;
+  /* Frames a second for the seconds LED, fans, trace pulses and blinking LEDs; 0 stops them. */
+  --motion-fps: 10;
+  /* LED rows' full scale when a sensor has no maximum of its own. Clocks are
+     in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The OLED graph's full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  /* Green */
+  --board: #0E5A36; --copper: #1C7C4C; --module: #0A3A24;
+}
+:root[data-mask="black"] { --board: #17181A; --copper: #2A2C30; --module: #0C0C0E; }
+:root[data-mask="blue"] { --board: #10346E; --copper: #1E4E96; --module: #0A2048; }
+
+html, body { margin: 0; background: var(--board); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* The drawing carries the green mask as attributes; these follow the mask. */
+[fill="#0E5A36"] { fill: var(--board); }      stop[stop-color="#0E5A36"] { stop-color: var(--board); }
+[stroke="#1C7C4C"] { stroke: var(--copper); } [fill="#1C7C4C"] { fill: var(--copper); }
+[fill="#0A3A24"] { fill: var(--module); }
+svg text { font-variant-numeric: tabular-nums; }
+
+/* An SMD LED: off is a dim lens; on lights the lens, a hot spot and a glow under the body. */
+.pc-led .pc-led-lens { opacity: 0.28; }
+.pc-led .pc-led-hot, .pc-led .pc-led-glow { display: none; }
+.pc-led.on .pc-led-lens { opacity: 1; }
+.pc-led.on .pc-led-hot { display: inline; opacity: 0.75; }
+.pc-led.on .pc-led-glow { display: inline; opacity: 0.8; }
+/* A temperature display turns red from 85 degrees. */
+.pc-seg.hot path { fill: #FF3A2A; }
+.pc-seg.hot .pc-seg-hi { fill: #FFFFFF; }
+
+.pc-hand, .pc-fan { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the board: mask, mottle and grain (baked once by rg-Sens), the traces
+   behind the parts, a mounting hole in each corner, gloss over all */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--board); display: flex; flex-direction: column; }
+.pc-board, .pc-traces { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.pc-gloss { position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; }
+.pc-hole { position: absolute; z-index: 1; width: 20px; height: 20px; border-radius: 50%;
+  background: radial-gradient(circle, #050505 0 5.2px, transparent 5.6px), linear-gradient(135deg, #FFF0B0, #E0B040 50%, #8A6A18); }
+.pc-hole.tl { top: 12px; left: 12px; } .pc-hole.tr { top: 12px; right: 12px; }
+.pc-hole.bl { bottom: 12px; left: 12px; } .pc-hole.br { bottom: 12px; right: 12px; }
+.pc-head { position: relative; z-index: 1; flex: none; height: 118px; display: flex; justify-content: center; }
+.pc-headart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The zones: a grid of --rg-cols columns whose rows share the height left over. */
+.groups { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.pc-group { position: relative; min-height: 0; box-sizing: border-box; padding: 2px 4px; display: flex; flex-direction: column; }
+.pc-fill { flex: 1; min-height: 0; display: flex; }
+.pc-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each zone's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 360px; }
+.groups > [data-section="temps"] { min-height: 262px; }
+.groups > [data-section="fans"] { min-height: 196px; }
+.groups > [data-section="storage"] { min-height: 296px; }
+.groups > [data-section="network"] { min-height: 364px; }
+.groups > [data-section="uptime"] { min-height: 226px; }
+
+/* ---- custom layouts: zones built from the templates at the end of the
+   page. A zone's name is silkscreened over a rule; each part is scaled to
+   the cells it is given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.pc-shell { padding: 6px 10px; }
+.pc-title { margin: 0 0 4px; flex: none; border-bottom: 1px solid rgba(242,242,234,0.5); }
+.pc-title > span { display: block; padding: 2px 6px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: "B612 Mono", monospace; font-weight: 700; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #F2F2EA; }
+.pc-group > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .pc-w { width: 100%; height: 100%; }
+.pc-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }

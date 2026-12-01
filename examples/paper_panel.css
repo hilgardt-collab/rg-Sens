@@ -1,0 +1,129 @@
+/* Cut-Paper Diorama Sensor Panel: stylesheet for paper_panel.html (rg-Sens
+   CSS Template displayer). Papers, the font, the back card and frame, and
+   the classes the page's script switches. The sheets are drawn in the HTML.
+   Setup notes are at the top of the HTML file. */
+
+/* Bundled font: Josefin Sans, SIL Open Font License (OFL.txt in its
+   folder). Keep the fonts folder next to this file. */
+@font-face { font-family: "Josefin Sans"; font-weight: 100 700; font-style: normal;
+  src: local("Josefin Sans"), url("fonts/josefin-sans/JosefinSans%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Paper: daybreak (Daybreak), dusk (Dusk) or kraft (Kraft). */
+  --paper: daybreak;
+  /* Frames a second for the hands, windmills, rays and clouds; 0 stops them. */
+  --motion-fps: 10;
+  /* Strips' full scale when a sensor has no maximum of its own. Clocks are
+     in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The network hills' full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Daybreak: the back card, ink straight on it, the frame, the hot rock */
+  --back: #DCEBEA; --ink-back: #2A3550; --frame: #F8F6F0; --hot: #C4573F;
+  --band: #2E6F83; --band-ink: #F6F1E2;
+}
+:root[data-paper="dusk"] { --back: #3B2F5B; --ink-back: #FBE9D0; --frame: #241C3A; --hot: #D9534F; --band: #E8604C; --band-ink: #FFF4E0; }
+:root[data-paper="kraft"] { --back: #C9A77C; --ink-back: #3A2A1A; --frame: #F4EBD6; --hot: #B84A32; --band: #3A2A1A; --band-ink: #F4EBD6; }
+
+html, body { margin: 0; background: var(--back); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* <palettes> */
+/* palettes: written by css/Paper/_build/pp_gen.py; the drawing carries Daybreak,
+   and each colour follows the Paper option through a variable */
+[fill="#DCEBEA"] { fill: var(--p-DCEBEA, #DCEBEA); } [stroke="#DCEBEA"] { stroke: var(--p-DCEBEA, #DCEBEA); } stop[stop-color="#DCEBEA"] { stop-color: var(--p-DCEBEA, #DCEBEA); }
+[fill="#2A3550"] { fill: var(--p-2A3550, #2A3550); } [stroke="#2A3550"] { stroke: var(--p-2A3550, #2A3550); } stop[stop-color="#2A3550"] { stop-color: var(--p-2A3550, #2A3550); }
+[fill="#2E6F83"] { fill: var(--p-2E6F83, #2E6F83); } [stroke="#2E6F83"] { stroke: var(--p-2E6F83, #2E6F83); } stop[stop-color="#2E6F83"] { stop-color: var(--p-2E6F83, #2E6F83); }
+[fill="#1F5364"] { fill: var(--p-1F5364, #1F5364); } [stroke="#1F5364"] { stroke: var(--p-1F5364, #1F5364); } stop[stop-color="#1F5364"] { stop-color: var(--p-1F5364, #1F5364); }
+[fill="#F6F1E2"] { fill: var(--p-F6F1E2, #F6F1E2); } [stroke="#F6F1E2"] { stroke: var(--p-F6F1E2, #F6F1E2); } stop[stop-color="#F6F1E2"] { stop-color: var(--p-F6F1E2, #F6F1E2); }
+[fill="#F7C948"] { fill: var(--p-F7C948, #F7C948); } [stroke="#F7C948"] { stroke: var(--p-F7C948, #F7C948); } stop[stop-color="#F7C948"] { stop-color: var(--p-F7C948, #F7C948); }
+[fill="#F08A3C"] { fill: var(--p-F08A3C, #F08A3C); } [stroke="#F08A3C"] { stroke: var(--p-F08A3C, #F08A3C); } stop[stop-color="#F08A3C"] { stop-color: var(--p-F08A3C, #F08A3C); }
+[fill="#FBF3DE"] { fill: var(--p-FBF3DE, #FBF3DE); } [stroke="#FBF3DE"] { stroke: var(--p-FBF3DE, #FBF3DE); } stop[stop-color="#FBF3DE"] { stop-color: var(--p-FBF3DE, #FBF3DE); }
+[fill="#F4E8C8"] { fill: var(--p-F4E8C8, #F4E8C8); } [stroke="#F4E8C8"] { stroke: var(--p-F4E8C8, #F4E8C8); } stop[stop-color="#F4E8C8"] { stop-color: var(--p-F4E8C8, #F4E8C8); }
+[fill="#E8604C"] { fill: var(--p-E8604C, #E8604C); } [stroke="#E8604C"] { stroke: var(--p-E8604C, #E8604C); } stop[stop-color="#E8604C"] { stop-color: var(--p-E8604C, #E8604C); }
+[fill="#23304E"] { fill: var(--p-23304E, #23304E); } [stroke="#23304E"] { stroke: var(--p-23304E, #23304E); } stop[stop-color="#23304E"] { stop-color: var(--p-23304E, #23304E); }
+[fill="#5B7DA6"] { fill: var(--p-5B7DA6, #5B7DA6); } [stroke="#5B7DA6"] { stroke: var(--p-5B7DA6, #5B7DA6); } stop[stop-color="#5B7DA6"] { stop-color: var(--p-5B7DA6, #5B7DA6); }
+[fill="#3E5F8A"] { fill: var(--p-3E5F8A, #3E5F8A); } [stroke="#3E5F8A"] { stroke: var(--p-3E5F8A, #3E5F8A); } stop[stop-color="#3E5F8A"] { stop-color: var(--p-3E5F8A, #3E5F8A); }
+[fill="#A9C3DA"] { fill: var(--p-A9C3DA, #A9C3DA); } [stroke="#A9C3DA"] { stroke: var(--p-A9C3DA, #A9C3DA); } stop[stop-color="#A9C3DA"] { stop-color: var(--p-A9C3DA, #A9C3DA); }
+[fill="#CFE3B4"] { fill: var(--p-CFE3B4, #CFE3B4); } [stroke="#CFE3B4"] { stroke: var(--p-CFE3B4, #CFE3B4); } stop[stop-color="#CFE3B4"] { stop-color: var(--p-CFE3B4, #CFE3B4); }
+[fill="#9CC78A"] { fill: var(--p-9CC78A, #9CC78A); } [stroke="#9CC78A"] { stroke: var(--p-9CC78A, #9CC78A); } stop[stop-color="#9CC78A"] { stop-color: var(--p-9CC78A, #9CC78A); }
+[fill="#5FA67A"] { fill: var(--p-5FA67A, #5FA67A); } [stroke="#5FA67A"] { stroke: var(--p-5FA67A, #5FA67A); } stop[stop-color="#5FA67A"] { stop-color: var(--p-5FA67A, #5FA67A); }
+[fill="#2F7F73"] { fill: var(--p-2F7F73, #2F7F73); } [stroke="#2F7F73"] { stroke: var(--p-2F7F73, #2F7F73); } stop[stop-color="#2F7F73"] { stop-color: var(--p-2F7F73, #2F7F73); }
+[fill="#F6EEDA"] { fill: var(--p-F6EEDA, #F6EEDA); } [stroke="#F6EEDA"] { stroke: var(--p-F6EEDA, #F6EEDA); } stop[stop-color="#F6EEDA"] { stop-color: var(--p-F6EEDA, #F6EEDA); }
+[fill="#BFE0EA"] { fill: var(--p-BFE0EA, #BFE0EA); } [stroke="#BFE0EA"] { stroke: var(--p-BFE0EA, #BFE0EA); } stop[stop-color="#BFE0EA"] { stop-color: var(--p-BFE0EA, #BFE0EA); }
+[fill="#9AD6CC"] { fill: var(--p-9AD6CC, #9AD6CC); } [stroke="#9AD6CC"] { stroke: var(--p-9AD6CC, #9AD6CC); } stop[stop-color="#9AD6CC"] { stop-color: var(--p-9AD6CC, #9AD6CC); }
+[fill="#56AEA8"] { fill: var(--p-56AEA8, #56AEA8); } [stroke="#56AEA8"] { stroke: var(--p-56AEA8, #56AEA8); } stop[stop-color="#56AEA8"] { stop-color: var(--p-56AEA8, #56AEA8); }
+[fill="#2E7F86"] { fill: var(--p-2E7F86, #2E7F86); } [stroke="#2E7F86"] { stroke: var(--p-2E7F86, #2E7F86); } stop[stop-color="#2E7F86"] { stop-color: var(--p-2E7F86, #2E7F86); }
+[fill="#F2907C"] { fill: var(--p-F2907C, #F2907C); } [stroke="#F2907C"] { stroke: var(--p-F2907C, #F2907C); } stop[stop-color="#F2907C"] { stop-color: var(--p-F2907C, #F2907C); }
+[fill="#D9644F"] { fill: var(--p-D9644F, #D9644F); } [stroke="#D9644F"] { stroke: var(--p-D9644F, #D9644F); } stop[stop-color="#D9644F"] { stop-color: var(--p-D9644F, #D9644F); }
+[fill="#C4483A"] { fill: var(--p-C4483A, #C4483A); } [stroke="#C4483A"] { stroke: var(--p-C4483A, #C4483A); } stop[stop-color="#C4483A"] { stop-color: var(--p-C4483A, #C4483A); }
+[fill="#3A4A72"] { fill: var(--p-3A4A72, #3A4A72); } [stroke="#3A4A72"] { stroke: var(--p-3A4A72, #3A4A72); } stop[stop-color="#3A4A72"] { stop-color: var(--p-3A4A72, #3A4A72); }
+:root[data-paper="dusk"] { --p-DCEBEA: #3B2F5B; --p-2A3550: #2A2140; --p-2E6F83: #E8604C; --p-1F5364: #B8452F; --p-F6F1E2: #FFF4E0; --p-F7C948: #FFD166; --p-F08A3C: #F4845F; --p-FBF3DE: #FBF3DE; --p-F4E8C8: #F4E4C4; --p-E8604C: #F25C78; --p-23304E: #1E1836; --p-5B7DA6: #7B5EA7; --p-3E5F8A: #5A4288; --p-A9C3DA: #A58BC8; --p-CFE3B4: #F7B267; --p-9CC78A: #F4845F; --p-5FA67A: #C7577A; --p-2F7F73: #7B3F7A; --p-F6EEDA: #F6E7D0; --p-BFE0EA: #5A4288; --p-9AD6CC: #FFB37A; --p-56AEA8: #F4845F; --p-2E7F86: #C7577A; --p-F2907C: #FFE08A; --p-D9644F: #F7C948; --p-C4483A: #C23A58; --p-3A4A72: #3A2E5A; }
+:root[data-paper="kraft"] { --p-DCEBEA: #C9A77C; --p-2A3550: #3A2A1A; --p-2E6F83: #3A2A1A; --p-1F5364: #22180E; --p-F6F1E2: #F4EBD6; --p-F7C948: #F4EBD6; --p-F08A3C: #B84A32; --p-FBF3DE: #F4EBD6; --p-F4E8C8: #E8DCC0; --p-E8604C: #B84A32; --p-23304E: #2A1E12; --p-5B7DA6: #8A6A48; --p-3E5F8A: #6A4E32; --p-A9C3DA: #E2CBA6; --p-CFE3B4: #F4EBD6; --p-9CC78A: #E2CBA6; --p-5FA67A: #A8845A; --p-2F7F73: #6A4E32; --p-F6EEDA: #F4EBD6; --p-BFE0EA: #E2CBA6; --p-9AD6CC: #F4EBD6; --p-56AEA8: #A8845A; --p-2E7F86: #6A4E32; --p-F2907C: #D8705A; --p-D9644F: #B84A32; --p-C4483A: #8A3624; --p-3A4A72: #4A3622; }
+/* </palettes> */
+
+/* Text pressed straight into the back card, and what turns hot. */
+text.pp-back { fill: var(--ink-back); }
+.pp-rock.hot { fill: var(--hot); }
+text.pp-reading.hot { fill: var(--hot); }
+
+/* Hands, snow, strips and hills ease to a new reading; the seconds hand,
+   windmills, rays and clouds are stepped by the page's script. */
+.pp-hand, .pp-wheel, .pp-turn { transform-box: view-box; transform-origin: 0 0; }
+.pp-hand { transition: transform 0.3s ease-in-out; }
+[data-clock-hand="s"] { transition: none; }
+[data-hill] { transition: transform 0.3s ease-in-out; }
+[data-strip] { transition: width 0.3s ease-in-out; }
+.still .pp-hand, .still [data-hill], .still [data-strip] { transition: none; }
+@media (prefers-reduced-motion: reduce) { .pp-hand, [data-hill], [data-strip] { transition: none; } }
+
+/* ---- the shadow box: the back card, a frame with an inner shadow, and
+   grain over everything (baked once by rg-Sens) */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--back); display: flex; flex-direction: column; border: 8px solid var(--frame);
+  box-shadow: inset 4px 6px 14px rgba(0,0,0,0.4); }
+.pp-grain { position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; }
+.pp-head { position: relative; z-index: 1; flex: none; height: 96px; display: flex; justify-content: center; }
+.pp-headart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left over. */
+.groups { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.pp-group { position: relative; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; }
+.pp-fill { flex: 1; min-height: 0; display: flex; }
+.pp-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 390px; }
+.groups > [data-section="temps"] { min-height: 390px; }
+.groups > [data-section="fans"] { min-height: 240px; }
+.groups > [data-section="storage"] { min-height: 285px; }
+.groups > [data-section="network"] { min-height: 325px; }
+.groups > [data-section="uptime"] { min-height: 120px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page. A group is a paper band with its title pressed in, over its
+   pieces; each piece is scaled to the cells it is given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.pp-shell { padding: 4px 6px 6px; }
+.pp-title { margin: 0 0 4px; flex: none; position: relative; z-index: 1; background: var(--band); border-radius: 2px;
+  box-shadow: 2.5px 4.5px 6px rgba(0,0,0,0.3), inset 1px 1px 0 rgba(255,255,255,0.25), inset -1px -1px 0 rgba(0,0,0,0.2); }
+.pp-title > span { display: block; padding: 5px 12px 3px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: "Josefin Sans", sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2.6px; text-transform: uppercase;
+  color: var(--band-ink); text-shadow: 0 -1px 0 rgba(0,0,0,0.35); }
+.pp-group > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .pp-w { width: 100%; height: 100%; }
+.pp-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
