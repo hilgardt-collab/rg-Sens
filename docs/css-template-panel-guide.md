@@ -438,6 +438,26 @@ is also its default; a group with nothing to draw is left out.
 `examples/bauhaus_panel.html` is the worked example; every example panel
 declares prototypes.
 
+Every panel also offers a history graph (`data-rg-widget="graph"`,
+`data-rg-default-for="network"`, `data-rg-stretch`; Atomic's television is
+its own): the last minute of one sensor, 31 samples 2 s apart. The drawing is
+the panel's (its frame, colours and type); the tracing is one self-contained
+script between `<!--rg-graph-module-->` markers at the end of the page, the
+same in every panel, which wraps `updateValues` and reads nothing else of the
+page. It fills any `<svg data-rg-graph="{{value}}" data-rg-graph-unit="{{unit}}"
+data-rg-graph-max="{{max}}" viewBox="0 0 200 80" preserveAspectRatio="none">`:
+`[data-rg-line]` and `[data-rg-area]` get the trace, `[data-rg-dot]` the
+newest reading (a zero-length round-capped path, so it stays round when the
+svg is stretched; strokes carry `vector-effect="non-scaling-stroke"`), and
+`[data-rg-graph-scale="{{value}}"]` the full scale as text. The scale is the
+sensor's maximum, except for a rate (a unit ending in `/s`), which follows the
+minute's peak rounded up to 1, 2 or 5 times a power of ten. Caption, value
+and unit are the plain `{{{{caption}}}}` text placeholders. With nothing
+bound the graph shows a sample trace. Fill the area with a translucent
+colour, not an SVG gradient: a gradient defined in the first widget stops
+painting for every other widget once that first one is hidden. A
+test checks that every panel has the graph.
+
 To look at a layout without the app:
 
 ```bash
@@ -578,14 +598,14 @@ artwork follows the box is worth copying:
 
 | Artwork | How it follows the box | Examples |
 |---|---|---|
-| Repeating texture | CSS background or SVG `<pattern>` | LCD, Victorian, Gothic, Western, Japandi (daylight bands), Filigree (side stems: one 80px period, the strip's height rounded down to whole periods), Brutalist (wall boards and tie holes) |
+| Repeating texture | CSS background or SVG `<pattern>` | LCD, Victorian, Gothic, Western, Japandi (daylight bands), Filigree (side stems: one 80px period, the strip's height rounded down to whole periods), Brutalist (wall boards and tie holes), Watch (the perlage plate: CSS gradients in 16px tiles) |
 | Scattered pieces | placed by percentage (glows, rain drips), or in a strip down each side margin with percentage heights (bubbles) | Glass & Gumdrop, Brutalist |
 | A picture in a frame | an SVG with a `viewBox` and `preserveAspectRatio="xMidYMax meet"`, whose sky and ground rectangles run far past the viewBox: the picture is never cropped and the frame is filled around it | Brutalist (the opening) |
 | Rails with evenly spaced beads | CSS backgrounds, the beads with `background-repeat: space` | Filigree |
 | Strips down the sides | an SVG per side, `height="100%"`, `preserveAspectRatio="xMinYMin slice"` (cut off, not squeezed), the right one mirrored | Art Deco, Art Nouveau, Gothic |
 | Generated over the real box | the page's script scatters or tiles it from a seeded generator once it knows the box's size, and again on `resize` / `rg-layout` | Memphis (confetti), Porcelain (bamboo slats) |
 | One drawing per group | each group is an SVG with a `viewBox` in the design's own units, growing from a zero flex basis with `min-height: 0` (an SVG's aspect ratio is otherwise its minimum height) | Memphis, Porcelain, Hi-Fi |
-| Plates that stretch | the plate is HTML (colour, rim, a baked crinkle texture), its screws pinned to the corners, the instruments one SVG on it | Aircraft Cockpit |
+| Plates that stretch | the plate is HTML (colour, rim, a baked crinkle texture), its screws pinned to the corners, the instruments one SVG on it | Aircraft Cockpit, Watch (brushed bridges: an SVG noise tile as a CSS background image, which the engine rasterises once, so the streaks cost nothing on a repaint) |
 | Corner pieces | an SVG per corner, placed by CSS; one drawing `<use>`d four times and mirrored with `scaleX(-1)` / `scaleY(-1)` fits any box | Art Deco, Art Nouveau, Gothic, Filigree, Mughal Peacock (feathers in two corners, the drawing generated once by the page) |
 | A rim or inlay | a CSS border | Art Nouveau, Leather & Wood |
 | A frame with notches | drawn by the script on the `rg-layout` event | Warrior |
@@ -726,8 +746,9 @@ CSS Template panels are enabled by default; start rg-Sens with
   [Blueprint](../examples/blueprint_panel.html),
   [Nixie](../examples/nixie_panel.html),
   [Memphis](../examples/memphis_panel.html),
-  [Aircraft Cockpit](../examples/cockpit_panel.html) and
-  [Blue & White Porcelain](../examples/porcelain_panel.html) panel examples - full 480x1920
+  [Aircraft Cockpit](../examples/cockpit_panel.html),
+  [Blue & White Porcelain](../examples/porcelain_panel.html) and
+  [Watch Movement](../examples/watch_panel.html) panel examples - full 480x1920
   panels sharing one placeholder mapping: gauges, fan meters, bars, sections
   that hide when unmapped; setup steps are in the comment at the top of each.
   They load their fonts from `examples/fonts/` (SIL Open Font License; Special

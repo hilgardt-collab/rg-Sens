@@ -810,7 +810,7 @@ mod tests {
         let brutalist_defaults = extract_placeholder_defaults(brutalist);
         assert_eq!(brutalist_defaults.len(), deco.len() + 1);
         assert_eq!(brutalist_defaults[&90].field, "year");
-        // Hi-Fi, Atomic, Nixie, Memphis, Cockpit and Porcelain keep to the shared 74;
+        // Hi-Fi, Atomic, Nixie, Memphis, Cockpit, Porcelain and Watch keep to the shared 74;
         // Blueprint has the year on 90.
         let hifi = include_str!("../../examples/hifi_panel.html");
         let atomic = include_str!("../../examples/atomic_panel.html");
@@ -819,11 +819,12 @@ mod tests {
         let memphis = include_str!("../../examples/memphis_panel.html");
         let cockpit = include_str!("../../examples/cockpit_panel.html");
         let porcelain = include_str!("../../examples/porcelain_panel.html");
-        for panel in [hifi, atomic, blueprint, nixie, memphis, cockpit, porcelain] {
+        let watch = include_str!("../../examples/watch_panel.html");
+        for panel in [hifi, atomic, blueprint, nixie, memphis, cockpit, porcelain, watch] {
             assert!(detect_placeholders(panel).is_empty());
             assert!(!panel.contains("fonts.googleapis.com"));
         }
-        for plain in [hifi, atomic, nixie, memphis, cockpit, porcelain] {
+        for plain in [hifi, atomic, nixie, memphis, cockpit, porcelain, watch] {
             assert_eq!(extract_placeholder_defaults(plain).len(), deco.len());
         }
         let blueprint_defaults = extract_placeholder_defaults(blueprint);
@@ -832,7 +833,7 @@ mod tests {
         for other in [
             nouveau, steampunk, neon, lcars, warrior, leather, lcd, victorian, mughal, bauhaus,
             gothic, western, japandi, gumdrop, filigree, brutalist, hifi, atomic, blueprint, nixie,
-            memphis, cockpit, porcelain,
+            memphis, cockpit, porcelain, watch,
         ] {
             let other = extract_placeholder_defaults(other);
             for (index, default) in &deco {

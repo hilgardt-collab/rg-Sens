@@ -1788,7 +1788,12 @@ impl State {
 
     pub(super) fn rebuild_tree(&self, reselect: Option<NodeKind>) {
         let mut spec: HashMap<String, Vec<NodeKind>> = HashMap::new();
-        let mut root_children = vec![NodeKind::Geometry, NodeKind::Theme];
+        let mut root_children = vec![NodeKind::Geometry];
+        // A CSS Template page draws with its own stylesheet and options and
+        // never reads the panel theme, so the Theme node would edit nothing.
+        if self.displayer_type() != "css_template" {
+            root_children.push(NodeKind::Theme);
+        }
         if !self.is_combo() {
             root_children.push(NodeKind::Source);
         }

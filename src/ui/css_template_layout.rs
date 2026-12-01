@@ -1517,6 +1517,13 @@ mod tests {
                 spec.widgets.iter().any(|w| w.sources.is_empty()),
                 "{name}: no general widget"
             );
+            // a history graph, the network's first choice (asked for by the
+            // user, Nov 2026: a custom layout had nowhere to show a trace)
+            assert!(
+                spec.widgets.iter().any(|w| (w.kind == "graph" || w.kind == "tv")
+                    && w.default_for.iter().any(|s| s == "network")),
+                "{name}: no history graph for the network"
+            );
 
             let scanned = scan_template(&html);
             let mut layout = scanned.layout;

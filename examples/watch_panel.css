@@ -1,0 +1,170 @@
+/* Watch Movement Sensor Panel: stylesheet for watch_panel.html (rg-Sens CSS
+   Template displayer). Finishes, fonts, the perlage plate, the brushed
+   bridges and the classes the page's script switches. The instruments are
+   drawn in the HTML. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts: Cinzel, Cormorant Garamond and Cormorant SC, all SIL Open
+   Font License (OFL.txt in each folder). Keep the fonts folder next to this
+   file; without it the page falls back to Georgia. */
+@font-face { font-family: "Cinzel"; font-weight: 400 900; font-style: normal;
+  src: local("Cinzel"), url("fonts/cinzel/Cinzel%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 300 700; font-style: normal;
+  src: local("Cormorant Garamond"), url("fonts/cormorant-garamond/CormorantGaramond%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "Cormorant SC"; font-weight: 700; font-style: normal;
+  src: local("Cormorant SC Bold"), url("fonts/cormorant-sc/CormorantSC-Bold.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Finish: rhodium (Rhodium & Gold), rose (Rose Gold) or dlc (Black DLC). */
+  --finish: rhodium;
+  /* Bridges: polished (mirror) or brushed. */
+  --bridge: polished;
+  /* Frames a second for the balance wheels and the seconds hand; 0 stops them. */
+  --motion-fps: 10;
+  /* Small gauges' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* Network graphs' full scale in MB/s; 0 scales them to the minute's peak. */
+  --net-max: 0;
+
+  /* Rhodium & Gold */
+  --plate: #C4C8CC;
+  --hi: #E8EBEE;
+  --mid: #A9AEB4;
+  --lo: #6E747A;
+  --dial: #DCDFE2;
+  --dial-hi: #F7F8F8;
+  --guill: #8E9398;
+  --ink: #1C2230;
+  --engr-1: #3A4352;
+  --engr-2: #1C2129;
+  --engr-sh: drop-shadow(0 1px 0 rgba(255,255,255,0.75));
+  --red: #B8202A;
+}
+:root[data-finish="rose"] {
+  --plate: #D6A890; --hi: #F4D8C8; --mid: #C09078; --lo: #8A5A44;
+  --dial: #EBCDBA; --dial-hi: #FAEDE4; --guill: #B08872; --ink: #2A1E1A;
+  --engr-1: #4A3024; --engr-2: #2E1C14; --engr-sh: drop-shadow(0 1px 0 rgba(255,240,225,0.7));
+}
+:root[data-finish="dlc"] {
+  --plate: #2E2F33; --hi: #4C4F55; --mid: #25262A; --lo: #0E0E10;
+  --dial: #1E2024; --dial-hi: #34373D; --guill: #0A0A0C; --ink: #E8E4D8;
+  --engr-1: #F2D488; --engr-2: #C99A3C; --engr-sh: drop-shadow(0 1px 0 rgba(0,0,0,0.85));
+}
+html, body { margin: 0; background: var(--lo); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* The drawing carries the Rhodium colours as attributes; these follow the finish. */
+[fill="#C4C8CC"] { fill: var(--plate); }       stop[stop-color="#C4C8CC"] { stop-color: var(--plate); }
+[fill="#E8EBEE"] { fill: var(--hi); }          stop[stop-color="#E8EBEE"] { stop-color: var(--hi); }
+[fill="#A9AEB4"] { fill: var(--mid); }         stop[stop-color="#A9AEB4"] { stop-color: var(--mid); }
+[fill="#6E747A"] { fill: var(--lo); }          stop[stop-color="#6E747A"] { stop-color: var(--lo); }
+[stroke="#6E747A"] { stroke: var(--lo); }
+[fill="#DCDFE2"] { fill: var(--dial); }        stop[stop-color="#DCDFE2"] { stop-color: var(--dial); }
+[fill="#F7F8F8"] { fill: var(--dial-hi); }     stop[stop-color="#F7F8F8"] { stop-color: var(--dial-hi); }
+[stroke="#8E9398"] { stroke: var(--guill); }
+[fill="#1C2230"] { fill: var(--ink); }         [stroke="#1C2230"] { stroke: var(--ink); }
+[fill="#1C2129"] { fill: var(--engr-2); }
+stop[stop-color="#3A4352"] { stop-color: var(--engr-1); }
+stop[stop-color="#1C2129"] { stop-color: var(--engr-2); }
+svg text { font-variant-numeric: lining-nums; }
+/* Readings sunk into the bridge: a matte well and engraved figures. */
+.wt-well { fill: color-mix(in srgb, var(--mid) 60%, var(--plate)); }
+.wt-sunk { fill: var(--engr-2); filter: var(--engr-sh); }
+[data-temp].hot { fill: var(--red); }
+
+/* Hands ease to a new reading; balance wheels and the seconds hand are
+   stepped by the page's script. */
+.wt-hand { transform-box: view-box; transform-origin: 0 0; transition: transform 0.3s ease-in-out; }
+[data-clock-hand="s"] { transition: none; }
+.wt-bal { transform-box: view-box; transform-origin: 0 0; }
+.still .wt-hand { transition: none; }
+@media (prefers-reduced-motion: reduce) { .wt-hand { transition: none; } }
+
+/* ---- the main plate: perlage (two offset fields of swirl-grained circles,
+   a faint ring at each circle's edge) under a studio light from the top left */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  font-family: Cinzel, Georgia, serif; color: var(--ink); padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 10px;
+  background:
+    radial-gradient(circle, rgba(0,0,0,0) 6.5px, rgba(0,0,0,0.12) 8px) 0 0 / 16px 16px,
+    radial-gradient(circle, rgba(0,0,0,0) 6.5px, rgba(0,0,0,0.1) 8px) 8px 8px / 16px 16px,
+    conic-gradient(from 25deg, var(--hi), var(--mid) 25%, var(--hi) 50%, var(--mid) 75%, var(--hi)) 0 0 / 16px 16px,
+    var(--plate); }
+.panel::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; z-index: 0;
+  background: conic-gradient(from 25deg, var(--hi), var(--mid) 25%, var(--hi) 50%, var(--mid) 75%, var(--hi)) 8px 8px / 16px 16px;
+  -webkit-mask: radial-gradient(circle, #000 7.4px, transparent 8.2px) 8px 8px / 16px 16px;
+  mask: radial-gradient(circle, #000 7.4px, transparent 8.2px) 8px 8px / 16px 16px; }
+.panel::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; z-index: 3;
+  background: radial-gradient(ellipse 70% 30% at 30% 18%, rgba(255,255,255,0.16), rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 120% 70% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.35) 100%);
+  mix-blend-mode: soft-light; }
+
+.wt-head { position: relative; z-index: 1; flex: none; height: 112px; display: flex; justify-content: center; }
+.wt-headart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left over. */
+.groups { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 12px 14px; align-content: stretch; }
+.groups > * { min-width: 0; }
+.wt-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; overflow: visible; }
+
+/* A bridge: polished to a mirror (the default) or brushed, with polished
+   bevelled edges and a blued screw in each corner. It stretches to its cell;
+   the instruments on it keep their proportions. A polished bridge reflects
+   a bright sky, a darker horizon and a lit floor, all from the finish's own
+   colours. A brushed one has fine streaks along its length (an SVG noise
+   tile, rasterised once by the engine, not on every repaint) and a soft band
+   of light. */
+.wt-card { position: relative; min-height: 0; box-sizing: border-box; border-radius: 26px; padding: 16px 20px 14px; display: flex; flex-direction: column; gap: 4px;
+  background:
+    radial-gradient(130% 55% at 22% 0%, rgba(255,255,255,0.6), rgba(255,255,255,0) 62%),
+    radial-gradient(90% 40% at 80% 100%, rgba(255,255,255,0.35), rgba(255,255,255,0) 70%),
+    linear-gradient(170deg, color-mix(in srgb, var(--hi) 55%, #FFFFFF) 0%, var(--hi) 16%, var(--plate) 32%,
+      var(--mid) 44%, color-mix(in srgb, var(--mid) 55%, var(--lo)) 51%, var(--mid) 57%, var(--plate) 68%,
+      var(--hi) 82%, var(--plate) 93%, var(--mid) 100%);
+  box-shadow: 3px 6px 10px rgba(0,0,0,0.5), inset 0 0 0 0.6px var(--lo), inset 1.2px 1.2px 0 2.2px rgba(255,255,255,0.7),
+    inset -1.2px -1.2px 0 3px var(--lo), inset 0 0 0 4px var(--mid); }
+:root[data-bridge="brushed"] .wt-card {
+  background:
+    linear-gradient(172deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 22%, rgba(255,255,255,0.18) 48%, rgba(255,255,255,0) 62%, rgba(0,0,0,0.16) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320'%3E%3Cfilter id='b' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0016 0.62' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.2 0 0 0 -0.95'/%3E%3C/filter%3E%3Cfilter id='d' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0022 0.5' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.2 0 0 0 1.05'/%3E%3C/filter%3E%3Crect width='640' height='320' filter='url(%23b)' opacity='0.55'/%3E%3Crect width='640' height='320' filter='url(%23d)' opacity='0.4'/%3E%3C/svg%3E") 0 0 / 640px 320px,
+    var(--plate); }
+/* The heading plate is SVG: the same two surfaces, one shown at a time. */
+.wt-s-hiw { stop-color: color-mix(in srgb, var(--hi) 55%, #FFFFFF); }
+.wt-s-midlo { stop-color: color-mix(in srgb, var(--mid) 55%, var(--lo)); }
+:root[data-bridge="brushed"] .wt-pol, :root:not([data-bridge="brushed"]) .wt-brs { display: none; }
+.wt-screw { position: absolute; width: 11px; height: 11px; border-radius: 50%; z-index: 1;
+  background: linear-gradient(35deg, rgba(0,0,0,0) 42%, #06102E 42%, #06102E 58%, rgba(0,0,0,0) 58%),
+    radial-gradient(circle at 38% 32%, #9ABAFF 0%, #2A54C8 30%, #0C2470 75%, #06102E 100%);
+  box-shadow: 0 0 0 1.2px var(--hi), 1px 2px 3px rgba(0,0,0,0.4); }
+.wt-screw.tl { top: 12px; left: 12px; } .wt-screw.tr { top: 12px; right: 12px; transform: rotate(70deg); }
+.wt-screw.bl { bottom: 12px; left: 12px; transform: rotate(140deg); } .wt-screw.br { bottom: 12px; right: 12px; transform: rotate(25deg); }
+.wt-title { margin: 0 0 0 18px; flex: none; font-weight: 700; font-size: 10px; letter-spacing: 2.6px; text-transform: uppercase; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; color: var(--engr-2); filter: var(--engr-sh); }
+.wt-bare { position: relative; min-height: 0; display: flex; }
+.wt-fill { flex: 1; min-height: 0; display: flex; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 300px; }
+.groups > [data-section="temps"] { min-height: 290px; }
+.groups > [data-section="fans"] { min-height: 170px; }
+.groups > [data-section="storage"] { min-height: 190px; }
+.groups > [data-section="network"] { min-height: 210px; }
+.groups > [data-section="uptime"] { min-height: 140px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page. A group is a brushed bridge with its engraved title (the dial sits
+   on the bare plate); each instrument is scaled to the cells it is given. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.wt-card > .rg-items, .wt-bare > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .wt-w { width: 100%; height: 100%; }
+.wt-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }

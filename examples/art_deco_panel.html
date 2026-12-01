@@ -1312,6 +1312,19 @@
 </template>
 
 <!-- Auto-configuration: which source and field each placeholder wants -->
+
+<!--rg-graph-widget-->
+<template data-rg-widget="graph" data-rg-label="Gilt chart" data-rg-size="medium" data-rg-default-for="network" data-rg-stretch data-rg-width="260" data-rg-height="130">
+  <div data-need="{{value}}" style="width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 7px; padding: 2px 0;">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; "><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Josefin Sans', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: var(--label); text-transform: uppercase;">{{{{caption}}}}</span><span style="white-space: nowrap; font-family: Limelight, serif; font-size: 20px; line-height: 1; color: var(--text);">{{{{value}}}}<span style="font-family: 'Josefin Sans', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: var(--lt); text-transform: uppercase;"> {{{{unit}}}}</span></span></div>
+    <div style="position: relative; flex: 1; min-height: 0; background: linear-gradient(180deg, var(--dp), var(--bg)); border: 1px solid var(--mid); outline: 1px solid var(--dk); outline-offset: 3px; margin: 4px; clip-path: polygon(8px -4px, calc(100% - 8px) -4px, calc(100% + 4px) 8px, calc(100% + 4px) calc(100% - 8px), calc(100% - 8px) calc(100% + 4px), 8px calc(100% + 4px), -4px calc(100% - 8px), -4px 8px);">
+      <svg aria-hidden="true" data-rg-graph="{{value}}" data-rg-graph-unit="{{unit}}" data-rg-graph-max="{{max}}" viewBox="0 0 200 80" preserveAspectRatio="none" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible"><path d="M0 24.3 H200 M0 42 H200 M0 59.7 H200" fill="none" vector-effect="non-scaling-stroke" stroke-width="1" stroke-dasharray="2 4" style="stroke: var(--dk)"></path><path data-rg-area d="" style="fill: color-mix(in srgb, var(--mid) 24%, transparent)"></path><path data-rg-line d="" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="stroke: var(--lt); stroke-width: 2px"></path><path data-rg-dot d="" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" style="stroke: var(--hi); stroke-width: 6px"></path></svg>
+      <span data-rg-graph-scale="{{value}}" style="position: absolute; top: 4px; left: 7px; font-family: 'Josefin Sans', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 0.16em; color: var(--label);"></span>
+    </div>
+  </div>
+</template>
+<!--/rg-graph-widget-->
+
 <script type="application/json" id="rg-template-options">
 [
     {"id": "accent", "label": "Accent", "type": "choice", "var": "--accent", "default": "#D4AF37", "choices": [{"value": "#D4AF37", "label": "Gold"}, {"value": "#C08A5B", "label": "Copper"}, {"value": "#4FB39A", "label": "Jade"}, {"value": "#C9C6BE", "label": "Silver"}]},
@@ -1510,5 +1523,142 @@
   };
 })();
 </script>
+<!--rg-graph-module-->
+<script id="rg-graph-module">
+/* History graphs for the custom layout's graph widget. Any <svg
+   data-rg-graph="ID"> (viewBox 0 0 200 80, preserveAspectRatio none) traces
+   the last minute of sensor ID: 31 samples, 2 s apart, kept per sensor so
+   two graphs of one sensor share it. Inside it, [data-rg-line] and
+   [data-rg-area] get the trace and [data-rg-dot] the newest reading; an
+   element [data-rg-graph-scale="ID"] gets the full scale as text. The scale
+   is the sensor's maximum (data-rg-graph-max) when it has one and is not a
+   rate (a unit ending in /s), else the minute's peak rounded up to 1, 2 or
+   5 times a power of ten. With nothing bound at all it shows a sample trace.
+   Self-contained: it wraps window.updateValues and reads nothing else of the
+   page. */
+(function () {
+  'use strict';
+  var SAMPLES = 31, SAMPLE_MS = 2000, STORE = 'rg-graph-history';
+  var X0 = 3, X1 = 194, Y0 = 77, Y1 = 7;
+  var hist = {}, latest = {}, everMapped = false;
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+    if (saved && Date.now() - saved.at < 90000 && saved.hist && typeof saved.hist === 'object') {
+      Object.keys(saved.hist).forEach(function (id) {
+        var list = saved.hist[id];
+        if (Array.isArray(list)) hist[id] = list.filter(function (n) { return typeof n === 'number' && isFinite(n); }).slice(-SAMPLES);
+      });
+    }
+  } catch (e) { /* no storage: the graphs start empty */ }
+  function num(v) {
+    if (v === undefined || v === null) return NaN;
+    var n = parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? n : NaN;
+  }
+  function known(s) { return s !== undefined && s !== null && s !== '' && s !== '--'; }
+  function each(sel, fn, scope) { Array.prototype.forEach.call((scope || document).querySelectorAll(sel), fn); }
+  function attr(el, name, value) { if (el.getAttribute(name) !== value) el.setAttribute(name, value); }
+  function nice(peak) {
+    var want = Math.max(peak * 1.05, 1e-6), p = Math.pow(10, Math.floor(Math.log(want) / Math.LN10));
+    var steps = [1, 2, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= want) return steps[i] * p;
+    return 10 * p;
+  }
+  function label(full, unit) {
+    var s = full >= 100 ? String(Math.round(full)) : String(+full.toPrecision(2));
+    unit = String(unit || '').trim();
+    return unit ? s + (unit === '%' ? '%' : ' ' + unit) : s;
+  }
+  function demo(seed) {
+    var out = [];
+    for (var i = 0; i < SAMPLES; i++) out.push(50 + 22 * Math.sin(i * 0.42 + seed) + 13 * Math.sin(i * 1.13 + 2 * seed) + 6 * Math.sin(i * 2.9 + 1));
+    return out;
+  }
+  // A smooth line through the samples (Catmull-Rom as cubic Béziers).
+  function curve(pts) {
+    if (pts.length < 2) return '';
+    var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) +
+           ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) +
+           ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+    }
+    return d;
+  }
+  function draw() {
+    each('[data-rg-graph]', function (svg, n) {
+      var id = svg.getAttribute('data-rg-graph'), info = latest[id] || {};
+      var list = everMapped ? (hist[id] || []) : demo(n * 1.7);
+      var peak = Math.max.apply(null, list.concat([0]));
+      var full = everMapped ? (info.max > 0 && !info.rate ? info.max : nice(peak)) : 100;
+      var step = (X1 - X0) / (SAMPLES - 1);
+      var pts = list.map(function (v, i) {
+        var f = Math.max(0, Math.min(1, v / full));
+        return [X1 - (list.length - 1 - i) * step, Y0 - f * (Y0 - Y1)];
+      });
+      var d = curve(pts);
+      each('[data-rg-line]', function (el) { attr(el, 'd', d); }, svg);
+      each('[data-rg-area]', function (el) {
+        attr(el, 'd', d ? d + ' L' + X1 + ' ' + Y0 + ' L' + pts[0][0].toFixed(1) + ' ' + Y0 + ' Z' : '');
+      }, svg);
+      each('[data-rg-dot]', function (el) {
+        var q = pts[pts.length - 1];
+        attr(el, 'd', q ? 'M' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ' h0.01' : '');
+      }, svg);
+      each('[data-rg-graph-scale="' + id + '"]', function (el) {
+        var t = everMapped ? label(full, info.unit) : '';
+        if (el.textContent !== t) el.textContent = t;
+      });
+    });
+  }
+  function record(v) {
+    if (!v || typeof v !== 'object') return;
+    var now = {};
+    each('[data-rg-graph]', function (svg) {
+      var id = svg.getAttribute('data-rg-graph'), unit = v[svg.getAttribute('data-rg-graph-unit')];
+      now[id] = { value: num(v[id]), unit: known(unit) ? String(unit) : '', rate: /\/\s*s$/i.test(String(unit || '').trim()),
+                  max: num(v[svg.getAttribute('data-rg-graph-max')]) };
+    });
+    latest = now;
+    if (!everMapped && Object.keys(v).some(function (k) { return known(v[k]); })) { everMapped = true; draw(); }
+  }
+  function sample() {
+    var any = false;
+    Object.keys(latest).forEach(function (id) {
+      var n = latest[id].value;
+      if (!isFinite(n)) return;
+      var list = hist[id] || (hist[id] = []);
+      list.push(Math.round(n * 1000) / 1000);
+      if (list.length > SAMPLES) list.shift();
+      any = true;
+    });
+    if (!any) return;
+    draw();
+    try { sessionStorage.setItem(STORE, JSON.stringify({ at: Date.now(), hist: hist })); } catch (e) { /* ignore */ }
+  }
+  // Wrap the page's own updateValues (or stand in for it); the rg-Sens
+  // bridge wraps whatever is there when it arrives.
+  function hook() {
+    var f = window.updateValues;
+    if (typeof f === 'function' && f.rgGraph) return;
+    var g = function (v) {
+      if (typeof f === 'function') f.apply(this, arguments);
+      try { record(v); } catch (e) { /* a graph never breaks the page */ }
+    };
+    g.rgGraph = true;
+    window.updateValues = g;
+  }
+  // An empty scale label (nothing bound yet) takes no room and shows no box.
+  var css = document.createElement('style');
+  css.textContent = '[data-rg-graph-scale]:empty { display: none; }';
+  (document.head || document.documentElement).appendChild(css);
+  hook();
+  document.addEventListener('DOMContentLoaded', hook);
+  setInterval(sample, SAMPLE_MS);
+  draw();
+})();
+</script>
+<!--/rg-graph-module-->
 </body>
 </html>
