@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::color::Color;
+use crate::theme::{deserialize_color_or_source, ColorSource, ComboThemeConfig, FontSource};
 
 /// Digital clock display style
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Default)]
@@ -27,8 +28,14 @@ pub struct DigitalClockConfig {
     pub time_font: String,
     #[serde(default = "default_time_size")]
     pub time_size: f64,
-    #[serde(default = "default_time_color")]
-    pub time_color: Color,
+    /// Theme or custom font; overrides `time_font`/`time_size` when set
+    #[serde(default)]
+    pub time_font_source: Option<FontSource>,
+    #[serde(
+        default = "default_time_color",
+        deserialize_with = "deserialize_color_or_source"
+    )]
+    pub time_color: ColorSource,
     #[serde(default = "default_true")]
     pub time_bold: bool,
     #[serde(default)]
@@ -41,8 +48,14 @@ pub struct DigitalClockConfig {
     pub date_font: String,
     #[serde(default = "default_date_size")]
     pub date_size: f64,
-    #[serde(default = "default_date_color")]
-    pub date_color: Color,
+    /// Theme or custom font; overrides `date_font`/`date_size` when set
+    #[serde(default)]
+    pub date_font_source: Option<FontSource>,
+    #[serde(
+        default = "default_date_color",
+        deserialize_with = "deserialize_color_or_source"
+    )]
+    pub date_color: ColorSource,
     #[serde(default)]
     pub date_bold: bool,
     #[serde(default)]
@@ -55,14 +68,20 @@ pub struct DigitalClockConfig {
     // Timer display
     #[serde(default)]
     pub show_timer: bool,
-    #[serde(default = "default_timer_color")]
-    pub timer_color: Color,
+    #[serde(
+        default = "default_timer_color",
+        deserialize_with = "deserialize_color_or_source"
+    )]
+    pub timer_color: ColorSource,
 
     // Alarm indicator
     #[serde(default = "default_true")]
     pub show_alarm_indicator: bool,
-    #[serde(default = "default_alarm_color")]
-    pub alarm_color: Color,
+    #[serde(
+        default = "default_alarm_color",
+        deserialize_with = "deserialize_color_or_source"
+    )]
+    pub alarm_color: ColorSource,
 
     // Blinking colon
     #[serde(default = "default_true")]
@@ -93,8 +112,8 @@ fn default_time_size() -> f64 {
     48.0
 }
 
-fn default_time_color() -> Color {
-    Color::new(0.9, 0.9, 0.9, 1.0)
+fn default_time_color() -> ColorSource {
+    ColorSource::theme(1)
 }
 
 fn default_true() -> bool {
@@ -109,16 +128,16 @@ fn default_date_size() -> f64 {
     16.0
 }
 
-fn default_date_color() -> Color {
-    Color::new(0.7, 0.7, 0.7, 1.0)
+fn default_date_color() -> ColorSource {
+    ColorSource::theme(2)
 }
 
-fn default_timer_color() -> Color {
-    Color::new(0.3, 0.8, 0.3, 1.0)
+fn default_timer_color() -> ColorSource {
+    ColorSource::custom(Color::new(0.3, 0.8, 0.3, 1.0))
 }
 
-fn default_alarm_color() -> Color {
-    Color::new(1.0, 0.3, 0.3, 1.0)
+fn default_alarm_color() -> ColorSource {
+    ColorSource::custom(Color::new(1.0, 0.3, 0.3, 1.0))
 }
 
 fn default_icon_text() -> String {
@@ -139,12 +158,16 @@ impl Default for DigitalClockConfig {
             style: DigitalStyle::Simple,
             time_font: default_time_font(),
             time_size: default_time_size(),
+            // Monospace by default: a proportional theme font makes the
+            // digits shift as the time changes. The theme font is one pick away.
+            time_font_source: None,
             time_color: default_time_color(),
             time_bold: true,
             time_italic: false,
             show_date: true,
             date_font: default_date_font(),
             date_size: default_date_size(),
+            date_font_source: None,
             date_color: default_date_color(),
             date_bold: false,
             date_italic: false,
@@ -160,6 +183,25 @@ impl Default for DigitalClockConfig {
             icon_font: default_icon_font(),
             icon_size: default_icon_size(),
             icon_bold: false,
+        }
+    }
+}
+
+impl DigitalClockConfig {
+    /// The time font (family, size): the theme-or-custom font when set,
+    /// otherwise the legacy family and size.
+    pub fn resolved_time_font(&self, theme: &ComboThemeConfig) -> (String, f64) {
+        match &self.time_font_source {
+            Some(source) => source.resolve(theme),
+            None => (self.time_font.clone(), self.time_size),
+        }
+    }
+
+    /// The date font (family, size), resolved like [`Self::resolved_time_font`].
+    pub fn resolved_date_font(&self, theme: &ComboThemeConfig) -> (String, f64) {
+        match &self.date_font_source {
+            Some(source) => source.resolve(theme),
+            None => (self.date_font.clone(), self.date_size),
         }
     }
 }
@@ -188,24 +230,24 @@ impl crate::schema::Schema for DigitalClockConfig {
             Prop::new("blink_colon", "Blink the colon", PropKind::Bool).section("Style"),
             // Time
             Prop::new(
-                "time_font",
+                "time_font_source",
                 "Font",
-                PropKind::PlainFont {
-                    size_key: "time_size",
+                PropKind::Font {
+                    legacy: Some(("time_font", "time_size")),
                 },
             )
             .section("Time"),
             Prop::new("time_bold", "Bold", PropKind::Bool).section("Time"),
             Prop::new("time_italic", "Italic", PropKind::Bool).section("Time"),
-            Prop::new("time_color", "Colour", PropKind::Rgba).section("Time"),
+            Prop::new("time_color", "Colour", PropKind::Color).section("Time"),
             // Date
             Prop::new("show_date", "Show date", PropKind::Bool).section("Date"),
             Prop::new("show_day_name", "Show day name", PropKind::Bool).section("Date"),
             Prop::new(
-                "date_font",
+                "date_font_source",
                 "Font",
-                PropKind::PlainFont {
-                    size_key: "date_size",
+                PropKind::Font {
+                    legacy: Some(("date_font", "date_size")),
                 },
             )
             .section("Date")
@@ -216,12 +258,12 @@ impl crate::schema::Schema for DigitalClockConfig {
             Prop::new("date_italic", "Italic", PropKind::Bool)
                 .section("Date")
                 .visible_when(date.clone()),
-            Prop::new("date_color", "Colour", PropKind::Rgba)
+            Prop::new("date_color", "Colour", PropKind::Color)
                 .section("Date")
                 .visible_when(date),
             // Timer & alarm
             Prop::new("show_timer", "Show running timer", PropKind::Bool).section("Timer & alarm"),
-            Prop::new("timer_color", "Timer colour", PropKind::Rgba)
+            Prop::new("timer_color", "Timer colour", PropKind::Color)
                 .section("Timer & alarm")
                 .visible_when(Condition::IsTrue { key: "show_timer" }),
             Prop::new(
@@ -230,7 +272,7 @@ impl crate::schema::Schema for DigitalClockConfig {
                 PropKind::Bool,
             )
             .section("Timer & alarm"),
-            Prop::new("alarm_color", "Alarm colour", PropKind::Rgba)
+            Prop::new("alarm_color", "Alarm colour", PropKind::Color)
                 .section("Timer & alarm")
                 .visible_when(Condition::IsTrue {
                     key: "show_alarm_indicator",
@@ -271,6 +313,26 @@ mod schema_tests {
     #[test]
     fn props_fit_the_type() {
         check_props_fit::<DigitalClockConfig>(&DigitalClockConfig::props()).unwrap();
+    }
+
+    #[test]
+    fn legacy_colours_and_fonts_still_load() {
+        let legacy = serde_json::json!({
+            "time_font": "Serif",
+            "time_size": 30.0,
+            "time_color": { "r": 0.1, "g": 0.2, "b": 0.3, "a": 1.0 },
+            "date_color": { "r": 0.4, "g": 0.5, "b": 0.6, "a": 1.0 },
+        });
+        let config: DigitalClockConfig = serde_json::from_value(legacy).unwrap();
+        assert_eq!(
+            config.time_color,
+            ColorSource::custom(Color::new(0.1, 0.2, 0.3, 1.0))
+        );
+        let theme = ComboThemeConfig::default();
+        assert_eq!(
+            config.resolved_time_font(&theme),
+            ("Serif".to_string(), 30.0)
+        );
     }
 
     #[test]

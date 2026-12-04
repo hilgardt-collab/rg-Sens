@@ -11,6 +11,7 @@ use std::time::Instant;
 use crate::core::{register_animation, ConfigOption, ConfigSchema, Displayer, PanelTransform};
 use crate::ui::background::Color;
 use crate::ui::pango_text::{pango_show_text, pango_text_extents};
+use crate::ui::theme::ComboThemeConfig;
 
 // Re-export digital clock config types from rg-sens-types
 pub use rg_sens_types::display_configs::digital_clock::{DigitalClockConfig, DigitalStyle};
@@ -25,6 +26,8 @@ pub struct ClockDigitalDisplayer {
 #[derive(Clone)]
 struct DisplayData {
     config: DigitalClockConfig,
+    /// The panel's resolved theme, pushed as `global_theme`
+    theme: ComboThemeConfig,
     time_string: String,
     date_string: String,
     day_name: String,
@@ -45,6 +48,7 @@ impl ClockDigitalDisplayer {
     pub fn new() -> Self {
         let data = Arc::new(Mutex::new(DisplayData {
             config: DigitalClockConfig::default(),
+            theme: ComboThemeConfig::default(),
             time_string: "00:00:00".to_string(),
             date_string: String::new(),
             day_name: String::new(),
@@ -411,6 +415,12 @@ impl Displayer for ClockDigitalDisplayer {
 
     fn apply_config(&mut self, config: &HashMap<String, Value>) -> Result<()> {
         if let Ok(mut data) = self.data.lock() {
+            let themed = super::apply_global_theme(config, |theme: ComboThemeConfig| {
+                data.theme = theme;
+            });
+            if themed {
+                data.dirty = true;
+            }
             // Check for clock_digital_config (new format from PanelData)
             if let Some(cfg) = config.get("clock_digital_config") {
                 if let Ok(new_config) = serde_json::from_value(cfg.clone()) {
@@ -441,6 +451,35 @@ impl Displayer for ClockDigitalDisplayer {
     }
 }
 
+/// The clock's colours and fonts with theme references resolved.
+struct Look {
+    time_font: String,
+    time_size: f64,
+    time_color: Color,
+    date_font: String,
+    date_size: f64,
+    date_color: Color,
+    timer_color: Color,
+    alarm_color: Color,
+}
+
+impl Look {
+    fn resolve(config: &DigitalClockConfig, theme: &ComboThemeConfig) -> Self {
+        let (time_font, time_size) = config.resolved_time_font(theme);
+        let (date_font, date_size) = config.resolved_date_font(theme);
+        Self {
+            time_font,
+            time_size,
+            time_color: config.time_color.resolve(theme),
+            date_font,
+            date_size,
+            date_color: config.date_color.resolve(theme),
+            timer_color: config.timer_color.resolve(theme),
+            alarm_color: config.alarm_color.resolve(theme),
+        }
+    }
+}
+
 fn render_digital_clock(
     cr: &cairo::Context,
     data: &DisplayData,
@@ -448,17 +487,18 @@ fn render_digital_clock(
     height: f64,
 ) -> Result<(), cairo::Error> {
     let config = &data.config;
+    let look = Look::resolve(config, &data.theme);
 
     // Calculate layout - center content vertically
-    let mut total_height = config.time_size;
+    let mut total_height = look.time_size;
     if config.show_date {
-        total_height += config.date_size + 5.0;
+        total_height += look.date_size + 5.0;
     }
     if config.show_day_name {
-        total_height += config.date_size + 5.0;
+        total_height += look.date_size + 5.0;
     }
     if config.show_timer && !data.timer_display.is_empty() {
-        total_height += config.date_size + 5.0;
+        total_height += look.date_size + 5.0;
     }
 
     let mut y_offset = (height - total_height) / 2.0;
@@ -486,37 +526,45 @@ fn render_digital_clock(
     match config.style {
         DigitalStyle::Simple => {
             cr.set_source_rgba(
-                config.time_color.r,
-                config.time_color.g,
-                config.time_color.b,
-                config.time_color.a,
+                look.time_color.r,
+                look.time_color.g,
+                look.time_color.b,
+                look.time_color.a,
             );
 
             let extents = pango_text_extents(
                 cr,
                 &data.time_string,
-                &config.time_font,
+                &look.time_font,
                 time_slant,
                 font_weight,
-                config.time_size,
+                look.time_size,
             );
             let x = (width - extents.width()) / 2.0;
-            y_offset += config.time_size;
+            y_offset += look.time_size;
             cr.move_to(x, y_offset);
             show_time_text(
                 cr,
                 &data.time_string,
-                &config.time_font,
+                &look.time_font,
                 time_slant,
                 font_weight,
-                config.time_size,
+                look.time_size,
                 hide_colons,
             );
         }
         DigitalStyle::Segment | DigitalStyle::LCD => {
             // Draw 7-segment style
-            draw_segment_text(cr, &data.time_string, width, y_offset, config, hide_colons)?;
-            y_offset += config.time_size;
+            draw_segment_text(
+                cr,
+                &data.time_string,
+                width,
+                y_offset,
+                config,
+                &look,
+                hide_colons,
+            )?;
+            y_offset += look.time_size;
         }
     }
 
@@ -535,10 +583,10 @@ fn render_digital_clock(
             cairo::FontWeight::Normal
         };
         cr.set_source_rgba(
-            config.date_color.r,
-            config.date_color.g,
-            config.date_color.b,
-            config.date_color.a,
+            look.date_color.r,
+            look.date_color.g,
+            look.date_color.b,
+            look.date_color.a,
         );
 
         let date_text = if config.show_day_name && !data.day_name.is_empty() {
@@ -550,21 +598,21 @@ fn render_digital_clock(
         let extents = pango_text_extents(
             cr,
             &date_text,
-            &config.date_font,
+            &look.date_font,
             date_slant,
             date_weight,
-            config.date_size,
+            look.date_size,
         );
         let x = (width - extents.width()) / 2.0;
-        y_offset += config.date_size;
+        y_offset += look.date_size;
         cr.move_to(x, y_offset);
         pango_show_text(
             cr,
             &date_text,
-            &config.date_font,
+            &look.date_font,
             date_slant,
             date_weight,
-            config.date_size,
+            look.date_size,
         );
         y_offset += 5.0;
     }
@@ -574,27 +622,27 @@ fn render_digital_clock(
         let timer_color = if data.timer_state == "finished" {
             // Blink when finished
             if data.blink_state {
-                config.timer_color
+                look.timer_color
             } else {
                 Color::new(
-                    config.timer_color.r,
-                    config.timer_color.g,
-                    config.timer_color.b,
+                    look.timer_color.r,
+                    look.timer_color.g,
+                    look.timer_color.b,
                     0.3,
                 )
             }
         } else {
-            config.timer_color
+            look.timer_color
         };
 
         cr.set_source_rgba(timer_color.r, timer_color.g, timer_color.b, timer_color.a);
 
         let timer_text = format!("\u{23f1} {}", data.timer_display);
-        let timer_font_size = config.date_size * 1.2;
+        let timer_font_size = look.date_size * 1.2;
         let extents = pango_text_extents(
             cr,
             &timer_text,
-            &config.time_font,
+            &look.time_font,
             cairo::FontSlant::Normal,
             cairo::FontWeight::Bold,
             timer_font_size,
@@ -605,7 +653,7 @@ fn render_digital_clock(
         pango_show_text(
             cr,
             &timer_text,
-            &config.time_font,
+            &look.time_font,
             cairo::FontSlant::Normal,
             cairo::FontWeight::Bold,
             timer_font_size,
@@ -615,13 +663,13 @@ fn render_digital_clock(
     // Draw alarm indicator
     if config.show_alarm_indicator && data.alarm_enabled {
         let alarm_color = if data.alarm_triggered && data.blink_state {
-            config.alarm_color
+            look.alarm_color
         } else if data.alarm_triggered {
             Color::new(
-                config.alarm_color.r * 0.5,
-                config.alarm_color.g * 0.5,
-                config.alarm_color.b * 0.5,
-                config.alarm_color.a,
+                look.alarm_color.r * 0.5,
+                look.alarm_color.g * 0.5,
+                look.alarm_color.b * 0.5,
+                look.alarm_color.a,
             )
         } else {
             Color::new(0.5, 0.5, 0.5, 0.5)
@@ -720,6 +768,7 @@ fn draw_segment_text(
     width: f64,
     y_offset: f64,
     config: &DigitalClockConfig,
+    look: &Look,
     hide_colons: bool,
 ) -> Result<(), cairo::Error> {
     // For segment style, we use a monospace font with a glow effect
@@ -737,13 +786,13 @@ fn draw_segment_text(
     let extents = pango_text_extents(
         cr,
         text,
-        &config.time_font,
+        &look.time_font,
         time_slant,
         time_weight,
-        config.time_size,
+        look.time_size,
     );
     let x = (width - extents.width()) / 2.0;
-    let y = y_offset + config.time_size;
+    let y = y_offset + look.time_size;
 
     // Draw background glow for LCD effect: all segments lit, derived from the
     // actual time format (12h "8:88 88" vs 24h "88:88:88" etc.) instead of a
@@ -754,60 +803,85 @@ fn draw_segment_text(
             .map(|c| if c.is_ascii_digit() { '8' } else { c })
             .collect();
         cr.set_source_rgba(
-            config.time_color.r * 0.2,
-            config.time_color.g * 0.2,
-            config.time_color.b * 0.2,
+            look.time_color.r * 0.2,
+            look.time_color.g * 0.2,
+            look.time_color.b * 0.2,
             0.3,
         );
         cr.move_to(x, y);
         pango_show_text(
             cr,
             &ghost,
-            &config.time_font,
+            &look.time_font,
             time_slant,
             time_weight,
-            config.time_size,
+            look.time_size,
         ); // Show all segments dimly
     }
 
     // Draw glow using cardinal directions only (4 draws instead of 8)
     // This provides a visually similar glow effect with half the rendering cost
-    cr.set_source_rgba(
-        config.time_color.r,
-        config.time_color.g,
-        config.time_color.b,
-        0.3,
-    );
+    cr.set_source_rgba(look.time_color.r, look.time_color.g, look.time_color.b, 0.3);
     for (dx, dy) in [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)] {
         cr.move_to(x + dx, y + dy);
         show_time_text(
             cr,
             text,
-            &config.time_font,
+            &look.time_font,
             time_slant,
             time_weight,
-            config.time_size,
+            look.time_size,
             hide_colons,
         );
     }
 
     // Draw main text
     cr.set_source_rgba(
-        config.time_color.r,
-        config.time_color.g,
-        config.time_color.b,
-        config.time_color.a,
+        look.time_color.r,
+        look.time_color.g,
+        look.time_color.b,
+        look.time_color.a,
     );
     cr.move_to(x, y);
     show_time_text(
         cr,
         text,
-        &config.time_font,
+        &look.time_font,
         time_slant,
         time_weight,
-        config.time_size,
+        look.time_size,
         hide_colons,
     );
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pushed_theme_survives_a_config_apply() {
+        let mut displayer = ClockDigitalDisplayer::new();
+        let mut theme = ComboThemeConfig::default();
+        theme.color1 = Color::new(0.1, 0.9, 0.2, 1.0);
+
+        let mut push = HashMap::new();
+        push.insert(
+            "global_theme".to_string(),
+            serde_json::to_value(&theme).unwrap(),
+        );
+        displayer.apply_config(&push).unwrap();
+
+        let mut commit = HashMap::new();
+        commit.insert(
+            "clock_digital_config".to_string(),
+            serde_json::to_value(DigitalClockConfig::default()).unwrap(),
+        );
+        displayer.apply_config(&commit).unwrap();
+
+        let data = displayer.data.lock().unwrap();
+        let look = Look::resolve(&data.config, &data.theme);
+        assert_eq!(look.time_color, theme.color1);
+    }
 }

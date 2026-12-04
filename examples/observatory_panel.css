@@ -130,8 +130,8 @@ svg text { font-variant-numeric: lining-nums; }
    to the cells it is given. */
 .groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
 .groups:has(.rg-items) > * { min-height: 0 !important; }
-/* the uptime is a widget of its own there */
-.panel:has(.rg-items) .ob-plate { visibility: hidden; }
+/* the footer's uptime makes way for an uptime widget, when the layout has one */
+.panel:has(.rg-widget-uptime) .ob-plate { visibility: hidden; }
 .ob-shell { padding: 6px 12px; }
 .ob-title { margin: 0 0 6px; flex: none; display: flex; align-items: center; gap: 10px; }
 .ob-title::before, .ob-title::after { content: ""; flex: 1; min-width: 12px; height: 0.8px; background: var(--ink); opacity: 0.8; }

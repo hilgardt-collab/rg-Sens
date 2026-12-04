@@ -836,10 +836,15 @@ mod tests {
         let bakery = include_str!("../../examples/bakery_panel.html");
         let knit = include_str!("../../examples/knit_panel.html");
         let observatory = include_str!("../../examples/observatory_panel.html");
+        let greenhouse = include_str!("../../examples/greenhouse_panel.html");
+        let jukebox = include_str!("../../examples/jukebox_panel.html");
+        let lighthouse = include_str!("../../examples/lighthouse_panel.html");
+        let sushi = include_str!("../../examples/sushi_panel.html");
+        let switchboard = include_str!("../../examples/switchboard_panel.html");
         for panel in [
             hifi, atomic, blueprint, nixie, memphis, cockpit, porcelain, watch, submarine, railway,
             camera, embroidery, paper, pcb, glass, bricks, aquarium, fairground, mosaic, workbench,
-            bakery, knit, observatory,
+            bakery, knit, observatory, greenhouse, jukebox, lighthouse, sushi, switchboard,
         ] {
             assert!(detect_placeholders(panel).is_empty());
             assert!(!panel.contains("fonts.googleapis.com"));
@@ -847,7 +852,7 @@ mod tests {
         for plain in [
             hifi, atomic, nixie, memphis, cockpit, porcelain, watch, submarine, railway, camera,
             embroidery, paper, glass, bricks, aquarium, fairground, mosaic, workbench, bakery,
-            knit, observatory,
+            knit, observatory, greenhouse, jukebox, lighthouse, sushi, switchboard,
         ] {
             assert_eq!(extract_placeholder_defaults(plain).len(), deco.len());
         }
@@ -879,7 +884,7 @@ mod tests {
             gothic, western, japandi, gumdrop, filigree, brutalist, hifi, atomic, blueprint, nixie,
             memphis, cockpit, porcelain, watch, submarine, railway, camera, embroidery, paper, pcb,
             glass, bricks, aquarium, fairground, mosaic, workbench, bakery, knit,
-            observatory,
+            observatory, greenhouse, jukebox, lighthouse, sushi, switchboard,
         ] {
             let other = extract_placeholder_defaults(other);
             for (index, default) in &deco {

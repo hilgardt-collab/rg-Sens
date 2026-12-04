@@ -1,0 +1,119 @@
+/* Lighthouse Sensor Panel: stylesheet for lighthouse_panel.html (rg-Sens CSS
+   Template displayer). The three paints, the fonts, the painted iron wall
+   (its seams and rivets follow the groups in any arrangement), the lamp's
+   glow and beam, the night, the lettering. The instruments are drawn in the
+   HTML. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, both SIL Open Font License (OFL.txt in each folder): Cinzel
+   (engraved and painted capitals), Caveat (the keeper's hand). Keep the
+   fonts folder next to this file. */
+@font-face { font-family: "Cinzel"; font-weight: 400 900; font-style: normal;
+  src: local("Cinzel"), url("fonts/cinzel/Cinzel%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "Caveat"; font-weight: 400 700; font-style: normal;
+  src: local("Caveat"), url("fonts/caveat/Caveat%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Paint: seagreen (Sea green), navy (Navy) or oxblood (Oxblood). */
+  --paint: seagreen;
+  /* Frames a second for the lamp and the anemometers; 0 stops them. */
+  --motion-fps: 10;
+  /* The beam sweeping the room as the seconds hand: 1 shows it, 0 hides it. */
+  --beam: 1;
+  /* Small gauges' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The log's full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  /* Sea green */
+  --wall: #1F4A44; --rivet: #2E6A60;
+  --lx: 240px; --ly: 300px;
+}
+:root[data-paint="navy"] { --wall: #1C2E52; --rivet: #2C4678; }
+:root[data-paint="oxblood"] { --wall: #52201E; --rivet: #7A302C; }
+
+html, body { margin: 0; background: #0A0C0C; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- lettering: engraved Cinzel on brass, ink on enamel, cream on the
+   wall, the keeper's pen */
+.lh-cin { font-family: Cinzel, serif; font-weight: 700; }
+.lh-pen { font-family: Caveat, cursive; font-weight: 700; }
+svg text { font-variant-numeric: lining-nums; }
+.lh-hand, .lh-arms { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the wall: paint, mottle (soft-light), speckle and rust (baked once),
+   the lamp's warm glow on the lens (screen), the night at the edges
+   (multiply), the beam (screen) */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; padding: 0 0 6px; background: var(--wall); }
+.lh-mottle, .lh-speck, .lh-room, .lh-vig { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.lh-mottle { mix-blend-mode: soft-light; opacity: 0.6; }
+.lh-room { mix-blend-mode: screen;
+  background: radial-gradient(620px 620px at var(--lx) var(--ly), rgba(255,216,144,0.55), rgba(255,192,96,0.2) 35%, rgba(255,176,64,0) 100%); }
+.lh-vig { mix-blend-mode: multiply; background: radial-gradient(85% 85% at 50% 40%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.72) 100%); }
+.lh-beam { position: absolute; left: var(--lx); top: var(--ly); width: 1120px; height: 1120px; pointer-events: none;
+  transform: translate(-50%, -50%) rotate(40deg); mix-blend-mode: screen; will-change: transform; }
+.lh-beam > svg { display: block; }
+.no-beam .lh-beam, .no-lens .lh-beam { display: none; }
+
+/* Each group a band of plating: a seam across its top (a dark line, a pale
+   one just below) with a row of rivets either side at 24 px; the header and
+   footer also have the seam down the middle. */
+.lh-bay { position: relative; box-sizing: border-box; padding-top: 12px; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.lh-bay::before { content: ""; position: absolute; top: -9px; left: 0; right: 0; height: 22px; pointer-events: none;
+  background:
+    radial-gradient(circle at 10px 3px, color-mix(in srgb, var(--rivet), white 35%) 0 0.8px, var(--rivet) 1.6px 2.4px, rgba(0,0,0,0.5) 2.6px, transparent 3.4px) 2px 0 / 24px 8px repeat-x,
+    radial-gradient(circle at 10px 3px, color-mix(in srgb, var(--rivet), white 35%) 0 0.8px, var(--rivet) 1.6px 2.4px, rgba(0,0,0,0.5) 2.6px, transparent 3.4px) 2px 16px / 24px 8px repeat-x,
+    linear-gradient(180deg, transparent 8px, rgba(0,0,0,0.6) 8px 10px, transparent 10px 11.2px, rgba(255,255,255,0.14) 11.2px 12px, transparent 12px); }
+.lh-head::before { display: none; }
+.lh-head::after, .lh-foot::after { content: ""; position: absolute; top: 12px; bottom: 0; left: calc(50% - 1px); width: 2px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0,0,0,0.6) 0 1.2px, rgba(255,255,255,0.14) 1.2px 2px); }
+
+.lh-head { flex: none; height: 116px; padding-top: 0; }
+.lh-headart { height: 100%; width: auto; max-width: 100%; margin: 0 auto; overflow: visible; position: relative; z-index: 1; }
+.lh-foot { flex: none; height: 150px; }
+.lh-footart { height: 100%; width: auto; max-width: 100%; margin: 0 auto; overflow: visible; position: relative; z-index: 1; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left
+   over. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.groups > * + * { box-shadow: inset 1px 0 0 rgba(0,0,0,0); }
+.lh-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.lh-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 280px; }
+.groups > [data-section="temps"] { min-height: 250px; }
+.groups > [data-section="fans"] { min-height: 150px; }
+.groups > [data-section="storage"] { min-height: 260px; }
+.groups > [data-section="network"] { min-height: 260px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each a band of plating under a brass plate; each piece is scaled to
+   its cells. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the footer's uptime makes way for an uptime widget, when the layout has one */
+.panel:has(.rg-widget-uptime) .lh-foot [data-need="73"] { visibility: hidden; }
+.lh-shell { padding: 18px 12px 6px; }
+.lh-title { margin: 0 auto 6px; flex: none; max-width: 90%; box-sizing: border-box; padding: 5px 20px 4px; border-radius: 3px;
+  background: linear-gradient(135deg, #F6E2A0, #C89A3E 30%, #E8C870 55%, #9A6E22 80%, #6A4612);
+  box-shadow: inset 0 0 0 1px rgba(51,33,10,0.6), inset 0 0 0 3px rgba(255,240,190,0.25), 2px 4px 6px rgba(0,0,0,0.6); }
+.lh-title > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #33210A;
+  text-shadow: 0 1px 0 rgba(255,240,190,0.65); }
+.lh-shell > .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .lh-w { width: 100%; height: 100%; }
+.lh-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }

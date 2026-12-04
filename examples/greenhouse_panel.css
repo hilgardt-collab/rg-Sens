@@ -1,0 +1,130 @@
+/* Greenhouse Sensor Panel: stylesheet for greenhouse_panel.html (rg-Sens CSS
+   Template displayer). The three seasons, the fonts, the glasshouse (garden
+   layers, glazing bars and misted panes, which follow the groups in any
+   arrangement), sunlight and shade, the lettering. The objects are drawn in
+   the HTML. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, both SIL Open Font License (OFL.txt in each folder):
+   Playfair Display (cast and stamped lettering), Caveat (pencil). Keep the
+   fonts folder next to this file. */
+@font-face { font-family: "Playfair Display"; font-weight: 400 900; font-style: normal;
+  src: local("Playfair Display"), url("fonts/playfair-display/PlayfairDisplay%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "Caveat"; font-weight: 400 700; font-style: normal;
+  src: local("Caveat"), url("fonts/caveat/Caveat%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Season: spring (Spring morning), autumn (Autumn) or dusk (Dusk). */
+  --season: spring;
+  /* Frames a second for the ladybird and the ventilators; 0 stops them. */
+  --motion-fps: 10;
+  /* Rows of pots' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The seedlings' full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  /* Spring morning */
+  --bar-hi: #FFFFFF; --bar: #F0EEE6; --bar-sh: #A8AAA0;
+  --leaf-a: #8ACA5A; --leaf-b: #2E7A2E;
+  --sun-a: 0.9; --mist-a: 0.46; --ground: #BFD8C8;
+}
+:root[data-season="autumn"] { --leaf-a: #9AC85A; --leaf-b: #3A7A2E; --sun-a: 0.8; --mist-a: 0.5; --ground: #D8C09A; }
+:root[data-season="dusk"] { --bar-hi: #E8E8E0; --bar: #D8D8D0; --bar-sh: #7A7C74; --leaf-a: #7AB84E; --leaf-b: #245E26;
+  --sun-a: 0.25; --mist-a: 0.3; --ground: #3A4A5A; }
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- lettering: raised cream on cast plaques, stamped on zinc, gilded on
+   slate, pencil on wood and glass */
+.gh-pf { font-family: "Playfair Display", serif; font-weight: 700; }
+.gh-pen { font-family: Caveat, cursive; font-weight: 700; }
+.gh-halo { paint-order: stroke; stroke: rgba(255,255,255,0.8); stroke-width: 3.5px; stroke-linejoin: round; }
+svg text { font-variant-numeric: lining-nums; }
+.gh-hand, .gh-blades { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the glasshouse: the garden outside (stretched: it is out of focus
+   anyway), the drops on the glass (repeated), then each group a glazed bay
+   with a bar across its top, one down its left and two mullions; the outer
+   bars on the panel. Sunlight and shade over everything. */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; padding: 0 10px 10px; background: var(--ground); }
+.gh-garden, .gh-drops, .gh-sun, .gh-vig { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.gh-sun { mix-blend-mode: soft-light; opacity: var(--sun-a); }
+.gh-vig { mix-blend-mode: multiply; background: radial-gradient(85% 85% at 50% 40%, rgba(10,26,16,0) 50%, rgba(10,26,16,0.5) 100%); }
+.panel::before, .panel::after { content: ""; position: absolute; pointer-events: none; }
+.panel::before { top: 0; bottom: 0; left: 0; right: 0;
+  background: linear-gradient(90deg, var(--bar-hi), var(--bar) 30%, var(--bar) 75%, var(--bar-sh)) left top / 10px 100% no-repeat,
+              linear-gradient(90deg, var(--bar-hi), var(--bar) 30%, var(--bar) 75%, var(--bar-sh)) right top / 10px 100% no-repeat; }
+.panel::after { left: 0; right: 0; bottom: 0; height: 10px; box-shadow: 0 -2px 4px rgba(0,0,0,0.2);
+  background: linear-gradient(180deg, var(--bar-hi), var(--bar) 30%, var(--bar) 75%, var(--bar-sh)); }
+
+.gh-bay { position: relative; box-sizing: border-box; padding-top: 10px; min-width: 0; min-height: 0; display: flex; flex-direction: column;
+  background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.02) 30%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 58%, rgba(255,255,255,0.08));
+  box-shadow: inset 0 0 14px 4px rgba(62,78,42,0.4), inset 0 -10px 10px -4px rgba(62,78,42,0.45); }
+/* the bar across the top (with a bolt at each end) and down the left */
+.gh-bay::before { content: ""; position: absolute; top: 0; left: -10px; right: -10px; height: 10px; z-index: 0; pointer-events: none;
+  box-shadow: 0 3px 4px rgba(0,0,0,0.28);
+  background: radial-gradient(circle, #FFFFFF 0 1.2px, var(--bar) 1.6px 2.6px, rgba(0,0,0,0.35) 3px, transparent 3.4px) left center / 10px 10px no-repeat,
+              radial-gradient(circle, #FFFFFF 0 1.2px, var(--bar) 1.6px 2.6px, rgba(0,0,0,0.35) 3px, transparent 3.4px) right center / 10px 10px no-repeat,
+              linear-gradient(180deg, var(--bar-hi), var(--bar) 30%, var(--bar) 75%, var(--bar-sh)); }
+.gh-bay::after { content: ""; position: absolute; top: 0; bottom: 0; left: -10px; width: 10px; pointer-events: none;
+  background: linear-gradient(90deg, var(--bar-hi), var(--bar) 30%, var(--bar) 75%, var(--bar-sh)); }
+.gh-foot::before, .gh-foot::after { display: none; }
+.gh-foot { padding-top: 0; box-shadow: inset 0 -10px 10px -4px rgba(62,78,42,0.45); background: none; }
+/* the mist and the condensation beads, thickening towards the sill */
+.gh-pane { position: absolute; top: 10px; left: 0; right: 0; bottom: 0; pointer-events: none;
+  background: var(--beads, none), linear-gradient(180deg, rgba(255,255,255,0) 45%, rgba(255,255,255,var(--mist-a)) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 22%, #000 70%); mask-image: linear-gradient(180deg, transparent 22%, #000 70%); }
+/* two mullions dividing the bay in three panes */
+.gh-mull { position: absolute; top: 10px; bottom: 0; left: calc(33.333% - 5px); right: calc(33.333% - 5px); pointer-events: none;
+  filter: drop-shadow(3px 0 3px rgba(0,0,0,0.22));
+  background: linear-gradient(90deg, var(--bar-hi), var(--bar) 30%, var(--bar) 75%, var(--bar-sh)) left top / 10px 100% no-repeat,
+              linear-gradient(90deg, var(--bar-hi), var(--bar) 30%, var(--bar) 75%, var(--bar-sh)) right top / 10px 100% no-repeat; }
+.gh-foot .gh-mull { top: 0; }
+
+.gh-head { flex: none; height: 110px; }
+.gh-headart { height: 100%; width: auto; max-width: 100%; margin: 0 auto; overflow: visible; position: relative; }
+.gh-foot { flex: none; height: 118px; }
+.gh-footart { height: 100%; width: 100%; overflow: visible; position: relative; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left
+   over; the bars between them are the bays' own. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 10px; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.gh-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.gh-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 280px; }
+.groups > [data-section="temps"] { min-height: 240px; }
+.groups > [data-section="fans"] { min-height: 160px; }
+.groups > [data-section="storage"] { min-height: 260px; }
+.groups > [data-section="network"] { min-height: 200px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each a bay under a cast plaque; each piece is scaled to its cells. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the footer's uptime makes way for an uptime widget, when the layout has one */
+.panel:has(.rg-widget-uptime) .gh-foot [data-need="73"] { visibility: hidden; }
+.gh-shell { padding: 16px 12px 6px; }
+.gh-title { position: relative; margin: 0 auto 6px; flex: none; max-width: 90%; box-sizing: border-box; padding: 4px 18px 3px;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.06), transparent 60%), #1E4A36; border-radius: 3px;
+  box-shadow: inset 0 0 0 2px #1E4A36, inset 0 0 0 3px rgba(242,234,208,0.75), inset 0 1px 1px 3px rgba(255,255,255,0.2), 2px 4px 6px rgba(14,26,18,0.4); }
+.gh-title > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: "Playfair Display", serif; font-weight: 700; font-size: 15px; letter-spacing: 4px; text-transform: uppercase; color: #F2EAD0;
+  text-shadow: 0 1.5px 0 rgba(0,0,0,0.6), 0 -0.6px 0 rgba(255,255,255,0.5); }
+.gh-shell > .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .gh-w { width: 100%; height: 100%; }
+.gh-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }

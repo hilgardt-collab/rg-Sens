@@ -37,8 +37,13 @@
   fonts folder next to this file; copy that folder along with the template.
   Nothing is fetched from the network.
 
-  Accent: change the one colour at the top of art_deco_panel.css. Gold #D4AF37, copper #C08A5B,
-  jade #4FB39A, silver #C9C6BE. Every metal shade is derived from it.
+  Colours: two choices make every colour of the panel. The metal (gold,
+  copper, jade, silver, rose gold, bronze) is cast into the frame, the
+  ornaments, the gauges and the numerals, every shade derived from it; the
+  background is the lacquer behind it (onyx, midnight blue, racing green,
+  burgundy, aubergine, teal), darkening towards the frame, with the tracks
+  and pinstripes mixed from the two. Both are options (below), or the
+  --accent and --ground lines at the top of art_deco_panel.css.
 
   Options and size: the settings named above are also on the panel's Display
   tab in rg-Sens (Template Options, declared in the rg-template-options block
@@ -53,14 +58,16 @@
   Custom layouts (Display > Layout > "My own groups and widgets"): the
   templates after the page are the building blocks: two group styles (the
   section under its gold plaque, and the crown the clock gets) and the
-  widgets: sunburst clock, sunburst gauge, bar, fan and plain reading. The
-  network pair and the processor's stat row need several sensors and are
-  not among them.
+  widgets: sunburst clock, sunburst gauge, bar, fan, plain reading, a stepped
+  tower for storage, the uptime plaque and the gilt chart. The chart draws up
+  to four sensors (download and upload in one: tick them under "Also trace"
+  on its item page). In a custom layout the footer keeps its fountain and
+  the uptime plaque shows the uptime.
 -->
 <link rel="stylesheet" href="art_deco_panel.css">
 </head>
 <body>
-<div class="panel" style="width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden; background-color: var(--bg); background-image: repeating-linear-gradient(90deg, var(--pin) 0px, var(--pin) 1px, transparent 1px, transparent 12px); font-family: 'Josefin Sans', sans-serif; color: var(--text); padding: calc(30px + 78px * var(--ziggurat, 1)) 38px calc(30px + 74px * var(--ziggurat, 1)); display: flex; flex-direction: column; gap: 10px">
+<div class="panel" style="width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden; background-color: var(--bg); background-image: repeating-linear-gradient(90deg, var(--pin) 0px, var(--pin) 1px, transparent 1px, transparent 12px), var(--lacquer, none); font-family: 'Josefin Sans', sans-serif; color: var(--text); padding: calc(30px + 78px * var(--ziggurat, 1)) 38px calc(30px + 74px * var(--ziggurat, 1)); display: flex; flex-direction: column; gap: 10px">
 
   <!-- shared gold gradients -->
   <svg aria-hidden="true" width="0" height="0" style="position: absolute; top: 0; left: 0">
@@ -1311,6 +1318,30 @@
   <div class="ad-reading" data-need="{{value}}"><span class="ad-cap">{{{{caption}}}}</span><span class="ad-val"><span data-num="{{value}}">--</span><span class="ad-unit"> {{{{unit}}}}</span></span></div>
 </template>
 
+<template data-rg-widget="pool" data-rg-label="Stepped tower" data-rg-size="medium" data-rg-default-for="memory disk" data-rg-width="130" data-rg-height="210">
+  <div class="ad-pool" data-need="{{value}}">
+    <svg aria-hidden="true" width="92" height="129" viewBox="0 0 100 140" style="flex: none">
+      <defs><clipPath id="ad-tower-{{slot}}"><path d="M8 136 L8 104 L16 104 L16 74 L24 74 L24 46 L34 46 L34 24 L43 24 L43 10 L50 2 L57 10 L57 24 L66 24 L66 46 L76 46 L76 74 L84 74 L84 104 L92 104 L92 136 Z"></path></clipPath></defs>
+      <path d="M8 136 L8 104 L16 104 L16 74 L24 74 L24 46 L34 46 L34 24 L43 24 L43 10 L50 2 L57 10 L57 24 L66 24 L66 46 L76 46 L76 74 L84 74 L84 104 L92 104 L92 136 Z" style="fill: var(--track)"></path>
+      <g clip-path="url(#ad-tower-{{slot}})">
+        <rect data-fill="{{value}}" data-max="{{max}}" x="0" y="136" width="100" height="0" style="fill: url(#gold-v) var(--mid)"></rect>
+        <path d="M30 136 V0 M50 136 V0 M70 136 V0" fill="none" stroke-width="1" opacity="0.35" style="stroke: var(--bg)"></path>
+      </g>
+      <path d="M8 104 H92 M16 74 H84 M24 46 H76 M34 24 H66" fill="none" stroke-width="0.8" opacity="0.7" style="stroke: var(--mid)"></path>
+      <path d="M8 136 L8 104 L16 104 L16 74 L24 74 L24 46 L34 46 L34 24 L43 24 L43 10 L50 2 L57 10 L57 24 L66 24 L66 46 L76 46 L76 74 L84 74 L84 104 L92 104 L92 136 Z" fill="none" stroke-width="2" stroke-linejoin="round" style="stroke: url(#gold-h) var(--mid)"></path>
+      <rect x="2" y="135" width="96" height="5" style="fill: url(#gold-v) var(--mid)"></rect>
+    </svg>
+    <span class="ad-cap">{{{{caption}}}}</span>
+    <span class="ad-val"><span data-pct="{{value}}" data-max="{{max}}">--</span><span class="ad-unit"> %</span></span>
+    <span class="ad-sub" data-of="{{value}}" data-max="{{max}}" data-unit="{{unit}}">--</span>
+  </div>
+</template>
+<template data-rg-widget="uptime" data-rg-label="Uptime plaque" data-rg-size="large" data-rg-sources="uptime" data-rg-width="404" data-rg-height="56">
+  <div class="ad-uptime" data-need="{{seconds}}"><div style="background: linear-gradient(180deg, var(--dk) 0%, var(--dp) 50%, var(--dk) 100%); padding: 3px; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%)"><div style="background: repeating-linear-gradient(90deg, rgba(255,255,255,0.07) 0px, rgba(255,255,255,0.07) 1px, transparent 1px, transparent 3px), linear-gradient(180deg, var(--hi) 0%, var(--lt) 28%, var(--mid) 62%, var(--lt) 82%, var(--dk) 100%); color: var(--ink); text-shadow: 0 1px 0 rgba(255,255,255,0.45); font-size: 17px; font-weight: 700; letter-spacing: 0.3em; line-height: 1; white-space: nowrap; padding: 11px 28px 9px 34px; clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%)">UPTIME · <span data-uptime="{{seconds}}">--</span></div></div></div>
+</template>
+<template data-rg-widget="uptime" data-rg-label="Uptime plaque" data-rg-size="medium" data-rg-sources="uptime" data-rg-width="220" data-rg-height="44">
+  <div class="ad-uptime" data-need="{{seconds}}"><div style="background: linear-gradient(180deg, var(--dk) 0%, var(--dp) 50%, var(--dk) 100%); padding: 3px; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%)"><div style="background: repeating-linear-gradient(90deg, rgba(255,255,255,0.07) 0px, rgba(255,255,255,0.07) 1px, transparent 1px, transparent 3px), linear-gradient(180deg, var(--hi) 0%, var(--lt) 28%, var(--mid) 62%, var(--lt) 82%, var(--dk) 100%); color: var(--ink); text-shadow: 0 1px 0 rgba(255,255,255,0.45); font-size: 11px; font-weight: 700; letter-spacing: 0.3em; line-height: 1; white-space: nowrap; padding: 9px 18px 7px 22px; clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%)">UPTIME · <span data-uptime="{{seconds}}">--</span></div></div></div>
+</template>
 <!-- Auto-configuration: which source and field each placeholder wants -->
 
 <!--rg-graph-widget-->
@@ -1327,10 +1358,12 @@
 
 <script type="application/json" id="rg-template-options">
 [
-    {"id": "accent", "label": "Accent", "type": "choice", "var": "--accent", "default": "#D4AF37", "choices": [{"value": "#D4AF37", "label": "Gold"}, {"value": "#C08A5B", "label": "Copper"}, {"value": "#4FB39A", "label": "Jade"}, {"value": "#C9C6BE", "label": "Silver"}]},
+    {"id": "accent", "label": "Metal", "type": "choice", "var": "--accent", "default": "#D4AF37", "help": "The metal of the frame, the ornaments, the gauges and the numerals", "choices": [{"value": "#D4AF37", "label": "Gold"}, {"value": "#C08A5B", "label": "Copper"}, {"value": "#4FB39A", "label": "Jade"}, {"value": "#C9C6BE", "label": "Silver"}, {"value": "#D7A28F", "label": "Rose gold"}, {"value": "#A97142", "label": "Bronze"}]},
+    {"id": "ground", "label": "Background", "type": "choice", "var": "--ground", "default": "#0B0A0C", "help": "The lacquer behind the metal", "choices": [{"value": "#0B0A0C", "label": "Onyx"}, {"value": "#0D1A33", "label": "Midnight blue"}, {"value": "#0C2219", "label": "Racing green"}, {"value": "#2C0B14", "label": "Burgundy"}, {"value": "#1E0F24", "label": "Aubergine"}, {"value": "#08262A", "label": "Teal"}]},
     {"id": "ziggurat", "label": "Ziggurats", "type": "toggle", "var": "--ziggurat", "default": true, "help": "The stepped ornaments at the top and bottom; off gives their room to the groups"},
     {"id": "fit", "label": "Fit to panel", "type": "choice", "var": "--rg-fit", "default": "fill", "help": "How the design is fitted to the panel's size", "choices": [{"value": "fill", "label": "Arrange and stretch to fit"}, {"value": "cover", "label": "Fill the panel (crop)"}, {"value": "contain", "label": "Whole design visible"}, {"value": "stretch", "label": "Distort to the panel"}]},
-    {"id": "columns", "label": "Layout", "type": "choice", "var": "--rg-columns", "default": "0", "help": "How many columns the groups are arranged in", "choices": [{"value": "0", "label": "Automatic"}, {"value": "1", "label": "One column (1 x 6)"}, {"value": "2", "label": "Two columns (2 x 3)"}, {"value": "3", "label": "Three columns (3 x 2)"}, {"value": "6", "label": "Six columns (6 x 1)"}]}
+    {"id": "columns", "label": "Layout", "type": "choice", "var": "--rg-columns", "default": "0", "help": "How many columns the groups are arranged in", "choices": [{"value": "0", "label": "Automatic"}, {"value": "1", "label": "One column (1 x 6)"}, {"value": "2", "label": "Two columns (2 x 3)"}, {"value": "3", "label": "Three columns (3 x 2)"}, {"value": "6", "label": "Six columns (6 x 1)"}]},
+    {"id": "fan_max", "label": "Fan full scale (rpm)", "type": "number", "var": "--fan-max", "min": 500, "max": 10000, "step": 100, "default": 2400, "help": "Used when a fan sensor has no maximum of its own"}
 ]
 </script>
 
@@ -1418,7 +1451,9 @@
   'use strict';
   var ARC = Math.PI * 150;          // length of the gauge arc, r = 150
   var T_MIN = 20, T_MAX = 100;      // gauge scale
-  var FAN_MAX = 2400;               // fan scale when the sensor has no maximum
+  var css = getComputedStyle(document.documentElement);
+  // fan scale when the sensor has no maximum (the Fan full scale option)
+  var FAN_MAX = parseFloat(css.getPropertyValue('--fan-max')) > 0 ? parseFloat(css.getPropertyValue('--fan-max')) : 2400;
 
   function num(v) {
     if (v === undefined || v === null) return NaN;
@@ -1511,6 +1546,29 @@
     });
 
     // Hide what has no data. With nothing mapped at all, show the whole design.
+    // Storage towers: the metal rises from the foot (y 136) to the spire (y 4)
+    // with the share used; the share, and used / total, beneath.
+    function share(el, key) {
+      var val = num(v[el.getAttribute(key)]), max = num(v[el.dataset.max]);
+      return isFinite(val) ? clamp01(val / (max > 0 ? max : 100)) : NaN;
+    }
+    each('[data-fill]', function (el) {
+      var f = share(el, 'data-fill');
+      if (!isFinite(f)) return;
+      attr(el, 'y', (136 - f * 132).toFixed(1));
+      attr(el, 'height', (f * 132).toFixed(1));
+    });
+    each('[data-pct]', function (el) {
+      var f = share(el, 'data-pct');
+      text(el, isFinite(f) ? String(Math.round(f * 100)) : '--');
+      var hot = isFinite(f) && f >= 0.9;
+      if (el.classList.contains('ad-hot') !== hot) el.classList.toggle('ad-hot', hot);
+    });
+    each('[data-of]', function (el) {
+      var val = num(v[el.dataset.of]), max = num(v[el.dataset.max]), u = v[el.dataset.unit];
+      text(el, isFinite(val) ? fmt(val, 1) + (max > 0 ? ' / ' + fmt(max, 1) : '') + (u ? ' ' + String(u).toUpperCase() : '') : '--');
+    });
+
     each('[data-need]', function (el) {
       var hide = anyMapped && !isFinite(num(v[el.dataset.need]));
       if (el.hidden !== hide) el.hidden = hide;

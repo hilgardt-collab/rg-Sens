@@ -1,0 +1,110 @@
+/* Switchboard Sensor Panel: stylesheet for switchboard_panel.html (rg-Sens
+   CSS Template displayer). The three cabinets, the fonts, the oak, the black
+   Bakelite panels (drawn here, so they follow the groups in any
+   arrangement), the light, the lettering. The fittings are drawn in the
+   HTML. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, both SIL Open Font License (OFL.txt in each folder):
+   Josefin Sans (engraved capitals), Special Elite (typewritten values).
+   Keep the fonts folder next to this file. */
+@font-face { font-family: "Josefin Sans"; font-weight: 100 700; font-style: normal;
+  src: local("Josefin Sans"), url("fonts/josefin-sans/JosefinSans%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "Special Elite"; font-weight: 400; font-style: normal;
+  src: local("Special Elite"), url("fonts/special-elite/SpecialElite-Regular.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Cabinet: oak (Oak), mahogany (Mahogany) or grey (Grey enamel). */
+  --cabinet: oak;
+  /* Frames a second for the seconds lamp, the fan dials and the lamps'
+     glow; 0 stops them. */
+  --motion-fps: 10;
+  /* Lever keys' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The lamps' full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  /* Oak */
+  --wood: #B8823E; --bakelite: #17171A;
+}
+:root[data-cabinet="mahogany"] { --wood: #7A3A22; --bakelite: #141416; }
+:root[data-cabinet="grey"] { --wood: #7A7E7A; --bakelite: #1E2A26; }
+
+html, body { margin: 0; background: var(--wood); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- lettering: engraved capitals and typewriting on the strips, cream
+   capitals on the panels */
+.sb-jos { font-family: "Josefin Sans", sans-serif; font-weight: 600; }
+.sb-type { font-family: "Special Elite", monospace; }
+.sb-cream { paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 1.6px; stroke-linejoin: round; }
+svg text { font-variant-numeric: lining-nums; }
+.sb-hand, .sb-wheel { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the cabinet: oak (grain and rays baked once), light from the upper
+   left, shade at the edges */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; padding: 14px 14px 0; background: var(--wood); }
+.sb-oak, .sb-sun, .sb-vig { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.sb-sun { mix-blend-mode: soft-light; background: linear-gradient(120deg, rgba(255,240,200,0.45), rgba(255,240,200,0.05) 50%, rgba(0,0,0,0.25)); }
+.sb-vig { mix-blend-mode: multiply; background: radial-gradient(85% 80% at 50% 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.5) 100%); }
+
+/* Each group a black Bakelite panel: a faint mottle and speckle (tiles the
+   script draws once), a sheen, a soft shadow inside the edge, a slotted
+   nickel screw in each corner, a shadow on the oak. */
+.sb-panel { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; border-radius: 3px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0) 40%, rgba(0,0,0,0.15)), var(--bakelite);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 2px 3px 6px rgba(0,0,0,0.7), inset 0 0 8px 3px rgba(0,0,0,0.55); }
+.sb-panel::before { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; border-radius: 3px;
+  background: var(--mottle, none); mix-blend-mode: soft-light; opacity: 0.5; }
+.sb-panel::after { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; border-radius: 3px;
+  background:
+    radial-gradient(circle at 10px 10px, #F0F2F4 0 1px, #A8ACB0 1.6px 3px, #4A4E52 3.6px, rgba(0,0,0,0.6) 4.2px, transparent 4.8px),
+    radial-gradient(circle at calc(100% - 10px) 10px, #F0F2F4 0 1px, #A8ACB0 1.6px 3px, #4A4E52 3.6px, rgba(0,0,0,0.6) 4.2px, transparent 4.8px),
+    radial-gradient(circle at 10px calc(100% - 10px), #F0F2F4 0 1px, #A8ACB0 1.6px 3px, #4A4E52 3.6px, rgba(0,0,0,0.6) 4.2px, transparent 4.8px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), #F0F2F4 0 1px, #A8ACB0 1.6px 3px, #4A4E52 3.6px, rgba(0,0,0,0.6) 4.2px, transparent 4.8px),
+    var(--speck, none); }
+.sb-panel > * { position: relative; z-index: 1; }
+
+.sb-foot { position: relative; flex: none; height: 200px; margin: 0 -14px; display: flex; justify-content: center; }
+.sb-footart { height: 100%; width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left
+   over; the oak shows between the panels. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 12px 12px; align-content: stretch; }
+.groups > * { min-width: 0; }
+.sb-fill { flex: 1; min-height: 0; display: flex; }
+.sb-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 300px; }
+.groups > [data-section="temps"] { min-height: 230px; }
+.groups > [data-section="fans"] { min-height: 140px; }
+.groups > [data-section="storage"] { min-height: 230px; }
+.groups > [data-section="network"] { min-height: 220px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each a Bakelite panel under an ivorine strip; each piece is scaled
+   to its cells. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the footer's uptime makes way for an uptime widget, when the layout has one */
+.panel:has(.rg-widget-uptime) .sb-foot [data-need="73"] { visibility: hidden; }
+.sb-shell { padding: 10px 14px 8px; }
+.sb-title { margin: 0 auto 6px; flex: none; max-width: 80%; box-sizing: border-box; padding: 4px 18px 3px;
+  background: #F3EAD0; box-shadow: inset 0 0 0 1px rgba(30,26,20,0.35), 1px 2px 3px rgba(0,0,0,0.6); border-radius: 1px; }
+.sb-title > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: "Josefin Sans", sans-serif; font-weight: 600; font-size: 11.5px; letter-spacing: 2.6px; text-transform: uppercase; color: #1E1A14; }
+.sb-shell > .rg-items { flex: 1; min-height: 0; }
+.rg-fit > .sb-w { width: 100%; height: 100%; }
+.sb-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }

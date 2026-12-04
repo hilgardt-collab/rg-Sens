@@ -18,23 +18,36 @@
   /* The stepped ornaments top and bottom: 1 shows them, 0 hides them and
      gives their room to the groups. */
   --ziggurat: 1;
+  /* The metal every ornament is cast in: gold #D4AF37, copper #C08A5B, jade
+     #4FB39A, silver #C9C6BE, rose gold #D7A28F, bronze #A97142. Every shade
+     of it is derived from this one colour. */
   --accent: #D4AF37;
+  /* The lacquer behind it: onyx #0B0A0C, midnight blue #0D1A33, racing
+     green #0C2219, burgundy #2C0B14, aubergine #1E0F24, teal #08262A. */
+  --ground: #0B0A0C;
+  /* Fans' full scale (rpm) when a sensor has no maximum of its own. */
+  --fan-max: 2400;
   --mid: var(--accent);
   --hi: color-mix(in srgb, var(--accent), white 68%);
   --lt: color-mix(in srgb, var(--accent), white 32%);
   --dk: color-mix(in srgb, var(--accent), black 42%);
   --dp: color-mix(in srgb, var(--accent), black 66%);
   --pin: color-mix(in srgb, var(--accent) 3.5%, transparent);
-  --bg: #0B0A0C;
-  --groove: rgba(11, 10, 12, 0.6);
+  --bg: var(--ground);
+  --groove: color-mix(in srgb, var(--ground) 60%, transparent);
   --text: #F2E9D3;
-  --label: #A8996F;
-  --track: #2A251C;
+  /* captions: a muted tint of the metal (about #A8996F with gold) */
+  --label: color-mix(in srgb, var(--accent) 40%, #9A9080);
+  /* the empty part of a track: the lacquer, a little of the metal in it */
+  --track: color-mix(in srgb, var(--ground) 84%, var(--accent));
   --ink: #1A1408;
   --warn: #E39A3B;
   --hot: #E5654C;
 }
 html, body { margin: 0; background: var(--bg); }
+/* The lacquer (the panel's own style lays it under the pinstripes): the
+   colour itself over most of the panel, darkening towards the frame. */
+.panel { --lacquer: radial-gradient(120% 75% at 50% 45%, transparent 55%, color-mix(in srgb, var(--ground), black 55%) 100%); }
 [hidden] { display: none !important; }
 /* values change once per update; no transitions, so nothing repaints in between */
 .rg-placeholder { transition: none; }
@@ -77,7 +90,7 @@ html, body { margin: 0; background: var(--bg); }
 .ad-g > .rg-items { align-self: stretch; }
 .ad-title { max-width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase; }
 .rg-fit > * { box-sizing: border-box; }
-.rg-fit > .ad-bar, .rg-fit > .ad-fan, .rg-fit > .ad-reading, .rg-fit > .ad-clock { width: 100%; height: 100%; }
+.rg-fit > .ad-bar, .rg-fit > .ad-fan, .rg-fit > .ad-reading, .rg-fit > .ad-clock, .rg-fit > .ad-pool, .rg-fit > .ad-uptime { width: 100%; height: 100%; }
 
 /* what the widgets share: a spaced caption, a Limelight value with its unit */
 .ad-cap { min-width: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.24em; color: var(--label);
@@ -126,3 +139,18 @@ html, body { margin: 0; background: var(--bg); }
 
 /* The ziggurats, while the option is on. */
 .ad-zig { opacity: var(--ziggurat, 1); }
+
+/* storage: a stepped tower that fills with metal from its foot */
+.ad-pool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; }
+.ad-pool .ad-cap { max-width: 100%; font-size: 11px; letter-spacing: 0.18em; }
+.ad-pool .ad-val { font-size: 24px; }
+.ad-pool .ad-hot { color: var(--hot); }
+.ad-pool .ad-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--label); white-space: nowrap; }
+
+/* uptime: the footer's line on a plaque of its own */
+.ad-uptime { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+
+/* A custom layout that shows the uptime plaque: the footer keeps its
+   fountain and drops its own uptime line. (A fresh layout leaves the uptime
+   in the footer, as the template binds it only there.) */
+.panel:has(.rg-widget-uptime) footer [data-need="73"] { visibility: hidden; }

@@ -668,8 +668,8 @@ bitmap is put where the first marked element was. Small filtered shapes
 inside a card are not worth marking. Opened in a browser, the attribute does
 nothing. The Japandi, Gothic, Western, Filigree, Brutalist, Memphis, Cockpit,
 Porcelain, Submarine, Railway, Camera, Embroidery, Paper, PCB, Stained
-Glass, Toy Bricks, Nautilus Aquarium, Fairground, Roman Mosaic, Workbench
-and Observatory examples use it.
+Glass, Toy Bricks, Nautilus Aquarium, Fairground, Roman Mosaic, Workbench,
+Observatory, Lighthouse, Sushi Counter and Switchboard examples use it.
 
 ### Memory Usage
 
@@ -789,8 +789,13 @@ CSS Template panels are enabled by default; start rg-Sens with
   [Roman Mosaic](../examples/mosaic_panel.html),
   [Workbench](../examples/workbench_panel.html),
   [Bakery Window](../examples/bakery_panel.html),
-  [Knitted Wool](../examples/knit_panel.html) and
-  [Observatory](../examples/observatory_panel.html) panel examples - full 480x1920
+  [Knitted Wool](../examples/knit_panel.html),
+  [Observatory](../examples/observatory_panel.html),
+  [Greenhouse](../examples/greenhouse_panel.html),
+  [Jukebox](../examples/jukebox_panel.html),
+  [Lighthouse](../examples/lighthouse_panel.html),
+  [Sushi Counter](../examples/sushi_panel.html) and
+  [Switchboard](../examples/switchboard_panel.html) panel examples - full 480x1920
   panels sharing one placeholder mapping: gauges, fan meters, bars, sections
   that hide when unmapped; setup steps are in the comment at the top of each.
   They load their fonts from `examples/fonts/` (SIL Open Font License; Special

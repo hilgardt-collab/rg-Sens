@@ -1,0 +1,112 @@
+/* Sushi Counter Sensor Panel: stylesheet for sushi_panel.html (rg-Sens CSS
+   Template displayer). The three palettes, the fonts, the counter's layers
+   (grain, figure, plank joints), the conveyor, the light, the lettering. The
+   dishes are drawn in the HTML. Setup notes are at the top of the HTML
+   file. */
+
+/* Bundled fonts, both SIL Open Font License (OFL.txt in each folder):
+   Shippori Mincho Bold and ExtraBold (Latin subsets, see the README there)
+   for headings and values, Josefin Sans for small capitals. Keep the fonts
+   folder next to this file. */
+@font-face { font-family: "Shippori Mincho"; font-weight: 700; font-style: normal;
+  src: local("Shippori Mincho Bold"), url("fonts/shippori-mincho/ShipporiMincho-Bold-Latin.ttf") format("truetype"); }
+@font-face { font-family: "Shippori Mincho"; font-weight: 800; font-style: normal;
+  src: local("Shippori Mincho ExtraBold"), url("fonts/shippori-mincho/ShipporiMincho-ExtraBold-Latin.ttf") format("truetype"); }
+@font-face { font-family: "Josefin Sans"; font-weight: 100 700; font-style: normal;
+  src: local("Josefin Sans"), url("fonts/josefin-sans/JosefinSans%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Counter: hinoki (Hinoki), evening (Evening) or indigo (Indigo). */
+  --palette: hinoki;
+  /* Frames a second for the wasabi, the steam, the pinwheels and the
+     conveyor; 0 stops them. */
+  --motion-fps: 10;
+  /* Plates of maki: full scale when a sensor has no maximum of its own.
+     Clocks are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The plates' full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  /* Hinoki */
+  --wood: #E4C892; --grain-a: 0.55; --ink: #2A2018;
+}
+:root[data-palette="evening"] { --wood: #7A4E2C; --grain-a: 0.75; --ink: #2A2018; }
+:root[data-palette="indigo"] { --wood: #CFC4AE; --grain-a: 0.5; --ink: #1E2230; }
+
+html, body { margin: 0; background: var(--wood); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- lettering: Mincho and Josefin in ink on paper, white on the cloths;
+   on the wood, ink (cream with a dark drop on the Evening counter) */
+.su-min { font-family: "Shippori Mincho", serif; }
+.su-jos { font-family: "Josefin Sans", sans-serif; }
+.su-ink { fill: var(--ink); }
+:root[data-palette="evening"] .su-wood { fill: #FBF6E8; paint-order: stroke; stroke: rgba(30,16,6,0.55); stroke-width: 2px; stroke-linejoin: round; }
+svg text { font-variant-numeric: lining-nums; }
+.su-hand, .su-wheel { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the counter: hinoki planks (grain and figure baked once, joints every
+   160 px), soft light from the upper left and shade in the corners */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; padding: 0 0 8px; background: var(--wood); }
+.su-grain, .su-figure, .su-planks, .su-sun, .su-vig { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.su-grain { opacity: var(--grain-a); }
+.su-figure { opacity: 0.5; mix-blend-mode: soft-light; }
+.su-planks { background:
+  repeating-linear-gradient(90deg, transparent 0 159px, rgba(42,22,8,0.4) 159px 160px, rgba(255,255,255,0.25) 160px 161px, transparent 161px 160px); }
+.su-sun { mix-blend-mode: soft-light;
+  background: linear-gradient(115deg, rgba(255,246,216,0.55), rgba(255,246,216,0.08) 50%, rgba(0,0,0,0.22)); }
+.su-vig { mix-blend-mode: multiply; background: radial-gradient(80% 80% at 50% 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.5) 100%); }
+
+.su-head { position: relative; flex: none; height: 108px; display: flex; justify-content: center; }
+.su-headart { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+.su-foot { position: relative; flex: none; height: 214px; display: flex; flex-direction: column; }
+.su-footart { flex: 1; min-height: 0; height: 100%; width: 100%; overflow: visible; }
+/* the conveyor: the bed and rails stretch across the panel; the plates are
+   one tile repeated and slid along as a layer of its own */
+.su-belt { position: relative; flex: none; height: 114px; overflow: hidden; }
+.su-beltbed, .su-beltrail { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.su-beltrun { position: absolute; top: 0; left: 0; width: calc(100% + 600px); height: 100%; will-change: transform;
+  background-repeat: repeat-x; background-size: 600px 114px; }
+
+/* The groups: a grid of --rg-cols columns whose rows share the height left
+   over. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); gap: 0 10px; align-content: stretch; }
+.groups > * { min-width: 0; }
+.su-group { position: relative; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; }
+.su-fill { flex: 1; min-height: 0; display: flex; }
+.su-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 280px; }
+.groups > [data-section="temps"] { min-height: 300px; }
+.groups > [data-section="fans"] { min-height: 150px; }
+.groups > [data-section="storage"] { min-height: 240px; }
+.groups > [data-section="network"] { min-height: 200px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under an indigo cloth; each piece is scaled to its cells. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the footer's uptime makes way for an uptime widget, when the layout has one */
+.panel:has(.rg-widget-uptime) .su-foot [data-need="73"] { visibility: hidden; }
+.su-shell { padding: 6px 10px 6px; }
+.su-title { margin: 0 auto 6px; flex: none; max-width: 90%; box-sizing: border-box; padding: 5px 22px 4px;
+  background: #24406E; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.25), 2px 4px 6px rgba(0,0,0,0.4); border-radius: 2px; }
+:root[data-palette="evening"] .su-title { background: #7A1E1A; }
+:root[data-palette="indigo"] .su-title { background: #1E3262; }
+.su-title > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: "Shippori Mincho", serif; font-weight: 700; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: #FBF6E8; }
+.su-shell > .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .su-w { width: 100%; height: 100%; }
+.su-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
