@@ -1,0 +1,146 @@
+/* Chart Table Sensor Panel: stylesheet for chart_panel.html (rg-Sens CSS
+   Template displayer). The fonts, the charts, the table and the chart's
+   paper (teak, grain and age patches are tiles the script draws; the
+   graticule, the chequered border and the folds are CSS; the coast, the
+   islands and the soundings are placed so that they follow any
+   arrangement), the light, the lettering. The instruments are drawn in the
+   HTML. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, all SIL Open Font License (OFL.txt in each folder):
+   Playfair Display (the engraving, the figures), IM Fell English SC (the
+   chart's small capitals) and Caveat (the pencil). Keep the fonts folder
+   next to this file. */
+@font-face { font-family: "Playfair Display"; font-weight: 400 900; font-style: normal;
+  src: local("Playfair Display"), url("fonts/playfair-display/PlayfairDisplay%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "IM Fell English SC"; font-weight: 400; font-style: normal;
+  src: local("IM FELL English SC"), url("fonts/im-fell-english-sc/IMFeENsc28P.ttf") format("truetype"); }
+@font-face { font-family: "Caveat"; font-weight: 400 700; font-style: normal;
+  src: local("Caveat"), url("fonts/caveat/Caveat%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Chart: admiralty (Admiralty), sepia (Sepia) or night (Night). */
+  --chart-name: admiralty;
+  /* Frames a second for the propellers and the needle; 0 stops them. */
+  --motion-fps: 10;
+  /* Log lines' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The plot's full scale in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Admiralty: paper, contour lines, printed ink, pencil */
+  --paper: #F3EEDC;
+  --contour: #5A8AA8;
+  --ink: #1E2430;
+  --pencil: #3A3A44;
+}
+:root[data-chart="sepia"] { --paper: #E8D8B4; --contour: #8A6A3A; --ink: #3A2410; --pencil: #3A2A1E; }
+:root[data-chart="night"] { --paper: #14202E; --contour: #4A7A9A; --ink: #C8D8E8; --pencil: #E8E4D8; }
+
+html, body { margin: 0; background: #0E0806; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- lettering: engraved and printed Playfair Display, the chart's small
+   capitals, pencil in Caveat */
+.ct-pf { font-family: "Playfair Display", serif; font-weight: 700; }
+.ct-fell { font-family: "IM Fell English SC", serif; font-weight: 400; }
+.ct-cv { font-family: "Caveat", cursive; font-weight: 700; }
+.ct-ink { fill: var(--ink); }
+.ct-pencil { fill: var(--pencil); }
+.ct-inks { stroke: var(--ink); }
+.ct-pencils { stroke: var(--pencil); }
+.ct-hand, .ct-prop, .ct-dial { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the table: teak (the script's tile) round the chart */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; --foot-h: 212px;
+  background: var(--teak, none), #6A3E1E; }
+.ct-head, .ct-foot { flex: none; position: relative; z-index: 2; display: flex; justify-content: center; }
+.ct-head { height: 116px; }
+.ct-foot { height: var(--foot-h); margin-bottom: 18px; }
+/* Wide panels (three columns or more) have a lower foot. */
+:root[data-rg-columns="3"] .panel, :root[data-rg-columns="4"] .panel, :root[data-rg-columns="5"] .panel, :root[data-rg-columns="6"] .panel, :root[data-rg-columns="7"] .panel, :root[data-rg-columns="8"] .panel { --foot-h: 130px; }
+.ct-headart, .ct-footart { flex: none; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* ---- the chart, 14 px inside the table's edge: paper, graticule every
+   160 px, the coast down the left (cropped to the panel's height, never
+   stretched), three islands at the right, scattered soundings, a
+   chequered border between two hairlines, two folds, grain and age over
+   all of it */
+.ct-chart { position: absolute; inset: 14px; z-index: 0; overflow: hidden; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 105.75px, color-mix(in srgb, var(--ink) 40%, transparent) 105.75px 106.25px, transparent 106.25px) 0 0 / 160px 100% repeat-x,
+    linear-gradient(180deg, transparent 145.75px, color-mix(in srgb, var(--ink) 40%, transparent) 145.75px 146.25px, transparent 146.25px) 0 0 / 100% 160px repeat-y,
+    var(--paper);
+  box-shadow: 3px 4px 4px rgba(0,0,0,0.5); }
+.ct-coast { position: absolute; left: 0; top: 0; width: 216px; height: 100%; }
+.ct-isle { position: absolute; }
+:root[data-rg-columns="3"] .ct-isle:nth-of-type(3), :root[data-rg-columns="4"] .ct-isle:nth-of-type(3), :root[data-rg-columns="5"] .ct-isle:nth-of-type(3), :root[data-rg-columns="6"] .ct-isle:nth-of-type(3) { display: none; }
+.ct-sound { position: absolute; inset: 0; overflow: visible; }
+.ct-border { position: absolute; inset: 3.2px; border: 0.6px solid var(--ink); }
+.ct-border::before { content: ""; position: absolute; inset: 0; opacity: 0.8;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 20px, transparent 20px 40px) 0 0 / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 20px, transparent 20px 40px) 0 100% / 100% 3px no-repeat,
+    repeating-linear-gradient(180deg, var(--ink) 0 20px, transparent 20px 40px) 0 0 / 3px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--ink) 0 20px, transparent 20px 40px) 100% 0 / 3px 100% no-repeat; }
+.ct-border::after { content: ""; position: absolute; inset: 3px; border: 0.6px solid var(--ink); }
+.ct-fold { position: absolute; left: 0; right: 0; height: 12px; margin-top: -10px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.05) 0 10px, rgba(0,0,0,0.2) 10px 11px, rgba(255,255,255,0.35) 11.4px 12.4px, transparent 12.4px); }
+.ct-grain { position: absolute; inset: 0; background: var(--age, none), var(--grain, none); }
+/* brown age patches read as murk on the night chart: half as strong */
+:root[data-chart="night"] .ct-grain { opacity: 0.55; }
+
+/* ---- light, in the design's order: a warm glow from the upper left in
+   soft-light, then a dark vignette in multiply */
+.ct-lamp, .ct-vig { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+.ct-lamp { mix-blend-mode: soft-light;
+  background: radial-gradient(circle 1300px at 200px 460px, rgba(255,240,200,0.5), rgba(255,240,200,0.08) 650px, rgba(0,0,0,0.3) 1300px); }
+.ct-vig { mix-blend-mode: multiply;
+  background: radial-gradient(85% 85% at 50% 42%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.6) 100%); }
+
+/* The groups: a grid of --rg-cols columns on the chart. */
+.groups { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid; padding: 0 14px;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 12px; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.ct-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.ct-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.ct-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 320px; }
+.groups > [data-section="temps"] { min-height: 306px; }
+.groups > [data-section="fans"] { min-height: 188px; }
+.groups > [data-section="storage"] { min-height: 312px; }
+.groups > [data-section="network"] { min-height: 288px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under an engraved brass plate; each piece is scaled to its cells. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the foot's uptime makes way for an uptime widget, when the layout has one */
+.panel:has(.rg-widget-uptime) .ct-foot [data-need="73"] { visibility: hidden; }
+.ct-shell { padding: 8px 4px 10px; }
+.ct-title { position: relative; margin: 0 auto 8px; flex: none; max-width: 90%; box-sizing: border-box; padding: 5px 24px 4px; border-radius: 3px;
+  background: var(--brush, none), linear-gradient(135deg, #F6E2A0, #C89A3E 30%, #E8C870 55%, #9A6E22 80%, #6A4612);
+  outline: 0.6px solid rgba(58,36,6,0.55); outline-offset: -3px;
+  box-shadow: inset 1px 1px 0 rgba(255,248,220,0.6), inset -1px -1px 0 rgba(60,36,6,0.5), 2.4px 3.6px 4px rgba(0,0,0,0.6); }
+.ct-title > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: "Playfair Display", serif; font-weight: 700; font-size: 12.5px; letter-spacing: 2.6px; text-transform: uppercase;
+  color: #33210A; text-shadow: 0 1px 0 rgba(255,240,190,0.6); }
+.ct-shell > .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .ct-w { width: 100%; height: 100%; }
+.ct-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

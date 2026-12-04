@@ -1,0 +1,112 @@
+/* Wine Cellar Sensor Panel: stylesheet for cellar_panel.html (rg-Sens CSS
+   Template displayer). The three walls, the fonts, the wall itself (bricks,
+   mortar, lime and damp are tiles the script draws, so they follow the
+   groups in any arrangement), the light, the lettering. The objects are
+   drawn in the HTML. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, both SIL Open Font License (OFL.txt in each folder):
+   Stardos Stencil (the planks, the enamel, the paint on the wall) and Caveat
+   (the chalk). Keep the fonts folder next to this file. */
+@font-face { font-family: "Stardos Stencil"; font-weight: 700; font-style: normal;
+  src: local("Stardos Stencil Bold"), url("fonts/stardos-stencil/StardosStencil-Bold.ttf") format("truetype"); }
+@font-face { font-family: "Caveat"; font-weight: 400 700; font-style: normal;
+  src: local("Caveat"), url("fonts/caveat/Caveat%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Wall: brick (Red Brick), limestone (Limestone) or whitewash (Whitewash). */
+  --wall-name: brick;
+  /* Frames a second for the corkscrews, the wax seal and the lantern; 0 stops them. */
+  --motion-fps: 10;
+  /* Cork strips' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The rack's full scale in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Red Brick: the mortar; the paint on the wall and its shadow */
+  --mortar: #A89878; --paint: #FFF6DC; --paint-shade: #000;
+}
+:root[data-wall="limestone"] { --mortar: #D0C6AC; --paint: #2A1E14; --paint-shade: #FFF8E8; }
+:root[data-wall="whitewash"] { --mortar: #B0AC9E; --paint: #2A1E14; --paint-shade: #FFFFFF; }
+
+html, body { margin: 0; background: #080604; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- lettering: stencil on the oak, the enamel and the wall; chalk on slate */
+.wc-st { font-family: "Stardos Stencil", serif; font-weight: 700; }
+.wc-cv { font-family: "Caveat", cursive; font-weight: 700; }
+.wc-wtx { fill: var(--paint); }
+.wc-wsh { fill: var(--paint-shade); }
+.wc-hand, .wc-screw { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the wall: damp over bricks (the script's tiles) over the mortar */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; --foot-h: 204px;
+  background: var(--stain, none), var(--bricks, none), var(--mortar); }
+.wc-head, .wc-foot { flex: none; position: relative; z-index: 2; display: flex; justify-content: center; }
+.wc-head { height: 108px; }
+.wc-foot { height: var(--foot-h); }
+/* Wide panels (three columns or more) have a lower foot. */
+:root[data-rg-columns="3"] .panel, :root[data-rg-columns="4"] .panel, :root[data-rg-columns="5"] .panel, :root[data-rg-columns="6"] .panel, :root[data-rg-columns="7"] .panel, :root[data-rg-columns="8"] .panel { --foot-h: 120px; }
+.wc-headart, .wc-footart { flex: none; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* ---- light, in the design's order: photographic grain in overlay, the
+   vignette in multiply, a warm glow from above in soft-light, the lantern's
+   glow in screen (the script flickers it with the flame) */
+.wc-film, .wc-vig, .wc-top, .wc-lant { position: absolute; pointer-events: none; z-index: 6; }
+.wc-film, .wc-vig, .wc-top { top: 0; left: 0; width: 100%; height: 100%; }
+.wc-film { background: var(--film, none); mix-blend-mode: overlay; opacity: 0.14; }
+.wc-vig { mix-blend-mode: multiply;
+  background: radial-gradient(85% 85% at 50% 42%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.78) 100%); }
+.wc-top { mix-blend-mode: soft-light;
+  background: radial-gradient(circle 1500px at 50% -60px, rgba(255,216,160,0.6), rgba(255,200,128,0.16) 750px, rgba(255,200,128,0) 1500px); }
+/* centred on the lantern: the foot's art is centred, the lantern 166 px
+   left of its middle and 98 px above its foot, scaled with the foot */
+.wc-lant { width: 920px; height: 920px; mix-blend-mode: screen;
+  left: calc(50% - var(--foot-h) * 166 / 204 - 460px); bottom: calc(var(--foot-h) * 98 / 204 - 460px);
+  background: radial-gradient(circle 460px at 50% 50%, rgba(255,200,112,0.42), rgba(255,176,80,0.24) 138px, rgba(255,160,64,0) 460px); }
+
+/* The groups: a grid of --rg-cols columns, nothing between them but wall. */
+.groups { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid; padding: 0 12px;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 12px; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.wc-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.wc-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.wc-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 360px; }
+.groups > [data-section="temps"] { min-height: 336px; }
+.groups > [data-section="fans"] { min-height: 194px; }
+.groups > [data-section="storage"] { min-height: 340px; }
+.groups > [data-section="network"] { min-height: 328px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under an oak plank; each piece is scaled to its cells. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the foot's uptime makes way for an uptime widget, when the layout has one */
+.panel:has(.rg-widget-uptime) .wc-foot [data-need="73"] { visibility: hidden; }
+.wc-shell { padding: 8px 4px 10px; }
+.wc-title { position: relative; margin: 0 auto 8px; flex: none; max-width: 90%; box-sizing: border-box; padding: 5px 24px 3px; border-radius: 2px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0) 35%, rgba(0,0,0,0.22)), var(--oak, none), #B4864E;
+  box-shadow: inset 1px 1px 0 rgba(255,240,210,0.45), inset -1px -1px 0 rgba(40,20,6,0.5), 3px 5px 5px rgba(0,0,0,0.6); }
+.wc-title > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: "Stardos Stencil", serif; font-weight: 700; font-size: 13px; letter-spacing: 2.4px; text-transform: uppercase;
+  color: #24140A; text-shadow: 0 0 2px rgba(60,26,6,0.7); }
+.wc-shell > .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .wc-w { width: 100%; height: 100%; }
+.wc-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

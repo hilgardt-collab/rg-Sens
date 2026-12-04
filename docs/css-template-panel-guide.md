@@ -794,8 +794,15 @@ CSS Template panels are enabled by default; start rg-Sens with
   [Greenhouse](../examples/greenhouse_panel.html),
   [Jukebox](../examples/jukebox_panel.html),
   [Lighthouse](../examples/lighthouse_panel.html),
-  [Sushi Counter](../examples/sushi_panel.html) and
-  [Switchboard](../examples/switchboard_panel.html) panel examples - full 480x1920
+  [Sushi Counter](../examples/sushi_panel.html),
+  [Switchboard](../examples/switchboard_panel.html),
+  [Apothecary](../examples/apothecary_panel.html),
+  [Billiards](../examples/billiards_panel.html),
+  [Wine Cellar](../examples/cellar_panel.html),
+  [Clockmaker](../examples/clockmaker_panel.html),
+  [Letterpress](../examples/letterpress_panel.html),
+  [Chart Table](../examples/chart_panel.html) and
+  [Jeweller](../examples/jeweller_panel.html) panel examples - full 480x1920
   panels sharing one placeholder mapping: gauges, fan meters, bars, sections
   that hide when unmapped; setup steps are in the comment at the top of each.
   They load their fonts from `examples/fonts/` (SIL Open Font License; Special

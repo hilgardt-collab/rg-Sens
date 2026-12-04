@@ -841,10 +841,18 @@ mod tests {
         let lighthouse = include_str!("../../examples/lighthouse_panel.html");
         let sushi = include_str!("../../examples/sushi_panel.html");
         let switchboard = include_str!("../../examples/switchboard_panel.html");
+        let apothecary = include_str!("../../examples/apothecary_panel.html");
+        let billiards = include_str!("../../examples/billiards_panel.html");
+        let cellar = include_str!("../../examples/cellar_panel.html");
+        let clockmaker = include_str!("../../examples/clockmaker_panel.html");
+        let letterpress = include_str!("../../examples/letterpress_panel.html");
+        let chart = include_str!("../../examples/chart_panel.html");
+        let jeweller = include_str!("../../examples/jeweller_panel.html");
         for panel in [
             hifi, atomic, blueprint, nixie, memphis, cockpit, porcelain, watch, submarine, railway,
             camera, embroidery, paper, pcb, glass, bricks, aquarium, fairground, mosaic, workbench,
             bakery, knit, observatory, greenhouse, jukebox, lighthouse, sushi, switchboard,
+            apothecary, billiards, cellar, clockmaker, letterpress, chart, jeweller,
         ] {
             assert!(detect_placeholders(panel).is_empty());
             assert!(!panel.contains("fonts.googleapis.com"));
@@ -852,7 +860,8 @@ mod tests {
         for plain in [
             hifi, atomic, nixie, memphis, cockpit, porcelain, watch, submarine, railway, camera,
             embroidery, paper, glass, bricks, aquarium, fairground, mosaic, workbench, bakery,
-            knit, observatory, greenhouse, jukebox, lighthouse, sushi, switchboard,
+            knit, observatory, greenhouse, jukebox, lighthouse, sushi, switchboard, apothecary,
+            billiards, cellar, clockmaker, letterpress, chart, jeweller,
         ] {
             assert_eq!(extract_placeholder_defaults(plain).len(), deco.len());
         }
@@ -884,7 +893,8 @@ mod tests {
             gothic, western, japandi, gumdrop, filigree, brutalist, hifi, atomic, blueprint, nixie,
             memphis, cockpit, porcelain, watch, submarine, railway, camera, embroidery, paper, pcb,
             glass, bricks, aquarium, fairground, mosaic, workbench, bakery, knit,
-            observatory, greenhouse, jukebox, lighthouse, sushi, switchboard,
+            observatory, greenhouse, jukebox, lighthouse, sushi, switchboard, apothecary,
+            billiards, cellar, clockmaker, letterpress, chart, jeweller,
         ] {
             let other = extract_placeholder_defaults(other);
             for (index, default) in &deco {

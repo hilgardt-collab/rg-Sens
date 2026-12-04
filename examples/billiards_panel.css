@@ -1,0 +1,147 @@
+/* Billiards Sensor Panel: stylesheet for billiards_panel.html (rg-Sens CSS
+   Template displayer). The three cloths, the fonts, the table (rails and
+   their diamond sights, the baize, the cushions, the pockets: they follow
+   the groups in any arrangement), the lamp, the lettering. The instruments
+   are drawn in the HTML. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, both SIL Open Font License (OFL.txt in each folder):
+   Playfair Display (the plates, boards and balls), Caveat (the chalk). Keep
+   the fonts folder next to this file. */
+@font-face { font-family: "Playfair Display"; font-weight: 400 900; font-style: normal;
+  src: local("Playfair Display"), url("fonts/playfair-display/PlayfairDisplay%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "Caveat"; font-weight: 400 700; font-style: normal;
+  src: local("Caveat"), url("fonts/caveat/Caveat%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Cloth: green (Green), blue (Blue) or burgundy (Burgundy). */
+  --cloth-name: green;
+  /* Frames a second for the fan balls and the cue ball; 0 stops them. */
+  --motion-fps: 10;
+  /* The beads' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The chalk's full scale in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Green */
+  --cloth: #1E7A46; --rail: #6A2A18;
+}
+:root[data-cloth="blue"] { --cloth: #1E5A9A; --rail: #5A2E1A; }
+:root[data-cloth="burgundy"] { --cloth: #7A1E2E; --rail: #4A2A1A; }
+
+html, body { margin: 0; background: #0A0806; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- lettering: Playfair capitals on brass, wood, cloth and balls; the
+   chalk hand on the slate */
+.bl-pf { font-family: "Playfair Display", serif; font-weight: 700; }
+.bl-chalk { font-family: Caveat, cursive; font-weight: 700; }
+svg text { font-variant-numeric: oldstyle-nums; }
+.bl-hand, .bl-spin { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the rails: mahogany (grain from tiles the script draws) with a
+   diagonal gloss and ivory diamond sights, every 220 px on the sides from
+   the middle pockets and at the quarters of the foot rail */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: linear-gradient(150deg, rgba(255,255,255,0.15), rgba(255,255,255,0.014) 30%, rgba(0,0,0,0.25)), var(--grain-v, none), var(--rail); }
+.bl-rail { position: absolute; top: 0; bottom: 0; width: 28px; pointer-events: none;
+  background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='220'%3E%3Cpath d='M14 105 l3.4 5 l-3.4 5 l-3.4 -5 Z' fill='%23F0E8D0'/%3E%3Cpath d='M14 105 l3.4 5 h-3.4 Z' fill='%23FFF' opacity='0.6'/%3E%3Cpath d='M14 115 l-3.4 -5 h3.4 Z' fill='%23000' opacity='0.3'/%3E%3C/svg%3E") center center / 28px 220px repeat-y; }
+.bl-left { left: 0; }
+.bl-right { right: 0; }
+.bl-head, .bl-foot { flex: none; position: relative; z-index: 2; display: flex; justify-content: center; }
+.bl-head { height: 104px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.014) 30%, rgba(0,0,0,0.2)), var(--grain-h, none), var(--rail); }
+.bl-foot { height: var(--foot-h, 204px); align-items: flex-start; box-sizing: border-box; padding-top: var(--foot-pad, 50px);
+  background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12'%3E%3Cpath d='M4 1 l3.4 5 l-3.4 5 l-3.4 -5 Z' fill='%23F0E8D0'/%3E%3Cpath d='M4 1 l3.4 5 h-3.4 Z' fill='%23FFF' opacity='0.6'/%3E%3Cpath d='M4 11 l-3.4 -5 h3.4 Z' fill='%23000' opacity='0.3'/%3E%3C/svg%3E") 25% 14px / 8px 12px no-repeat,
+    url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12'%3E%3Cpath d='M4 1 l3.4 5 l-3.4 5 l-3.4 -5 Z' fill='%23F0E8D0'/%3E%3Cpath d='M4 1 l3.4 5 h-3.4 Z' fill='%23FFF' opacity='0.6'/%3E%3Cpath d='M4 11 l-3.4 -5 h3.4 Z' fill='%23000' opacity='0.3'/%3E%3C/svg%3E") 50% 14px / 8px 12px no-repeat,
+    url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12'%3E%3Cpath d='M4 1 l3.4 5 l-3.4 5 l-3.4 -5 Z' fill='%23F0E8D0'/%3E%3Cpath d='M4 1 l3.4 5 h-3.4 Z' fill='%23FFF' opacity='0.6'/%3E%3Cpath d='M4 11 l-3.4 -5 h3.4 Z' fill='%23000' opacity='0.3'/%3E%3C/svg%3E") 75% 14px / 8px 12px no-repeat,
+    linear-gradient(135deg, rgba(255,255,255,0.05), rgba(0,0,0,0.25)), var(--grain-h, none), var(--rail); }
+/* Wide panels (three columns or more) have a slimmer foot rail. */
+:root[data-rg-columns="3"], :root[data-rg-columns="4"], :root[data-rg-columns="5"], :root[data-rg-columns="6"], :root[data-rg-columns="7"], :root[data-rg-columns="8"] { --foot-h: 112px; --foot-pad: 4px; }
+.bl-head > .bl-headart { flex: none; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+.bl-foot > .bl-footart { flex: none; height: 104px; width: auto; max-width: 100%; overflow: visible; }
+
+/* ---- the table: the baize (nap and wear from tiles the script draws in
+   the cloth's colour), the cushions along the rails and the shade inside
+   them; the pockets on top */
+.bl-table { position: relative; flex: 1; min-height: 0; margin: 0 28px; display: flex;
+  background: var(--felt, none), var(--cloth); }
+.bl-worn, .bl-cush { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; }
+.bl-worn { background: var(--worn, none); mix-blend-mode: soft-light; opacity: 0.5; }
+.bl-cush {
+  background:
+    linear-gradient(90deg, rgba(0,0,0,0.5), rgba(255,255,255,0.12), rgba(0,0,0,0.3)) left top / 11px 100% no-repeat,
+    linear-gradient(270deg, rgba(0,0,0,0.5), rgba(255,255,255,0.12), rgba(0,0,0,0.3)) right top / 11px 100% no-repeat,
+    linear-gradient(180deg, rgba(0,0,0,0.5), rgba(255,255,255,0.12), rgba(0,0,0,0.3)) left top / 100% 11px no-repeat,
+    linear-gradient(0deg, rgba(0,0,0,0.5), rgba(255,255,255,0.12), rgba(0,0,0,0.3)) left bottom / 100% 11px no-repeat,
+    linear-gradient(var(--cloth), var(--cloth)) left top / 11px 100% no-repeat,
+    linear-gradient(var(--cloth), var(--cloth)) right top / 11px 100% no-repeat,
+    linear-gradient(var(--cloth), var(--cloth)) left top / 100% 11px no-repeat,
+    linear-gradient(var(--cloth), var(--cloth)) left bottom / 100% 11px no-repeat,
+    linear-gradient(90deg, rgba(0,0,0,0.28), rgba(0,0,0,0)) 11px 0 / 9px 100% no-repeat,
+    linear-gradient(270deg, rgba(0,0,0,0.28), rgba(0,0,0,0)) calc(100% - 11px) 0 / 9px 100% no-repeat,
+    linear-gradient(180deg, rgba(0,0,0,0.28), rgba(0,0,0,0)) 0 11px / 100% 9px no-repeat,
+    linear-gradient(0deg, rgba(0,0,0,0.28), rgba(0,0,0,0)) 0 calc(100% - 11px) / 100% 9px no-repeat;
+  box-shadow: inset 0 0 26px 10px rgba(0,0,0,0.32); }
+.bl-pocket { position: absolute; width: 60px; height: 60px; z-index: 3; pointer-events: none; overflow: visible; }
+.bl-tl { left: 10px; top: 86px; }
+.bl-tr { right: 10px; top: 86px; }
+.bl-ml { left: 4px; top: calc(50% - 30px); }
+.bl-mr { right: 4px; top: calc(50% - 30px); }
+.bl-bl { left: 10px; bottom: calc(var(--foot-h, 204px) - 18px); }
+.bl-br { right: 10px; bottom: calc(var(--foot-h, 204px) - 18px); }
+
+/* ---- the lamp: a warm glow on the middle of the table in soft-light, the
+   dark beyond it in multiply */
+.bl-lamp, .bl-vig { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+.bl-lamp { mix-blend-mode: soft-light;
+  background: radial-gradient(circle 1000px at 50% 39.6%, rgba(255,244,208,0.55), rgba(255,244,208,0.1) 500px, rgba(0,0,0,0.3) 1000px); }
+.bl-vig { mix-blend-mode: multiply;
+  background: radial-gradient(85% 85% at 50% 42%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.7) 100%); }
+
+/* The groups: a grid of --rg-cols columns on the cloth. */
+.groups { position: relative; flex: 1; min-height: 0; min-width: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.bl-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.bl-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.bl-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 392px; }
+.groups > [data-section="temps"] { min-height: 346px; }
+.groups > [data-section="fans"] { min-height: 198px; }
+.groups > [data-section="storage"] { min-height: 344px; }
+.groups > [data-section="network"] { min-height: 332px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a brass plate (or on bare cloth); each piece is scaled to
+   its cells. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the foot rail's uptime makes way for an uptime widget, when the layout has one */
+.panel:has(.rg-widget-uptime) .bl-foot [data-need="73"] { visibility: hidden; }
+.bl-shell { padding: 16px 14px 8px; }
+.bl-title { margin: 0 auto 8px; flex: none; max-width: 90%; box-sizing: border-box; padding: 5px 22px 4px; border-radius: 3px;
+  background: linear-gradient(135deg, #F6E2A0, #C89A3E 30%, #E8C870 55%, #9A6E22 80%, #6A4612);
+  box-shadow: inset 0 0 0 1px rgba(58,36,6,0.5), inset 0 0 0 3px rgba(255,240,190,0.25), 2px 4px 5px rgba(0,0,0,0.55); }
+.bl-title > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: "Playfair Display", serif; font-weight: 700; font-size: 12.5px; letter-spacing: 2.6px; text-transform: uppercase; color: #33210A;
+  text-shadow: 0 1px 0 rgba(255,240,190,0.6); }
+.bl-shell > .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .bl-w { width: 100%; height: 100%; }
+.bl-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

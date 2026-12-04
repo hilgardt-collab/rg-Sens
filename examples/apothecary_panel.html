@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=480">
+<meta name="rg-design-size" content="480x1920">
+<meta name="rg-layouts" content="480x1920 960x1374 1440x956 2400x620">
+<meta name="rg-group-size" content="456x346+314">
+<title>Apothecary Sensor Panel</title>
+<!--
+  Apothecary sensor panel for the rg-Sens CSS Template displayer, 480x1920
+  portrait: a Victorian dispensing chemist's cabinet. Polished wood with a
+  dark boarded back, shelves between the groups, a cornice with a gilt glass
+  sign and herb drawers at the foot; a white marble counter; white porcelain,
+  clear glass, brass, cork and cream paper. A porcelain mortar seen from
+  above is the clock (the spatula is the hour hand, the pestle the minute
+  hand, a red pill steps round the bowl with the seconds) over a paper date
+  label; thermometers on cream cards and trays of pills for the temperatures,
+  load, clock and power; four brass handwheels for the fans; three
+  round-bottomed flasks whose liquid rises with memory, video memory and disk;
+  a rack of glass tubes for the last minute of network traffic; the uptime on
+  the wide drawer's card. A sibling of the other example panels: the same
+  placeholders 0-73 and the same setup.
+
+  Setup: give the panel a Combination source, choose this file as the template
+  under Display, and press Scan Placeholders. That adds the sensors below under
+  Content (ones you already have are kept and reused) and binds every
+  placeholder to the sensor with the matching source and metric:
+
+    Clock      time (hands, date label), day name, day, month
+    CPU        three sensors: temperature, usage, frequency
+    GPU        five sensors: temperature, utilization, core clock, power usage,
+               memory used
+    Fan Speed  up to four fans (the sensor's caption names the fan)
+    Memory     used
+    Disk       used
+    Network    two sensors: download speed, upload speed
+    Uptime     one sensor
+
+  Anything left unbound is hidden: a thermometer, a pill tray, a handwheel, a
+  flask, a whole group. The processor's power tray has no rg-Sens source and
+  stays hidden unless you bind a sensor to it by hand.
+
+  A thermometer reads 20 to 100 degrees up its tube, the column orange from
+  72 and red from 85, the reading red from 85. A tray holds a pill in each of
+  its eight hollows below round(share x 8) of its full scale (the sensor's
+  maximum, else the options below). A flask's liquid rises with the share
+  used, by height (half full is the middle of the sphere), red-orange from
+  90 %. The rack keeps the last minute (31 readings, 2 s apart): download in
+  the tall tubes (amber, red from 80 % of the scale, pale for the newest),
+  upload in the short ones (green), each on the minute's peak (rounded up to
+  1, 2 or 5 times a power of ten) or a fixed full scale, in MB/s whatever
+  unit the sensor reports.
+
+  Motion: the seconds pill steps round the bowl once a second and each
+  handwheel turns once every 4800 / rpm seconds (a fan at 0 rpm stands
+  still), at --motion-fps frames a second; columns and liquids move to a new
+  value over 300 ms. 0 stops the motion, as do the panel's Animation switch
+  and the system's reduced-motion setting.
+
+  Options (the panel's Display tab, or the top of apothecary_panel.css): the
+  wood (Mahogany, Ebony, Painted Sage), how the design fits the panel, the
+  frame rate and the full scales.
+
+  Size: the design is drawn for 480x1920, but its five groups re-arrange to
+  suit the panel: one column of five, two of three, three of two or five side
+  by side. The back boards, the cabinet's sides, the shelf under each group
+  and the marble counter are drawn by the stylesheet and follow any
+  arrangement.
+
+  Fonts: Playfair Display, IM Fell English and IM Fell English SC, bundled
+  under examples/fonts (SIL Open Font License). Nothing is fetched from the
+  network.
+-->
+
+<link rel="stylesheet" href="apothecary_panel.css">
+</head>
+<body>
+<div class="panel">
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute"><defs>
+      <filter id="ap-bevel" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="b"></feGaussianBlur>
+        <feDiffuseLighting in="b" surfaceScale="3.3" diffuseConstant="1.32" lighting-color="#FFFFFF" result="d"><feDistantLight azimuth="225" elevation="50"></feDistantLight></feDiffuseLighting>
+        <feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="lit"></feComposite>
+        <feSpecularLighting in="b" surfaceScale="3.3" specularConstant="0.8" specularExponent="24" lighting-color="#FFFFFF" result="sp"><feDistantLight azimuth="225" elevation="50"></feDistantLight></feSpecularLighting>
+        <feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"></feComposite>
+        <feComposite in="lit" in2="SourceAlpha" operator="in" result="lit2"></feComposite>
+        <feMerge><feMergeNode in="lit2"></feMergeNode><feMergeNode in="sp2"></feMergeNode></feMerge>
+      </filter>
+      <filter id="ap-bevelS" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="0.8" result="b"></feGaussianBlur>
+        <feDiffuseLighting in="b" surfaceScale="2.6" diffuseConstant="1.3" lighting-color="#FFFFFF" result="d"><feDistantLight azimuth="225" elevation="50"></feDistantLight></feDiffuseLighting>
+        <feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="lit"></feComposite>
+        <feComposite in="lit" in2="SourceAlpha" operator="in"></feComposite>
+      </filter>
+      <filter id="ap-grainV" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.45 0.007" numOctaves="4" seed="7"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.08  0 0 0 0 0.02  0 0 0 0 0  1.8 0 0 0 -0.7"></feColorMatrix><feComposite in2="SourceAlpha" operator="in"></feComposite></filter>
+      <filter id="ap-grainH" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.007 0.45" numOctaves="4" seed="13"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.08  0 0 0 0 0.02  0 0 0 0 0  1.8 0 0 0 -0.7"></feColorMatrix><feComposite in2="SourceAlpha" operator="in"></feComposite></filter>
+      <filter id="ap-figure" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.004" numOctaves="3" seed="29"></feTurbulence><feColorMatrix type="matrix" values="1.5 0 0 0 -0.25  1.5 0 0 0 -0.25  1.5 0 0 0 -0.25  0 0 0 0 1"></feColorMatrix></filter>
+      <filter id="ap-vein" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency="0.008 0.012" numOctaves="4" seed="37"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.4  0 0 0 0 0.46  -9 0 0 0 1.25"></feColorMatrix><feComposite in2="SourceAlpha" operator="in"></feComposite></filter>
+      <filter id="ap-cloud" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="5"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.54  0 0 0 0 0.6  1.2 0 0 0 -0.5"></feColorMatrix><feComposite in2="SourceAlpha" operator="in"></feComposite></filter>
+      <filter id="ap-paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="4"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.14  0.7 0 0 0 -0.28"></feColorMatrix><feComposite in2="SourceAlpha" operator="in"></feComposite></filter>
+      <filter id="ap-stain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="8"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.34  0 0 0 0 0.1  1.6 0 0 0 -0.9"></feColorMatrix><feComposite in2="SourceAlpha" operator="in"></feComposite></filter>
+      <filter id="ap-powder" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="15"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.62  0 0 0 0 0.4  2 0 0 0 -1"></feColorMatrix><feComposite in2="SourceAlpha" operator="in"></feComposite></filter>
+      <filter id="ap-sh" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter>
+      <filter id="ap-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8"></feGaussianBlur></filter>
+      <filter id="ap-blur3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.4"></feGaussianBlur></filter>
+
+      <linearGradient id="ap-gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity="0.2"></stop><stop offset="0.3" stop-color="#FFF" stop-opacity="0.02"></stop><stop offset="1" stop-color="#000" stop-opacity="0.35"></stop></linearGradient>
+      <linearGradient id="ap-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E2A0"></stop><stop offset="0.3" stop-color="#C89A3E"></stop><stop offset="0.55" stop-color="#E8C870"></stop><stop offset="0.8" stop-color="#9A6E22"></stop><stop offset="1" stop-color="#6A4612"></stop></linearGradient>
+      <radialGradient id="ap-porc" cx="0.38" cy="0.32" r="0.85"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.6" stop-color="#F0EEE8"></stop><stop offset="1" stop-color="#B8B6AE"></stop></radialGradient>
+      <radialGradient id="ap-bowl" cx="0.44" cy="0.4" r="0.6"><stop offset="0" stop-color="#F4F2EA"></stop><stop offset="0.5" stop-color="#D6D2C6"></stop><stop offset="0.85" stop-color="#9A9688"></stop><stop offset="1" stop-color="#6E6A5E"></stop></radialGradient>
+      <linearGradient id="ap-porcH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B8B6AE"></stop><stop offset="0.3" stop-color="#FFFFFF"></stop><stop offset="0.6" stop-color="#ECEAE2"></stop><stop offset="1" stop-color="#9A988E"></stop></linearGradient>
+      <linearGradient id="ap-woodH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5A3418"></stop><stop offset="0.3" stop-color="#C89058"></stop><stop offset="0.6" stop-color="#9A6234"></stop><stop offset="1" stop-color="#4A280E"></stop></linearGradient>
+      <linearGradient id="ap-brassH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6A4612"></stop><stop offset="0.3" stop-color="#FFF0B8"></stop><stop offset="0.55" stop-color="#D8AE50"></stop><stop offset="1" stop-color="#5A3A0E"></stop></linearGradient>
+      <linearGradient id="ap-glassH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF" stop-opacity="0.55"></stop><stop offset="0.22" stop-color="#FFF" stop-opacity="0.06"></stop><stop offset="0.7" stop-color="#000" stop-opacity="0.08"></stop><stop offset="1" stop-color="#FFF" stop-opacity="0.3"></stop></linearGradient>
+      <radialGradient id="ap-globe" cx="0.5" cy="0.6" r="0.6"><stop offset="0" stop-color="#FFF" stop-opacity="0.22"></stop><stop offset="0.55" stop-color="#FFF" stop-opacity="0"></stop><stop offset="0.85" stop-color="#000" stop-opacity="0.3"></stop><stop offset="1" stop-color="#000" stop-opacity="0.6"></stop></radialGradient>
+      <radialGradient id="ap-pill0" cx="0.34" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFB0A0"></stop><stop offset="0.4" stop-color="#D8382E"></stop><stop offset="1" stop-color="#6A0E0E"></stop></radialGradient>
+      <radialGradient id="ap-pill1" cx="0.34" cy="0.3" r="0.8"><stop offset="0" stop-color="#C8F0B0"></stop><stop offset="0.4" stop-color="#4E9A3E"></stop><stop offset="1" stop-color="#1A4A16"></stop></radialGradient>
+      <radialGradient id="ap-pill2" cx="0.34" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFF6C0"></stop><stop offset="0.4" stop-color="#E8B830"></stop><stop offset="1" stop-color="#7A560A"></stop></radialGradient>
+      <radialGradient id="ap-hollow" cx="0.6" cy="0.64" r="0.6"><stop offset="0" stop-color="#000" stop-opacity="0.1"></stop><stop offset="1" stop-color="#000" stop-opacity="0.6"></stop></radialGradient>
+      <linearGradient id="ap-sun" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0" stop-color="#FFF0C8" stop-opacity="0.55"></stop><stop offset="0.5" stop-color="#FFF0C8" stop-opacity="0.06"></stop><stop offset="1" stop-color="#000" stop-opacity="0.25"></stop></linearGradient>
+      <radialGradient id="ap-vig" cx="0.5" cy="0.42" r="0.85"><stop offset="0.5" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity="0.62"></stop></radialGradient>
+      <clipPath id="ap-bowlC"><circle cx="240" cy="296" r="110"></circle></clipPath>
+      <path id="ap-carboy" d="M-13 34 V116 Q-13 126 -22 128 A72 72 0 1 0 22 128 Q13 126 13 116 V34 Z"></path>
+      <path id="ap-carIn" d="M-9.6 34 V118 Q-9.6 128 -18 131 A67.6 67.6 0 1 0 18 131 Q9.6 128 9.6 118 V34 Z"></path>
+      <clipPath id="ap-carC"><use href="#ap-carboy"></use></clipPath>
+      <clipPath id="ap-carInC"><use href="#ap-carIn"></use></clipPath>
+      <radialGradient id="ap-liqEdge" gradientUnits="userSpaceOnUse" cx="-6" cy="190" r="78"><stop offset="0" stop-color="#FFF" stop-opacity="0.16"></stop><stop offset="0.5" stop-color="#000" stop-opacity="0"></stop><stop offset="0.86" stop-color="#000" stop-opacity="0.38"></stop><stop offset="1" stop-color="#000" stop-opacity="0.72"></stop></radialGradient>
+      <linearGradient id="ap-liqV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity="0.2"></stop><stop offset="0.3" stop-color="#FFF" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity="0.3"></stop></linearGradient>
+      <radialGradient id="ap-glassEdge" gradientUnits="userSpaceOnUse" cx="0" cy="196" r="74"><stop offset="0.78" stop-color="#0A2420" stop-opacity="0"></stop><stop offset="0.93" stop-color="#0A2420" stop-opacity="0.42"></stop><stop offset="0.97" stop-color="#E8FFFA" stop-opacity="0.5"></stop><stop offset="1" stop-color="#0A2420" stop-opacity="0.55"></stop></radialGradient>
+      <linearGradient id="ap-neck" gradientUnits="userSpaceOnUse" x1="-13" y1="0" x2="13" y2="0"><stop offset="0" stop-color="#0A2420" stop-opacity="0.6"></stop><stop offset="0.14" stop-color="#E8FFFA" stop-opacity="0.5"></stop><stop offset="0.3" stop-color="#FFF" stop-opacity="0.75"></stop><stop offset="0.42" stop-color="#FFF" stop-opacity="0.05"></stop><stop offset="0.74" stop-color="#0A2420" stop-opacity="0.2"></stop><stop offset="0.9" stop-color="#E8FFFA" stop-opacity="0.4"></stop><stop offset="1" stop-color="#0A2420" stop-opacity="0.6"></stop></linearGradient>
+      <linearGradient id="ap-labelSh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0.34"></stop><stop offset="0.22" stop-color="#000" stop-opacity="0"></stop><stop offset="0.36" stop-color="#FFF" stop-opacity="0.2"></stop><stop offset="0.6" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity="0.4"></stop></linearGradient>
+      <linearGradient id="ap-cork" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7A5430"></stop><stop offset="0.3" stop-color="#D8AC78"></stop><stop offset="0.6" stop-color="#B88A5A"></stop><stop offset="1" stop-color="#5A3A1E"></stop></linearGradient>
+      <filter id="ap-corkTex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="21"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 0 0.02  2.6 0 0 0 -1.5"></feColorMatrix><feComposite in2="SourceAlpha" operator="in"></feComposite></filter>
+      <filter id="ap-blur8" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8"></feGaussianBlur></filter>
+    <filter id="ap-glow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter></defs></svg>
+  <header class="ap-head"><svg class="ap-art ap-headart" viewBox="0 0 480 108" preserveAspectRatio="xMidYMid meet" role="img"><g data-ap-bake><g transform="translate(60 18)">
+        <rect x="2" y="3" width="360" height="74" rx="3" fill="#000" opacity="0.6" filter="url(#ap-soft)"></rect>
+        <g filter="url(#ap-bevel)"><rect width="360" height="74" rx="3" fill="#C89A3E"></rect></g>
+        <rect x="3" y="3" width="354" height="68" rx="1.5" fill="#0C0C0E"></rect>
+        <rect x="3" y="3" width="354" height="68" rx="1.5" fill="url(#ap-gloss)"></rect>
+        <rect x="6" y="6" width="348" height="62" rx="1" fill="none" stroke="#D8B45A" stroke-width="0.7" opacity="0.8"></rect>
+      </g></g><text class="ap-pf" fill="#6A4612" x="240.0" y="60.4" text-anchor="middle" font-size="27" letter-spacing="1" data-shadow-of>System Sensors</text><text class="ap-pf" fill="rgb(232,200,112)" fill-opacity="0.25" filter="url(#ap-glow)" x="240.0" y="59.4" text-anchor="middle" font-size="27" letter-spacing="1" data-shadow-of>System Sensors</text><text class="ap-pf" fill="#E8C870" x="240.0" y="59.4" text-anchor="middle" font-size="27" letter-spacing="1">System Sensors</text><text class="ap-sc" fill="#6A4612" x="240.0" y="79.5" text-anchor="middle" font-size="10.5" letter-spacing="2.6" data-shadow-of>Dispensary · Prepared Daily</text><text class="ap-sc" fill="#E8C870" x="240.0" y="78.5" text-anchor="middle" font-size="10.5" letter-spacing="2.6">Dispensary · Prepared Daily</text></svg></header>
+  <div class="groups">
+<!--rg-groups 0-71-->
+<section class="ap-bay ap-group ap-counter" data-section="clock"><div class="ap-fill" data-need="0"><svg class="ap-art" viewBox="12 112 456 380" preserveAspectRatio="xMidYMid meet" role="img"><g data-ap-bake><circle cx="252" cy="312" r="142" fill="#000" opacity="0.5" filter="url(#ap-sh)"></circle><g filter="url(#ap-bevel)"><circle cx="240" cy="296" r="140" fill="url(#ap-porc)"></circle></g><g fill="none" stroke="#1E3A8A"><circle cx="240" cy="296" r="136" stroke-width="1.6"></circle><circle cx="240" cy="296" r="115.4" stroke-width="0.9"></circle></g><path d="M254.0 162.7 L253.7 166.1 M267.9 164.9 L267.2 168.3 M281.4 168.6 L280.4 171.8 M294.5 173.6 L293.1 176.7 M318.8 187.6 L316.8 190.3 M329.7 196.4 L327.4 198.9 M339.6 206.3 L337.1 208.6 M348.4 217.2 L345.7 219.2 M362.4 241.5 L359.3 242.9 M367.4 254.6 L364.2 255.6 M371.1 268.1 L367.7 268.8 M373.3 282.0 L369.9 282.3 M373.3 310.0 L369.9 309.7 M371.1 323.9 L367.7 323.2 M367.4 337.4 L364.2 336.4 M362.4 350.5 L359.3 349.1 M348.4 374.8 L345.7 372.8 M339.6 385.7 L337.1 383.4 M329.7 395.6 L327.4 393.1 M318.8 404.4 L316.8 401.7 M294.5 418.4 L293.1 415.3 M281.4 423.4 L280.4 420.2 M267.9 427.1 L267.2 423.7 M254.0 429.3 L253.7 425.9 M226.0 429.3 L226.3 425.9 M212.1 427.1 L212.8 423.7 M198.6 423.4 L199.6 420.2 M185.5 418.4 L186.9 415.3 M161.2 404.4 L163.2 401.7 M150.3 395.6 L152.6 393.1 M140.4 385.7 L142.9 383.4 M131.6 374.8 L134.3 372.8 M117.6 350.5 L120.7 349.1 M112.6 337.4 L115.8 336.4 M108.9 323.9 L112.3 323.2 M106.7 310.0 L110.1 309.7 M106.7 282.0 L110.1 282.3 M108.9 268.1 L112.3 268.8 M112.6 254.6 L115.8 255.6 M117.6 241.5 L120.7 242.9 M131.6 217.2 L134.3 219.2 M140.4 206.3 L142.9 208.6 M150.3 196.4 L152.6 198.9 M161.2 187.6 L163.2 190.3 M185.5 173.6 L186.9 176.7 M198.6 168.6 L199.6 171.8 M212.1 164.9 L212.8 168.3 M226.0 162.7 L226.3 166.1 " stroke="#1E3A8A" stroke-width="1" fill="none"></path><circle cx="240" cy="296" r="111" fill="#8A867A"></circle><circle cx="240" cy="296" r="110" fill="url(#ap-bowl)"></circle><g clip-path="url(#ap-bowlC)">
+      <circle cx="240" cy="296" r="110" filter="url(#ap-paper)" opacity="0.4"></circle>
+      <ellipse cx="236" cy="300" rx="62" ry="54" filter="url(#ap-powder)" opacity="0.5"></ellipse>
+      <circle cx="246" cy="306" r="116" fill="none" stroke="#000" stroke-width="22" opacity="0.45" filter="url(#ap-blur3)"></circle>
+      <path d="M150 250 A102 102 0 0 1 220 198" stroke="#FFF" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.5" filter="url(#ap-soft)"></path>
+    </g></g><text class="ap-pf ap-print" fill="#1E3A8A" x="302.8" y="192.9" text-anchor="middle" font-size="14">1</text><text class="ap-pf ap-print" fill="#1E3A8A" x="348.8" y="238.9" text-anchor="middle" font-size="14">2</text><text class="ap-pf ap-print" fill="#1E3A8A" x="365.6" y="301.7" text-anchor="middle" font-size="14">3</text><text class="ap-pf ap-print" fill="#1E3A8A" x="348.8" y="364.5" text-anchor="middle" font-size="14">4</text><text class="ap-pf ap-print" fill="#1E3A8A" x="302.8" y="410.5" text-anchor="middle" font-size="14">5</text><text class="ap-pf ap-print" fill="#1E3A8A" x="240.0" y="427.3" text-anchor="middle" font-size="14">6</text><text class="ap-pf ap-print" fill="#1E3A8A" x="177.2" y="410.5" text-anchor="middle" font-size="14">7</text><text class="ap-pf ap-print" fill="#1E3A8A" x="131.2" y="364.5" text-anchor="middle" font-size="14">8</text><text class="ap-pf ap-print" fill="#1E3A8A" x="114.4" y="301.7" text-anchor="middle" font-size="14">9</text><text class="ap-pf ap-print" fill="#1E3A8A" x="131.2" y="238.9" text-anchor="middle" font-size="14">10</text><text class="ap-pf ap-print" fill="#1E3A8A" x="177.2" y="192.9" text-anchor="middle" font-size="14">11</text><text class="ap-pf ap-print" fill="#1E3A8A" x="240.0" y="176.1" text-anchor="middle" font-size="14">12</text><g transform="translate(240 296)"><g class="ap-hand" data-hand="s" data-time="0" style="transform: rotate(0deg)"><g data-ap-pic="-14 -111 28 28"><g transform="translate(0 -99)"><ellipse cx="2" cy="3" rx="6" ry="5" fill="#000" opacity="0.45" filter="url(#ap-soft)"></ellipse><circle r="5" fill="url(#ap-pill0)"></circle></g></g></g><g transform="translate(5 8)" opacity="0.45"><g class="ap-hand" data-hand="h" data-time="0" style="transform: rotate(157deg)"><g data-ap-pic="-17 -84 34 124"><g filter="url(#ap-soft)"><path d="M-6.4 26 L-5.4 -24 L-8 -30 L-9 -66 Q0 -76 9 -66 L8 -30 L5.4 -24 L6.4 26 Z"></path></g></g></g></g><g transform="translate(6 10)" opacity="0.45"><g class="ap-hand" data-hand="m" data-time="0" style="transform: rotate(84deg)"><g data-ap-pic="-22 -118 44 166"><g filter="url(#ap-soft)"><path d="M-6.4 34 L-7.4 -60 Q-14 -70 -13 -90 Q0 -110 13 -90 Q14 -70 7.4 -60 L6.4 34 Z"></path></g></g></g></g><g class="ap-hand" data-hand="h" data-time="0" style="transform: rotate(157deg)"><g data-ap-pic="-11 -78 22 112"><g filter="url(#ap-bevel)"><path d="M-5 -24 L-8 -32 L-9 -66 Q0 -76 9 -66 L8 -32 L5 -24 Z" fill="url(#ap-brassH)"></path><path d="M-6.4 26 Q0 31 6.4 26 L5.4 -24 H-5.4 Z" fill="url(#ap-woodH)"></path><rect x="-5.8" y="-27" width="11.6" height="5" fill="#D8AE50"></rect></g></g></g><g class="ap-hand" data-hand="m" data-time="0" style="transform: rotate(84deg)"><g data-ap-pic="-16 -112 32 154"><g filter="url(#ap-bevel)"><path d="M-6.4 34 Q0 40 6.4 34 L7.4 -58 H-7.4 Z" fill="url(#ap-woodH)"></path><path d="M-7.6 -56 Q-14 -70 -13 -90 Q0 -110 13 -90 Q14 -70 7.6 -56 Z" fill="url(#ap-porcH)"></path></g></g></g></g><g data-ap-bake><g transform="translate(152 448) rotate(-1)">
+        <rect x="1.6" y="2.6" width="176" height="32" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="176" height="32" rx="1" fill="#F2E8CC"></rect><rect width="176" height="32" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="176" height="32" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="171.2" height="27.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="167.2" height="23.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="240.0" y="470.4" text-anchor="middle" font-size="15" letter-spacing="0.6" transform="rotate(-1 240.0 465.9)" data-date data-time="0" data-day-name="1" data-day="2" data-month="3">Fri 13 Nov · 17:14</text></svg></div></section>
+<section class="ap-bay ap-group" data-section="temps"><div class="ap-fill"><svg class="ap-art" viewBox="12 504 456 334" preserveAspectRatio="xMidYMid meet" role="img"><g data-ap-bake><g transform="translate(150 510)">
+        <rect x="2" y="3" width="180" height="26" rx="3" fill="#000" opacity="0.6" filter="url(#ap-soft)"></rect>
+        <g filter="url(#ap-bevel)"><rect width="180" height="26" rx="3" fill="#C89A3E"></rect></g>
+        <rect x="3" y="3" width="174" height="20" rx="1.5" fill="#0C0C0E"></rect>
+        <rect x="3" y="3" width="174" height="20" rx="1.5" fill="url(#ap-gloss)"></rect>
+        <rect x="6" y="6" width="168" height="14" rx="1" fill="none" stroke="#D8B45A" stroke-width="0.7" opacity="0.8"></rect>
+      </g></g><text class="ap-sc" fill="#6A4612" x="240.0" y="529.7" text-anchor="middle" font-size="13.5" letter-spacing="2.4" data-shadow-of>Temperatures</text><text class="ap-sc" fill="#E8C870" x="240.0" y="528.7" text-anchor="middle" font-size="13.5" letter-spacing="2.4">Temperatures</text><g data-need="5"><g data-ap-bake><g transform="translate(26 548)"><rect x="3" y="5" width="46" height="278" rx="3" fill="#000" opacity="0.6" filter="url(#ap-sh)"></rect><g filter="url(#ap-bevel)"><rect width="46" height="278" rx="3" fill="#EFE4C6"></rect></g><rect width="46" height="278" rx="3" filter="url(#ap-paper)" opacity="0.7"></rect><rect width="46" height="278" rx="3" filter="url(#ap-stain)" opacity="0.3"></rect><path d="M22 244.0 h9 M22 231.0 h4 M22 218.0 h6 M22 205.0 h4 M22 192.0 h9 M22 179.0 h4 M22 166.0 h6 M22 153.0 h4 M22 140.0 h9 M22 127.0 h4 M22 114.0 h6 M22 101.0 h4 M22 88.0 h9 M22 75.0 h4 M22 62.0 h6 M22 49.0 h4 M22 36.0 h9 " stroke="#2A1E14" stroke-width="0.8" fill="none"></path><path d="M20.6 75.0 V36" stroke="#C8281E" stroke-width="2.4" fill="none" opacity="0.8"></path><path d="M14 22 V252" stroke="#000" stroke-width="9" stroke-linecap="round" opacity="0.35" filter="url(#ap-soft)" transform="translate(3 3)"></path><path d="M14 22 V252" stroke="#E8F0F0" stroke-width="8" stroke-linecap="round" opacity="0.75"></path><circle cx="14" cy="258" r="8.4" fill="#E8F0F0" opacity="0.8"></circle></g></g><text class="ap-fell" fill="#2A1E14" x="69.0" y="795.9" text-anchor="end" font-size="9.5" data-tick="0" data-unit-of="6">20</text><text class="ap-fell" fill="#2A1E14" x="69.0" y="743.9" text-anchor="end" font-size="9.5" data-tick="1" data-unit-of="6">40</text><text class="ap-fell" fill="#2A1E14" x="69.0" y="691.9" text-anchor="end" font-size="9.5" data-tick="2" data-unit-of="6">60</text><text class="ap-fell" fill="#2A1E14" x="69.0" y="639.9" text-anchor="end" font-size="9.5" data-tick="3" data-unit-of="6">80</text><text class="ap-fell" fill="#2A1E14" x="69.0" y="587.9" text-anchor="end" font-size="9.5" data-tick="4" data-unit-of="6">100</text><text class="ap-sc" fill="#2A1E14" x="56.0" y="816.5" text-anchor="middle" font-size="9" data-deg-of="6">°C</text><g transform="translate(26 548)"><circle data-bulb="5" data-unit-of="6" cx="14" cy="258" r="6.6" fill="#C8282E"></circle><path data-column="5" data-unit-of="6" data-demo="0.475" d="M14 252 V145.2" stroke="#C8282E" stroke-width="3" stroke-linecap="round" fill="none"></path></g><g data-ap-bake><g transform="translate(26 548)"><path d="M11.4 24 V250" stroke="#FFF" stroke-width="1.4" opacity="0.8"></path><circle cx="11.6" cy="255.4" r="1.8" fill="#FFF" opacity="0.8"></circle><g filter="url(#ap-bevelS)"><rect x="5" y="30" width="18" height="5" rx="1.5" fill="#C89A3E"></rect><rect x="5" y="236" width="18" height="5" rx="1.5" fill="#C89A3E"></rect></g></g></g><g data-ap-bake><g transform="translate(84 548)">
+        <rect x="1.6" y="2.6" width="146" height="58" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="146" height="58" rx="1" fill="#F2E8CC"></rect><rect width="146" height="58" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="146" height="58" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="141.2" height="53.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="137.2" height="49.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="96.0" y="585.7" text-anchor="start" font-size="14" letter-spacing="2">CPU</text><text class="ap-fell" fill="#2A1E14" x="220.0" y="592.6" text-anchor="end" font-size="32" data-temp="5" data-unit-of="6">58°</text></g><g data-need="9"><g data-ap-bake><path d="M90 640 h134 q6 0 6 6 v16 q0 6 -6 6 h-134 q-6 0 -6 -6 v-16 q0 -6 6 -6 Z" fill="#000" opacity="0.55" filter="url(#ap-soft)" transform="translate(2 4)"></path><g filter="url(#ap-bevel)"><path d="M90 640 h134 q6 0 6 6 v16 q0 6 -6 6 h-134 q-6 0 -6 -6 v-16 q0 -6 6 -6 Z" fill="#F0EEE8"></path></g><circle cx="96.0" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="96.0" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="113.4" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="113.4" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="130.8" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="130.8" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="148.2" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="148.2" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="165.6" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="165.6" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="183.0" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="183.0" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="200.4" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="200.4" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="217.8" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="217.8" cy="654" r="6.8" fill="url(#ap-hollow)"></circle></g><g class="ap-pills" data-pills="9" data-max="11" data-scale="100" data-colour="red" data-demo="3"><g data-pill="0"><circle cx="97.4" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="96.0" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="1"><circle cx="114.8" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="113.4" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="2"><circle cx="132.2" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="130.8" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="3"><circle cx="149.6" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="148.2" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="4"><circle cx="167.0" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="165.6" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="5"><circle cx="184.4" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="183.0" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="6"><circle cx="201.8" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="200.4" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="7"><circle cx="219.2" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="217.8" cy="653.4" r="6" data-pill-fill></circle></g></g><text class="ap-sc" fill="#6A4612" x="86.0" y="633.6" text-anchor="start" font-size="12.5" letter-spacing="1" data-shadow-of>Load</text><text class="ap-sc" fill="#E8C870" x="86.0" y="632.6" text-anchor="start" font-size="12.5" letter-spacing="1">Load</text><text class="ap-sc" fill="#6A4612" x="230.0" y="633.6" text-anchor="end" font-size="13" data-shadow-of>34%</text><text class="ap-sc" fill="#E8C870" x="230.0" y="632.6" text-anchor="end" font-size="13" data-stat="9" data-kind="pct" data-unit-of="10">34%</text></g><g data-need="13"><g data-ap-bake><path d="M90 708 h134 q6 0 6 6 v16 q0 6 -6 6 h-134 q-6 0 -6 -6 v-16 q0 -6 6 -6 Z" fill="#000" opacity="0.55" filter="url(#ap-soft)" transform="translate(2 4)"></path><g filter="url(#ap-bevel)"><path d="M90 708 h134 q6 0 6 6 v16 q0 6 -6 6 h-134 q-6 0 -6 -6 v-16 q0 -6 6 -6 Z" fill="#F0EEE8"></path></g><circle cx="96.0" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="96.0" cy="722" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="113.4" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="113.4" cy="722" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="130.8" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="130.8" cy="722" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="148.2" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="148.2" cy="722" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="165.6" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="165.6" cy="722" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="183.0" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="183.0" cy="722" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="200.4" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="200.4" cy="722" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="217.8" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="217.8" cy="722" r="6.8" fill="url(#ap-hollow)"></circle></g><g class="ap-pills" data-pills="13" data-max="15" data-scale="--cpu-clock-max" data-ghz="14" data-colour="green" data-demo="6"><g data-pill="0"><circle cx="97.4" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="96.0" cy="721.4" r="6" data-pill-fill></circle></g><g data-pill="1"><circle cx="114.8" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="113.4" cy="721.4" r="6" data-pill-fill></circle></g><g data-pill="2"><circle cx="132.2" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="130.8" cy="721.4" r="6" data-pill-fill></circle></g><g data-pill="3"><circle cx="149.6" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="148.2" cy="721.4" r="6" data-pill-fill></circle></g><g data-pill="4"><circle cx="167.0" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="165.6" cy="721.4" r="6" data-pill-fill></circle></g><g data-pill="5"><circle cx="184.4" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="183.0" cy="721.4" r="6" data-pill-fill></circle></g><g data-pill="6"><circle cx="201.8" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="200.4" cy="721.4" r="6" data-pill-fill></circle></g><g data-pill="7"><circle cx="219.2" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="217.8" cy="721.4" r="6" data-pill-fill></circle></g></g><text class="ap-sc" fill="#6A4612" x="86.0" y="701.6" text-anchor="start" font-size="12.5" letter-spacing="1" data-shadow-of>GHz</text><text class="ap-sc" fill="#E8C870" x="86.0" y="700.6" text-anchor="start" font-size="12.5" letter-spacing="1">GHz</text><text class="ap-sc" fill="#6A4612" x="230.0" y="701.6" text-anchor="end" font-size="13" data-shadow-of>4.21</text><text class="ap-sc" fill="#E8C870" x="230.0" y="700.6" text-anchor="end" font-size="13" data-stat="13" data-kind="ghz" data-unit-of="14" data-ghz="14">4.21</text></g><g data-need="17"><g data-ap-bake><path d="M90 776 h134 q6 0 6 6 v16 q0 6 -6 6 h-134 q-6 0 -6 -6 v-16 q0 -6 6 -6 Z" fill="#000" opacity="0.55" filter="url(#ap-soft)" transform="translate(2 4)"></path><g filter="url(#ap-bevel)"><path d="M90 776 h134 q6 0 6 6 v16 q0 6 -6 6 h-134 q-6 0 -6 -6 v-16 q0 -6 6 -6 Z" fill="#F0EEE8"></path></g><circle cx="96.0" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="96.0" cy="790" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="113.4" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="113.4" cy="790" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="130.8" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="130.8" cy="790" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="148.2" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="148.2" cy="790" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="165.6" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="165.6" cy="790" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="183.0" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="183.0" cy="790" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="200.4" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="200.4" cy="790" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="217.8" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="217.8" cy="790" r="6.8" fill="url(#ap-hollow)"></circle></g><g class="ap-pills" data-pills="17" data-max="19" data-scale="--cpu-power-max" data-colour="gold" data-demo="4"><g data-pill="0"><circle cx="97.4" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="96.0" cy="789.4" r="6" data-pill-fill></circle></g><g data-pill="1"><circle cx="114.8" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="113.4" cy="789.4" r="6" data-pill-fill></circle></g><g data-pill="2"><circle cx="132.2" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="130.8" cy="789.4" r="6" data-pill-fill></circle></g><g data-pill="3"><circle cx="149.6" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="148.2" cy="789.4" r="6" data-pill-fill></circle></g><g data-pill="4"><circle cx="167.0" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="165.6" cy="789.4" r="6" data-pill-fill></circle></g><g data-pill="5"><circle cx="184.4" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="183.0" cy="789.4" r="6" data-pill-fill></circle></g><g data-pill="6"><circle cx="201.8" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="200.4" cy="789.4" r="6" data-pill-fill></circle></g><g data-pill="7"><circle cx="219.2" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="217.8" cy="789.4" r="6" data-pill-fill></circle></g></g><text class="ap-sc" fill="#6A4612" x="86.0" y="769.6" text-anchor="start" font-size="12.5" letter-spacing="1" data-shadow-of>Watts</text><text class="ap-sc" fill="#E8C870" x="86.0" y="768.6" text-anchor="start" font-size="12.5" letter-spacing="1">Watts</text><text class="ap-sc" fill="#6A4612" x="230.0" y="769.6" text-anchor="end" font-size="13" data-shadow-of>65</text><text class="ap-sc" fill="#E8C870" x="230.0" y="768.6" text-anchor="end" font-size="13" data-stat="17" data-kind="w" data-unit-of="18">65</text></g><g data-need="21"><g data-ap-bake><g transform="translate(250 548)"><rect x="3" y="5" width="46" height="278" rx="3" fill="#000" opacity="0.6" filter="url(#ap-sh)"></rect><g filter="url(#ap-bevel)"><rect width="46" height="278" rx="3" fill="#EFE4C6"></rect></g><rect width="46" height="278" rx="3" filter="url(#ap-paper)" opacity="0.7"></rect><rect width="46" height="278" rx="3" filter="url(#ap-stain)" opacity="0.3"></rect><path d="M22 244.0 h9 M22 231.0 h4 M22 218.0 h6 M22 205.0 h4 M22 192.0 h9 M22 179.0 h4 M22 166.0 h6 M22 153.0 h4 M22 140.0 h9 M22 127.0 h4 M22 114.0 h6 M22 101.0 h4 M22 88.0 h9 M22 75.0 h4 M22 62.0 h6 M22 49.0 h4 M22 36.0 h9 " stroke="#2A1E14" stroke-width="0.8" fill="none"></path><path d="M20.6 75.0 V36" stroke="#C8281E" stroke-width="2.4" fill="none" opacity="0.8"></path><path d="M14 22 V252" stroke="#000" stroke-width="9" stroke-linecap="round" opacity="0.35" filter="url(#ap-soft)" transform="translate(3 3)"></path><path d="M14 22 V252" stroke="#E8F0F0" stroke-width="8" stroke-linecap="round" opacity="0.75"></path><circle cx="14" cy="258" r="8.4" fill="#E8F0F0" opacity="0.8"></circle></g></g><text class="ap-fell" fill="#2A1E14" x="293.0" y="795.9" text-anchor="end" font-size="9.5" data-tick="0" data-unit-of="22">20</text><text class="ap-fell" fill="#2A1E14" x="293.0" y="743.9" text-anchor="end" font-size="9.5" data-tick="1" data-unit-of="22">40</text><text class="ap-fell" fill="#2A1E14" x="293.0" y="691.9" text-anchor="end" font-size="9.5" data-tick="2" data-unit-of="22">60</text><text class="ap-fell" fill="#2A1E14" x="293.0" y="639.9" text-anchor="end" font-size="9.5" data-tick="3" data-unit-of="22">80</text><text class="ap-fell" fill="#2A1E14" x="293.0" y="587.9" text-anchor="end" font-size="9.5" data-tick="4" data-unit-of="22">100</text><text class="ap-sc" fill="#2A1E14" x="280.0" y="816.5" text-anchor="middle" font-size="9" data-deg-of="22">°C</text><g transform="translate(250 548)"><circle data-bulb="21" data-unit-of="22" cx="14" cy="258" r="6.6" fill="#C8282E"></circle><path data-column="21" data-unit-of="22" data-demo="0.550" d="M14 252 V145.2" stroke="#C8282E" stroke-width="3" stroke-linecap="round" fill="none"></path></g><g data-ap-bake><g transform="translate(250 548)"><path d="M11.4 24 V250" stroke="#FFF" stroke-width="1.4" opacity="0.8"></path><circle cx="11.6" cy="255.4" r="1.8" fill="#FFF" opacity="0.8"></circle><g filter="url(#ap-bevelS)"><rect x="5" y="30" width="18" height="5" rx="1.5" fill="#C89A3E"></rect><rect x="5" y="236" width="18" height="5" rx="1.5" fill="#C89A3E"></rect></g></g></g><g data-ap-bake><g transform="translate(308 548)">
+        <rect x="1.6" y="2.6" width="146" height="58" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="146" height="58" rx="1" fill="#F2E8CC"></rect><rect width="146" height="58" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="146" height="58" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="141.2" height="53.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="137.2" height="49.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="320.0" y="585.7" text-anchor="start" font-size="14" letter-spacing="2">GPU</text><text class="ap-fell" fill="#2A1E14" x="444.0" y="592.6" text-anchor="end" font-size="32" data-temp="21" data-unit-of="22">64°</text></g><g data-need="25"><g data-ap-bake><path d="M314 640 h134 q6 0 6 6 v16 q0 6 -6 6 h-134 q-6 0 -6 -6 v-16 q0 -6 6 -6 Z" fill="#000" opacity="0.55" filter="url(#ap-soft)" transform="translate(2 4)"></path><g filter="url(#ap-bevel)"><path d="M314 640 h134 q6 0 6 6 v16 q0 6 -6 6 h-134 q-6 0 -6 -6 v-16 q0 -6 6 -6 Z" fill="#F0EEE8"></path></g><circle cx="320.0" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="320.0" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="337.4" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="337.4" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="354.8" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="354.8" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="372.2" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="372.2" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="389.6" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="389.6" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="407.0" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="407.0" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="424.4" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="424.4" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="441.8" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="441.8" cy="654" r="6.8" fill="url(#ap-hollow)"></circle></g><g class="ap-pills" data-pills="25" data-max="27" data-scale="100" data-colour="red" data-demo="6"><g data-pill="0"><circle cx="321.4" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="320.0" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="1"><circle cx="338.8" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="337.4" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="2"><circle cx="356.2" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="354.8" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="3"><circle cx="373.6" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="372.2" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="4"><circle cx="391.0" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="389.6" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="5"><circle cx="408.4" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="407.0" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="6"><circle cx="425.8" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="424.4" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="7"><circle cx="443.2" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="441.8" cy="653.4" r="6" data-pill-fill></circle></g></g><text class="ap-sc" fill="#6A4612" x="310.0" y="633.6" text-anchor="start" font-size="12.5" letter-spacing="1" data-shadow-of>Load</text><text class="ap-sc" fill="#E8C870" x="310.0" y="632.6" text-anchor="start" font-size="12.5" letter-spacing="1">Load</text><text class="ap-sc" fill="#6A4612" x="454.0" y="633.6" text-anchor="end" font-size="13" data-shadow-of>71%</text><text class="ap-sc" fill="#E8C870" x="454.0" y="632.6" text-anchor="end" font-size="13" data-stat="25" data-kind="pct" data-unit-of="26">71%</text></g><g data-need="29"><g data-ap-bake><path d="M314 708 h134 q6 0 6 6 v16 q0 6 -6 6 h-134 q-6 0 -6 -6 v-16 q0 -6 6 -6 Z" fill="#000" opacity="0.55" filter="url(#ap-soft)" transform="translate(2 4)"></path><g filter="url(#ap-bevel)"><path d="M314 708 h134 q6 0 6 6 v16 q0 6 -6 6 h-134 q-6 0 -6 -6 v-16 q0 -6 6 -6 Z" fill="#F0EEE8"></path></g><circle cx="320.0" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="320.0" cy="722" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="337.4" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="337.4" cy="722" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="354.8" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="354.8" cy="722" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="372.2" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="372.2" cy="722" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="389.6" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="389.6" cy="722" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="407.0" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="407.0" cy="722" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="424.4" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="424.4" cy="722" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="441.8" cy="722" r="6.8" fill="#D8D5CA"></circle><circle cx="441.8" cy="722" r="6.8" fill="url(#ap-hollow)"></circle></g><g class="ap-pills" data-pills="29" data-max="31" data-scale="--gpu-clock-max" data-ghz="30" data-colour="green" data-demo="6"><g data-pill="0"><circle cx="321.4" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="320.0" cy="721.4" r="6" data-pill-fill></circle></g><g data-pill="1"><circle cx="338.8" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="337.4" cy="721.4" r="6" data-pill-fill></circle></g><g data-pill="2"><circle cx="356.2" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="354.8" cy="721.4" r="6" data-pill-fill></circle></g><g data-pill="3"><circle cx="373.6" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="372.2" cy="721.4" r="6" data-pill-fill></circle></g><g data-pill="4"><circle cx="391.0" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="389.6" cy="721.4" r="6" data-pill-fill></circle></g><g data-pill="5"><circle cx="408.4" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="407.0" cy="721.4" r="6" data-pill-fill></circle></g><g data-pill="6"><circle cx="425.8" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="424.4" cy="721.4" r="6" data-pill-fill></circle></g><g data-pill="7"><circle cx="443.2" cy="723.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="441.8" cy="721.4" r="6" data-pill-fill></circle></g></g><text class="ap-sc" fill="#6A4612" x="310.0" y="701.6" text-anchor="start" font-size="12.5" letter-spacing="1" data-shadow-of>GHz</text><text class="ap-sc" fill="#E8C870" x="310.0" y="700.6" text-anchor="start" font-size="12.5" letter-spacing="1">GHz</text><text class="ap-sc" fill="#6A4612" x="454.0" y="701.6" text-anchor="end" font-size="13" data-shadow-of>1.92</text><text class="ap-sc" fill="#E8C870" x="454.0" y="700.6" text-anchor="end" font-size="13" data-stat="29" data-kind="ghz" data-unit-of="30" data-ghz="30">1.92</text></g><g data-need="33"><g data-ap-bake><path d="M314 776 h134 q6 0 6 6 v16 q0 6 -6 6 h-134 q-6 0 -6 -6 v-16 q0 -6 6 -6 Z" fill="#000" opacity="0.55" filter="url(#ap-soft)" transform="translate(2 4)"></path><g filter="url(#ap-bevel)"><path d="M314 776 h134 q6 0 6 6 v16 q0 6 -6 6 h-134 q-6 0 -6 -6 v-16 q0 -6 6 -6 Z" fill="#F0EEE8"></path></g><circle cx="320.0" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="320.0" cy="790" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="337.4" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="337.4" cy="790" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="354.8" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="354.8" cy="790" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="372.2" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="372.2" cy="790" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="389.6" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="389.6" cy="790" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="407.0" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="407.0" cy="790" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="424.4" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="424.4" cy="790" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="441.8" cy="790" r="6.8" fill="#D8D5CA"></circle><circle cx="441.8" cy="790" r="6.8" fill="url(#ap-hollow)"></circle></g><g class="ap-pills" data-pills="33" data-max="35" data-scale="--gpu-power-max" data-colour="gold" data-demo="5"><g data-pill="0"><circle cx="321.4" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="320.0" cy="789.4" r="6" data-pill-fill></circle></g><g data-pill="1"><circle cx="338.8" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="337.4" cy="789.4" r="6" data-pill-fill></circle></g><g data-pill="2"><circle cx="356.2" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="354.8" cy="789.4" r="6" data-pill-fill></circle></g><g data-pill="3"><circle cx="373.6" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="372.2" cy="789.4" r="6" data-pill-fill></circle></g><g data-pill="4"><circle cx="391.0" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="389.6" cy="789.4" r="6" data-pill-fill></circle></g><g data-pill="5"><circle cx="408.4" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="407.0" cy="789.4" r="6" data-pill-fill></circle></g><g data-pill="6"><circle cx="425.8" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="424.4" cy="789.4" r="6" data-pill-fill></circle></g><g data-pill="7"><circle cx="443.2" cy="791.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="441.8" cy="789.4" r="6" data-pill-fill></circle></g></g><text class="ap-sc" fill="#6A4612" x="310.0" y="769.6" text-anchor="start" font-size="12.5" letter-spacing="1" data-shadow-of>Watts</text><text class="ap-sc" fill="#E8C870" x="310.0" y="768.6" text-anchor="start" font-size="12.5" letter-spacing="1">Watts</text><text class="ap-sc" fill="#6A4612" x="454.0" y="769.6" text-anchor="end" font-size="13" data-shadow-of>182</text><text class="ap-sc" fill="#E8C870" x="454.0" y="768.6" text-anchor="end" font-size="13" data-stat="33" data-kind="w" data-unit-of="34">182</text></g></svg></div></section>
+<section class="ap-bay ap-group" data-section="fans"><div class="ap-fill"><svg class="ap-art" viewBox="12 850 456 188" preserveAspectRatio="xMidYMid meet" role="img"><g data-ap-bake><g transform="translate(150 850)">
+        <rect x="2" y="3" width="180" height="26" rx="3" fill="#000" opacity="0.6" filter="url(#ap-soft)"></rect>
+        <g filter="url(#ap-bevel)"><rect width="180" height="26" rx="3" fill="#C89A3E"></rect></g>
+        <rect x="3" y="3" width="174" height="20" rx="1.5" fill="#0C0C0E"></rect>
+        <rect x="3" y="3" width="174" height="20" rx="1.5" fill="url(#ap-gloss)"></rect>
+        <rect x="6" y="6" width="168" height="14" rx="1" fill="none" stroke="#D8B45A" stroke-width="0.7" opacity="0.8"></rect>
+      </g></g><text class="ap-sc" fill="#6A4612" x="240.0" y="869.7" text-anchor="middle" font-size="13.5" letter-spacing="2.4" data-shadow-of>Fans</text><text class="ap-sc" fill="#E8C870" x="240.0" y="868.7" text-anchor="middle" font-size="13.5" letter-spacing="2.4">Fans</text><g data-need="37"><g data-ap-bake><g transform="translate(68 932)"><circle cx="6" cy="9" r="38" fill="none" stroke="#000" stroke-width="9" opacity="0.5" filter="url(#ap-blur3)"></circle><g filter="url(#ap-bevel)"><circle r="15" fill="#2A2A2E"></circle></g></g></g><g transform="translate(68 932)"><g class="ap-spokes" data-fan="37" style="transform: rotate(0deg)"><g data-ap-pic="-44 -44 88 88">
+          <path d="M0 0 L0 -36 M0 0 L34.2 -11.1 M0 0 L21.2 29.1 M0 0 L-21.2 29.1 M0 0 L-34.2 -11.1" stroke="#1A1A1E" stroke-width="6" stroke-linecap="round"></path>
+          <path d="M-1.2 -1 L-1.2 -35 M-0.4 -1.4 L33.4 -12.3 M-1 -0.6 L20.2 28.5 M-1.2 -0.4 L-22.2 28.3 M-0.4 -1.4 L-34.6 -12.5" stroke="#8A8A92" stroke-width="1.2" stroke-linecap="round" opacity="0.8"></path>
+          <circle cx="0" cy="-36" r="6.4" fill="#000" opacity="0.4" transform="translate(2 3)"></circle><circle cx="0" cy="-36" r="6" fill="#8A2A1E"></circle><circle cx="-1.8" cy="-38" r="1.8" fill="#FFF" opacity="0.7"></circle>
+        </g></g></g><g data-ap-bake><g transform="translate(68 932)"><g filter="url(#ap-bevel)"><path d="M-40 0 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z M-32 0 a32 32 0 1 1 64 0 a32 32 0 1 1 -64 0 Z" fill="url(#ap-brass)" fill-rule="evenodd"></path><circle r="8" fill="#C89A3E"></circle></g></g></g><g data-ap-bake><g transform="translate(24 986)">
+        <rect x="1.6" y="2.6" width="88" height="44" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="88" height="44" rx="1" fill="#F2E8CC"></rect><rect width="88" height="44" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="88" height="44" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="83.2" height="39.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="79.2" height="35.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="68.0" y="1002.5" text-anchor="middle" font-size="11" letter-spacing="1" data-cap="36" data-maxlen="9">Cpu Fan</text><text class="ap-fell" fill="#2A1E14" x="68.0" y="1023.9" text-anchor="middle" font-size="18" data-rpm="37">1,240</text></g><g data-need="41"><g data-ap-bake><g transform="translate(182.6 932)"><circle cx="6" cy="9" r="38" fill="none" stroke="#000" stroke-width="9" opacity="0.5" filter="url(#ap-blur3)"></circle><g filter="url(#ap-bevel)"><circle r="15" fill="#2A2A2E"></circle></g></g></g><g transform="translate(182.6 932)"><g class="ap-spokes" data-fan="41" style="transform: rotate(23deg)"><g data-ap-pic="-44 -44 88 88">
+          <path d="M0 0 L0 -36 M0 0 L34.2 -11.1 M0 0 L21.2 29.1 M0 0 L-21.2 29.1 M0 0 L-34.2 -11.1" stroke="#1A1A1E" stroke-width="6" stroke-linecap="round"></path>
+          <path d="M-1.2 -1 L-1.2 -35 M-0.4 -1.4 L33.4 -12.3 M-1 -0.6 L20.2 28.5 M-1.2 -0.4 L-22.2 28.3 M-0.4 -1.4 L-34.6 -12.5" stroke="#8A8A92" stroke-width="1.2" stroke-linecap="round" opacity="0.8"></path>
+          <circle cx="0" cy="-36" r="6.4" fill="#000" opacity="0.4" transform="translate(2 3)"></circle><circle cx="0" cy="-36" r="6" fill="#2A5A3A"></circle><circle cx="-1.8" cy="-38" r="1.8" fill="#FFF" opacity="0.7"></circle>
+        </g></g></g><g data-ap-bake><g transform="translate(182.6 932)"><g filter="url(#ap-bevel)"><path d="M-40 0 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z M-32 0 a32 32 0 1 1 64 0 a32 32 0 1 1 -64 0 Z" fill="url(#ap-brass)" fill-rule="evenodd"></path><circle r="8" fill="#C89A3E"></circle></g></g></g><g data-ap-bake><g transform="translate(138.6 986)">
+        <rect x="1.6" y="2.6" width="88" height="44" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="88" height="44" rx="1" fill="#F2E8CC"></rect><rect width="88" height="44" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="88" height="44" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="83.2" height="39.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="79.2" height="35.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="182.6" y="1002.5" text-anchor="middle" font-size="11" letter-spacing="1" data-cap="40" data-maxlen="9">Gpu Fan</text><text class="ap-fell" fill="#2A1E14" x="182.6" y="1023.9" text-anchor="middle" font-size="18" data-rpm="41">1,680</text></g><g data-need="45"><g data-ap-bake><g transform="translate(297.2 932)"><circle cx="6" cy="9" r="38" fill="none" stroke="#000" stroke-width="9" opacity="0.5" filter="url(#ap-blur3)"></circle><g filter="url(#ap-bevel)"><circle r="15" fill="#2A2A2E"></circle></g></g></g><g transform="translate(297.2 932)"><g class="ap-spokes" data-fan="45" style="transform: rotate(46deg)"><g data-ap-pic="-44 -44 88 88">
+          <path d="M0 0 L0 -36 M0 0 L34.2 -11.1 M0 0 L21.2 29.1 M0 0 L-21.2 29.1 M0 0 L-34.2 -11.1" stroke="#1A1A1E" stroke-width="6" stroke-linecap="round"></path>
+          <path d="M-1.2 -1 L-1.2 -35 M-0.4 -1.4 L33.4 -12.3 M-1 -0.6 L20.2 28.5 M-1.2 -0.4 L-22.2 28.3 M-0.4 -1.4 L-34.6 -12.5" stroke="#8A8A92" stroke-width="1.2" stroke-linecap="round" opacity="0.8"></path>
+          <circle cx="0" cy="-36" r="6.4" fill="#000" opacity="0.4" transform="translate(2 3)"></circle><circle cx="0" cy="-36" r="6" fill="#B8862A"></circle><circle cx="-1.8" cy="-38" r="1.8" fill="#FFF" opacity="0.7"></circle>
+        </g></g></g><g data-ap-bake><g transform="translate(297.2 932)"><g filter="url(#ap-bevel)"><path d="M-40 0 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z M-32 0 a32 32 0 1 1 64 0 a32 32 0 1 1 -64 0 Z" fill="url(#ap-brass)" fill-rule="evenodd"></path><circle r="8" fill="#C89A3E"></circle></g></g></g><g data-ap-bake><g transform="translate(253.2 986)">
+        <rect x="1.6" y="2.6" width="88" height="44" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="88" height="44" rx="1" fill="#F2E8CC"></rect><rect width="88" height="44" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="88" height="44" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="83.2" height="39.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="79.2" height="35.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="297.2" y="1002.5" text-anchor="middle" font-size="11" letter-spacing="1" data-cap="44" data-maxlen="9">Intake</text><text class="ap-fell" fill="#2A1E14" x="297.2" y="1023.9" text-anchor="middle" font-size="18" data-rpm="45">860</text></g><g data-need="49"><g data-ap-bake><g transform="translate(411.79999999999995 932)"><circle cx="6" cy="9" r="38" fill="none" stroke="#000" stroke-width="9" opacity="0.5" filter="url(#ap-blur3)"></circle><g filter="url(#ap-bevel)"><circle r="15" fill="#2A2A2E"></circle></g></g></g><g transform="translate(411.79999999999995 932)"><g class="ap-spokes" data-fan="49" style="transform: rotate(69deg)"><g data-ap-pic="-44 -44 88 88">
+          <path d="M0 0 L0 -36 M0 0 L34.2 -11.1 M0 0 L21.2 29.1 M0 0 L-21.2 29.1 M0 0 L-34.2 -11.1" stroke="#1A1A1E" stroke-width="6" stroke-linecap="round"></path>
+          <path d="M-1.2 -1 L-1.2 -35 M-0.4 -1.4 L33.4 -12.3 M-1 -0.6 L20.2 28.5 M-1.2 -0.4 L-22.2 28.3 M-0.4 -1.4 L-34.6 -12.5" stroke="#8A8A92" stroke-width="1.2" stroke-linecap="round" opacity="0.8"></path>
+          <circle cx="0" cy="-36" r="6.4" fill="#000" opacity="0.4" transform="translate(2 3)"></circle><circle cx="0" cy="-36" r="6" fill="#2A3A6A"></circle><circle cx="-1.8" cy="-38" r="1.8" fill="#FFF" opacity="0.7"></circle>
+        </g></g></g><g data-ap-bake><g transform="translate(411.79999999999995 932)"><g filter="url(#ap-bevel)"><path d="M-40 0 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z M-32 0 a32 32 0 1 1 64 0 a32 32 0 1 1 -64 0 Z" fill="url(#ap-brass)" fill-rule="evenodd"></path><circle r="8" fill="#C89A3E"></circle></g></g></g><g data-ap-bake><g transform="translate(367.79999999999995 986)">
+        <rect x="1.6" y="2.6" width="88" height="44" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="88" height="44" rx="1" fill="#F2E8CC"></rect><rect width="88" height="44" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="88" height="44" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="83.2" height="39.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="79.2" height="35.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="411.8" y="1002.5" text-anchor="middle" font-size="11" letter-spacing="1" data-cap="48" data-maxlen="9">Exhaust</text><text class="ap-fell" fill="#2A1E14" x="411.8" y="1023.9" text-anchor="middle" font-size="18" data-rpm="49">920</text></g></svg></div></section>
+<section class="ap-bay ap-group" data-section="storage"><div class="ap-fill"><svg class="ap-art" viewBox="12 1050 456 324" preserveAspectRatio="xMidYMax meet" role="img"><g data-ap-bake><g transform="translate(150 1050)">
+        <rect x="2" y="3" width="180" height="26" rx="3" fill="#000" opacity="0.6" filter="url(#ap-soft)"></rect>
+        <g filter="url(#ap-bevel)"><rect width="180" height="26" rx="3" fill="#C89A3E"></rect></g>
+        <rect x="3" y="3" width="174" height="20" rx="1.5" fill="#0C0C0E"></rect>
+        <rect x="3" y="3" width="174" height="20" rx="1.5" fill="url(#ap-gloss)"></rect>
+        <rect x="6" y="6" width="168" height="14" rx="1" fill="none" stroke="#D8B45A" stroke-width="0.7" opacity="0.8"></rect>
+      </g></g><text class="ap-sc" fill="#6A4612" x="240.0" y="1069.7" text-anchor="middle" font-size="13.5" letter-spacing="2.4" data-shadow-of>Storage</text><text class="ap-sc" fill="#E8C870" x="240.0" y="1068.7" text-anchor="middle" font-size="13.5" letter-spacing="2.4">Storage</text><g data-need="53"><g data-ap-bake><g transform="translate(86 1100)"><use href="#ap-carboy" fill="#000" opacity="0.5" filter="url(#ap-blur8)" transform="translate(14 8)"></use><ellipse cx="6" cy="273" rx="74" ry="7" fill="#000" opacity="0.75" filter="url(#ap-soft)"></ellipse></g></g><g transform="translate(86 1100)"><g data-liq="53" data-max="55" data-liquid="red"><ellipse data-l="cast" cx="34" cy="226" rx="34" ry="46" fill="#FF8A96" opacity="0.3" filter="url(#ap-blur8)"></ellipse><ellipse data-l="cast" cx="20" cy="276" rx="44" ry="5" fill="#FF8A96" opacity="0.4" filter="url(#ap-soft)"></ellipse></g></g><g data-ap-bake><g transform="translate(86 1100)"><use href="#ap-carboy" fill="#BFE0D8" opacity="0.13"></use><g clip-path="url(#ap-carC)">
+          <circle cx="0" cy="196" r="72" fill="url(#ap-glassEdge)"></circle>
+        </g></g></g><g transform="translate(86 1100)"><g clip-path="url(#ap-carInC)" data-liq="53" data-max="55" data-liquid="red" data-demo="0.57"><rect data-l="body" x="-70" y="187.6" width="140" height="82.4" fill="#A8142A"></rect><rect data-l="body" x="-70" y="187.6" width="140" height="82.4" fill="url(#ap-liqV)"></rect><rect data-l="body" x="-70" y="187.6" width="140" height="82.4" fill="url(#ap-liqEdge)"></rect><g data-l="glow"><ellipse data-l="light" cx="26" cy="238" rx="28" ry="17" fill="#FF8A96" opacity="0.75" filter="url(#ap-blur3)" transform="rotate(-28 26 238)"></ellipse><ellipse cx="32" cy="242" rx="10" ry="5" fill="#FFF" opacity="0.5" filter="url(#ap-soft)" transform="rotate(-28 32 242)"></ellipse></g><path data-l="floor" d="M-52 262 Q0 271 52 262" stroke="#FF8A96" stroke-width="3" fill="none" opacity="0.6" filter="url(#ap-soft)"></path><g data-l="surface"><ellipse data-l="dark" cx="0" cy="187.6" rx="67" ry="5.7" fill="#5A0A16"></ellipse><ellipse data-l="light" cx="0" cy="187.6" rx="67" ry="5.7" fill="#FF8A96" opacity="0.45"></ellipse><path data-l="near" d="" stroke="#FFF" stroke-width="1.2" fill="none" opacity="0.75"></path><path data-l="far" d="" stroke="#5A0A16" stroke-width="1.4" fill="none" opacity="0.8"></path><path data-l="bubbles" d="" fill="none" stroke="#FFF" stroke-width="0.8" opacity="0.7"></path></g></g></g><g data-ap-bake><g transform="translate(86 1100)"><g clip-path="url(#ap-carC)">
+          <path d="M-58 168 C-62 200 -54 232 -34 252" stroke="#FFF" stroke-width="12" stroke-linecap="round" fill="none" opacity="0.22" filter="url(#ap-blur3)"></path>
+          <path d="M-44 148 C-38 143 -32 140 -26 138 C-30 156 -31 176 -28 196 C-36 198 -44 202 -50 208 C-54 188 -52 166 -44 148 Z" fill="#FFF" opacity="0.5" filter="url(#ap-soft)"></path><path d="M-20 137 C-17 136.4 -14 136 -11 136 C-14 154 -15 174 -13 193 C-16 193 -19 193.6 -22 194 C-24 174 -23 154 -20 137 Z" fill="#FFF" opacity="0.32" filter="url(#ap-soft)"></path>
+          <path d="M-62 176 C-64 204 -56 230 -40 246" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.85"></path>
+          <path d="M58 158 C68 192 60 236 36 258" stroke="#FFF" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.3" filter="url(#ap-soft)"></path>
+          <path d="M67 176 C69 204 62 230 48 248" stroke="#FFF" stroke-width="1" stroke-linecap="round" fill="none" opacity="0.6"></path>
+          <circle cx="38" cy="146" r="2.2" fill="#FFF" opacity="0.8"></circle>
+          <rect x="-13" y="34" width="26" height="90" fill="url(#ap-neck)"></rect>
+        </g><use href="#ap-carboy" fill="none" stroke="#061412" stroke-width="1.6" opacity="0.7"></use><use href="#ap-carIn" fill="none" stroke="#E8FFFA" stroke-width="0.7" opacity="0.4"></use><ellipse cx="2" cy="38" rx="19" ry="5" fill="#000" opacity="0.4" filter="url(#ap-soft)"></ellipse><g filter="url(#ap-bevel)"><rect x="-18" y="28" width="36" height="9" rx="4.5" fill="#CFE6E0"></rect></g><rect x="-18" y="28" width="36" height="9" rx="4.5" fill="url(#ap-neck)" opacity="0.6"></rect><path d="M-10.6 29 L-13 8 Q0 3 13 8 L10.6 29 Z" fill="url(#ap-cork)"></path><path d="M-10.6 29 L-13 8 Q0 3 13 8 L10.6 29 Z" filter="url(#ap-corkTex)"></path><ellipse cx="0" cy="8" rx="13" ry="3.4" fill="#D8AC78"></ellipse><ellipse cx="0" cy="8" rx="13" ry="3.4" filter="url(#ap-corkTex)" opacity="0.7"></ellipse><path d="M-14 44 Q0 50 14 44 M-6 47 Q-10 56 -4 62 M6 47 Q10 56 4 62" stroke="#000" stroke-width="2" fill="none" opacity="0.4" transform="translate(1 1.6)"></path><path d="M-14 44 Q0 50 14 44 M-6 47 Q-10 56 -4 62 M6 47 Q10 56 4 62" stroke="#D8C8A0" stroke-width="1.4" fill="none"></path></g></g><g data-ap-bake><g transform="translate(43 1160)">
+        <rect x="1.6" y="2.6" width="86" height="44" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="86" height="44" rx="1" fill="#F2E8CC"></rect><rect width="86" height="44" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="86" height="44" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="81.2" height="39.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="77.2" height="35.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="86.0" y="1177.5" text-anchor="middle" font-size="10.5" data-pct="53" data-max="55" data-cap="52" data-maxlen="7" data-prefix="Memory">Memory 57%</text><text class="ap-fell" fill="#2A1E14" x="86.0" y="1196.7" text-anchor="middle" font-size="13.5" data-of="53" data-max="55" data-unit-of="54">18.2/32 GB</text></g><g data-need="57"><g data-ap-bake><g transform="translate(240 1100)"><use href="#ap-carboy" fill="#000" opacity="0.5" filter="url(#ap-blur8)" transform="translate(14 8)"></use><ellipse cx="6" cy="273" rx="74" ry="7" fill="#000" opacity="0.75" filter="url(#ap-soft)"></ellipse></g></g><g transform="translate(240 1100)"><g data-liq="57" data-max="59" data-liquid="green"><ellipse data-l="cast" cx="34" cy="226" rx="34" ry="46" fill="#FF8A96" opacity="0.3" filter="url(#ap-blur8)"></ellipse><ellipse data-l="cast" cx="20" cy="276" rx="44" ry="5" fill="#FF8A96" opacity="0.4" filter="url(#ap-soft)"></ellipse></g></g><g data-ap-bake><g transform="translate(240 1100)"><use href="#ap-carboy" fill="#BFE0D8" opacity="0.13"></use><g clip-path="url(#ap-carC)">
+          <circle cx="0" cy="196" r="72" fill="url(#ap-glassEdge)"></circle>
+        </g></g></g><g transform="translate(240 1100)"><g clip-path="url(#ap-carInC)" data-liq="57" data-max="59" data-liquid="green" data-demo="0.38"><rect data-l="body" x="-70" y="187.6" width="140" height="82.4" fill="#A8142A"></rect><rect data-l="body" x="-70" y="187.6" width="140" height="82.4" fill="url(#ap-liqV)"></rect><rect data-l="body" x="-70" y="187.6" width="140" height="82.4" fill="url(#ap-liqEdge)"></rect><g data-l="glow"><ellipse data-l="light" cx="26" cy="238" rx="28" ry="17" fill="#FF8A96" opacity="0.75" filter="url(#ap-blur3)" transform="rotate(-28 26 238)"></ellipse><ellipse cx="32" cy="242" rx="10" ry="5" fill="#FFF" opacity="0.5" filter="url(#ap-soft)" transform="rotate(-28 32 242)"></ellipse></g><path data-l="floor" d="M-52 262 Q0 271 52 262" stroke="#FF8A96" stroke-width="3" fill="none" opacity="0.6" filter="url(#ap-soft)"></path><g data-l="surface"><ellipse data-l="dark" cx="0" cy="187.6" rx="67" ry="5.7" fill="#5A0A16"></ellipse><ellipse data-l="light" cx="0" cy="187.6" rx="67" ry="5.7" fill="#FF8A96" opacity="0.45"></ellipse><path data-l="near" d="" stroke="#FFF" stroke-width="1.2" fill="none" opacity="0.75"></path><path data-l="far" d="" stroke="#5A0A16" stroke-width="1.4" fill="none" opacity="0.8"></path><path data-l="bubbles" d="" fill="none" stroke="#FFF" stroke-width="0.8" opacity="0.7"></path></g></g></g><g data-ap-bake><g transform="translate(240 1100)"><g clip-path="url(#ap-carC)">
+          <path d="M-58 168 C-62 200 -54 232 -34 252" stroke="#FFF" stroke-width="12" stroke-linecap="round" fill="none" opacity="0.22" filter="url(#ap-blur3)"></path>
+          <path d="M-44 148 C-38 143 -32 140 -26 138 C-30 156 -31 176 -28 196 C-36 198 -44 202 -50 208 C-54 188 -52 166 -44 148 Z" fill="#FFF" opacity="0.5" filter="url(#ap-soft)"></path><path d="M-20 137 C-17 136.4 -14 136 -11 136 C-14 154 -15 174 -13 193 C-16 193 -19 193.6 -22 194 C-24 174 -23 154 -20 137 Z" fill="#FFF" opacity="0.32" filter="url(#ap-soft)"></path>
+          <path d="M-62 176 C-64 204 -56 230 -40 246" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.85"></path>
+          <path d="M58 158 C68 192 60 236 36 258" stroke="#FFF" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.3" filter="url(#ap-soft)"></path>
+          <path d="M67 176 C69 204 62 230 48 248" stroke="#FFF" stroke-width="1" stroke-linecap="round" fill="none" opacity="0.6"></path>
+          <circle cx="38" cy="146" r="2.2" fill="#FFF" opacity="0.8"></circle>
+          <rect x="-13" y="34" width="26" height="90" fill="url(#ap-neck)"></rect>
+        </g><use href="#ap-carboy" fill="none" stroke="#061412" stroke-width="1.6" opacity="0.7"></use><use href="#ap-carIn" fill="none" stroke="#E8FFFA" stroke-width="0.7" opacity="0.4"></use><ellipse cx="2" cy="38" rx="19" ry="5" fill="#000" opacity="0.4" filter="url(#ap-soft)"></ellipse><g filter="url(#ap-bevel)"><rect x="-18" y="28" width="36" height="9" rx="4.5" fill="#CFE6E0"></rect></g><rect x="-18" y="28" width="36" height="9" rx="4.5" fill="url(#ap-neck)" opacity="0.6"></rect><path d="M-10.6 29 L-13 8 Q0 3 13 8 L10.6 29 Z" fill="url(#ap-cork)"></path><path d="M-10.6 29 L-13 8 Q0 3 13 8 L10.6 29 Z" filter="url(#ap-corkTex)"></path><ellipse cx="0" cy="8" rx="13" ry="3.4" fill="#D8AC78"></ellipse><ellipse cx="0" cy="8" rx="13" ry="3.4" filter="url(#ap-corkTex)" opacity="0.7"></ellipse><path d="M-14 44 Q0 50 14 44 M-6 47 Q-10 56 -4 62 M6 47 Q10 56 4 62" stroke="#000" stroke-width="2" fill="none" opacity="0.4" transform="translate(1 1.6)"></path><path d="M-14 44 Q0 50 14 44 M-6 47 Q-10 56 -4 62 M6 47 Q10 56 4 62" stroke="#D8C8A0" stroke-width="1.4" fill="none"></path></g></g><g data-ap-bake><g transform="translate(197 1160)">
+        <rect x="1.6" y="2.6" width="86" height="44" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="86" height="44" rx="1" fill="#F2E8CC"></rect><rect width="86" height="44" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="86" height="44" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="81.2" height="39.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="77.2" height="35.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="240.0" y="1177.5" text-anchor="middle" font-size="10.5" data-pct="57" data-max="59" data-cap="56" data-maxlen="7" data-prefix="Video">Video 38%</text><text class="ap-fell" fill="#2A1E14" x="240.0" y="1196.7" text-anchor="middle" font-size="13.5" data-of="57" data-max="59" data-unit-of="58">6.1/16 GB</text></g><g data-need="61"><g data-ap-bake><g transform="translate(394 1100)"><use href="#ap-carboy" fill="#000" opacity="0.5" filter="url(#ap-blur8)" transform="translate(14 8)"></use><ellipse cx="6" cy="273" rx="74" ry="7" fill="#000" opacity="0.75" filter="url(#ap-soft)"></ellipse></g></g><g transform="translate(394 1100)"><g data-liq="61" data-max="63" data-liquid="blue"><ellipse data-l="cast" cx="34" cy="226" rx="34" ry="46" fill="#FF8A96" opacity="0.3" filter="url(#ap-blur8)"></ellipse><ellipse data-l="cast" cx="20" cy="276" rx="44" ry="5" fill="#FF8A96" opacity="0.4" filter="url(#ap-soft)"></ellipse></g></g><g data-ap-bake><g transform="translate(394 1100)"><use href="#ap-carboy" fill="#BFE0D8" opacity="0.13"></use><g clip-path="url(#ap-carC)">
+          <circle cx="0" cy="196" r="72" fill="url(#ap-glassEdge)"></circle>
+        </g></g></g><g transform="translate(394 1100)"><g clip-path="url(#ap-carInC)" data-liq="61" data-max="63" data-liquid="blue" data-demo="0.41"><rect data-l="body" x="-70" y="187.6" width="140" height="82.4" fill="#A8142A"></rect><rect data-l="body" x="-70" y="187.6" width="140" height="82.4" fill="url(#ap-liqV)"></rect><rect data-l="body" x="-70" y="187.6" width="140" height="82.4" fill="url(#ap-liqEdge)"></rect><g data-l="glow"><ellipse data-l="light" cx="26" cy="238" rx="28" ry="17" fill="#FF8A96" opacity="0.75" filter="url(#ap-blur3)" transform="rotate(-28 26 238)"></ellipse><ellipse cx="32" cy="242" rx="10" ry="5" fill="#FFF" opacity="0.5" filter="url(#ap-soft)" transform="rotate(-28 32 242)"></ellipse></g><path data-l="floor" d="M-52 262 Q0 271 52 262" stroke="#FF8A96" stroke-width="3" fill="none" opacity="0.6" filter="url(#ap-soft)"></path><g data-l="surface"><ellipse data-l="dark" cx="0" cy="187.6" rx="67" ry="5.7" fill="#5A0A16"></ellipse><ellipse data-l="light" cx="0" cy="187.6" rx="67" ry="5.7" fill="#FF8A96" opacity="0.45"></ellipse><path data-l="near" d="" stroke="#FFF" stroke-width="1.2" fill="none" opacity="0.75"></path><path data-l="far" d="" stroke="#5A0A16" stroke-width="1.4" fill="none" opacity="0.8"></path><path data-l="bubbles" d="" fill="none" stroke="#FFF" stroke-width="0.8" opacity="0.7"></path></g></g></g><g data-ap-bake><g transform="translate(394 1100)"><g clip-path="url(#ap-carC)">
+          <path d="M-58 168 C-62 200 -54 232 -34 252" stroke="#FFF" stroke-width="12" stroke-linecap="round" fill="none" opacity="0.22" filter="url(#ap-blur3)"></path>
+          <path d="M-44 148 C-38 143 -32 140 -26 138 C-30 156 -31 176 -28 196 C-36 198 -44 202 -50 208 C-54 188 -52 166 -44 148 Z" fill="#FFF" opacity="0.5" filter="url(#ap-soft)"></path><path d="M-20 137 C-17 136.4 -14 136 -11 136 C-14 154 -15 174 -13 193 C-16 193 -19 193.6 -22 194 C-24 174 -23 154 -20 137 Z" fill="#FFF" opacity="0.32" filter="url(#ap-soft)"></path>
+          <path d="M-62 176 C-64 204 -56 230 -40 246" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.85"></path>
+          <path d="M58 158 C68 192 60 236 36 258" stroke="#FFF" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.3" filter="url(#ap-soft)"></path>
+          <path d="M67 176 C69 204 62 230 48 248" stroke="#FFF" stroke-width="1" stroke-linecap="round" fill="none" opacity="0.6"></path>
+          <circle cx="38" cy="146" r="2.2" fill="#FFF" opacity="0.8"></circle>
+          <rect x="-13" y="34" width="26" height="90" fill="url(#ap-neck)"></rect>
+        </g><use href="#ap-carboy" fill="none" stroke="#061412" stroke-width="1.6" opacity="0.7"></use><use href="#ap-carIn" fill="none" stroke="#E8FFFA" stroke-width="0.7" opacity="0.4"></use><ellipse cx="2" cy="38" rx="19" ry="5" fill="#000" opacity="0.4" filter="url(#ap-soft)"></ellipse><g filter="url(#ap-bevel)"><rect x="-18" y="28" width="36" height="9" rx="4.5" fill="#CFE6E0"></rect></g><rect x="-18" y="28" width="36" height="9" rx="4.5" fill="url(#ap-neck)" opacity="0.6"></rect><path d="M-10.6 29 L-13 8 Q0 3 13 8 L10.6 29 Z" fill="url(#ap-cork)"></path><path d="M-10.6 29 L-13 8 Q0 3 13 8 L10.6 29 Z" filter="url(#ap-corkTex)"></path><ellipse cx="0" cy="8" rx="13" ry="3.4" fill="#D8AC78"></ellipse><ellipse cx="0" cy="8" rx="13" ry="3.4" filter="url(#ap-corkTex)" opacity="0.7"></ellipse><path d="M-14 44 Q0 50 14 44 M-6 47 Q-10 56 -4 62 M6 47 Q10 56 4 62" stroke="#000" stroke-width="2" fill="none" opacity="0.4" transform="translate(1 1.6)"></path><path d="M-14 44 Q0 50 14 44 M-6 47 Q-10 56 -4 62 M6 47 Q10 56 4 62" stroke="#D8C8A0" stroke-width="1.4" fill="none"></path></g></g><g data-ap-bake><g transform="translate(351 1160)">
+        <rect x="1.6" y="2.6" width="86" height="44" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="86" height="44" rx="1" fill="#F2E8CC"></rect><rect width="86" height="44" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="86" height="44" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="81.2" height="39.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="77.2" height="35.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="394.0" y="1177.5" text-anchor="middle" font-size="10.5" data-pct="61" data-max="63" data-cap="60" data-maxlen="7" data-prefix="Disk">Disk 41%</text><text class="ap-fell" fill="#2A1E14" x="394.0" y="1196.7" text-anchor="middle" font-size="13.5" data-of="61" data-max="63" data-unit-of="62">412/1000 GB</text></g></svg></div></section>
+<section class="ap-bay ap-group" data-section="network"><div class="ap-fill" data-need="65"><svg class="ap-art" viewBox="12 1386 456 316" preserveAspectRatio="xMidYMax meet" role="img"><g data-ap-bake><g transform="translate(150 1386)">
+        <rect x="2" y="3" width="180" height="26" rx="3" fill="#000" opacity="0.6" filter="url(#ap-soft)"></rect>
+        <g filter="url(#ap-bevel)"><rect width="180" height="26" rx="3" fill="#C89A3E"></rect></g>
+        <rect x="3" y="3" width="174" height="20" rx="1.5" fill="#0C0C0E"></rect>
+        <rect x="3" y="3" width="174" height="20" rx="1.5" fill="url(#ap-gloss)"></rect>
+        <rect x="6" y="6" width="168" height="14" rx="1" fill="none" stroke="#D8B45A" stroke-width="0.7" opacity="0.8"></rect>
+      </g></g><text class="ap-sc" fill="#6A4612" x="240.0" y="1405.7" text-anchor="middle" font-size="13.5" letter-spacing="2.4" data-shadow-of>Network</text><text class="ap-sc" fill="#E8C870" x="240.0" y="1404.7" text-anchor="middle" font-size="13.5" letter-spacing="2.4">Network</text><g data-ap-bake><path d="M39 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M39 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M52.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M52.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M65.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M65.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M78.2 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M78.2 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M91.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M91.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M104.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M104.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M117.4 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M117.4 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M130.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M130.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M143.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M143.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M156.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M156.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M169.7 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M169.7 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M182.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M182.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M195.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M195.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M208.9 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M208.9 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M222 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M222 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M235.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M235.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M248.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M248.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M261.2 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M261.2 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M274.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M274.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M287.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M287.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M300.4 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M300.4 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M313.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M313.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M326.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M326.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M339.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M339.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M352.7 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M352.7 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M365.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M365.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M378.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M378.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M391.9 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M391.9 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M405 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M405 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M418 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M418 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M431.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M431.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z " fill="#DCEBE8" opacity="0.14"></path></g><g class="ap-rack" data-in="65" data-in-unit="66" data-out="69" data-out-unit="70"><path data-c="in" d="" fill="#E0982A" opacity="0.9"></path><path data-c="hot" d="" fill="#C8402A" opacity="0.9"></path><path data-c="new" d="" fill="#F6E8A0" opacity="0.9"></path><path data-c="out" d="" fill="#3E9A4E" opacity="0.9"></path><path data-c="men" d="" stroke="#FFF" stroke-width="1" opacity="0.5" fill="none"></path></g><g data-ap-bake><path d="M39 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M39 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M52.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M52.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M65.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M65.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M78.2 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M78.2 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M91.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M91.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M104.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M104.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M117.4 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M117.4 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M130.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M130.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M143.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M143.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M156.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M156.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M169.7 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M169.7 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M182.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M182.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M195.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M195.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M208.9 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M208.9 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M222 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M222 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M235.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M235.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M248.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M248.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M261.2 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M261.2 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M274.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M274.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M287.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M287.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M300.4 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M300.4 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M313.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M313.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M326.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M326.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M339.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M339.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M352.7 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M352.7 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M365.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M365.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M378.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M378.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M391.9 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M391.9 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M405 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M405 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M418 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M418 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M431.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M431.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z " fill="url(#ap-glassH)"></path><path d="M39 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M39 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M52.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M52.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M65.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M65.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M78.2 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M78.2 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M91.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M91.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M104.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M104.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M117.4 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M117.4 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M130.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M130.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M143.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M143.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M156.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M156.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M169.7 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M169.7 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M182.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M182.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M195.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M195.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M208.9 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M208.9 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M222 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M222 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M235.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M235.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M248.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M248.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M261.2 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M261.2 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M274.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M274.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M287.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M287.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M300.4 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M300.4 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M313.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M313.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M326.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M326.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M339.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M339.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M352.7 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M352.7 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M365.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M365.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M378.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M378.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M391.9 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M391.9 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M405 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M405 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M418 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M418 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M431.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M431.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z " fill="none" stroke="#FFF" stroke-width="0.7" opacity="0.5"></path><path d="M41.2 1446 V1604 M41.2 1646 V1692 M54.300000000000004 1446 V1604 M54.300000000000004 1646 V1692 M67.3 1446 V1604 M67.3 1646 V1692 M80.4 1446 V1604 M80.4 1646 V1692 M93.5 1446 V1604 M93.5 1646 V1692 M106.5 1446 V1604 M106.5 1646 V1692 M119.60000000000001 1446 V1604 M119.60000000000001 1646 V1692 M132.7 1446 V1604 M132.7 1646 V1692 M145.79999999999998 1446 V1604 M145.79999999999998 1646 V1692 M158.79999999999998 1446 V1604 M158.79999999999998 1646 V1692 M171.89999999999998 1446 V1604 M171.89999999999998 1646 V1692 M185 1446 V1604 M185 1646 V1692 M198 1446 V1604 M198 1646 V1692 M211.1 1446 V1604 M211.1 1646 V1692 M224.2 1446 V1604 M224.2 1646 V1692 M237.29999999999998 1446 V1604 M237.29999999999998 1646 V1692 M250.29999999999998 1446 V1604 M250.29999999999998 1646 V1692 M263.4 1446 V1604 M263.4 1646 V1692 M276.5 1446 V1604 M276.5 1646 V1692 M289.5 1446 V1604 M289.5 1646 V1692 M302.59999999999997 1446 V1604 M302.59999999999997 1646 V1692 M315.7 1446 V1604 M315.7 1646 V1692 M328.7 1446 V1604 M328.7 1646 V1692 M341.8 1446 V1604 M341.8 1646 V1692 M354.9 1446 V1604 M354.9 1646 V1692 M368 1446 V1604 M368 1646 V1692 M381 1446 V1604 M381 1646 V1692 M394.09999999999997 1446 V1604 M394.09999999999997 1646 V1692 M407.2 1446 V1604 M407.2 1646 V1692 M420.2 1446 V1604 M420.2 1646 V1692 M433.3 1446 V1604 M433.3 1646 V1692 " stroke="#FFF" stroke-width="1.2" opacity="0.7" fill="none" stroke-linecap="round"></path><g filter="url(#ap-bevelS)"><path d="M41.6 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M41.6 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M54.7 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M54.7 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M67.7 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M67.7 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M80.8 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M80.8 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M93.9 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M93.9 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M106.9 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M106.9 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M120.0 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M120.0 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M133.1 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M133.1 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M146.2 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M146.2 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M159.2 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M159.2 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M172.3 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M172.3 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M185.4 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M185.4 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M198.4 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M198.4 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M211.5 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M211.5 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M224.6 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M224.6 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M237.7 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M237.7 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M250.7 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M250.7 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M263.8 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M263.8 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M276.9 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M276.9 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M289.9 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M289.9 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M303.0 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M303.0 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M316.1 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M316.1 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M329.1 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M329.1 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M342.2 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M342.2 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M355.3 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M355.3 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M368.4 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M368.4 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M381.4 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M381.4 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M394.5 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M394.5 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M407.6 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M407.6 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M420.6 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M420.6 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M433.7 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M433.7 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z " fill="#B88A5A"></path></g><rect x="22" y="1450" width="440" height="12" rx="2" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect><g filter="url(#ap-bevel)"><rect x="20" y="1444" width="440" height="10" rx="2" fill="#7A3220"></rect><rect x="20" y="1612" width="440" height="12" rx="2" fill="#7A3220"></rect></g><rect x="20" y="1444" width="440" height="10" filter="url(#ap-grainH)"></rect><rect x="20" y="1612" width="440" height="12" filter="url(#ap-grainH)"></rect></g><g data-ap-bake><g transform="translate(22 1386)">
+        <rect x="1.6" y="2.6" width="112" height="26" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="112" height="26" rx="1" fill="#F2E8CC"></rect><rect width="112" height="26" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="112" height="26" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="107.2" height="21.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="103.2" height="17.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="78.0" y="1404.2" text-anchor="middle" font-size="12" data-netv="65" data-unit-of="66" data-prefix="In">In 12.4 MB/s</text><g><g data-ap-bake><g transform="translate(346 1386)">
+        <rect x="1.6" y="2.6" width="112" height="26" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="112" height="26" rx="1" fill="#F2E8CC"></rect><rect width="112" height="26" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="112" height="26" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="107.2" height="21.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="103.2" height="17.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="402.0" y="1404.2" text-anchor="middle" font-size="12" data-netv="69" data-unit-of="70" data-prefix="Out">Out 1.1 MB/s</text></g></svg></div></section>
+<!--/rg-groups-->
+  </div>
+  <footer class="ap-foot"><svg class="ap-art ap-footart ap-tall" viewBox="0 1714 480 206" preserveAspectRatio="xMidYMid meet" role="img"><g data-ap-bake><g transform="translate(14 1722)">
+        <rect x="-1" y="-1" width="150" height="82" rx="2" fill="#000" opacity="0.7"></rect>
+        <g filter="url(#ap-bevel)"><rect width="148" height="80" rx="2" fill="#7A3220"></rect></g>
+        <rect width="148" height="80" rx="2" filter="url(#ap-grainH)"></rect>
+        <rect width="148" height="80" rx="2" filter="url(#ap-figure)" opacity="0.5" style="mix-blend-mode: overlay"></rect>
+        <rect x="7" y="7" width="134" height="66" rx="1" fill="none" stroke="#000" stroke-width="1.4" opacity="0.45"></rect><rect x="8" y="8.4" width="134" height="66" rx="1" fill="none" stroke="#FFF" stroke-width="0.7" opacity="0.14"></rect>
+        <rect width="148" height="80" rx="2" fill="url(#ap-gloss)" opacity="0.6"></rect>
+        <g filter="url(#ap-bevel)"><rect x="24" y="14" width="100" height="28" rx="2" fill="#C89A3E"></rect></g>
+        <rect x="28" y="18" width="92" height="20" fill="#F2E8CC"></rect><rect x="28" y="18" width="92" height="20" filter="url(#ap-paper)" opacity="0.6"></rect>
+        <circle cx="76" cy="61" r="9" fill="#000" opacity="0.55" filter="url(#ap-soft)"></circle><g filter="url(#ap-bevel)"><circle cx="74" cy="58" r="8" fill="url(#ap-brass)"></circle></g><circle cx="74" cy="58" r="3.4" fill="#F6E2A0" opacity="0.7"></circle>
+      </g></g><g data-ap-bake><g transform="translate(166 1722)">
+        <rect x="-1" y="-1" width="150" height="82" rx="2" fill="#000" opacity="0.7"></rect>
+        <g filter="url(#ap-bevel)"><rect width="148" height="80" rx="2" fill="#7A3220"></rect></g>
+        <rect width="148" height="80" rx="2" filter="url(#ap-grainH)"></rect>
+        <rect width="148" height="80" rx="2" filter="url(#ap-figure)" opacity="0.5" style="mix-blend-mode: overlay"></rect>
+        <rect x="7" y="7" width="134" height="66" rx="1" fill="none" stroke="#000" stroke-width="1.4" opacity="0.45"></rect><rect x="8" y="8.4" width="134" height="66" rx="1" fill="none" stroke="#FFF" stroke-width="0.7" opacity="0.14"></rect>
+        <rect width="148" height="80" rx="2" fill="url(#ap-gloss)" opacity="0.6"></rect>
+        <g filter="url(#ap-bevel)"><rect x="24" y="14" width="100" height="28" rx="2" fill="#C89A3E"></rect></g>
+        <rect x="28" y="18" width="92" height="20" fill="#F2E8CC"></rect><rect x="28" y="18" width="92" height="20" filter="url(#ap-paper)" opacity="0.6"></rect>
+        <circle cx="76" cy="61" r="9" fill="#000" opacity="0.55" filter="url(#ap-soft)"></circle><g filter="url(#ap-bevel)"><circle cx="74" cy="58" r="8" fill="url(#ap-brass)"></circle></g><circle cx="74" cy="58" r="3.4" fill="#F6E2A0" opacity="0.7"></circle>
+      </g></g><g data-ap-bake><g transform="translate(318 1722)">
+        <rect x="-1" y="-1" width="150" height="82" rx="2" fill="#000" opacity="0.7"></rect>
+        <g filter="url(#ap-bevel)"><rect width="148" height="80" rx="2" fill="#7A3220"></rect></g>
+        <rect width="148" height="80" rx="2" filter="url(#ap-grainH)"></rect>
+        <rect width="148" height="80" rx="2" filter="url(#ap-figure)" opacity="0.5" style="mix-blend-mode: overlay"></rect>
+        <rect x="7" y="7" width="134" height="66" rx="1" fill="none" stroke="#000" stroke-width="1.4" opacity="0.45"></rect><rect x="8" y="8.4" width="134" height="66" rx="1" fill="none" stroke="#FFF" stroke-width="0.7" opacity="0.14"></rect>
+        <rect width="148" height="80" rx="2" fill="url(#ap-gloss)" opacity="0.6"></rect>
+        <g filter="url(#ap-bevel)"><rect x="24" y="14" width="100" height="28" rx="2" fill="#C89A3E"></rect></g>
+        <rect x="28" y="18" width="92" height="20" fill="#F2E8CC"></rect><rect x="28" y="18" width="92" height="20" filter="url(#ap-paper)" opacity="0.6"></rect>
+        <circle cx="76" cy="61" r="9" fill="#000" opacity="0.55" filter="url(#ap-soft)"></circle><g filter="url(#ap-bevel)"><circle cx="74" cy="58" r="8" fill="url(#ap-brass)"></circle></g><circle cx="74" cy="58" r="3.4" fill="#F6E2A0" opacity="0.7"></circle>
+      </g></g><g data-ap-bake><g transform="translate(14 1808)"><rect x="-1" y="-1" width="454" height="102" rx="2" fill="#000" opacity="0.7"></rect><g filter="url(#ap-bevel)"><rect width="452" height="100" rx="2" fill="#7A3220"></rect></g><rect width="452" height="100" rx="2" filter="url(#ap-grainH)"></rect><rect width="452" height="100" rx="2" filter="url(#ap-figure)" opacity="0.5" style="mix-blend-mode: overlay"></rect><rect x="7" y="7" width="438" height="86" rx="1" fill="none" stroke="#000" stroke-width="1.4" opacity="0.45"></rect><rect x="8" y="8.4" width="438" height="86" rx="1" fill="none" stroke="#FFF" stroke-width="0.7" opacity="0.14"></rect><rect width="452" height="100" rx="2" fill="url(#ap-gloss)" opacity="0.6"></rect><circle cx="62" cy="53" r="9" fill="#000" opacity="0.55" filter="url(#ap-soft)"></circle><g filter="url(#ap-bevel)"><circle cx="60" cy="50" r="8" fill="url(#ap-brass)"></circle></g><circle cx="60" cy="50" r="3.4" fill="#F6E2A0" opacity="0.7"></circle><circle cx="394" cy="53" r="9" fill="#000" opacity="0.55" filter="url(#ap-soft)"></circle><g filter="url(#ap-bevel)"><circle cx="392" cy="50" r="8" fill="url(#ap-brass)"></circle></g><circle cx="392" cy="50" r="3.4" fill="#F6E2A0" opacity="0.7"></circle></g></g><text class="ap-sc" fill="#2A1E14" x="88.0" y="1756.2" text-anchor="middle" font-size="12.5" letter-spacing="1">Camomile</text><text class="ap-sc" fill="#2A1E14" x="240.0" y="1756.2" text-anchor="middle" font-size="12.5" letter-spacing="1">Peppermint</text><text class="ap-sc" fill="#2A1E14" x="392.0" y="1756.2" text-anchor="middle" font-size="12.5" letter-spacing="1">Lavender</text><g data-need="73"><g data-ap-bake><g transform="translate(14 1808)"><g filter="url(#ap-bevel)"><rect x="116" y="14" width="220" height="56" rx="2" fill="#C89A3E"></rect></g><rect x="120" y="18" width="212" height="48" fill="#F2E8CC"></rect><rect x="120" y="18" width="212" height="48" filter="url(#ap-paper)" opacity="0.6"></rect></g></g><text class="ap-sc" fill="#2A1E14" x="240.0" y="1846.5" text-anchor="middle" font-size="11" letter-spacing="3">Open For</text><text class="ap-fell" fill="#2A1E14" x="240.0" y="1870.1" text-anchor="middle" font-size="22" data-uptime="73">4 days · 7 hrs</text></g></svg><svg class="ap-art ap-footart ap-row" viewBox="0 1714 946 116" preserveAspectRatio="xMidYMid meet" role="img"><g data-ap-bake><g transform="translate(14 1722)">
+        <rect x="-1" y="-1" width="150" height="82" rx="2" fill="#000" opacity="0.7"></rect>
+        <g filter="url(#ap-bevel)"><rect width="148" height="80" rx="2" fill="#7A3220"></rect></g>
+        <rect width="148" height="80" rx="2" filter="url(#ap-grainH)"></rect>
+        <rect width="148" height="80" rx="2" filter="url(#ap-figure)" opacity="0.5" style="mix-blend-mode: overlay"></rect>
+        <rect x="7" y="7" width="134" height="66" rx="1" fill="none" stroke="#000" stroke-width="1.4" opacity="0.45"></rect><rect x="8" y="8.4" width="134" height="66" rx="1" fill="none" stroke="#FFF" stroke-width="0.7" opacity="0.14"></rect>
+        <rect width="148" height="80" rx="2" fill="url(#ap-gloss)" opacity="0.6"></rect>
+        <g filter="url(#ap-bevel)"><rect x="24" y="14" width="100" height="28" rx="2" fill="#C89A3E"></rect></g>
+        <rect x="28" y="18" width="92" height="20" fill="#F2E8CC"></rect><rect x="28" y="18" width="92" height="20" filter="url(#ap-paper)" opacity="0.6"></rect>
+        <circle cx="76" cy="61" r="9" fill="#000" opacity="0.55" filter="url(#ap-soft)"></circle><g filter="url(#ap-bevel)"><circle cx="74" cy="58" r="8" fill="url(#ap-brass)"></circle></g><circle cx="74" cy="58" r="3.4" fill="#F6E2A0" opacity="0.7"></circle>
+      </g></g><g data-ap-bake><g transform="translate(166 1722)">
+        <rect x="-1" y="-1" width="150" height="82" rx="2" fill="#000" opacity="0.7"></rect>
+        <g filter="url(#ap-bevel)"><rect width="148" height="80" rx="2" fill="#7A3220"></rect></g>
+        <rect width="148" height="80" rx="2" filter="url(#ap-grainH)"></rect>
+        <rect width="148" height="80" rx="2" filter="url(#ap-figure)" opacity="0.5" style="mix-blend-mode: overlay"></rect>
+        <rect x="7" y="7" width="134" height="66" rx="1" fill="none" stroke="#000" stroke-width="1.4" opacity="0.45"></rect><rect x="8" y="8.4" width="134" height="66" rx="1" fill="none" stroke="#FFF" stroke-width="0.7" opacity="0.14"></rect>
+        <rect width="148" height="80" rx="2" fill="url(#ap-gloss)" opacity="0.6"></rect>
+        <g filter="url(#ap-bevel)"><rect x="24" y="14" width="100" height="28" rx="2" fill="#C89A3E"></rect></g>
+        <rect x="28" y="18" width="92" height="20" fill="#F2E8CC"></rect><rect x="28" y="18" width="92" height="20" filter="url(#ap-paper)" opacity="0.6"></rect>
+        <circle cx="76" cy="61" r="9" fill="#000" opacity="0.55" filter="url(#ap-soft)"></circle><g filter="url(#ap-bevel)"><circle cx="74" cy="58" r="8" fill="url(#ap-brass)"></circle></g><circle cx="74" cy="58" r="3.4" fill="#F6E2A0" opacity="0.7"></circle>
+      </g></g><g data-ap-bake><g transform="translate(318 1722)">
+        <rect x="-1" y="-1" width="150" height="82" rx="2" fill="#000" opacity="0.7"></rect>
+        <g filter="url(#ap-bevel)"><rect width="148" height="80" rx="2" fill="#7A3220"></rect></g>
+        <rect width="148" height="80" rx="2" filter="url(#ap-grainH)"></rect>
+        <rect width="148" height="80" rx="2" filter="url(#ap-figure)" opacity="0.5" style="mix-blend-mode: overlay"></rect>
+        <rect x="7" y="7" width="134" height="66" rx="1" fill="none" stroke="#000" stroke-width="1.4" opacity="0.45"></rect><rect x="8" y="8.4" width="134" height="66" rx="1" fill="none" stroke="#FFF" stroke-width="0.7" opacity="0.14"></rect>
+        <rect width="148" height="80" rx="2" fill="url(#ap-gloss)" opacity="0.6"></rect>
+        <g filter="url(#ap-bevel)"><rect x="24" y="14" width="100" height="28" rx="2" fill="#C89A3E"></rect></g>
+        <rect x="28" y="18" width="92" height="20" fill="#F2E8CC"></rect><rect x="28" y="18" width="92" height="20" filter="url(#ap-paper)" opacity="0.6"></rect>
+        <circle cx="76" cy="61" r="9" fill="#000" opacity="0.55" filter="url(#ap-soft)"></circle><g filter="url(#ap-bevel)"><circle cx="74" cy="58" r="8" fill="url(#ap-brass)"></circle></g><circle cx="74" cy="58" r="3.4" fill="#F6E2A0" opacity="0.7"></circle>
+      </g></g><g data-ap-bake><g transform="translate(466 -86) translate(14 1808)"><rect x="-1" y="-1" width="454" height="102" rx="2" fill="#000" opacity="0.7"></rect><g filter="url(#ap-bevel)"><rect width="452" height="100" rx="2" fill="#7A3220"></rect></g><rect width="452" height="100" rx="2" filter="url(#ap-grainH)"></rect><rect width="452" height="100" rx="2" filter="url(#ap-figure)" opacity="0.5" style="mix-blend-mode: overlay"></rect><rect x="7" y="7" width="438" height="86" rx="1" fill="none" stroke="#000" stroke-width="1.4" opacity="0.45"></rect><rect x="8" y="8.4" width="438" height="86" rx="1" fill="none" stroke="#FFF" stroke-width="0.7" opacity="0.14"></rect><rect width="452" height="100" rx="2" fill="url(#ap-gloss)" opacity="0.6"></rect><circle cx="62" cy="53" r="9" fill="#000" opacity="0.55" filter="url(#ap-soft)"></circle><g filter="url(#ap-bevel)"><circle cx="60" cy="50" r="8" fill="url(#ap-brass)"></circle></g><circle cx="60" cy="50" r="3.4" fill="#F6E2A0" opacity="0.7"></circle><circle cx="394" cy="53" r="9" fill="#000" opacity="0.55" filter="url(#ap-soft)"></circle><g filter="url(#ap-bevel)"><circle cx="392" cy="50" r="8" fill="url(#ap-brass)"></circle></g><circle cx="392" cy="50" r="3.4" fill="#F6E2A0" opacity="0.7"></circle></g></g><text class="ap-sc" fill="#2A1E14" x="88.0" y="1756.2" text-anchor="middle" font-size="12.5" letter-spacing="1">Camomile</text><text class="ap-sc" fill="#2A1E14" x="240.0" y="1756.2" text-anchor="middle" font-size="12.5" letter-spacing="1">Peppermint</text><text class="ap-sc" fill="#2A1E14" x="392.0" y="1756.2" text-anchor="middle" font-size="12.5" letter-spacing="1">Lavender</text><g data-need="73"><g data-ap-bake><g transform="translate(466 -86) translate(14 1808)"><g filter="url(#ap-bevel)"><rect x="116" y="14" width="220" height="56" rx="2" fill="#C89A3E"></rect></g><rect x="120" y="18" width="212" height="48" fill="#F2E8CC"></rect><rect x="120" y="18" width="212" height="48" filter="url(#ap-paper)" opacity="0.6"></rect></g></g><g transform="translate(466 -86)"><text class="ap-sc" fill="#2A1E14" x="240.0" y="1846.5" text-anchor="middle" font-size="11" letter-spacing="3">Open For</text><text class="ap-fell" fill="#2A1E14" x="240.0" y="1870.1" text-anchor="middle" font-size="22" data-uptime="73">4 days · 7 hrs</text></g></g></svg></footer>
+  <div class="ap-side ap-left" aria-hidden="true"></div><div class="ap-side ap-right" aria-hidden="true"></div>
+  <div class="ap-sun" aria-hidden="true"></div>
+  <div class="ap-vig" aria-hidden="true"></div>
+</div>
+<template data-rg-group="sign" data-rg-label="Gilt glass sign">
+  <section class="ap-bay ap-shell" data-section><h2 class="ap-title"><span>{{title}}</span></h2><!--rg-items--></section>
+</template>
+<template data-rg-group="counter" data-rg-label="Marble counter">
+  <section class="ap-bay ap-shell ap-counter" data-section><!--rg-items--></section>
+</template>
+<template data-rg-group="plain" data-rg-label="Bare shelf">
+  <section class="ap-bay ap-shell" data-section><!--rg-items--></section>
+</template>
+<template data-rg-widget="clock" data-rg-label="Mortar clock" data-rg-size="large" data-rg-sources="clock" data-rg-group="counter" data-rg-width="308" data-rg-height="336">
+  <div class="ap-w" data-need="{{time}}"><svg class="ap-art" viewBox="90 150 308 336" preserveAspectRatio="xMidYMid meet" role="img"><g data-ap-bake><circle cx="252" cy="312" r="142" fill="#000" opacity="0.5" filter="url(#ap-sh)"></circle><g filter="url(#ap-bevel)"><circle cx="240" cy="296" r="140" fill="url(#ap-porc)"></circle></g><g fill="none" stroke="#1E3A8A"><circle cx="240" cy="296" r="136" stroke-width="1.6"></circle><circle cx="240" cy="296" r="115.4" stroke-width="0.9"></circle></g><path d="M254.0 162.7 L253.7 166.1 M267.9 164.9 L267.2 168.3 M281.4 168.6 L280.4 171.8 M294.5 173.6 L293.1 176.7 M318.8 187.6 L316.8 190.3 M329.7 196.4 L327.4 198.9 M339.6 206.3 L337.1 208.6 M348.4 217.2 L345.7 219.2 M362.4 241.5 L359.3 242.9 M367.4 254.6 L364.2 255.6 M371.1 268.1 L367.7 268.8 M373.3 282.0 L369.9 282.3 M373.3 310.0 L369.9 309.7 M371.1 323.9 L367.7 323.2 M367.4 337.4 L364.2 336.4 M362.4 350.5 L359.3 349.1 M348.4 374.8 L345.7 372.8 M339.6 385.7 L337.1 383.4 M329.7 395.6 L327.4 393.1 M318.8 404.4 L316.8 401.7 M294.5 418.4 L293.1 415.3 M281.4 423.4 L280.4 420.2 M267.9 427.1 L267.2 423.7 M254.0 429.3 L253.7 425.9 M226.0 429.3 L226.3 425.9 M212.1 427.1 L212.8 423.7 M198.6 423.4 L199.6 420.2 M185.5 418.4 L186.9 415.3 M161.2 404.4 L163.2 401.7 M150.3 395.6 L152.6 393.1 M140.4 385.7 L142.9 383.4 M131.6 374.8 L134.3 372.8 M117.6 350.5 L120.7 349.1 M112.6 337.4 L115.8 336.4 M108.9 323.9 L112.3 323.2 M106.7 310.0 L110.1 309.7 M106.7 282.0 L110.1 282.3 M108.9 268.1 L112.3 268.8 M112.6 254.6 L115.8 255.6 M117.6 241.5 L120.7 242.9 M131.6 217.2 L134.3 219.2 M140.4 206.3 L142.9 208.6 M150.3 196.4 L152.6 198.9 M161.2 187.6 L163.2 190.3 M185.5 173.6 L186.9 176.7 M198.6 168.6 L199.6 171.8 M212.1 164.9 L212.8 168.3 M226.0 162.7 L226.3 166.1 " stroke="#1E3A8A" stroke-width="1" fill="none"></path><circle cx="240" cy="296" r="111" fill="#8A867A"></circle><circle cx="240" cy="296" r="110" fill="url(#ap-bowl)"></circle><g clip-path="url(#ap-bowlC)">
+      <circle cx="240" cy="296" r="110" filter="url(#ap-paper)" opacity="0.4"></circle>
+      <ellipse cx="236" cy="300" rx="62" ry="54" filter="url(#ap-powder)" opacity="0.5"></ellipse>
+      <circle cx="246" cy="306" r="116" fill="none" stroke="#000" stroke-width="22" opacity="0.45" filter="url(#ap-blur3)"></circle>
+      <path d="M150 250 A102 102 0 0 1 220 198" stroke="#FFF" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.5" filter="url(#ap-soft)"></path>
+    </g></g><text class="ap-pf ap-print" fill="#1E3A8A" x="302.8" y="192.9" text-anchor="middle" font-size="14">1</text><text class="ap-pf ap-print" fill="#1E3A8A" x="348.8" y="238.9" text-anchor="middle" font-size="14">2</text><text class="ap-pf ap-print" fill="#1E3A8A" x="365.6" y="301.7" text-anchor="middle" font-size="14">3</text><text class="ap-pf ap-print" fill="#1E3A8A" x="348.8" y="364.5" text-anchor="middle" font-size="14">4</text><text class="ap-pf ap-print" fill="#1E3A8A" x="302.8" y="410.5" text-anchor="middle" font-size="14">5</text><text class="ap-pf ap-print" fill="#1E3A8A" x="240.0" y="427.3" text-anchor="middle" font-size="14">6</text><text class="ap-pf ap-print" fill="#1E3A8A" x="177.2" y="410.5" text-anchor="middle" font-size="14">7</text><text class="ap-pf ap-print" fill="#1E3A8A" x="131.2" y="364.5" text-anchor="middle" font-size="14">8</text><text class="ap-pf ap-print" fill="#1E3A8A" x="114.4" y="301.7" text-anchor="middle" font-size="14">9</text><text class="ap-pf ap-print" fill="#1E3A8A" x="131.2" y="238.9" text-anchor="middle" font-size="14">10</text><text class="ap-pf ap-print" fill="#1E3A8A" x="177.2" y="192.9" text-anchor="middle" font-size="14">11</text><text class="ap-pf ap-print" fill="#1E3A8A" x="240.0" y="176.1" text-anchor="middle" font-size="14">12</text><g transform="translate(240 296)"><g class="ap-hand" data-hand="s" data-time="{{time}}" style="transform: rotate(0deg)"><g data-ap-pic="-14 -111 28 28"><g transform="translate(0 -99)"><ellipse cx="2" cy="3" rx="6" ry="5" fill="#000" opacity="0.45" filter="url(#ap-soft)"></ellipse><circle r="5" fill="url(#ap-pill0)"></circle></g></g></g><g transform="translate(5 8)" opacity="0.45"><g class="ap-hand" data-hand="h" data-time="{{time}}" style="transform: rotate(157deg)"><g data-ap-pic="-17 -84 34 124"><g filter="url(#ap-soft)"><path d="M-6.4 26 L-5.4 -24 L-8 -30 L-9 -66 Q0 -76 9 -66 L8 -30 L5.4 -24 L6.4 26 Z"></path></g></g></g></g><g transform="translate(6 10)" opacity="0.45"><g class="ap-hand" data-hand="m" data-time="{{time}}" style="transform: rotate(84deg)"><g data-ap-pic="-22 -118 44 166"><g filter="url(#ap-soft)"><path d="M-6.4 34 L-7.4 -60 Q-14 -70 -13 -90 Q0 -110 13 -90 Q14 -70 7.4 -60 L6.4 34 Z"></path></g></g></g></g><g class="ap-hand" data-hand="h" data-time="{{time}}" style="transform: rotate(157deg)"><g data-ap-pic="-11 -78 22 112"><g filter="url(#ap-bevel)"><path d="M-5 -24 L-8 -32 L-9 -66 Q0 -76 9 -66 L8 -32 L5 -24 Z" fill="url(#ap-brassH)"></path><path d="M-6.4 26 Q0 31 6.4 26 L5.4 -24 H-5.4 Z" fill="url(#ap-woodH)"></path><rect x="-5.8" y="-27" width="11.6" height="5" fill="#D8AE50"></rect></g></g></g><g class="ap-hand" data-hand="m" data-time="{{time}}" style="transform: rotate(84deg)"><g data-ap-pic="-16 -112 32 154"><g filter="url(#ap-bevel)"><path d="M-6.4 34 Q0 40 6.4 34 L7.4 -58 H-7.4 Z" fill="url(#ap-woodH)"></path><path d="M-7.6 -56 Q-14 -70 -13 -90 Q0 -110 13 -90 Q14 -70 7.6 -56 Z" fill="url(#ap-porcH)"></path></g></g></g></g><g data-ap-bake><g transform="translate(152 448) rotate(-1)">
+        <rect x="1.6" y="2.6" width="176" height="32" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="176" height="32" rx="1" fill="#F2E8CC"></rect><rect width="176" height="32" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="176" height="32" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="171.2" height="27.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="167.2" height="23.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="240.0" y="470.4" text-anchor="middle" font-size="15" letter-spacing="0.6" transform="rotate(-1 240.0 465.9)" data-date data-time="{{time}}" data-day-name="{{day_name}}" data-day="{{day}}" data-month="{{month_name}}">Fri 13 Nov · 17:14</text></svg></div>
+</template>
+<template data-rg-widget="gauge" data-rg-label="Thermometer and label" data-rg-size="large" data-rg-width="212" data-rg-height="290">
+  <div class="ap-w" data-need="{{value}}"><svg class="ap-art" viewBox="22 544 212 290" preserveAspectRatio="xMidYMid meet" role="img"><g data-ap-bake><g transform="translate(26 548)"><rect x="3" y="5" width="46" height="278" rx="3" fill="#000" opacity="0.6" filter="url(#ap-sh)"></rect><g filter="url(#ap-bevel)"><rect width="46" height="278" rx="3" fill="#EFE4C6"></rect></g><rect width="46" height="278" rx="3" filter="url(#ap-paper)" opacity="0.7"></rect><rect width="46" height="278" rx="3" filter="url(#ap-stain)" opacity="0.3"></rect><path d="M22 244.0 h9 M22 231.0 h4 M22 218.0 h6 M22 205.0 h4 M22 192.0 h9 M22 179.0 h4 M22 166.0 h6 M22 153.0 h4 M22 140.0 h9 M22 127.0 h4 M22 114.0 h6 M22 101.0 h4 M22 88.0 h9 M22 75.0 h4 M22 62.0 h6 M22 49.0 h4 M22 36.0 h9 " stroke="#2A1E14" stroke-width="0.8" fill="none"></path><path d="M20.6 75.0 V36" stroke="#C8281E" stroke-width="2.4" fill="none" opacity="0.8"></path><path d="M14 22 V252" stroke="#000" stroke-width="9" stroke-linecap="round" opacity="0.35" filter="url(#ap-soft)" transform="translate(3 3)"></path><path d="M14 22 V252" stroke="#E8F0F0" stroke-width="8" stroke-linecap="round" opacity="0.75"></path><circle cx="14" cy="258" r="8.4" fill="#E8F0F0" opacity="0.8"></circle></g></g><text class="ap-fell" fill="#2A1E14" x="69.0" y="795.9" text-anchor="end" font-size="9.5" data-tick="0" data-unit-of="{{unit}}">20</text><text class="ap-fell" fill="#2A1E14" x="69.0" y="743.9" text-anchor="end" font-size="9.5" data-tick="1" data-unit-of="{{unit}}">40</text><text class="ap-fell" fill="#2A1E14" x="69.0" y="691.9" text-anchor="end" font-size="9.5" data-tick="2" data-unit-of="{{unit}}">60</text><text class="ap-fell" fill="#2A1E14" x="69.0" y="639.9" text-anchor="end" font-size="9.5" data-tick="3" data-unit-of="{{unit}}">80</text><text class="ap-fell" fill="#2A1E14" x="69.0" y="587.9" text-anchor="end" font-size="9.5" data-tick="4" data-unit-of="{{unit}}">100</text><text class="ap-sc" fill="#2A1E14" x="56.0" y="816.5" text-anchor="middle" font-size="9" data-deg-of="{{unit}}">°C</text><g transform="translate(26 548)"><circle data-bulb="{{value}}" data-unit-of="{{unit}}" cx="14" cy="258" r="6.6" fill="#C8282E"></circle><path data-column="{{value}}" data-unit-of="{{unit}}" data-demo="0.475" d="M14 252 V145.2" stroke="#C8282E" stroke-width="3" stroke-linecap="round" fill="none"></path></g><g data-ap-bake><g transform="translate(26 548)"><path d="M11.4 24 V250" stroke="#FFF" stroke-width="1.4" opacity="0.8"></path><circle cx="11.6" cy="255.4" r="1.8" fill="#FFF" opacity="0.8"></circle><g filter="url(#ap-bevelS)"><rect x="5" y="30" width="18" height="5" rx="1.5" fill="#C89A3E"></rect><rect x="5" y="236" width="18" height="5" rx="1.5" fill="#C89A3E"></rect></g></g></g><g data-ap-bake><g transform="translate(84 548)">
+        <rect x="1.6" y="2.6" width="146" height="58" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="146" height="58" rx="1" fill="#F2E8CC"></rect><rect width="146" height="58" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="146" height="58" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="141.2" height="53.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="137.2" height="49.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="96.0" y="585.7" text-anchor="start" font-size="14" letter-spacing="2" data-cap="{{caption}}" data-maxlen="7">CPU</text><text class="ap-fell" fill="#2A1E14" x="220.0" y="592.6" text-anchor="end" font-size="32" data-temp="{{value}}" data-unit-of="{{unit}}">58°</text></svg></div>
+</template>
+<template data-rg-widget="gauge" data-rg-label="Thermometer" data-rg-size="medium" data-rg-width="56" data-rg-height="290">
+  <div class="ap-w" data-need="{{value}}"><svg class="ap-art" viewBox="22 544 56 290" preserveAspectRatio="xMidYMid meet" role="img"><g data-ap-bake><g transform="translate(26 548)"><rect x="3" y="5" width="46" height="278" rx="3" fill="#000" opacity="0.6" filter="url(#ap-sh)"></rect><g filter="url(#ap-bevel)"><rect width="46" height="278" rx="3" fill="#EFE4C6"></rect></g><rect width="46" height="278" rx="3" filter="url(#ap-paper)" opacity="0.7"></rect><rect width="46" height="278" rx="3" filter="url(#ap-stain)" opacity="0.3"></rect><path d="M22 244.0 h9 M22 231.0 h4 M22 218.0 h6 M22 205.0 h4 M22 192.0 h9 M22 179.0 h4 M22 166.0 h6 M22 153.0 h4 M22 140.0 h9 M22 127.0 h4 M22 114.0 h6 M22 101.0 h4 M22 88.0 h9 M22 75.0 h4 M22 62.0 h6 M22 49.0 h4 M22 36.0 h9 " stroke="#2A1E14" stroke-width="0.8" fill="none"></path><path d="M20.6 75.0 V36" stroke="#C8281E" stroke-width="2.4" fill="none" opacity="0.8"></path><path d="M14 22 V252" stroke="#000" stroke-width="9" stroke-linecap="round" opacity="0.35" filter="url(#ap-soft)" transform="translate(3 3)"></path><path d="M14 22 V252" stroke="#E8F0F0" stroke-width="8" stroke-linecap="round" opacity="0.75"></path><circle cx="14" cy="258" r="8.4" fill="#E8F0F0" opacity="0.8"></circle></g></g><text class="ap-fell" fill="#2A1E14" x="69.0" y="795.9" text-anchor="end" font-size="9.5" data-tick="0" data-unit-of="{{unit}}">20</text><text class="ap-fell" fill="#2A1E14" x="69.0" y="743.9" text-anchor="end" font-size="9.5" data-tick="1" data-unit-of="{{unit}}">40</text><text class="ap-fell" fill="#2A1E14" x="69.0" y="691.9" text-anchor="end" font-size="9.5" data-tick="2" data-unit-of="{{unit}}">60</text><text class="ap-fell" fill="#2A1E14" x="69.0" y="639.9" text-anchor="end" font-size="9.5" data-tick="3" data-unit-of="{{unit}}">80</text><text class="ap-fell" fill="#2A1E14" x="69.0" y="587.9" text-anchor="end" font-size="9.5" data-tick="4" data-unit-of="{{unit}}">100</text><text class="ap-sc" fill="#2A1E14" x="56.0" y="816.5" text-anchor="middle" font-size="9" data-deg-of="{{unit}}">°C</text><g transform="translate(26 548)"><circle data-bulb="{{value}}" data-unit-of="{{unit}}" cx="14" cy="258" r="6.6" fill="#C8282E"></circle><path data-column="{{value}}" data-unit-of="{{unit}}" data-demo="0.475" d="M14 252 V145.2" stroke="#C8282E" stroke-width="3" stroke-linecap="round" fill="none"></path></g><g data-ap-bake><g transform="translate(26 548)"><path d="M11.4 24 V250" stroke="#FFF" stroke-width="1.4" opacity="0.8"></path><circle cx="11.6" cy="255.4" r="1.8" fill="#FFF" opacity="0.8"></circle><g filter="url(#ap-bevelS)"><rect x="5" y="30" width="18" height="5" rx="1.5" fill="#C89A3E"></rect><rect x="5" y="236" width="18" height="5" rx="1.5" fill="#C89A3E"></rect></g></g></g></svg></div>
+</template>
+<template data-rg-widget="bar" data-rg-label="Pill tray" data-rg-size="medium" data-rg-colors="red green gold" data-rg-width="156" data-rg-height="58">
+  <div class="ap-w" data-need="{{value}}"><svg class="ap-art" viewBox="80 616 156 58" preserveAspectRatio="xMidYMid meet" role="img"><g data-ap-bake><path d="M90 640 h134 q6 0 6 6 v16 q0 6 -6 6 h-134 q-6 0 -6 -6 v-16 q0 -6 6 -6 Z" fill="#000" opacity="0.55" filter="url(#ap-soft)" transform="translate(2 4)"></path><g filter="url(#ap-bevel)"><path d="M90 640 h134 q6 0 6 6 v16 q0 6 -6 6 h-134 q-6 0 -6 -6 v-16 q0 -6 6 -6 Z" fill="#F0EEE8"></path></g><circle cx="96.0" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="96.0" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="113.4" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="113.4" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="130.8" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="130.8" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="148.2" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="148.2" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="165.6" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="165.6" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="183.0" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="183.0" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="200.4" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="200.4" cy="654" r="6.8" fill="url(#ap-hollow)"></circle><circle cx="217.8" cy="654" r="6.8" fill="#D8D5CA"></circle><circle cx="217.8" cy="654" r="6.8" fill="url(#ap-hollow)"></circle></g><g class="ap-pills" data-pills="{{value}}" data-max="{{max}}" data-scale="100" data-ghz="{{unit}}" data-colour="{{color}}" data-demo="5"><g data-pill="0"><circle cx="97.4" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="96.0" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="1"><circle cx="114.8" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="113.4" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="2"><circle cx="132.2" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="130.8" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="3"><circle cx="149.6" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="148.2" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="4"><circle cx="167.0" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="165.6" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="5"><circle cx="184.4" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="183.0" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="6"><circle cx="201.8" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="200.4" cy="653.4" r="6" data-pill-fill></circle></g><g data-pill="7"><circle cx="219.2" cy="655.6" r="6" fill="#000" opacity="0.35"></circle><circle cx="217.8" cy="653.4" r="6" data-pill-fill></circle></g></g><text class="ap-sc" fill="#6A4612" x="86.0" y="633.6" text-anchor="start" font-size="12.5" letter-spacing="1" data-shadow-of>Load</text><text class="ap-sc" fill="#E8C870" x="86.0" y="632.6" text-anchor="start" font-size="12.5" letter-spacing="1" data-cap="{{caption}}" data-maxlen="8">Load</text><text class="ap-sc" fill="#6A4612" x="230.0" y="633.6" text-anchor="end" font-size="13" data-shadow-of>34%</text><text class="ap-sc" fill="#E8C870" x="230.0" y="632.6" text-anchor="end" font-size="13" data-stat="{{value}}" data-kind="auto" data-unit-of="{{unit}}" data-ghz="{{unit}}">34%</text></svg></div>
+</template>
+<template data-rg-widget="fan" data-rg-label="Handwheel" data-rg-size="medium" data-rg-sources="fan" data-rg-colors="#8A2A1E #2A5A3A #B8862A #2A3A6A" data-rg-width="100" data-rg-height="148">
+  <div class="ap-w" data-need="{{value}}"><svg class="ap-art" viewBox="20 886 100 148" preserveAspectRatio="xMidYMid meet" role="img"><g data-ap-bake><g transform="translate(68 932)"><circle cx="6" cy="9" r="38" fill="none" stroke="#000" stroke-width="9" opacity="0.5" filter="url(#ap-blur3)"></circle><g filter="url(#ap-bevel)"><circle r="15" fill="#2A2A2E"></circle></g></g></g><g transform="translate(68 932)"><g class="ap-spokes" data-fan="{{value}}" style="transform: rotate(0deg)"><g data-ap-pic="-44 -44 88 88">
+          <path d="M0 0 L0 -36 M0 0 L34.2 -11.1 M0 0 L21.2 29.1 M0 0 L-21.2 29.1 M0 0 L-34.2 -11.1" stroke="#1A1A1E" stroke-width="6" stroke-linecap="round"></path>
+          <path d="M-1.2 -1 L-1.2 -35 M-0.4 -1.4 L33.4 -12.3 M-1 -0.6 L20.2 28.5 M-1.2 -0.4 L-22.2 28.3 M-0.4 -1.4 L-34.6 -12.5" stroke="#8A8A92" stroke-width="1.2" stroke-linecap="round" opacity="0.8"></path>
+          <circle cx="0" cy="-36" r="6.4" fill="#000" opacity="0.4" transform="translate(2 3)"></circle><circle cx="0" cy="-36" r="6" fill="{{color}}"></circle><circle cx="-1.8" cy="-38" r="1.8" fill="#FFF" opacity="0.7"></circle>
+        </g></g></g><g data-ap-bake><g transform="translate(68 932)"><g filter="url(#ap-bevel)"><path d="M-40 0 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z M-32 0 a32 32 0 1 1 64 0 a32 32 0 1 1 -64 0 Z" fill="url(#ap-brass)" fill-rule="evenodd"></path><circle r="8" fill="#C89A3E"></circle></g></g></g><g data-ap-bake><g transform="translate(24 986)">
+        <rect x="1.6" y="2.6" width="88" height="44" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="88" height="44" rx="1" fill="#F2E8CC"></rect><rect width="88" height="44" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="88" height="44" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="83.2" height="39.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="79.2" height="35.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="68.0" y="1002.5" text-anchor="middle" font-size="11" letter-spacing="1" data-cap="{{caption}}" data-maxlen="9">Cpu Fan</text><text class="ap-fell" fill="#2A1E14" x="68.0" y="1023.9" text-anchor="middle" font-size="18" data-rpm="{{value}}">1,240</text></svg></div>
+</template>
+<template data-rg-widget="pool" data-rg-label="Flask" data-rg-size="large" data-rg-default-for="memory disk" data-rg-colors="red green blue" data-rg-width="176" data-rg-height="280">
+  <div class="ap-w" data-need="{{value}}"><svg class="ap-art" viewBox="0 1100 176 280" preserveAspectRatio="xMidYMid meet" role="img"><g data-ap-bake><g transform="translate(86 1100)"><use href="#ap-carboy" fill="#000" opacity="0.5" filter="url(#ap-blur8)" transform="translate(14 8)"></use><ellipse cx="6" cy="273" rx="74" ry="7" fill="#000" opacity="0.75" filter="url(#ap-soft)"></ellipse></g></g><g transform="translate(86 1100)"><g data-liq="{{value}}" data-max="{{max}}" data-liquid="{{color}}"><ellipse data-l="cast" cx="34" cy="226" rx="34" ry="46" fill="#FF8A96" opacity="0.3" filter="url(#ap-blur8)"></ellipse><ellipse data-l="cast" cx="20" cy="276" rx="44" ry="5" fill="#FF8A96" opacity="0.4" filter="url(#ap-soft)"></ellipse></g></g><g data-ap-bake><g transform="translate(86 1100)"><use href="#ap-carboy" fill="#BFE0D8" opacity="0.13"></use><g clip-path="url(#ap-carC)">
+          <circle cx="0" cy="196" r="72" fill="url(#ap-glassEdge)"></circle>
+        </g></g></g><g transform="translate(86 1100)"><g clip-path="url(#ap-carInC)" data-liq="{{value}}" data-max="{{max}}" data-liquid="{{color}}" data-demo="0.5"><rect data-l="body" x="-70" y="187.6" width="140" height="82.4" fill="#A8142A"></rect><rect data-l="body" x="-70" y="187.6" width="140" height="82.4" fill="url(#ap-liqV)"></rect><rect data-l="body" x="-70" y="187.6" width="140" height="82.4" fill="url(#ap-liqEdge)"></rect><g data-l="glow"><ellipse data-l="light" cx="26" cy="238" rx="28" ry="17" fill="#FF8A96" opacity="0.75" filter="url(#ap-blur3)" transform="rotate(-28 26 238)"></ellipse><ellipse cx="32" cy="242" rx="10" ry="5" fill="#FFF" opacity="0.5" filter="url(#ap-soft)" transform="rotate(-28 32 242)"></ellipse></g><path data-l="floor" d="M-52 262 Q0 271 52 262" stroke="#FF8A96" stroke-width="3" fill="none" opacity="0.6" filter="url(#ap-soft)"></path><g data-l="surface"><ellipse data-l="dark" cx="0" cy="187.6" rx="67" ry="5.7" fill="#5A0A16"></ellipse><ellipse data-l="light" cx="0" cy="187.6" rx="67" ry="5.7" fill="#FF8A96" opacity="0.45"></ellipse><path data-l="near" d="" stroke="#FFF" stroke-width="1.2" fill="none" opacity="0.75"></path><path data-l="far" d="" stroke="#5A0A16" stroke-width="1.4" fill="none" opacity="0.8"></path><path data-l="bubbles" d="" fill="none" stroke="#FFF" stroke-width="0.8" opacity="0.7"></path></g></g></g><g data-ap-bake><g transform="translate(86 1100)"><g clip-path="url(#ap-carC)">
+          <path d="M-58 168 C-62 200 -54 232 -34 252" stroke="#FFF" stroke-width="12" stroke-linecap="round" fill="none" opacity="0.22" filter="url(#ap-blur3)"></path>
+          <path d="M-44 148 C-38 143 -32 140 -26 138 C-30 156 -31 176 -28 196 C-36 198 -44 202 -50 208 C-54 188 -52 166 -44 148 Z" fill="#FFF" opacity="0.5" filter="url(#ap-soft)"></path><path d="M-20 137 C-17 136.4 -14 136 -11 136 C-14 154 -15 174 -13 193 C-16 193 -19 193.6 -22 194 C-24 174 -23 154 -20 137 Z" fill="#FFF" opacity="0.32" filter="url(#ap-soft)"></path>
+          <path d="M-62 176 C-64 204 -56 230 -40 246" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.85"></path>
+          <path d="M58 158 C68 192 60 236 36 258" stroke="#FFF" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.3" filter="url(#ap-soft)"></path>
+          <path d="M67 176 C69 204 62 230 48 248" stroke="#FFF" stroke-width="1" stroke-linecap="round" fill="none" opacity="0.6"></path>
+          <circle cx="38" cy="146" r="2.2" fill="#FFF" opacity="0.8"></circle>
+          <rect x="-13" y="34" width="26" height="90" fill="url(#ap-neck)"></rect>
+        </g><use href="#ap-carboy" fill="none" stroke="#061412" stroke-width="1.6" opacity="0.7"></use><use href="#ap-carIn" fill="none" stroke="#E8FFFA" stroke-width="0.7" opacity="0.4"></use><ellipse cx="2" cy="38" rx="19" ry="5" fill="#000" opacity="0.4" filter="url(#ap-soft)"></ellipse><g filter="url(#ap-bevel)"><rect x="-18" y="28" width="36" height="9" rx="4.5" fill="#CFE6E0"></rect></g><rect x="-18" y="28" width="36" height="9" rx="4.5" fill="url(#ap-neck)" opacity="0.6"></rect><path d="M-10.6 29 L-13 8 Q0 3 13 8 L10.6 29 Z" fill="url(#ap-cork)"></path><path d="M-10.6 29 L-13 8 Q0 3 13 8 L10.6 29 Z" filter="url(#ap-corkTex)"></path><ellipse cx="0" cy="8" rx="13" ry="3.4" fill="#D8AC78"></ellipse><ellipse cx="0" cy="8" rx="13" ry="3.4" filter="url(#ap-corkTex)" opacity="0.7"></ellipse><path d="M-14 44 Q0 50 14 44 M-6 47 Q-10 56 -4 62 M6 47 Q10 56 4 62" stroke="#000" stroke-width="2" fill="none" opacity="0.4" transform="translate(1 1.6)"></path><path d="M-14 44 Q0 50 14 44 M-6 47 Q-10 56 -4 62 M6 47 Q10 56 4 62" stroke="#D8C8A0" stroke-width="1.4" fill="none"></path></g></g><g data-ap-bake><g transform="translate(43 1160)">
+        <rect x="1.6" y="2.6" width="86" height="44" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="86" height="44" rx="1" fill="#F2E8CC"></rect><rect width="86" height="44" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="86" height="44" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="81.2" height="39.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="77.2" height="35.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="86.0" y="1177.5" text-anchor="middle" font-size="10.5" data-pct="{{value}}" data-max="{{max}}" data-cap="{{caption}}" data-maxlen="7" data-prefix="Memory">Memory 57%</text><text class="ap-fell" fill="#2A1E14" x="86.0" y="1196.7" text-anchor="middle" font-size="13.5" data-of="{{value}}" data-max="{{max}}" data-unit-of="{{unit}}">18.2/32 GB</text></svg></div>
+</template>
+<template data-rg-widget="graph" data-rg-label="Tube rack" data-rg-size="large" data-rg-default-for="network" data-rg-traces="2" data-rg-width="448" data-rg-height="320">
+  <div class="ap-w" data-need="{{value}}"><svg class="ap-art" viewBox="16 1384 448 320" preserveAspectRatio="xMidYMid meet" role="img"><g data-traces="{{traces}}"><g data-ap-bake><path d="M39 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M39 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M52.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M52.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M65.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M65.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M78.2 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M78.2 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M91.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M91.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M104.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M104.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M117.4 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M117.4 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M130.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M130.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M143.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M143.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M156.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M156.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M169.7 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M169.7 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M182.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M182.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M195.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M195.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M208.9 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M208.9 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M222 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M222 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M235.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M235.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M248.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M248.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M261.2 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M261.2 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M274.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M274.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M287.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M287.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M300.4 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M300.4 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M313.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M313.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M326.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M326.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M339.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M339.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M352.7 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M352.7 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M365.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M365.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M378.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M378.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M391.9 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M391.9 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M405 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M405 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M418 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M418 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M431.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M431.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z " fill="#DCEBE8" opacity="0.14"></path></g><g class="ap-rack" data-in="{{value}}" data-in-unit="{{unit}}" data-out="{{value@2}}" data-out-unit="{{unit@2}}"><path data-c="in" d="" fill="#E0982A" opacity="0.9"></path><path data-c="hot" d="" fill="#C8402A" opacity="0.9"></path><path data-c="new" d="" fill="#F6E8A0" opacity="0.9"></path><path data-c="out" data-trace2 d="" fill="#3E9A4E" opacity="0.9"></path><path data-c="men" d="" stroke="#FFF" stroke-width="1" opacity="0.5" fill="none"></path></g><g data-ap-bake><path d="M39 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M39 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M52.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M52.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M65.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M65.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M78.2 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M78.2 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M91.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M91.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M104.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M104.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M117.4 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M117.4 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M130.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M130.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M143.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M143.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M156.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M156.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M169.7 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M169.7 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M182.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M182.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M195.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M195.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M208.9 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M208.9 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M222 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M222 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M235.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M235.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M248.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M248.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M261.2 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M261.2 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M274.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M274.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M287.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M287.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M300.4 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M300.4 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M313.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M313.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M326.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M326.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M339.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M339.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M352.7 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M352.7 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M365.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M365.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M378.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M378.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M391.9 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M391.9 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M405 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M405 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M418 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M418 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M431.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M431.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z " fill="url(#ap-glassH)"></path><path d="M39 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M39 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M52.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M52.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M65.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M65.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M78.2 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M78.2 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M91.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M91.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M104.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M104.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M117.4 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M117.4 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M130.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M130.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M143.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M143.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M156.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M156.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M169.7 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M169.7 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M182.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M182.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M195.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M195.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M208.9 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M208.9 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M222 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M222 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M235.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M235.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M248.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M248.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M261.2 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M261.2 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M274.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M274.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M287.3 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M287.3 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M300.4 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M300.4 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M313.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M313.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M326.5 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M326.5 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M339.6 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M339.6 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M352.7 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M352.7 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M365.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M365.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M378.8 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M378.8 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M391.9 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M391.9 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M405 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M405 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M418 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M418 1640 V1695 a5 5 0 0 0 10 0 V1640 Z M431.1 1436 V1607 a5 5 0 0 0 10 0 V1436 Z M431.1 1640 V1695 a5 5 0 0 0 10 0 V1640 Z " fill="none" stroke="#FFF" stroke-width="0.7" opacity="0.5"></path><path d="M41.2 1446 V1604 M41.2 1646 V1692 M54.300000000000004 1446 V1604 M54.300000000000004 1646 V1692 M67.3 1446 V1604 M67.3 1646 V1692 M80.4 1446 V1604 M80.4 1646 V1692 M93.5 1446 V1604 M93.5 1646 V1692 M106.5 1446 V1604 M106.5 1646 V1692 M119.60000000000001 1446 V1604 M119.60000000000001 1646 V1692 M132.7 1446 V1604 M132.7 1646 V1692 M145.79999999999998 1446 V1604 M145.79999999999998 1646 V1692 M158.79999999999998 1446 V1604 M158.79999999999998 1646 V1692 M171.89999999999998 1446 V1604 M171.89999999999998 1646 V1692 M185 1446 V1604 M185 1646 V1692 M198 1446 V1604 M198 1646 V1692 M211.1 1446 V1604 M211.1 1646 V1692 M224.2 1446 V1604 M224.2 1646 V1692 M237.29999999999998 1446 V1604 M237.29999999999998 1646 V1692 M250.29999999999998 1446 V1604 M250.29999999999998 1646 V1692 M263.4 1446 V1604 M263.4 1646 V1692 M276.5 1446 V1604 M276.5 1646 V1692 M289.5 1446 V1604 M289.5 1646 V1692 M302.59999999999997 1446 V1604 M302.59999999999997 1646 V1692 M315.7 1446 V1604 M315.7 1646 V1692 M328.7 1446 V1604 M328.7 1646 V1692 M341.8 1446 V1604 M341.8 1646 V1692 M354.9 1446 V1604 M354.9 1646 V1692 M368 1446 V1604 M368 1646 V1692 M381 1446 V1604 M381 1646 V1692 M394.09999999999997 1446 V1604 M394.09999999999997 1646 V1692 M407.2 1446 V1604 M407.2 1646 V1692 M420.2 1446 V1604 M420.2 1646 V1692 M433.3 1446 V1604 M433.3 1646 V1692 " stroke="#FFF" stroke-width="1.2" opacity="0.7" fill="none" stroke-linecap="round"></path><g filter="url(#ap-bevelS)"><path d="M41.6 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M41.6 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M54.7 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M54.7 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M67.7 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M67.7 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M80.8 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M80.8 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M93.9 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M93.9 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M106.9 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M106.9 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M120.0 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M120.0 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M133.1 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M133.1 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M146.2 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M146.2 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M159.2 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M159.2 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M172.3 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M172.3 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M185.4 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M185.4 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M198.4 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M198.4 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M211.5 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M211.5 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M224.6 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M224.6 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M237.7 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M237.7 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M250.7 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M250.7 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M263.8 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M263.8 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M276.9 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M276.9 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M289.9 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M289.9 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M303.0 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M303.0 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M316.1 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M316.1 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M329.1 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M329.1 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M342.2 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M342.2 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M355.3 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M355.3 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M368.4 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M368.4 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M381.4 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M381.4 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M394.5 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M394.5 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M407.6 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M407.6 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M420.6 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M420.6 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z M433.7 1428.0 h4.8 q2 0 2 2 v6.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-6.0 q0 -2 2 -2 Z M433.7 1633.0 h4.8 q2 0 2 2 v5.0 q0 2 -2 2 h-4.8 q-2 0 -2 -2 v-5.0 q0 -2 2 -2 Z " fill="#B88A5A"></path></g><rect x="22" y="1450" width="440" height="12" rx="2" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect><g filter="url(#ap-bevel)"><rect x="20" y="1444" width="440" height="10" rx="2" fill="#7A3220"></rect><rect x="20" y="1612" width="440" height="12" rx="2" fill="#7A3220"></rect></g><rect x="20" y="1444" width="440" height="10" filter="url(#ap-grainH)"></rect><rect x="20" y="1612" width="440" height="12" filter="url(#ap-grainH)"></rect></g><g data-ap-bake><g transform="translate(22 1386)">
+        <rect x="1.6" y="2.6" width="112" height="26" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="112" height="26" rx="1" fill="#F2E8CC"></rect><rect width="112" height="26" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="112" height="26" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="107.2" height="21.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="103.2" height="17.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="78.0" y="1404.2" text-anchor="middle" font-size="12" data-netv="{{value}}" data-unit-of="{{unit}}" data-prefix="In" data-cap="{{caption}}" data-maxlen="8">In 12.4 MB/s</text><g data-trace2><g data-ap-bake><g transform="translate(346 1386)">
+        <rect x="1.6" y="2.6" width="112" height="26" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="112" height="26" rx="1" fill="#F2E8CC"></rect><rect width="112" height="26" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="112" height="26" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="107.2" height="21.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="103.2" height="17.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="402.0" y="1404.2" text-anchor="middle" font-size="12" data-netv="{{value@2}}" data-unit-of="{{unit@2}}" data-prefix="Out" data-cap="{{caption@2}}" data-maxlen="8">Out 1.1 MB/s</text></g></g></svg></div>
+</template>
+<template data-rg-widget="reading" data-rg-label="Paper label" data-rg-size="small" data-rg-width="94" data-rg-height="50">
+  <div class="ap-w" data-need="{{value}}"><svg class="ap-art" viewBox="22 984 94 50" preserveAspectRatio="xMidYMid meet" role="img"><g data-ap-bake><g transform="translate(24 986)">
+        <rect x="1.6" y="2.6" width="88" height="44" rx="1" fill="#000" opacity="0.5" filter="url(#ap-soft)"></rect>
+        <rect width="88" height="44" rx="1" fill="#F2E8CC"></rect><rect width="88" height="44" rx="1" filter="url(#ap-paper)" opacity="0.7"></rect>
+        <rect width="88" height="44" rx="1" filter="url(#ap-stain)" opacity="0.35"></rect>
+        <rect x="2.4" y="2.4" width="83.2" height="39.2" fill="none" stroke="#2A1E14" stroke-width="0.9"></rect><rect x="4.4" y="4.4" width="79.2" height="35.2" fill="none" stroke="#2A1E14" stroke-width="0.4"></rect>
+      </g></g><text class="ap-sc" fill="#2A1E14" x="68.0" y="1002.5" text-anchor="middle" font-size="11" letter-spacing="1" data-cap="{{caption}}" data-maxlen="9">Cpu Fan</text><text class="ap-fell" fill="#2A1E14" x="68.0" y="1023.9" text-anchor="middle" font-size="18" data-reading="{{value}}" data-unit-of="{{unit}}">1,240</text></svg></div>
+</template>
+<template data-rg-widget="uptime" data-rg-label="Drawer card" data-rg-size="large" data-rg-sources="uptime" data-rg-width="232" data-rg-height="68">
+  <div class="ap-w" data-need="{{seconds}}"><svg class="ap-art" viewBox="126 1818 232 68" preserveAspectRatio="xMidYMid meet" role="img"><g data-ap-bake><g transform="translate(14 1808)"><g filter="url(#ap-bevel)"><rect x="116" y="14" width="220" height="56" rx="2" fill="#C89A3E"></rect></g><rect x="120" y="18" width="212" height="48" fill="#F2E8CC"></rect><rect x="120" y="18" width="212" height="48" filter="url(#ap-paper)" opacity="0.6"></rect></g></g><text class="ap-sc" fill="#2A1E14" x="240.0" y="1846.5" text-anchor="middle" font-size="11" letter-spacing="3">Open For</text><text class="ap-fell" fill="#2A1E14" x="240.0" y="1870.1" text-anchor="middle" font-size="22" data-uptime="{{seconds}}">4 days · 7 hrs</text></svg></div>
+</template>
+<script type="application/json" id="rg-template-options">
+[
+    {"id": "wood", "label": "Wood", "type": "choice", "var": "--wood-name", "default": "mahogany", "choices": [{"value": "mahogany", "label": "Mahogany"}, {"value": "ebony", "label": "Ebony"}, {"value": "sage", "label": "Painted Sage"}]},
+    {"id": "fit", "label": "Fit to panel", "type": "choice", "var": "--rg-fit", "default": "fill", "help": "How the design is fitted to the panel's size", "choices": [{"value": "fill", "label": "Arrange and stretch to fit"}, {"value": "cover", "label": "Fill the panel (crop)"}, {"value": "contain", "label": "Fit inside (bands)"}, {"value": "stretch", "label": "Stretch"}]},
+    {"id": "columns", "label": "Layout", "type": "choice", "var": "--rg-columns", "default": "0", "help": "How many columns the groups are arranged in", "choices": [{"value": "0", "label": "Automatic"}, {"value": "1", "label": "One column (1 x 5)"}, {"value": "2", "label": "Two columns (2 x 3)"}, {"value": "3", "label": "Three columns (3 x 2)"}, {"value": "5", "label": "Five columns (5 x 1)"}]},
+    {"id": "fps", "label": "Motion frames per second", "type": "number", "var": "--motion-fps", "min": 0, "max": 30, "step": 1, "default": 10, "help": "The handwheels and the seconds pill; 0 stops them"},
+    {"id": "cpu_clock_max", "label": "CPU clock full scale (GHz)", "type": "number", "var": "--cpu-clock-max", "min": 1, "max": 10, "step": 0.1, "default": 5.5, "help": "Used when the sensor has no maximum of its own"},
+    {"id": "cpu_power_max", "label": "CPU power full scale (W)", "type": "number", "var": "--cpu-power-max", "min": 10, "max": 1000, "step": 5, "default": 125},
+    {"id": "gpu_clock_max", "label": "GPU clock full scale (GHz)", "type": "number", "var": "--gpu-clock-max", "min": 0.5, "max": 10, "step": 0.1, "default": 2.6},
+    {"id": "gpu_power_max", "label": "GPU power full scale (W)", "type": "number", "var": "--gpu-power-max", "min": 10, "max": 1500, "step": 5, "default": 300},
+    {"id": "net_in_max", "label": "Inbound full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-in-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the tubes to the minute's peak"},
+    {"id": "net_out_max", "label": "Outbound full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-out-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the tubes to the minute's peak"}
+]
+</script>
+
+<script type="application/json" id="rg-placeholder-config">
+{
+    "0": {"hint": "Clock - Time", "source": "clock", "instance": 1, "field": "time"},
+    "1": {"hint": "Clock - Day name", "source": "clock", "instance": 1, "field": "day_name"},
+    "2": {"hint": "Clock - Day of month", "source": "clock", "instance": 1, "field": "day", "format": "{:.0}"},
+    "3": {"hint": "Clock - Month name", "source": "clock", "instance": 1, "field": "month_name"},
+    "4": {"hint": "CPU temperature (gauge) - Caption", "source": "cpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "5": {"hint": "CPU temperature (gauge) - Value", "source": "cpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "6": {"hint": "CPU temperature (gauge) - Unit", "source": "cpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "7": {"hint": "CPU temperature (gauge) - Max", "source": "cpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "8": {"hint": "CPU usage - Caption", "source": "cpu", "metric": "usage", "instance": 0, "field": "caption"},
+    "9": {"hint": "CPU usage - Value", "source": "cpu", "metric": "usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "10": {"hint": "CPU usage - Unit", "source": "cpu", "metric": "usage", "instance": 0, "field": "unit"},
+    "11": {"hint": "CPU usage - Max", "source": "cpu", "metric": "usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "12": {"hint": "CPU frequency - Caption", "source": "cpu", "metric": "frequency", "instance": 0, "field": "caption"},
+    "13": {"hint": "CPU frequency - Value", "source": "cpu", "metric": "frequency", "instance": 0, "field": "value", "format": "{:.2}"},
+    "14": {"hint": "CPU frequency - Unit", "source": "cpu", "metric": "frequency", "instance": 0, "field": "unit"},
+    "15": {"hint": "CPU frequency - Max", "source": "cpu", "metric": "frequency", "instance": 0, "field": "max", "format": "{:.2}"},
+    "16": {"hint": "CPU power (no source; map by hand) - Caption", "source": "", "instance": 0, "field": "caption"},
+    "17": {"hint": "CPU power (no source; map by hand) - Value", "source": "", "instance": 0, "field": "value", "format": "{:.0}"},
+    "18": {"hint": "CPU power (no source; map by hand) - Unit", "source": "", "instance": 0, "field": "unit"},
+    "19": {"hint": "CPU power (no source; map by hand) - Max", "source": "", "instance": 0, "field": "max", "format": "{:.0}"},
+    "20": {"hint": "GPU temperature (gauge) - Caption", "source": "gpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "21": {"hint": "GPU temperature (gauge) - Value", "source": "gpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "22": {"hint": "GPU temperature (gauge) - Unit", "source": "gpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "23": {"hint": "GPU temperature (gauge) - Max", "source": "gpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "24": {"hint": "GPU utilisation - Caption", "source": "gpu", "metric": "utilization", "instance": 0, "field": "caption"},
+    "25": {"hint": "GPU utilisation - Value", "source": "gpu", "metric": "utilization", "instance": 0, "field": "value", "format": "{:.0}"},
+    "26": {"hint": "GPU utilisation - Unit", "source": "gpu", "metric": "utilization", "instance": 0, "field": "unit"},
+    "27": {"hint": "GPU utilisation - Max", "source": "gpu", "metric": "utilization", "instance": 0, "field": "max", "format": "{:.0}"},
+    "28": {"hint": "GPU core clock - Caption", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "caption"},
+    "29": {"hint": "GPU core clock - Value", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "value", "format": "{:.0}"},
+    "30": {"hint": "GPU core clock - Unit", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "unit"},
+    "31": {"hint": "GPU core clock - Max", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "max", "format": "{:.0}"},
+    "32": {"hint": "GPU power - Caption", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "caption"},
+    "33": {"hint": "GPU power - Value", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "34": {"hint": "GPU power - Unit", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "unit"},
+    "35": {"hint": "GPU power - Max", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "36": {"hint": "Fan 1 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "37": {"hint": "Fan 1 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "38": {"hint": "Fan 1 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "39": {"hint": "Fan 1 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "40": {"hint": "Fan 2 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "41": {"hint": "Fan 2 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "42": {"hint": "Fan 2 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "43": {"hint": "Fan 2 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "44": {"hint": "Fan 3 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "45": {"hint": "Fan 3 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "46": {"hint": "Fan 3 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "47": {"hint": "Fan 3 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "48": {"hint": "Fan 4 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "49": {"hint": "Fan 4 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "50": {"hint": "Fan 4 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "51": {"hint": "Fan 4 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "52": {"hint": "Memory used - Caption", "source": "memory", "metric": "used", "instance": 0, "field": "caption"},
+    "53": {"hint": "Memory used - Value", "source": "memory", "metric": "used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "54": {"hint": "Memory used - Unit", "source": "memory", "metric": "used", "instance": 0, "field": "unit"},
+    "55": {"hint": "Memory used - Max", "source": "memory", "metric": "used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "56": {"hint": "GPU memory used - Caption", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "caption"},
+    "57": {"hint": "GPU memory used - Value", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "58": {"hint": "GPU memory used - Unit", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "unit"},
+    "59": {"hint": "GPU memory used - Max", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "60": {"hint": "Disk used - Caption", "source": "disk", "metric": "used", "instance": 0, "field": "caption"},
+    "61": {"hint": "Disk used - Value", "source": "disk", "metric": "used", "instance": 0, "field": "value", "format": "{:.0}"},
+    "62": {"hint": "Disk used - Unit", "source": "disk", "metric": "used", "instance": 0, "field": "unit"},
+    "63": {"hint": "Disk used - Max", "source": "disk", "metric": "used", "instance": 0, "field": "max", "format": "{:.0}"},
+    "64": {"hint": "Network download - Caption", "source": "network", "metric": "download_speed", "instance": 0, "field": "caption"},
+    "65": {"hint": "Network download - Value", "source": "network", "metric": "download_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "66": {"hint": "Network download - Unit", "source": "network", "metric": "download_speed", "instance": 0, "field": "unit"},
+    "67": {"hint": "Network download - Max", "source": "network", "metric": "download_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "68": {"hint": "Network upload - Caption", "source": "network", "metric": "upload_speed", "instance": 0, "field": "caption"},
+    "69": {"hint": "Network upload - Value", "source": "network", "metric": "upload_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "70": {"hint": "Network upload - Unit", "source": "network", "metric": "upload_speed", "instance": 0, "field": "unit"},
+    "71": {"hint": "Network upload - Max", "source": "network", "metric": "upload_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "72": {"hint": "Clock - Hour (for morning / afternoon / evening / night)", "source": "clock", "instance": 1, "field": "hour", "format": "{:.0}"},
+    "73": {"hint": "Uptime - Seconds", "source": "uptime", "instance": 1, "field": "seconds", "format": "{:.0}"}
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var T_MIN = 20, T_MAX = 100, WARM = 72, HOT = 85;
+  var SAMPLES = 31, SAMPLE_MS = 2000;   // one minute of tubes
+  var root = document.documentElement;
+  var css = getComputedStyle(root);
+  function cssNum(name, fallback) { var n = parseFloat(css.getPropertyValue(name)); return isFinite(n) ? n : fallback; }
+
+  // The wood: Mahogany is what the drawing carries; another is swapped into
+  // every baked picture (wood, back boards, the print on the porcelain) and
+  // set for the stylesheet.
+  var WOODS = {
+    mahogany: ['#7A3220', '#3A1A10', '#1E3A8A'],
+    ebony: ['#2A2422', '#161210', '#1E3A8A'],
+    sage: ['#7A8A72', '#3E4A3C', '#2A5A4A']
+  };
+  var wood = (css.getPropertyValue('--wood-name') || 'mahogany').trim() || 'mahogany';
+  if (!WOODS[wood]) wood = 'mahogany';
+  root.setAttribute('data-wood', wood);
+  var W = WOODS[wood];
+  function recolour(s) {
+    if (wood === 'mahogany') return s;
+    WOODS.mahogany.forEach(function (c, i) { s = s.replace(new RegExp(c, 'gi'), '@' + i + '@'); });
+    return s.replace(/@(\d)@/g, function (m, i) { return W[+i]; });
+  }
+
+  function num(v) {
+    if (v === undefined || v === null) return NaN;
+    var n = parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? n : NaN;
+  }
+  function fmt(n, places) {
+    if (!isFinite(n)) return '--';
+    var p = Math.abs(n) >= 100 ? 0 : places;
+    return n.toLocaleString('en-US', { maximumFractionDigits: p });
+  }
+  // a tag's figures without thousands separators, as the design writes 412/1000 GB
+  function plain(n) { return n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) >= 100 ? 0 : 1, useGrouping: false }); }
+  function known(s) { return s !== undefined && s !== null && s !== '' && s !== '--'; }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function attr(el, name, value) { if (el.getAttribute(name) !== value) el.setAttribute(name, value); }
+  // (gilt lettering's edge and glow are the lettering again, just before it: they follow)
+  function text(el, value) {
+    if (el.textContent === value) return;
+    el.textContent = value;
+    for (var sh = el.previousElementSibling; sh && sh.hasAttribute('data-shadow-of'); sh = sh.previousElementSibling) sh.textContent = value;
+  }
+  function each(sel, fn, scope) { Array.prototype.forEach.call((scope || document).querySelectorAll(sel), fn); }
+  function hide(el, on) { if (el.hasAttribute('hidden') !== on) el.toggleAttribute('hidden', on); }
+  function isMhz(u) { return /^mhz$/i.test(String(u || '').trim()); }
+  function unitWord(u) { u = String(u || '').trim(); return /^°?[CFK]$/i.test(u.replace(/\s/g, '')) ? '' : u; }
+  function isTemp(u) { return /^°?[CFK]$|CELSIUS|FAHRENHEIT|KELVIN/.test(String(u || '').replace(/\s/g, '').toUpperCase()); }
+  function degC(t, u) {
+    u = String(u || '').replace(/\s/g, '').toUpperCase();
+    return /F/.test(u) ? (t - 32) * 5 / 9 : /^K$|KELVIN/.test(u) ? t - 273.15 : t;
+  }
+  function setTurn(el, deg) { var t = 'rotate(' + deg.toFixed(1) + 'deg)'; if (el.style.transform !== t) el.style.transform = t; }
+  // Names in small capitals: written in title case ("Cpu Fan"), the font
+  // does the rest; shortened to the fan or the first word when too long.
+  function title(s) { return s.toLowerCase().replace(/(^|[\s·-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function fit(s, n) {
+    s = String(s).replace(/_/g, ' ').trim();
+    if (n > 0 && s.length > n) {
+      var fan = /\b(?:fan|pump)\s*\d*$/i.exec(s);                 // "it87952 Fan 2": the fan is the name
+      if (fan && fan[0].length <= n && fan.index > 0) s = fan[0];
+      else {
+        var first = s.split(/[\s·-]+/)[0];
+        s = first && first.length <= n ? first : s.slice(0, n - 1).replace(/[\s·-]+$/, '') + '…';
+      }
+    }
+    return title(s);
+  }
+  function speedFactor(unit) {
+    var u = String(unit == null ? '' : unit).replace(/\s/g, '').toUpperCase();
+    return u === 'B/S' ? 1 / 1048576 : u === 'KB/S' ? 1 / 1024 : u === 'MB/S' ? 1 : u === 'GB/S' ? 1024 : NaN;
+  }
+  function nice(peak) {
+    var want = Math.max(peak * 1.05, 0.01), p = Math.pow(10, Math.floor(Math.log(want) / Math.LN10));
+    var steps = [1, 2, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= want) return steps[i] * p;
+    return 10 * p;
+  }
+  function seeded(k) { var x = Math.sin(k * 91.7 + 3.1) * 43758.5453; return x - Math.floor(x); }
+
+  // ------------------------------------------------------- pictures
+  // Every group's still parts, the hands and the spokes are drawn once into
+  // bitmaps, in the chosen wood: the copy carries every definition it uses.
+  // Text stays out (an SVG drawn as an image has no web fonts).
+  var ser0 = new XMLSerializer();
+  function refs(textIn, seen) {
+    var out = '';
+    textIn.replace(/(?:url\(#|href="#)([\w-]+)/g, function (m, id) {
+      if (seen[id]) return m;
+      seen[id] = true;
+      var el = document.getElementById(id);
+      if (!el) return m;
+      var t = ser0.serializeToString(el);
+      out += refs(t, seen) + t;
+      return m;
+    });
+    return out;
+  }
+  function picture(g, x, y, w, h, k) {
+    var body = '';
+    Array.prototype.forEach.call(g.childNodes, function (n) { body += ser0.serializeToString(n); });
+    var defs = refs(body, {}), pw = Math.max(1, Math.round(w * k)), ph = Math.max(1, Math.round(h * k));
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas'), url;
+      c.width = pw; c.height = ph;
+      c.getContext('2d').drawImage(img, 0, 0, pw, ph);
+      try { url = c.toDataURL('image/png'); } catch (e) { return; }     // left as drawn
+      var pic = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+      pic.setAttribute('href', url);
+      pic.setAttribute('x', x); pic.setAttribute('y', y);
+      pic.setAttribute('width', w); pic.setAttribute('height', h);
+      pic.setAttribute('preserveAspectRatio', 'none');
+      while (g.firstChild) g.removeChild(g.firstChild);
+      g.appendChild(pic);
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(recolour(
+      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + pw + '" height="' + ph +
+      '" viewBox="' + x + ' ' + y + ' ' + w + ' ' + h + '" preserveAspectRatio="none"><defs>' + defs + '</defs>' + body + '</svg>'));
+  }
+  each('[data-ap-bake]', function (g) {
+    var svg = g.ownerSVGElement, vb = svg && svg.viewBox.baseVal;
+    if (vb && vb.width) picture(g, vb.x, vb.y, vb.width, vb.height, 2);
+  });
+  each('[data-ap-pic]', function (g) {
+    var b = g.getAttribute('data-ap-pic').split(/\s+/).map(Number);
+    picture(g, b[0], b[1], b[2], b[3], 2);
+  });
+
+  // ------------------------------------------------------- wood and marble
+  // The grain of the boards and the marble's clouding and veins: the
+  // design's noise drawn once, seamless, into tiles the stylesheet repeats.
+  function tile(id, varName, w, h, extra) {
+    var f = document.getElementById(id);
+    if (!f) return;
+    var t = ser0.serializeToString(f).replace(/<feTurbulence /g, '<feTurbulence stitchTiles="stitch" ');
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0);
+      try { root.style.setProperty(varName, 'url("' + c.toDataURL('image/png') + '")'); } catch (e) { /* plain wood */ }
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><defs>' + t +
+      '</defs><rect width="' + w + '" height="' + h + '" filter="url(#' + id + ')"' + (extra || '') + '></rect></svg>');
+  }
+  tile('ap-grainV', '--grain-v', 256, 512);
+  tile('ap-grainH', '--grain-h', 512, 256);
+  tile('ap-cloud', '--cloud', 512, 512, ' opacity="0.5"');
+  tile('ap-vein', '--vein', 512, 512, ' opacity="0.75"');
+
+  // ------------------------------------------------------- tweens
+  // Columns and liquids move to a new value over 300 ms at 30 frames a
+  // second (at once when motion is off, or when the change is under 2 px);
+  // `el.lvl` is where they are drawn now. `span` is the px of a full scale.
+  var tweens = [], tweenOn = true, tick = 0;
+  function tween(el, to, draw, span) {
+    if (!isFinite(to)) return;
+    if (el.lvl === undefined || !tweenOn || Math.abs(el.lvl - to) * span < 2) {
+      tweens = tweens.filter(function (t) { return t.el !== el; });
+      el.lvl = to; draw(el, to); return;
+    }
+    tweens = tweens.filter(function (t) { return t.el !== el; });
+    tweens.push({ el: el, from: el.lvl, to: to, at: Date.now(), draw: draw });
+    if (!tick) tick = setInterval(step, 33);
+  }
+  function step() {
+    var now = Date.now();
+    tweens = tweens.filter(function (t) {
+      var k = Math.min(1, (now - t.at) / 300), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      t.el.lvl = t.from + (t.to - t.from) * e;
+      t.draw(t.el, t.el.lvl);
+      return k < 1;
+    });
+    if (!tweens.length) { clearInterval(tick); tick = 0; }
+  }
+
+  // ------------------------------------------------------- the rack
+  // Each traced sensor keeps its last minute, in MB/s for a rate (rg-Sens
+  // network sensors default to KB/s; 1 MB = 1024 KB as the source counts).
+  // In: 31 tubes from x 39 at 13.07 px, the liquid 164 px at full scale
+  // (at least 4 %), red from 80 % of it, pale for the newest. Out: 31 short
+  // tubes, 50 px at full scale (at least 6 %).
+  var hist = {}, latest = {}, everMapped = false, STORE = 'rg-apothecary-history';
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+    if (saved && Date.now() - saved.at < 90000 && saved.hist) {
+      Object.keys(saved.hist).forEach(function (id) {
+        if (Array.isArray(saved.hist[id])) hist[id] = saved.hist[id].filter(isFinite).slice(-SAMPLES);
+      });
+    }
+  } catch (e) { /* no storage: the rack starts empty */ }
+  var DEMO_IN = [7.8, 8.6, 5.5, 5.8, 5.7, 5.6, 7.1, 3.7, 1.6, 1.7, 1.3, 3.6, 4.2, 5.0, 2.6, 7.6, 5.2, 7.0, 13.9, 8.0, 5.3, 6.2, 5.7, 4.8, 3.5, 2.6, 4.0, 3.5, 8.5, 8.6, 11.4], DEMO_OUT = [1.6, 1.7, 1.2, 0.5, 0.8, 0.8, 0.4, 0.8, 0.6, 1.0, 0.4, 1.4, 1.4, 1.2, 1.3, 1.6, 1.6, 2.0, 1.4, 1.6, 0.7, 1.1, 1.9, 1.5, 0.9, 1.4, 1.1, 0.9, 1.7, 1.2, 1.2];
+  function tubeX(i) { return Math.round((39 + 13.07 * i) * 10) / 10; }
+  function tube(x, top, cap) { return 'M' + x + ' ' + top.toFixed(1) + ' V' + cap + ' a5 5 0 0 0 10 0 V' + top.toFixed(1) + ' Z'; }
+  function drawRack(g, inL, outL, full, fullOut) {
+    var d = { in: '', hot: '', new: '', out: '', men: '' };
+    inL.forEach(function (v, i) {
+      var k = SAMPLES - inL.length + i, x = tubeX(k), f = clamp01(v / full), top = 1612 - 164 * Math.max(f, 0.04);
+      d[i === inL.length - 1 ? 'new' : f >= 0.8 ? 'hot' : 'in'] += tube(x, top, 1607) + ' ';
+      d.men += 'M' + (x + 0.6).toFixed(1) + ' ' + top.toFixed(1) + ' h8.8 ';
+    });
+    outL.forEach(function (v, i) {
+      var k = SAMPLES - outL.length + i, x = tubeX(k), top = Math.min(1695, 1700 - 50 * Math.max(clamp01(v / fullOut), 0.06));
+      d.out += tube(x, top, 1695) + ' ';
+      d.men += 'M' + (x + 0.6).toFixed(1) + ' ' + top.toFixed(1) + ' h8.8 ';
+    });
+    Object.keys(d).forEach(function (c) { each('[data-c="' + c + '"]', function (p) { attr(p, 'd', d[c]); }, g); });
+  }
+  function drawRacks() {
+    each('.ap-rack', function (g) {
+      var outId = g.getAttribute('data-out');
+      if (!everMapped) { drawRack(g, DEMO_IN, outId ? DEMO_OUT : [], 16, 4); return; }
+      var inL = hist[g.getAttribute('data-in')] || [], outL = outId ? hist[outId] || [] : [];
+      var fi = cssNum('--net-in-max', 0), fo = cssNum('--net-out-max', 0);
+      drawRack(g, inL, outL, fi > 0 ? fi : nice(Math.max.apply(null, inL.concat([0]))), fo > 0 ? fo : nice(Math.max.apply(null, outL.concat([0]))));
+    });
+  }
+  function sample() {
+    var any = false;
+    Object.keys(latest).forEach(function (id) {
+      var n = latest[id];
+      if (!isFinite(n)) return;
+      var list = hist[id] || (hist[id] = []);
+      list.push(Math.round(n * 1000) / 1000);
+      if (list.length > SAMPLES) list.shift();
+      any = true;
+    });
+    if (!any) return;
+    drawRacks();
+    try { sessionStorage.setItem(STORE, JSON.stringify({ at: Date.now(), hist: hist })); } catch (e) { /* ignore */ }
+  }
+  setInterval(sample, SAMPLE_MS);
+  drawRacks();
+
+  // ------------------------------------------------------- flasks
+  // The surface sits 134 x share px above the bottom of the inner wall
+  // (y 263.6), so a full flask reaches the top of the sphere; the surface is
+  // the sphere's section there, 8.5 % as tall as it is wide.
+  var LIQUIDS = {
+    red: ['#A8142A', '#FF8A96', '#5A0A16'], green: ['#178A4A', '#8AF0B4', '#0A4222'],
+    blue: ['#1C48B0', '#8AB8FF', '#0C2260'], hot: ['#D8201A', '#FFA08A', '#6A0A08']
+  };
+  function drawLiquid(g, f) {
+    var y = 263.6 - 134 * f, dy = y - 196, rx = Math.sqrt(Math.max(0, 67.6 * 67.6 - dy * dy)), ry = 0.085 * rx;
+    var Y = y.toFixed(1), seed = +(g.getAttribute('data-seed') || 0);
+    each('[data-l="body"]', function (r) { attr(r, 'y', Y); attr(r, 'height', Math.max(0, 270 - y).toFixed(1)); }, g);
+    each('[data-l="surface"] ellipse', function (e) { attr(e, 'cy', Y); attr(e, 'rx', rx.toFixed(1)); attr(e, 'ry', ry.toFixed(1)); }, g);
+    var a = rx.toFixed(1) + ' ' + ry.toFixed(1);
+    each('[data-l="near"]', function (p) { attr(p, 'd', 'M' + (-rx).toFixed(1) + ' ' + Y + ' A' + a + ' 0 0 0 ' + rx.toFixed(1) + ' ' + Y); }, g);
+    each('[data-l="far"]', function (p) { attr(p, 'd', 'M' + (-rx).toFixed(1) + ' ' + Y + ' A' + a + ' 0 0 1 ' + rx.toFixed(1) + ' ' + Y); }, g);
+    var b = '';
+    for (var k = 0; k < 6; k++) {
+      var s = k % 2 ? 1 : -1, r = 0.8 + seeded(seed + k + 7) * 1.2, d = rx - 3 - seeded(seed + k) * 10;
+      if (d < 4) continue;
+      var cx = s * d, cy = y + 1.8 + seeded(seed + k + 3) * 1.6;
+      b += 'M' + (cx - r).toFixed(1) + ' ' + cy.toFixed(1) + ' a' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 1 0 ' + (2 * r).toFixed(1) + ' 0 a' +
+        r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 1 0 ' + (-2 * r).toFixed(1) + ' 0 ';
+    }
+    each('[data-l="bubbles"]', function (p) { attr(p, 'd', b); }, g);
+    each('[data-l="glow"]', function (e) { attr(e, 'opacity', clamp01((238 - y) / 24).toFixed(2)); }, g);
+    each('[data-l="floor"]', function (e) { attr(e, 'opacity', (0.6 * clamp01((262 - y) / 6)).toFixed(2)); }, g);
+    each('[data-l="surface"]', function (e) { hide(e, f <= 0.001); }, g);
+  }
+  function colourLiquid(g, f) {
+    var name = g.getAttribute('data-liquid'), c = f >= 0.9 ? LIQUIDS.hot : LIQUIDS[name] || LIQUIDS.red;
+    each('[data-l="body"]', function (r, i) { if (i === 0) attr(r, 'fill', c[0]); }, g);
+    each('[data-l="light"], [data-l="cast"]', function (e) { attr(e, 'fill', c[1]); }, g);
+    each('[data-l="floor"]', function (e) { attr(e, 'stroke', c[1]); }, g);
+    each('[data-l="dark"]', function (e) { attr(e, 'fill', c[2]); }, g);
+    each('[data-l="far"]', function (e) { attr(e, 'stroke', c[2]); }, g);
+  }
+  each('[data-liq]', function (g, i) { g.setAttribute('data-seed', String(Math.floor(i / 2) * 11)); colourLiquid(g, 0); });
+  // The design's own readings until values arrive.
+  each('[data-liq][data-demo]', function (g) { var f = +g.getAttribute('data-demo'); g.lvl = f; drawLiquid(g, f); });
+
+  // ------------------------------------------------------- values
+  var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var PILL = { red: 0, green: 1, gold: 2 };
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function share(v, id, maxId, fallback) {
+    var val = num(v[id]), max = num(v[maxId]);
+    return isFinite(val) ? clamp01(val / (max > 0 ? max : fallback)) : NaN;
+  }
+  function paintText(el, colour) { if (el.style.fill !== colour) el.style.fill = colour; }
+  function columnColour(c) { return c >= HOT ? '#E0201A' : c >= WARM ? '#E8701E' : '#C8282E'; }
+  function drawColumn(p, f) { attr(p, 'd', 'M14 252 V' + (244 - 208 * f).toFixed(1)); }
+  each('[data-column][data-demo]', function (p) { var f = +p.getAttribute('data-demo'); p.lvl = f; drawColumn(p, f); });
+  each('[data-pills][data-demo]', function (g) {
+    var n = +g.getAttribute('data-demo'), fill = 'url(#ap-pill' + (PILL[g.getAttribute('data-colour')] || 0) + ')';
+    each('[data-pill]', function (p) { hide(p, +p.getAttribute('data-pill') >= n); }, g);
+    each('[data-pill-fill]', function (c) { attr(c, 'fill', fill); }, g);
+  });
+  window.updateValues = function (v) {
+    if (!v || typeof v !== 'object') return;
+    var anyMapped = Object.keys(v).some(function (k) { return known(v[k]); });
+    if (!anyMapped) return;                      // nothing bound: the design's own cabinet stays
+
+    // The hands, the seconds pill and the date label ("9:24 PM" reads 21:24).
+    function time(el) {
+      var raw = v[el.getAttribute('data-time') || '0'], m = /(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(known(raw) ? String(raw) : '');
+      if (!m) return null;
+      var h = +m[1];
+      if (/pm/i.test(raw) && h < 12) h += 12;
+      if (/am/i.test(raw) && h === 12) h = 0;
+      return { h: h, m: +m[2] };
+    }
+    each('[data-hand][data-time]', function (g) {
+      var t = time(g), k = g.getAttribute('data-hand');
+      if (t && k !== 's') setTurn(g, k === 'h' ? ((t.h % 12) + t.m / 60) * 30 : t.m * 6);
+    });
+    function dateText(el) {
+      var dn = v[el.getAttribute('data-day-name')], d = num(v[el.getAttribute('data-day')]), mo = v[el.getAttribute('data-month')];
+      var mon = known(mo) ? (isFinite(num(mo)) ? MONTHS[(num(mo) - 1 + 12) % 12] : title(String(mo).slice(0, 3))) : '';
+      return [known(dn) ? title(String(dn).slice(0, 3)) : '', isFinite(d) ? String(Math.round(d)) : '', mon].filter(Boolean).join(' ');
+    }
+    each('[data-date]', function (el) {
+      var t = time(el), s = dateText(el);
+      s += t ? (s ? ' · ' : '') + two(t.h) + ':' + two(t.m) : '';
+      if (s) text(el, s);
+    });
+
+    // Thermometers: 20 to 100 over 208 px up the tube; the column orange
+    // from 72 and red from 85, the reading red from 85. A sensor that is
+    // not a temperature reads 0 to 100 on the same tube.
+    var temps = {};
+    each('[data-column]', function (p) {
+      var id = p.getAttribute('data-column'), t = num(v[id]), u = v[p.getAttribute('data-unit-of')], other = known(u) && !isTemp(u);
+      var c = isFinite(t) && !other ? degC(t, u) : NaN, f = isFinite(t) ? clamp01(other ? t / 100 : (c - T_MIN) / (T_MAX - T_MIN)) : 0;
+      temps[id] = c;
+      var col = other ? (t >= 85 ? '#E0201A' : t >= 72 ? '#E8701E' : '#C8282E') : columnColour(c);
+      attr(p, 'stroke', col);
+      tween(p, f, drawColumn, 208);
+    });
+    each('[data-bulb]', function (b) {
+      var id = b.getAttribute('data-bulb'), t = num(v[id]), u = v[b.getAttribute('data-unit-of')], other = known(u) && !isTemp(u);
+      attr(b, 'fill', other ? (t >= 85 ? '#E0201A' : t >= 72 ? '#E8701E' : '#C8282E') : columnColour(temps[id]));
+    });
+    each('[data-temp]', function (el) {
+      var id = el.getAttribute('data-temp'), t = num(v[id]), u = v[el.getAttribute('data-unit-of')], other = known(u) && !isTemp(u), c = temps[id];
+      text(el, !isFinite(t) ? '--' : other ? fmt(t, 1) + (unitWord(u) === '%' ? '%' : '') : Math.round(t) + '°');
+      paintText(el, (other ? t : c) >= HOT ? '#B8140E' : '');
+    });
+    each('[data-tick]', function (el) {
+      var u = v[el.getAttribute('data-unit-of')], k = +el.getAttribute('data-tick');
+      text(el, known(u) && !isTemp(u) ? String(k * 25) : String(20 + k * 20));
+    });
+    each('[data-deg-of]', function (el) {
+      var u = v[el.getAttribute('data-deg-of')], s = String(u || '').replace(/\s/g, '').toUpperCase();
+      text(el, !known(u) ? '°C' : isTemp(u) ? (/F/.test(s) ? '°F' : /^K$|KELVIN/.test(s) ? 'K' : '°C') : unitWord(u).slice(0, 4));
+    });
+
+    // Pill trays: a pill in each hollow below round(share x 8).
+    each('[data-pills]', function (g) {
+      var val = num(v[g.getAttribute('data-pills')]), max = num(v[g.getAttribute('data-max')]), ghz = g.getAttribute('data-ghz');
+      if (ghz && isMhz(v[ghz])) { val /= 1000; max /= 1000; }
+      var scale = g.getAttribute('data-scale') || '100', fb = scale.charAt(0) === '-' ? cssNum(scale, 100) : +scale;
+      var n = isFinite(val) ? Math.round(clamp01(val / (max > 0 ? max : fb)) * 8) : 0;
+      var fill = 'url(#ap-pill' + (PILL[g.getAttribute('data-colour')] || 0) + ')';
+      each('[data-pill]', function (p) { hide(p, +p.getAttribute('data-pill') >= n); }, g);
+      each('[data-pill-fill]', function (c) { attr(c, 'fill', fill); }, g);
+    });
+    each('[data-stat]', function (el) {
+      var val = num(v[el.getAttribute('data-stat')]), kind = el.getAttribute('data-kind'), s;
+      var ghz = el.getAttribute('data-ghz'), mhz = ghz && isMhz(v[ghz]);
+      if (mhz) val /= 1000;
+      if (!isFinite(val)) s = '--';
+      else if (kind === 'pct') s = Math.round(val) + '%';
+      else if (kind === 'ghz') s = fmt(val, 2);
+      else if (kind === 'w') s = String(Math.round(val));
+      else {
+        var un = mhz ? 'GHz' : unitWord(v[el.getAttribute('data-unit-of')]);
+        s = fmt(val, 1) + (un === '%' ? '%' : un ? ' ' + un : '');
+      }
+      text(el, s);
+    });
+    each('[data-cap]', function (el) {
+      if (el.hasAttribute('data-pct') || el.hasAttribute('data-netv')) return;
+      var c = v[el.getAttribute('data-cap')], n = +el.getAttribute('data-maxlen');
+      if (!el.hasAttribute('data-default')) el.setAttribute('data-default', el.textContent);
+      text(el, known(c) ? fit(c, n) : el.getAttribute('data-default'));
+    });
+
+    // Handwheels: the rpm on the label, the speed of the turn.
+    each('[data-rpm]', function (el) {
+      var r = num(v[el.getAttribute('data-rpm')]);
+      text(el, isFinite(r) ? Math.round(r).toLocaleString('en-US') : '--');
+    });
+    each('[data-reading]', function (el) {
+      var r = num(v[el.getAttribute('data-reading')]), u = v[el.getAttribute('data-unit-of')];
+      if (isMhz(u)) { r /= 1000; u = 'GHz'; }
+      var w = isTemp(u) ? '°' : unitWord(u);
+      text(el, !isFinite(r) ? '--' : fmt(r, 1) + (w === '°' || w === '%' ? w : w ? ' ' + w : ''));
+    });
+    each('.ap-spokes[data-fan]', function (g) { var r = num(v[g.getAttribute('data-fan')]); g.rpm = isFinite(r) ? Math.max(0, r) : 0; });
+
+    // Flasks: the liquid and its colour (red-orange from 90 %); the tag.
+    each('[data-liq]', function (g) {
+      var f = share(v, g.getAttribute('data-liq'), g.getAttribute('data-max'), 100);
+      if (!isFinite(f)) return;
+      colourLiquid(g, f);
+      if (g.querySelector('[data-l="body"]')) tween(g, f, drawLiquid, 134);
+    });
+    each('[data-pct]', function (el) {
+      var f = share(v, el.getAttribute('data-pct'), el.getAttribute('data-max'), 100);
+      var capId = el.getAttribute('data-cap'), pre = capId && known(v[capId]) ? fit(v[capId], +el.getAttribute('data-maxlen') || 7) : el.getAttribute('data-prefix') || '';
+      text(el, (pre ? pre + ' ' : '') + (isFinite(f) ? Math.round(f * 100) + '%' : '--'));
+      paintText(el, isFinite(f) && f >= 0.9 ? '#B8140E' : '');
+    });
+    each('[data-of]', function (el) {
+      var val = num(v[el.getAttribute('data-of')]), max = num(v[el.getAttribute('data-max')]), u = v[el.getAttribute('data-unit-of')];
+      text(el, isFinite(val) ? plain(val) + (max > 0 ? '/' + plain(max) : '') + (known(u) ? ' ' + String(u) : '') : '--');
+    });
+
+    // Network: the latest reading of each traced sensor, for the rack.
+    each('.ap-rack', function (g) {
+      [['data-in', 'data-in-unit'], ['data-out', 'data-out-unit']].forEach(function (a) {
+        var id = g.getAttribute(a[0]);
+        if (!id) return;
+        var f = speedFactor(v[g.getAttribute(a[1])]);
+        latest[id] = num(v[id]) * (isFinite(f) ? f : 1);
+      });
+    });
+    each('[data-netv]', function (el) {
+      var f = speedFactor(v[el.getAttribute('data-unit-of')]), n = num(v[el.getAttribute('data-netv')]) * (isFinite(f) ? f : 1);
+      var capId = el.getAttribute('data-cap'), pre = capId && known(v[capId]) ? fit(v[capId], +el.getAttribute('data-maxlen') || 8) : el.getAttribute('data-prefix');
+      text(el, (pre ? pre + ' ' : '') + (isFinite(n) ? fmt(n, Math.abs(n) < 1 ? 2 : 1) + ' MB/s' : '--'));
+    });
+    if (!everMapped) { everMapped = true; drawRacks(); }
+
+    // The drawer: days and hours (hours and minutes on the first day).
+    each('[data-uptime]', function (el) {
+      var sec = num(v[el.getAttribute('data-uptime')]);
+      if (!isFinite(sec)) return;
+      var d = Math.floor(sec / 86400), h = Math.floor(sec / 3600) % 24, m = Math.floor(sec / 60) % 60;
+      text(el, d ? d + (d === 1 ? ' day · ' : ' days · ') + h + (h === 1 ? ' hr' : ' hrs') : h + (h === 1 ? ' hr · ' : ' hrs · ') + m + ' min');
+    });
+
+    // Hide what has no data.
+    each('[data-need]', function (el) {
+      var raw = v[el.getAttribute('data-need')];
+      hide(el, !isFinite(num(raw)) && !known(raw));
+    });
+    each('[data-section]', function (el) {
+      hide(el, el.querySelector('[data-need]') !== null && el.querySelector('[data-need]:not([hidden])') === null);
+    });
+  };
+
+  // ------------------------------------------------------- motion
+  // The seconds pill steps round the bowl once a second; each handwheel
+  // turns once every 4800 / rpm seconds (a wheel at 0 rpm stands still).
+  var fps = cssNum('--motion-fps', 0);
+  var reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduced = !!(reducedQuery && reducedQuery.matches);
+  var enabled = true, speed = 1, timer = null, last = 0;
+  function seconds(deg) { each('[data-hand="s"]', function (g) { setTurn(g, deg); }); }
+  function frame() {
+    var now = Date.now(), dt = Math.min((now - last) / 1000, 1);
+    last = now;
+    seconds((Math.floor(now / 1000) % 60) * 6);
+    each('.ap-spokes[data-fan]', function (g) {
+      if (!(g.rpm > 0) || g.closest('[hidden]')) return;
+      g.turn = ((g.turn || 0) + dt * speed * g.rpm * 0.075) % 360;
+      setTurn(g, g.turn);
+    });
+  }
+  function applyMotion() {
+    var on = enabled && !reduced && fps > 0;
+    tweenOn = on;
+    root.classList.toggle('still', !on);
+    if (timer) { clearInterval(timer); timer = null; }
+    if (!on) { seconds(0); return; }            // still: the pill rests at 12
+    last = Date.now();
+    timer = setInterval(frame, 1000 / Math.min(fps, 30));
+    frame();
+  }
+  window.addEventListener('rg-motion', function (e) {
+    enabled = !!e.detail.enabled;
+    speed = e.detail.speed > 0 ? e.detail.speed : 1;
+    applyMotion();
+  });
+  if (reducedQuery && reducedQuery.addEventListener) {
+    reducedQuery.addEventListener('change', function (e) { reduced = e.matches; applyMotion(); });
+  }
+  if (root.getAttribute('data-rg-motion') === 'off') enabled = false;
+  applyMotion();
+})();
+</script>
+
+</body>
+</html>

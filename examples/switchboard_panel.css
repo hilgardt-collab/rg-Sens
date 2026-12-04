@@ -108,3 +108,6 @@ svg text { font-variant-numeric: lining-nums; }
 .sb-shell > .rg-items { flex: 1; min-height: 0; }
 .rg-fit > .sb-w { width: 100%; height: 100%; }
 .sb-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

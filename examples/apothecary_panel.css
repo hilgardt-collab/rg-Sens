@@ -1,0 +1,139 @@
+/* Apothecary Sensor Panel: stylesheet for apothecary_panel.html (rg-Sens CSS
+   Template displayer). The three woods, the fonts, the cabinet (boarded
+   back, cornice, sides, a shelf under each group, the marble counter: they
+   follow the groups in any arrangement), the light, the lettering. The
+   instruments are drawn in the HTML. Setup notes are at the top of the HTML
+   file. */
+
+/* Bundled fonts, all SIL Open Font License (OFL.txt in each folder):
+   Playfair Display (the sign, the porcelain's numerals), IM Fell English and
+   IM Fell English SC (the labels). Keep the fonts folder next to this
+   file. */
+@font-face { font-family: "Playfair Display"; font-weight: 400 900; font-style: normal;
+  src: local("Playfair Display"), url("fonts/playfair-display/PlayfairDisplay%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "IM Fell English"; font-weight: 400; font-style: normal;
+  src: local("IM FELL English Roman"), url("fonts/im-fell-english/IMFeENrm28P.ttf") format("truetype"); }
+@font-face { font-family: "IM Fell English SC"; font-weight: 400; font-style: normal;
+  src: local("IM FELL English SC"), url("fonts/im-fell-english-sc/IMFeENsc28P.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Wood: mahogany (Mahogany), ebony (Ebony) or sage (Painted Sage). */
+  --wood-name: mahogany;
+  /* Frames a second for the handwheels and the seconds pill; 0 stops them. */
+  --motion-fps: 10;
+  /* Pill trays' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The tubes' full scale in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Mahogany */
+  --wood: #7A3220; --back: #3A1A10; --print: #1E3A8A;
+}
+:root[data-wood="ebony"] { --wood: #2A2422; --back: #161210; --print: #1E3A8A; }
+:root[data-wood="sage"] { --wood: #7A8A72; --back: #3E4A3C; --print: #2A5A4A; }
+
+html, body { margin: 0; background: #0C0806; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- lettering: Playfair on the sign and the porcelain, IM Fell on paper
+   and in gold on the wood */
+.ap-pf { font-family: "Playfair Display", serif; font-weight: 700; }
+.ap-fell { font-family: "IM Fell English", serif; }
+.ap-sc { font-family: "IM Fell English SC", serif; }
+.ap-print { fill: var(--print); }
+svg text { font-variant-numeric: oldstyle-nums; }
+.ap-hand, .ap-spokes { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the cabinet: the boarded back (grain from a tile the script draws,
+   a joint every 96 px), the cornice and the drawer front in the wood */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,0.5) 0 0.7px, transparent 0.7px 95.3px, rgba(0,0,0,0.5) 95.3px 96px),
+    var(--grain-v, none), var(--back); }
+.ap-head, .ap-foot { flex: none; position: relative; z-index: 4; display: flex; justify-content: center;
+  background: var(--grain-h, none), var(--wood); }
+.ap-head { height: 108px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.02) 30%, rgba(0,0,0,0.35)), var(--grain-h, none), var(--wood);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.55); }
+.ap-foot { box-shadow: 0 -2px 3px rgba(0,0,0,0.4); }
+.ap-head > .ap-headart, .ap-foot > .ap-footart { flex: none; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+/* Wide panels (three columns or more) have the drawers in one row. */
+.ap-foot > .ap-row { display: none; }
+:root[data-rg-columns="3"], :root[data-rg-columns="4"], :root[data-rg-columns="5"], :root[data-rg-columns="6"], :root[data-rg-columns="7"], :root[data-rg-columns="8"] { --foot-h: 116px; }
+.ap-foot { height: var(--foot-h, 206px); }
+:root[data-rg-columns="3"] .ap-foot > .ap-tall, :root[data-rg-columns="4"] .ap-foot > .ap-tall, :root[data-rg-columns="5"] .ap-foot > .ap-tall, :root[data-rg-columns="6"] .ap-foot > .ap-tall, :root[data-rg-columns="7"] .ap-foot > .ap-tall, :root[data-rg-columns="8"] .ap-foot > .ap-tall { display: none; }
+:root[data-rg-columns="3"] .ap-foot > .ap-row, :root[data-rg-columns="4"] .ap-foot > .ap-row, :root[data-rg-columns="5"] .ap-foot > .ap-row, :root[data-rg-columns="6"] .ap-foot > .ap-row, :root[data-rg-columns="7"] .ap-foot > .ap-row, :root[data-rg-columns="8"] .ap-foot > .ap-row { display: block; }
+.ap-side { position: absolute; top: 108px; bottom: var(--foot-h, 206px); width: 12px; z-index: 3; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,255,255,0.18), rgba(255,255,255,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.4)), var(--grain-v, none), var(--wood); }
+.ap-left { left: 0; }
+.ap-right { right: 0; }
+
+/* ---- light: a warm diagonal in soft-light, the vignette in multiply */
+.ap-sun, .ap-vig { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+.ap-sun { mix-blend-mode: soft-light;
+  background: linear-gradient(157deg, rgba(255,240,200,0.55), rgba(255,240,200,0.06) 50%, rgba(0,0,0,0.25)); }
+.ap-vig { mix-blend-mode: multiply;
+  background: radial-gradient(85% 85% at 50% 42%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.62) 100%); }
+
+/* The groups: a grid of --rg-cols columns between the cabinet's sides, an
+   upright between columns, a shelf under every group. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid; padding: 0 12px;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 12px; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.ap-bay { position: relative; box-sizing: border-box; padding-bottom: 12px; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.ap-bay::after { content: ""; position: absolute; left: -12px; right: -12px; bottom: 0; height: 12px; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0.2) 0 2px, rgba(255,255,255,0.08) 2px, rgba(0,0,0,0) 40%, rgba(0,0,0,0.35)), var(--grain-h, none), var(--wood);
+  box-shadow: 0 8px 14px rgba(0,0,0,0.6), inset 0 -1px 0 rgba(0,0,0,0.5); }
+.ap-bay::before { content: ""; position: absolute; top: 0; bottom: 0; right: -12px; width: 12px; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,255,255,0.18), rgba(255,255,255,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.4)), var(--grain-v, none), var(--wood);
+  box-shadow: 4px 0 8px rgba(0,0,0,0.45); }
+.ap-fill { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; }
+.ap-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The marble counter under the clock: clouding and veins (tiles the script
+   draws), a diagonal gloss, the frame's shade inside its edge. */
+.ap-counter { padding-top: 4px; }
+.ap-counter > .ap-fill, .ap-shell.ap-counter > .rg-items {
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.01) 30%, rgba(0,0,0,0.17)), var(--vein, none), var(--cloud, none), #F0EEEA;
+  box-shadow: inset 2px 4px 10px 3px rgba(0,0,0,0.38); }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 396px; }
+.groups > [data-section="temps"] { min-height: 346px; }
+.groups > [data-section="fans"] { min-height: 200px; }
+.groups > [data-section="storage"] { min-height: 336px; }
+.groups > [data-section="network"] { min-height: 328px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each on its shelf under a gilt glass sign (or on the marble
+   counter); each piece is scaled to its cells. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the drawer's uptime makes way for an uptime widget, when the layout has one */
+.panel:has(.rg-widget-uptime) .ap-foot [data-need="73"] { visibility: hidden; }
+.ap-shell { padding: 8px 4px 18px; }
+.ap-shell.ap-counter { padding: 4px 0 12px; }
+.ap-title { position: relative; z-index: 2; margin: 0 auto 8px; flex: none; max-width: 90%; box-sizing: border-box; padding: 4px 22px 3px;
+  border: 3px solid; border-color: #F0D890 #9A6E22 #6A4612 #D8B45A; border-radius: 3px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.02) 30%, rgba(0,0,0,0.35)), #0C0C0E;
+  outline: 0.7px solid rgba(216,180,90,0.8); outline-offset: -6px; box-shadow: 2px 3px 5px rgba(0,0,0,0.6); }
+.ap-title > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 13.5px; letter-spacing: 2.4px; color: #E8C870;
+  text-shadow: 0 1px 0 #6A4612, 0 0 6px rgba(232,200,112,0.25); }
+.ap-shell > .rg-items { position: relative; z-index: 2; flex: 1; min-height: 0; }
+.rg-fit > .ap-w { width: 100%; height: 100%; }
+.ap-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

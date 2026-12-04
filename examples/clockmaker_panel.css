@@ -1,0 +1,109 @@
+/* Clockmaker Sensor Panel: stylesheet for clockmaker_panel.html (rg-Sens
+   CSS Template displayer). The fonts, the bench (the pebbled leather and its
+   creases are tiles the script draws in the chosen colour, the tooled gilt
+   border is CSS, so they follow the groups in any arrangement), the lamp
+   and the vignette, the lettering. The objects are drawn in the HTML. Setup
+   notes are at the top of the HTML file. */
+
+/* Bundled fonts, both SIL Open Font License (OFL.txt in each folder):
+   Playfair Display (the engraving, the ring's numerals, the gold on the
+   leather) and Caveat (the pencil). Keep the fonts folder next to this file. */
+@font-face { font-family: "Playfair Display"; font-weight: 400 900; font-style: normal;
+  src: local("Playfair Display"), url("fonts/playfair-display/PlayfairDisplay%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "Caveat"; font-weight: 400 700; font-style: normal;
+  src: local("Caveat"), url("fonts/caveat/Caveat%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Leather: green (Green), oxblood (Oxblood) or navy (Navy). */
+  --leather-name: green;
+  /* Frames a second for the gears, the balance wheel and the seconds hand; 0 stops them. */
+  --motion-fps: 10;
+  /* Jewel bars' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The graph's full scale in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Green: the leather under the tiles while they are drawn */
+  --leather-ground: #1E4A30;
+}
+:root[data-leather="oxblood"] { --leather-ground: #5A1A1E; }
+:root[data-leather="navy"] { --leather-ground: #1A2A4E; }
+
+html, body { margin: 0; background: #060806; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- lettering: engraved and gilt Playfair Display; pencil in Caveat */
+.cm-pf { font-family: "Playfair Display", serif; font-weight: 700; }
+.cm-cv { font-family: "Caveat", cursive; font-weight: 700; }
+.cm-hand, .cm-turn, .cm-swing, .cm-fan, .cm-dial { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the bench: creases in soft light over the pebbled leather */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; --foot-h: 208px;
+  background: var(--crease, none), var(--leather, none), var(--leather-ground);
+  background-blend-mode: soft-light, normal, normal; }
+/* the tooled double gilt line, 10 and 15 px inside the edge */
+.panel::before, .panel::after { content: ""; position: absolute; pointer-events: none; z-index: 0; box-sizing: border-box; }
+.panel::before { inset: 10px; border: 1.4px solid rgba(216,180,90,0.75); border-radius: 4px; }
+.panel::after { inset: 15px; border: 0.6px solid rgba(216,180,90,0.6); border-radius: 2px; }
+.cm-head, .cm-foot { flex: none; position: relative; z-index: 2; display: flex; justify-content: center; }
+.cm-head { height: 108px; }
+.cm-foot { height: var(--foot-h); }
+/* Wide panels (three columns or more) have a lower foot. */
+:root[data-rg-columns="3"] .panel, :root[data-rg-columns="4"] .panel, :root[data-rg-columns="5"] .panel, :root[data-rg-columns="6"] .panel, :root[data-rg-columns="7"] .panel, :root[data-rg-columns="8"] .panel { --foot-h: 128px; }
+.cm-headart, .cm-footart { flex: none; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* ---- light, in the design's order: the desk lamp's warm glow from above
+   and left of the clock in soft-light, then a heavy vignette in multiply */
+.cm-lamp, .cm-vig { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+.cm-lamp { mix-blend-mode: soft-light;
+  background: radial-gradient(circle 1300px at 200px 420px, rgba(255,242,208,0.6), rgba(255,242,208,0.1) 650px, rgba(0,0,0,0.3) 1300px); }
+.cm-vig { mix-blend-mode: multiply;
+  background: radial-gradient(85% 85% at 50% 40%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.7) 100%); }
+
+/* The groups: a grid of --rg-cols columns, nothing between them but leather. */
+.groups { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid; padding: 0 12px;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 12px; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.cm-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.cm-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.cm-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 330px; }
+.groups > [data-section="temps"] { min-height: 320px; }
+.groups > [data-section="fans"] { min-height: 190px; }
+.groups > [data-section="storage"] { min-height: 320px; }
+.groups > [data-section="network"] { min-height: 310px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under an engraved brass plate; each piece is scaled to its cells. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the foot's uptime makes way for an uptime widget, when the layout has one */
+.panel:has(.rg-widget-uptime) .cm-foot [data-need="73"] { visibility: hidden; }
+.cm-shell { padding: 8px 4px 10px; }
+.cm-title { position: relative; margin: 0 auto 8px; flex: none; max-width: 90%; box-sizing: border-box; padding: 5px 24px 4px; border-radius: 3px;
+  background: var(--brush, none), linear-gradient(135deg, #F6E2A0, #C89A3E 30%, #E8C870 55%, #9A6E22 80%, #6A4612);
+  outline: 0.6px solid rgba(58,36,6,0.55); outline-offset: -3px;
+  box-shadow: inset 1px 1px 0 rgba(255,248,220,0.6), inset -1px -1px 0 rgba(60,36,6,0.5), 2.4px 3.6px 4px rgba(0,0,0,0.6); }
+.cm-title > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: "Playfair Display", serif; font-weight: 700; font-size: 12.5px; letter-spacing: 2.6px; text-transform: uppercase;
+  color: #33210A; text-shadow: 0 1px 0 rgba(255,240,190,0.6); }
+.cm-shell > .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .cm-w { width: 100%; height: 100%; }
+.cm-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

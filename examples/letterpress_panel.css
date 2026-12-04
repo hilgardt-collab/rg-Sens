@@ -1,0 +1,114 @@
+/* Letterpress Sensor Panel: stylesheet for letterpress_panel.html (rg-Sens
+   CSS Template displayer). The fonts, the inks, the forme (the furniture and
+   its ink staining are tiles the script draws, the iron chase is CSS, so
+   they follow the groups in any arrangement), the light, the lettering. The
+   objects are drawn in the HTML. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, both SIL Open Font License (OFL.txt in each folder):
+   Alfa Slab One (the wood type, the proof) and Playfair Display (the
+   capitals on the lead). Keep the fonts folder next to this file. */
+@font-face { font-family: "Alfa Slab One"; font-weight: 400; font-style: normal;
+  src: local("Alfa Slab One"), url("fonts/alfa-slab-one/AlfaSlabOne-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Playfair Display"; font-weight: 400 900; font-style: normal;
+  src: local("Playfair Display"), url("fonts/playfair-display/PlayfairDisplay%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Inks: black-red (Black and Red), blue-orange (Blue and Orange) or green-gold (Green and Gold). */
+  --ink-name: black-red;
+  /* Frames a second for the rollers and the drop of ink; 0 stops them. */
+  --motion-fps: 10;
+  /* Slugs' full scale when a sensor has no maximum of its own. Clocks are
+     in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The proof's full scale in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Black and Red: the first and second inks */
+  --ink1: #16161A;
+  --ink2: #C8201E;
+}
+:root[data-ink="blue-orange"] { --ink1: #1A2E6A; --ink2: #E8701E; }
+:root[data-ink="green-gold"] { --ink1: #16402A; --ink2: #B8862A; }
+
+html, body { margin: 0; background: #080808; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- lettering: slab letters in the inks; serif capitals on the lead */
+.lp-as { font-family: "Alfa Slab One", serif; font-weight: 400; }
+.lp-pf { font-family: "Playfair Display", serif; font-weight: 700; }
+.lp-i1, .lp-f1 { fill: var(--ink1); }
+.lp-i2, .lp-f2 { fill: var(--ink2); }
+.lp-hand { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the forme: ink staining over the furniture (the script's tiles) */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; --foot-h: 168px; padding: 0;
+  background: var(--stain, none), var(--furniture, none), #2A1E12; }
+.lp-head, .lp-foot { flex: none; position: relative; z-index: 2; display: flex; justify-content: center; }
+.lp-head { height: 132px; }
+.lp-foot { height: var(--foot-h); margin-bottom: 14px; }
+/* Wide panels (three columns or more) have a lower foot. */
+:root[data-rg-columns="3"] .panel, :root[data-rg-columns="4"] .panel, :root[data-rg-columns="5"] .panel, :root[data-rg-columns="6"] .panel, :root[data-rg-columns="7"] .panel, :root[data-rg-columns="8"] .panel { --foot-h: 112px; }
+.lp-headart, .lp-footart { flex: none; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The iron chase, 14 px on every side: lit from the upper left, its edges
+   caught by the light, a soft shadow on the furniture inside it. */
+.lp-chase { position: absolute; inset: 0; z-index: 5; pointer-events: none; box-sizing: border-box;
+  border: 14px solid #2A2E32; border-image: linear-gradient(135deg, #5A5E64, #2A2E32 40%, #101214) 1;
+  box-shadow: inset 0 0 7px 4px rgba(0,0,0,0.5); }
+.lp-chase::before, .lp-chase::after { content: ""; position: absolute; pointer-events: none; }
+.lp-chase::before { inset: -14px; box-shadow: inset 1.4px 1.4px 0 rgba(255,255,255,0.3), inset -1.4px -1.4px 0 rgba(0,0,0,0.7); }
+.lp-chase::after { inset: -1.4px; border: 1.4px solid; border-color: rgba(0,0,0,0.7) rgba(255,255,255,0.22) rgba(255,255,255,0.22) rgba(0,0,0,0.7); }
+
+/* ---- light, in the design's order: a warm glow from the upper left in
+   soft-light, then a dark vignette in multiply */
+.lp-lamp, .lp-vig { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+.lp-lamp { mix-blend-mode: soft-light;
+  background: radial-gradient(circle 1300px at 200px 500px, rgba(255,244,216,0.55), rgba(255,244,216,0.08) 650px, rgba(0,0,0,0.3) 1300px); }
+.lp-vig { mix-blend-mode: multiply;
+  background: radial-gradient(85% 85% at 50% 42%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.66) 100%); }
+
+/* The groups: a grid of --rg-cols columns inside the chase. */
+.groups { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid; padding: 0 14px;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 12px; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.lp-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.lp-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.lp-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 320px; }
+.groups > [data-section="temps"] { min-height: 310px; }
+.groups > [data-section="fans"] { min-height: 186px; }
+.groups > [data-section="storage"] { min-height: 316px; }
+.groups > [data-section="network"] { min-height: 304px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a heading on a wood block; each piece is scaled to its cells. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the foot's uptime makes way for an uptime widget, when the layout has one */
+.panel:has(.rg-widget-uptime) .lp-foot [data-need="73"] { visibility: hidden; }
+.lp-shell { padding: 8px 4px 10px; }
+.lp-title { position: relative; margin: 0 auto 8px; flex: none; max-width: 90%; box-sizing: border-box; padding: 5px 22px 4px; border-radius: 1.5px;
+  background: linear-gradient(color-mix(in srgb, var(--ink2) 14%, transparent), color-mix(in srgb, var(--ink2) 14%, transparent)), var(--endgrain, none), #DCBC8C;
+  box-shadow: inset 1.4px 1.4px 0 rgba(255,250,235,0.55), inset -1.4px -1.4px 0 rgba(80,50,20,0.45), 2.4px 3.6px 4px rgba(0,0,0,0.6); }
+.lp-title > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  font-family: "Alfa Slab One", serif; font-weight: 400; font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--ink2); text-shadow: 0 1px 0 rgba(255,255,255,0.3); }
+.lp-shell > .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .lp-w { width: 100%; height: 100%; }
+.lp-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

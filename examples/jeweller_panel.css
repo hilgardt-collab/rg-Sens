@@ -1,0 +1,124 @@
+/* Jeweller Sensor Panel: stylesheet for jeweller_panel.html (rg-Sens CSS
+   Template displayer). The fonts, the velvets, the tray (the nap and the
+   sheen are tiles the script draws in the chosen colour; the beaded gold
+   frame and the pressed lines between the sections are CSS, so they follow
+   the groups in any arrangement), the light, the lettering. The stones and
+   cards are drawn in the HTML. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, both SIL Open Font License (OFL.txt in each folder):
+   Cinzel (the gold-stamped capitals) and Playfair Display (the cards).
+   Keep the fonts folder next to this file. */
+@font-face { font-family: "Cinzel"; font-weight: 400 900; font-style: normal;
+  src: local("Cinzel"), url("fonts/cinzel/Cinzel%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "Playfair Display"; font-weight: 400 900; font-style: normal;
+  src: local("Playfair Display"), url("fonts/playfair-display/PlayfairDisplay%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Velvet: black (Black), midnight (Midnight) or burgundy (Burgundy). */
+  --velvet-name: black;
+  /* Frames a second for the turning stones, the twinkles and the seconds diamond; 0 stops them. */
+  --motion-fps: 10;
+  /* Settings' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The pad's full scale in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Black: the velvet under the tiles while they are drawn */
+  --velvet-ground: #101014;
+}
+:root[data-velvet="midnight"] { --velvet-ground: #0E1632; }
+:root[data-velvet="burgundy"] { --velvet-ground: #3A0E18; }
+
+html, body { margin: 0; background: #040406; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- lettering: gold-stamped Cinzel; Playfair Display on the cards */
+.jw-cz { font-family: "Cinzel", serif; font-weight: 700; }
+.jw-pf { font-family: "Playfair Display", serif; font-weight: 700; }
+.jw-hand, .jw-fan, .jw-tw { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the tray: soft sheen in screen over the velvet's nap */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; --foot-h: 196px;
+  background: var(--sheen, none), var(--velvet, none), var(--velvet-ground);
+  background-blend-mode: screen, normal, normal; }
+.jw-head, .jw-foot { flex: none; position: relative; z-index: 2; display: flex; justify-content: center; }
+.jw-head { height: 112px; }
+.jw-foot { height: var(--foot-h); margin-bottom: 12px; }
+/* Wide panels (three columns or more) have a lower foot. */
+:root[data-rg-columns="3"] .panel, :root[data-rg-columns="4"] .panel, :root[data-rg-columns="5"] .panel, :root[data-rg-columns="6"] .panel, :root[data-rg-columns="7"] .panel, :root[data-rg-columns="8"] .panel { --foot-h: 120px; }
+.jw-headart, .jw-footart { flex: none; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The gold frame, 11 px on every side: lit from the upper left, a row of
+   small dark beads every 12 px along its middle, a wide soft shadow on
+   the velvet inside it. */
+.jw-frame { position: absolute; inset: 0; z-index: 5; pointer-events: none; box-sizing: border-box;
+  border: 11px solid #D8A83A; border-image: linear-gradient(135deg, #FFF4C0, #D8A83A 30%, #F6DC80 55%, #A87A1E 80%, #6A4A0E) 1;
+  box-shadow: inset 0 0 12px 6px rgba(0,0,0,0.6); }
+.jw-frame::before { content: ""; position: absolute; inset: -11px; pointer-events: none;
+  box-shadow: inset 1.4px 1.4px 0 rgba(255,250,220,0.6), inset -1.4px -1.4px 0 rgba(60,40,6,0.7);
+  background:
+    radial-gradient(circle at 6px 5.5px, rgba(106,74,14,0.5) 1.6px, transparent 2.1px) 0 0 / 12px 11px repeat-x,
+    radial-gradient(circle at 6px 5.5px, rgba(106,74,14,0.5) 1.6px, transparent 2.1px) 0 100% / 12px 11px repeat-x,
+    radial-gradient(circle at 5.5px 6px, rgba(106,74,14,0.5) 1.6px, transparent 2.1px) 0 0 / 11px 12px repeat-y,
+    radial-gradient(circle at 5.5px 6px, rgba(106,74,14,0.5) 1.6px, transparent 2.1px) 100% 0 / 11px 12px repeat-y; }
+.jw-frame::after { content: ""; position: absolute; inset: -1.2px; border: 1.2px solid; border-color: rgba(60,40,6,0.7) rgba(255,250,220,0.35) rgba(255,250,220,0.35) rgba(60,40,6,0.7); }
+
+/* ---- light, in the design's order: a large white glow centred on the
+   clock in soft-light, then a heavy vignette in multiply */
+.jw-lamp, .jw-vig { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+.jw-lamp { mix-blend-mode: soft-light;
+  background: radial-gradient(circle 1200px at 240px 360px, rgba(255,255,255,0.5), rgba(255,255,255,0.12) 480px, rgba(0,0,0,0.2) 1200px); }
+.jw-vig { mix-blend-mode: multiply;
+  background: radial-gradient(85% 85% at 50% 40%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.7) 100%); }
+
+/* The groups: a grid of --rg-cols columns inside the frame. */
+.groups { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid; padding: 0 11px;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.jw-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* the line pressed into the velvet at each section's foot: a soft dark
+   groove with a faint pale hairline 2 px above it */
+.jw-bay::after { content: ""; position: absolute; left: 5px; right: 5px; bottom: -3px; height: 6px; pointer-events: none;
+  background: linear-gradient(180deg, transparent 0, rgba(255,255,255,0.07) 0.5px, rgba(255,255,255,0.07) 1.5px, transparent 1.6px),
+    radial-gradient(farthest-side at 50% 70%, rgba(0,0,0,0.6), rgba(0,0,0,0.25) 60%, transparent) 0 2px / 100% 4px no-repeat;
+  filter: blur(0.6px); }
+.jw-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.jw-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 330px; }
+.groups > [data-section="temps"] { min-height: 312px; }
+.groups > [data-section="fans"] { min-height: 184px; }
+.groups > [data-section="storage"] { min-height: 308px; }
+.groups > [data-section="network"] { min-height: 306px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a gold-stamped heading; each piece is scaled to its cells. */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* the foot's uptime makes way for an uptime widget, when the layout has one */
+.panel:has(.rg-widget-uptime) .jw-foot [data-need="73"] { visibility: hidden; }
+.jw-shell { padding: 8px 6px 10px; }
+.jw-title { position: relative; margin: 0 0 8px; flex: none; display: flex; align-items: center; gap: 12px; }
+.jw-title::before, .jw-title::after { content: ""; flex: 1; height: 0.8px; background: rgba(216,168,58,0.8); }
+.jw-title > span { flex: none; max-width: 80%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: "Cinzel", serif; font-weight: 700; font-size: 14px; letter-spacing: 4px; text-transform: uppercase;
+  color: #F0CC70; text-shadow: 0 1px 0 #5A3A0A, 0 0 8px rgba(240,204,112,0.35); }
+.jw-shell > .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .jw-w { width: 100%; height: 100%; }
+.jw-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

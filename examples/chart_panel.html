@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=480">
+<meta name="rg-design-size" content="480x1920">
+<meta name="rg-layouts" content="480x1920 960x1452 1440x988 2400x608">
+<meta name="rg-group-size" content="452x352+328">
+<title>Chart Table Sensor Panel</title>
+<!--
+  Chart Table sensor panel for the rg-Sens CSS Template displayer, 480x1920
+  portrait: a navigator's chart table seen from above. A teak edge round a
+  printed chart of an invented coast: a coastline down the left, three
+  islands, blue depth bands, a graticule, faint rhumb lines, scattered
+  soundings, a chequered border and two folds. On it, brass and enamel
+  instruments: a compass is the clock (dividers for the hands, the needle
+  stepping round with the seconds; it does not point north) over a brass
+  plate with the date; marine thermometers for the temperatures; log lines
+  with knots for load, clock and power; four propellers for the fans;
+  sounding leads that go deeper with memory, video memory and disk use; a
+  plotted course in pencil for the last minute of network traffic; the
+  uptime on a plate under a parallel ruler and a pencil. A sibling of the
+  other example panels: the same placeholders 0-73 and the same setup.
+
+  Setup: give the panel a Combination source, choose this file as the template
+  under Display, and press Scan Placeholders. That adds the sensors below under
+  Content (ones you already have are kept and reused) and binds every
+  placeholder to the sensor with the matching source and metric:
+
+    Clock      time (dividers, date plate), day name, day, month
+    CPU        three sensors: temperature, usage, frequency
+    GPU        five sensors: temperature, utilization, core clock, power usage,
+               memory used
+    Fan Speed  up to four fans (the sensor's caption names the fan)
+    Memory     used
+    Disk       used
+    Network    two sensors: download speed, upload speed
+    Uptime     one sensor
+
+  Anything left unbound is hidden: a thermometer, a log line, a propeller,
+  a sounding, a whole group. The processor's power line has no rg-Sens
+  source and stays hidden unless you bind a sensor to it by hand.
+
+  A thermometer reads 20 to 100 degrees at 3.5 px a degree, the column red,
+  orange from 72 and brighter red from 85, the reading red from 85. A log
+  line carries round(share x 8) knots, on the sensor's maximum, else the
+  full scales below. A lead's foot sits 36 + 190 x share px below its cleat
+  (depth reads downwards: a fuller disk is a deeper lead), the plate red
+  from 90 %. The plot keeps the last minute (31 readings, 2 s apart):
+  download in pencil, 208 px for the full scale, upload dashed, 60 px for
+  its own, each on the minute's peak (rounded up to 1, 2 or 5 times a power
+  of ten, printed on the scale) or a fixed full scale, in MB/s whatever
+  unit the sensor reports. The soundings on the sea are decoration.
+
+  Motion: the needle steps round the card once a second and each propeller
+  turns once every 4800 / rpm seconds (a fan at 0 rpm stands still), at
+  --motion-fps frames a second; columns, leads and the plotted lines move
+  to a new value over 300 ms. 0 stops the motion, as do the panel's
+  Animation switch and the system's reduced-motion setting.
+
+  Options (the panel's Display tab, or the top of chart_panel.css): the
+  chart (Admiralty, Sepia, Night: Night prints pale ink on dark paper, the
+  brass and enamel keep their colours), how the design fits the panel, the
+  frame rate and the full scales.
+
+  Size: the design is drawn for 480x1920, but its five groups re-arrange to
+  suit the panel: one column of five, two of three, three of two or five side
+  by side. The chart follows: the coast runs down the left edge (cropped to
+  the panel's height, never stretched), the islands keep to the right edge,
+  the soundings, the border and the folds spread over the whole sheet.
+
+  Fonts: Playfair Display, IM Fell English SC and Caveat, bundled under
+  examples/fonts (SIL Open Font License). Nothing is fetched from the network.
+-->
+
+<link rel="stylesheet" href="chart_panel.css">
+</head>
+<body>
+<div class="panel">
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute"><defs>
+      <filter id="ct-bevel" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="b"></feGaussianBlur>
+        <feDiffuseLighting in="b" surfaceScale="3.3" diffuseConstant="1.32" lighting-color="#FFFFFF" result="d"><feDistantLight azimuth="225" elevation="50"></feDistantLight></feDiffuseLighting>
+        <feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="lit"></feComposite>
+        <feSpecularLighting in="b" surfaceScale="3.3" specularConstant="0.8" specularExponent="24" lighting-color="#FFFFFF" result="sp"><feDistantLight azimuth="225" elevation="50"></feDistantLight></feSpecularLighting>
+        <feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"></feComposite>
+        <feComposite in="lit" in2="SourceAlpha" operator="in" result="lit2"></feComposite>
+        <feMerge><feMergeNode in="lit2"></feMergeNode><feMergeNode in="sp2"></feMergeNode></feMerge>
+      </filter>
+      <filter id="ct-bevelS" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="0.7" result="b"></feGaussianBlur>
+        <feDiffuseLighting in="b" surfaceScale="2.4" diffuseConstant="1.3" lighting-color="#FFFFFF" result="d"><feDistantLight azimuth="225" elevation="50"></feDistantLight></feDiffuseLighting>
+        <feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="lit"></feComposite>
+        <feComposite in="lit" in2="SourceAlpha" operator="in"></feComposite>
+      </filter>
+      <filter id="ct-paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="4"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.4  0 0 0 0 0.3  0 0 0 0 0.14  0.6 0 0 0 -0.26"></feColorMatrix></filter>
+      <filter id="ct-age" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="4" seed="23"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.36  0 0 0 0 0.14  1.8 0 0 0 -0.9"></feColorMatrix></filter>
+      <filter id="ct-teak" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.5 0.006" numOctaves="4" seed="7"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.1  0 0 0 0 0.04  0 0 0 0 0  1.8 0 0 0 -0.7"></feColorMatrix><feComposite in2="SourceAlpha" operator="in"></feComposite></filter>
+      <filter id="ct-brush" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.02" numOctaves="2" seed="5"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.12  0 0 0 0 0  1.2 0 0 0 -0.5"></feColorMatrix><feComposite in2="SourceAlpha" operator="in"></feComposite></filter>
+      <filter id="ct-pencil" x="-2%" y="-4%" width="104%" height="108%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="1.2" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.8 0 0 0 1.7" result="m"></feColorMatrix><feComposite in="d" in2="m" operator="in"></feComposite></filter>
+      <filter id="ct-sh" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>
+      <filter id="ct-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8"></feGaussianBlur></filter>
+      <filter id="ct-blur3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"></feGaussianBlur></filter>
+
+      <linearGradient id="ct-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E2A0"></stop><stop offset="0.3" stop-color="#C89A3E"></stop><stop offset="0.55" stop-color="#E8C870"></stop><stop offset="0.8" stop-color="#9A6E22"></stop><stop offset="1" stop-color="#6A4612"></stop></linearGradient>
+      <linearGradient id="ct-brassH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6A4612"></stop><stop offset="0.3" stop-color="#FFF0B8"></stop><stop offset="0.55" stop-color="#D8AE50"></stop><stop offset="1" stop-color="#5A3A0E"></stop></linearGradient>
+      <linearGradient id="ct-steelH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4A5058"></stop><stop offset="0.3" stop-color="#F4F6F8"></stop><stop offset="0.6" stop-color="#B4BAC0"></stop><stop offset="1" stop-color="#3A4046"></stop></linearGradient>
+      <linearGradient id="ct-fixed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity="0.5"></stop><stop offset="0.4" stop-color="#FFF" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity="0.45"></stop></linearGradient>
+      <radialGradient id="ct-card" cx="0.42" cy="0.36" r="0.75"><stop offset="0" stop-color="#FFFEF6"></stop><stop offset="0.7" stop-color="#F0EAD8"></stop><stop offset="1" stop-color="#C8BEA4"></stop></radialGradient>
+      <radialGradient id="ct-dome" cx="0.5" cy="0.5" r="0.5"><stop offset="0.7" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity="0.4"></stop></radialGradient>
+      <linearGradient id="ct-depth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D4E6EE"></stop><stop offset="1" stop-color="#7AAAC8"></stop></linearGradient>
+      <linearGradient id="ct-leadH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A3E44"></stop><stop offset="0.3" stop-color="#B4B8BE"></stop><stop offset="0.6" stop-color="#7A7E84"></stop><stop offset="1" stop-color="#2A2E32"></stop></linearGradient>
+      <linearGradient id="ct-ebony" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A4A40"></stop><stop offset="0.3" stop-color="#2A1E18"></stop><stop offset="1" stop-color="#0E0806"></stop></linearGradient>
+      <radialGradient id="ct-lamp" gradientUnits="userSpaceOnUse" cx="200" cy="460" r="1300"><stop offset="0" stop-color="#FFF0C8" stop-opacity="0.5"></stop><stop offset="0.5" stop-color="#FFF0C8" stop-opacity="0.08"></stop><stop offset="1" stop-color="#000" stop-opacity="0.3"></stop></radialGradient>
+      <radialGradient id="ct-vig" cx="0.5" cy="0.42" r="0.85"><stop offset="0.5" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity="0.6"></stop></radialGradient>
+      <pattern id="ct-rope" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="4" height="4" fill="#C8A66A"></rect><rect width="2" height="4" fill="#9A7A44"></rect></pattern>
+      <clipPath id="ct-chartC"><rect x="14" y="14" width="452" height="1892"></rect></clipPath>
+      <clipPath id="ct-cardC"><circle cx="240" cy="300" r="110"></circle></clipPath>
+      <path id="ct-coast" d="M14 0 H86 C120 80 66 160 94 240 C128 330 58 420 82 520 C108 640 48 700 68 820 C96 940 38 1040 74 1160 C110 1280 52 1380 80 1500 C104 1600 58 1720 88 1920 H14 Z"></path>
+      <path id="ct-isle" d="M404 150 C430 140 452 160 448 190 C444 216 420 226 402 210 C386 196 384 160 404 150 Z M410 1050 C440 1036 462 1070 452 1104 C442 1134 408 1132 398 1104 C392 1084 396 1058 410 1050 Z M430 1690 C452 1684 462 1706 454 1726 C444 1744 422 1736 420 1716 C418 1704 422 1694 430 1690 Z"></path>
+    <filter id="ct-softU" filterUnits="userSpaceOnUse" x="0" y="0" width="480" height="1920"><feGaussianBlur stdDeviation="1.8"></feGaussianBlur></filter><filter id="ct-softV" filterUnits="userSpaceOnUse" x="-20" y="-20" width="40" height="300"><feGaussianBlur stdDeviation="1.8"></feGaussianBlur></filter><g id="ct-knot"><g data-ct-pic="-8 -7 18 17"><ellipse cx="2" cy="3" rx="5.6" ry="5" fill="#000" opacity="0.35" filter="url(#ct-soft)"></ellipse><g filter="url(#ct-bevelS)"><ellipse rx="5.4" ry="4.8" fill="#C8A66A"></ellipse></g><path d="M-3 2.4 q3 -6 6 -4 M-3.4 -1 q4 4 7 1" stroke="#7A5A2A" stroke-width="0.8" fill="none"></path></g></g></defs></svg>
+  <div class="ct-chart" aria-hidden="true"><svg class="ct-coast" viewBox="14 14 216 1892" preserveAspectRatio="xMinYMin slice"><g data-ct-bake><g fill="none" stroke-linejoin="round"><path d="M14 0 H86 C120 80 66 160 94 240 C128 330 58 420 82 520 C108 640 48 700 68 820 C96 940 38 1040 74 1160 C110 1280 52 1380 80 1500 C104 1600 58 1720 88 1920 H14 Z" stroke="#5A8AA8" stroke-width="170" opacity="0.5"></path><path d="M14 0 H86 C120 80 66 160 94 240 C128 330 58 420 82 520 C108 640 48 700 68 820 C96 940 38 1040 74 1160 C110 1280 52 1380 80 1500 C104 1600 58 1720 88 1920 H14 Z" stroke="#F3EEDC" stroke-width="168.6"></path><path d="M14 0 H86 C120 80 66 160 94 240 C128 330 58 420 82 520 C108 640 48 700 68 820 C96 940 38 1040 74 1160 C110 1280 52 1380 80 1500 C104 1600 58 1720 88 1920 H14 Z" stroke="#5A8AA8" stroke-width="110" opacity="0.6"></path><path d="M14 0 H86 C120 80 66 160 94 240 C128 330 58 420 82 520 C108 640 48 700 68 820 C96 940 38 1040 74 1160 C110 1280 52 1380 80 1500 C104 1600 58 1720 88 1920 H14 Z" stroke="#D4E6EE" stroke-width="108.6"></path><path d="M14 0 H86 C120 80 66 160 94 240 C128 330 58 420 82 520 C108 640 48 700 68 820 C96 940 38 1040 74 1160 C110 1280 52 1380 80 1500 C104 1600 58 1720 88 1920 H14 Z" stroke="#5A8AA8" stroke-width="50" opacity="0.7"></path><path d="M14 0 H86 C120 80 66 160 94 240 C128 330 58 420 82 520 C108 640 48 700 68 820 C96 940 38 1040 74 1160 C110 1280 52 1380 80 1500 C104 1600 58 1720 88 1920 H14 Z" stroke="#B8D6E6" stroke-width="48.6"></path></g><path d="M14 0 H86 C120 80 66 160 94 240 C128 330 58 420 82 520 C108 640 48 700 68 820 C96 940 38 1040 74 1160 C110 1280 52 1380 80 1500 C104 1600 58 1720 88 1920 H14 Z" fill="#EAD9A8" stroke="#1E2430" stroke-width="0.9"></path></g></svg><svg class="ct-isle" style="right: 0; top: 91px; width: 117px; height: 160px" viewBox="349 105 117 160" aria-hidden="true"><g data-ct-bake><g fill="none" stroke-linejoin="round"><path d="M404 150 C430 140 452 160 448 190 C444 216 420 226 402 210 C386 196 384 160 404 150 Z" stroke="#5A8AA8" stroke-width="70" opacity="0.6"></path><path d="M404 150 C430 140 452 160 448 190 C444 216 420 226 402 210 C386 196 384 160 404 150 Z" stroke="#D4E6EE" stroke-width="68.6"></path><path d="M404 150 C430 140 452 160 448 190 C444 216 420 226 402 210 C386 196 384 160 404 150 Z" stroke="#5A8AA8" stroke-width="30" opacity="0.7"></path><path d="M404 150 C430 140 452 160 448 190 C444 216 420 226 402 210 C386 196 384 160 404 150 Z" stroke="#B8D6E6" stroke-width="28.6"></path></g><path d="M404 150 C430 140 452 160 448 190 C444 216 420 226 402 210 C386 196 384 160 404 150 Z" fill="#EAD9A8" stroke="#1E2430" stroke-width="0.9"></path></g></svg><svg class="ct-isle" style="right: 0; top: 52.2%; width: 103px; height: 168px" viewBox="363 1001 103 168" aria-hidden="true"><g data-ct-bake><g fill="none" stroke-linejoin="round"><path d="M410 1050 C440 1036 462 1070 452 1104 C442 1134 408 1132 398 1104 C392 1084 396 1058 410 1050 Z" stroke="#5A8AA8" stroke-width="70" opacity="0.6"></path><path d="M410 1050 C440 1036 462 1070 452 1104 C442 1134 408 1132 398 1104 C392 1084 396 1058 410 1050 Z" stroke="#D4E6EE" stroke-width="68.6"></path><path d="M410 1050 C440 1036 462 1070 452 1104 C442 1134 408 1132 398 1104 C392 1084 396 1058 410 1050 Z" stroke="#5A8AA8" stroke-width="30" opacity="0.7"></path><path d="M410 1050 C440 1036 462 1070 452 1104 C442 1134 408 1132 398 1104 C392 1084 396 1058 410 1050 Z" stroke="#B8D6E6" stroke-width="28.6"></path></g><path d="M410 1050 C440 1036 462 1070 452 1104 C442 1134 408 1132 398 1104 C392 1084 396 1058 410 1050 Z" fill="#EAD9A8" stroke="#1E2430" stroke-width="0.9"></path></g></svg><svg class="ct-isle" style="right: 0; bottom: 127px; width: 81px; height: 130px" viewBox="385 1649 81 130" aria-hidden="true"><g data-ct-bake><g fill="none" stroke-linejoin="round"><path d="M430 1690 C452 1684 462 1706 454 1726 C444 1744 422 1736 420 1716 C418 1704 422 1694 430 1690 Z Z" stroke="#5A8AA8" stroke-width="70" opacity="0.6"></path><path d="M430 1690 C452 1684 462 1706 454 1726 C444 1744 422 1736 420 1716 C418 1704 422 1694 430 1690 Z Z" stroke="#D4E6EE" stroke-width="68.6"></path><path d="M430 1690 C452 1684 462 1706 454 1726 C444 1744 422 1736 420 1716 C418 1704 422 1694 430 1690 Z Z" stroke="#5A8AA8" stroke-width="30" opacity="0.7"></path><path d="M430 1690 C452 1684 462 1706 454 1726 C444 1744 422 1736 420 1716 C418 1704 422 1694 430 1690 Z Z" stroke="#B8D6E6" stroke-width="28.6"></path></g><path d="M430 1690 C452 1684 462 1706 454 1726 C444 1744 422 1736 420 1716 C418 1704 422 1694 430 1690 Z Z" fill="#EAD9A8" stroke="#1E2430" stroke-width="0.9"></path></g></svg><svg class="ct-sound" width="100%" height="100%"><text x="30.09%" y="6.26%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">7</text><text x="69.91%" y="5.94%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">14</text><text x="89.82%" y="21.48%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">21</text><text x="63.27%" y="24.65%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">5</text><text x="31.42%" y="25.60%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">12</text><text x="94.25%" y="30.99%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">19</text><text x="96.90%" y="36.28%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">26</text><text x="49.12%" y="44.74%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">10</text><text x="94.25%" y="45.79%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">17</text><text x="27.88%" y="46.85%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">24</text><text x="69.91%" y="55.73%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">8</text><text x="31.42%" y="56.58%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">15</text><text x="96.90%" y="64.82%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">22</text><text x="63.27%" y="73.28%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">6</text><text x="34.51%" y="73.49%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">13</text><text x="96.90%" y="75.92%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">20</text><text x="63.27%" y="89.45%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">4</text><text x="89.82%" y="93.89%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">11</text><text x="23.45%" y="89.98%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">18</text><text x="94.25%" y="98.65%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">25</text><text x="30.09%" y="99.18%" text-anchor="middle" font-size="8" class="ct-fell ct-ink" opacity="0.55">9</text></svg><div class="ct-border"></div><div class="ct-fold" style="top: 33.333%"></div><div class="ct-fold" style="top: 66.667%"></div><div class="ct-grain"></div></div>
+  <header class="ct-head"><svg class="ct-art ct-headart" viewBox="0 0 480 116" preserveAspectRatio="xMidYMid meet" role="img"><g data-ct-bake><rect x="96" y="30" width="288" height="72" fill="#F3EEDC" stroke="#1E2430" stroke-width="1.4"></rect><rect x="100" y="34" width="280" height="64" fill="none" stroke="#1E2430" stroke-width="0.5"></rect></g><text class="ct-pf ct-ink" fill="#1E2430" x="240.0" y="65.2" text-anchor="middle" font-size="23" letter-spacing="2">SYSTEM SENSORS</text><text class="ct-fell ct-ink" fill="#1E2430" x="240.0" y="84.5" text-anchor="middle" font-size="10.5" letter-spacing="1.6">Soundings in Fathoms · Corrected Daily</text></svg></header>
+  <div class="groups">
+<!--rg-groups 0-71-->
+<section class="ct-bay ct-group" data-section="clock"><div class="ct-fill" data-need="0"><svg class="ct-art" viewBox="14 140 452 352" preserveAspectRatio="xMidYMid meet" role="img"><path class="ct-inks" d="M240 300 L1907 632 M240 300 L1653 1244 M240 300 L1184 1713 M240 300 L572 1967 M240 300 L-92 1967 M240 300 L-704 1713 M240 300 L-1173 1244 M240 300 L-1427 632 M240 300 L-1427 -32 M240 300 L-1173 -644 M240 300 L-704 -1113 M240 300 L-92 -1367 M240 300 L572 -1367 M240 300 L1184 -1113 M240 300 L1653 -644 M240 300 L1907 -32 " stroke-width="0.4" opacity="0.25" fill="none"></path><g data-ct-pic="80 140 330 334"><g transform="translate(240 300)"><circle cx="9" cy="13" r="146" fill="#000" opacity="0.55" filter="url(#ct-sh)"></circle><g filter="url(#ct-bevel)"><rect x="-154" y="-9" width="18" height="18" rx="3" fill="#C89A3E"></rect><rect x="136" y="-9" width="18" height="18" rx="3" fill="#C89A3E"></rect></g><g filter="url(#ct-bevel)"><path d="M-142 0 a142 142 0 1 0 284 0 a142 142 0 1 0 -284 0 Z M-133 0 a133 133 0 1 1 266 0 a133 133 0 1 1 -266 0 Z" fill="url(#ct-brass)" fill-rule="evenodd"></path></g><circle r="133" fill="#1A1206"></circle><g filter="url(#ct-bevel)"><circle r="127" fill="url(#ct-brass)"></circle><rect x="-9" y="-136" width="18" height="10" rx="2" fill="#C89A3E"></rect><rect x="-9" y="126" width="18" height="10" rx="2" fill="#C89A3E"></rect></g><circle r="127" filter="url(#ct-brush)" opacity="0.4"></circle><circle r="112" fill="#1A1206"></circle><circle r="110" fill="url(#ct-card)"></circle><path d="M0.0 -108.0 L0.0 -100.0 M11.3 -107.4 L10.8 -102.4 M22.5 -105.6 L21.4 -100.7 M33.4 -102.7 L31.8 -98.0 M43.9 -98.7 L41.9 -94.1 M54.0 -93.5 L50.0 -86.6 M63.5 -87.4 L60.5 -83.3 M72.3 -80.3 L68.9 -76.5 M80.3 -72.3 L76.5 -68.9 M87.4 -63.5 L83.3 -60.5 M93.5 -54.0 L86.6 -50.0 M98.7 -43.9 L94.1 -41.9 M102.7 -33.4 L98.0 -31.8 M105.6 -22.5 L100.7 -21.4 M107.4 -11.3 L102.4 -10.8 M108.0 0.0 L100.0 0.0 M107.4 11.3 L102.4 10.8 M105.6 22.5 L100.7 21.4 M102.7 33.4 L98.0 31.8 M98.7 43.9 L94.1 41.9 M93.5 54.0 L86.6 50.0 M87.4 63.5 L83.3 60.5 M80.3 72.3 L76.5 68.9 M72.3 80.3 L68.9 76.5 M63.5 87.4 L60.5 83.3 M54.0 93.5 L50.0 86.6 M43.9 98.7 L41.9 94.1 M33.4 102.7 L31.8 98.0 M22.5 105.6 L21.4 100.7 M11.3 107.4 L10.8 102.4 M0.0 108.0 L0.0 100.0 M-11.3 107.4 L-10.8 102.4 M-22.5 105.6 L-21.4 100.7 M-33.4 102.7 L-31.8 98.0 M-43.9 98.7 L-41.9 94.1 M-54.0 93.5 L-50.0 86.6 M-63.5 87.4 L-60.5 83.3 M-72.3 80.3 L-68.9 76.5 M-80.3 72.3 L-76.5 68.9 M-87.4 63.5 L-83.3 60.5 M-93.5 54.0 L-86.6 50.0 M-98.7 43.9 L-94.1 41.9 M-102.7 33.4 L-98.0 31.8 M-105.6 22.5 L-100.7 21.4 M-107.4 11.3 L-102.4 10.8 M-108.0 0.0 L-100.0 0.0 M-107.4 -11.3 L-102.4 -10.8 M-105.6 -22.5 L-100.7 -21.4 M-102.7 -33.4 L-98.0 -31.8 M-98.7 -43.9 L-94.1 -41.9 M-93.5 -54.0 L-86.6 -50.0 M-87.4 -63.5 L-83.3 -60.5 M-80.3 -72.3 L-76.5 -68.9 M-72.3 -80.3 L-68.9 -76.5 M-63.5 -87.4 L-60.5 -83.3 M-54.0 -93.5 L-50.0 -86.6 M-43.9 -98.7 L-41.9 -94.1 M-33.4 -102.7 L-31.8 -98.0 M-22.5 -105.6 L-21.4 -100.7 M-11.3 -107.4 L-10.8 -102.4 " stroke="#1E2431" stroke-width="0.9" fill="none"></path><circle r="76" fill="none" stroke="#1E2431" stroke-width="0.6" opacity="0.6"></circle><path d="M0 0 L0.0 -70.0 L9.2 -9.2 Z M0 0 L70.0 0.0 L9.2 9.2 Z M0 0 L0.0 70.0 L-9.2 9.2 Z M0 0 L-70.0 0.0 L-9.2 -9.2 Z M0 0 L31.1 -31.1 L11.0 0.0 Z M0 0 L31.1 31.1 L0.0 11.0 Z M0 0 L-31.1 31.1 L-11.0 0.0 Z M0 0 L-31.1 -31.1 L-0.0 -11.0 Z " fill="#C8D4DC"></path><path d="M0 0 L-9.2 -9.2 L0.0 -70.0 Z M0 0 L9.2 -9.2 L70.0 0.0 Z M0 0 L9.2 9.2 L0.0 70.0 Z M0 0 L-9.2 9.2 L-70.0 0.0 Z M0 0 L0.0 -11.0 L31.1 -31.1 Z M0 0 L11.0 0.0 L31.1 31.1 Z M0 0 L0.0 11.0 L-31.1 31.1 Z M0 0 L-11.0 0.0 L-31.1 -31.1 Z " fill="#2A4A6A"></path><path d="M0 0 L-9.2 -9.2 L0.0 -70.0 Z M0 0 L9.2 -9.2 L70.0 0.0 Z M0 0 L9.2 9.2 L0.0 70.0 Z M0 0 L-9.2 9.2 L-70.0 0.0 Z M0 0 L0.0 -70.0 L9.2 -9.2 Z M0 0 L70.0 0.0 L9.2 9.2 Z M0 0 L0.0 70.0 L-9.2 9.2 Z M0 0 L-70.0 0.0 L-9.2 -9.2 Z M0 0 L0.0 -11.0 L31.1 -31.1 Z M0 0 L11.0 0.0 L31.1 31.1 Z M0 0 L0.0 11.0 L-31.1 31.1 Z M0 0 L-11.0 0.0 L-31.1 -31.1 Z M0 0 L31.1 -31.1 L11.0 0.0 Z M0 0 L31.1 31.1 L0.0 11.0 Z M0 0 L-31.1 31.1 L-11.0 0.0 Z M0 0 L-31.1 -31.1 L-0.0 -11.0 Z " fill="none" stroke="#1E2431" stroke-width="0.5"></path></g></g><text class="ct-pf" fill="#1E2431" x="284.0" y="229.9" text-anchor="middle" font-size="15">1</text><text class="ct-pf" fill="#1E2431" x="316.2" y="262.1" text-anchor="middle" font-size="15">2</text><text class="ct-pf" fill="#1E2431" x="328.0" y="306.1" text-anchor="middle" font-size="15">3</text><text class="ct-pf" fill="#1E2431" x="316.2" y="350.1" text-anchor="middle" font-size="15">4</text><text class="ct-pf" fill="#1E2431" x="284.0" y="382.4" text-anchor="middle" font-size="15">5</text><text class="ct-pf" fill="#1E2431" x="240.0" y="394.1" text-anchor="middle" font-size="15">6</text><text class="ct-pf" fill="#1E2431" x="196.0" y="382.4" text-anchor="middle" font-size="15">7</text><text class="ct-pf" fill="#1E2431" x="163.8" y="350.1" text-anchor="middle" font-size="15">8</text><text class="ct-pf" fill="#1E2431" x="152.0" y="306.1" text-anchor="middle" font-size="15">9</text><text class="ct-pf" fill="#1E2431" x="163.8" y="262.1" text-anchor="middle" font-size="15">10</text><text class="ct-pf" fill="#1E2431" x="196.0" y="229.9" text-anchor="middle" font-size="15">11</text><text class="ct-pf" fill="#1E2431" x="240.0" y="218.2" text-anchor="middle" font-size="15">12</text><g transform="translate(240 300)"><g class="ct-hand" data-hand="s" data-time="0" style="transform: rotate(0deg)"><path d="M0 -72 L5 0 L0 8 L-5 0 Z" fill="#000" opacity="0.3" transform="translate(2 3)"></path><path d="M0 -72 L5 0 H-5 Z" fill="#C8201E"></path><path d="M0 -72 L0 0 H-5 Z" fill="#8A1210"></path><path d="M-5 0 H5 L0 30 Z" fill="#1E2431"></path></g><g transform="translate(5 8)" opacity="0.45"><g class="ct-hand" data-hand="h" data-time="0" style="transform: rotate(157deg)"><g data-ct-pic="-8 -70 16 76"><g filter="url(#ct-soft)"><path d="M-4 0 L-1.4 -42 L0 -66 L1.4 -42 L4 0 Z"></path></g></g></g><g class="ct-hand" data-hand="m" data-time="0" style="transform: rotate(84deg)"><g data-ct-pic="-8 -104 16 110"><g filter="url(#ct-soft)"><path d="M-4 0 L-1.4 -66 L0 -100 L1.4 -66 L4 0 Z"></path></g></g></g></g><g class="ct-hand" data-hand="h" data-time="0" style="transform: rotate(157deg)"><g data-ct-pic="-6 -68 12 70"><g filter="url(#ct-bevel)"><path d="M-1.6 -40 L0 -66 L1.6 -40 Z" fill="#D0D4D8"></path><path d="M-4.4 0 L-2 -42 H2 L4.4 0 Z" fill="url(#ct-brassH)"></path></g></g></g><g class="ct-hand" data-hand="m" data-time="0" style="transform: rotate(84deg)"><g data-ct-pic="-6 -102 12 104"><g filter="url(#ct-bevel)"><path d="M-1.6 -64 L0 -100 L1.6 -64 Z" fill="#D0D4D8"></path><path d="M-4.4 0 L-2 -66 H2 L4.4 0 Z" fill="url(#ct-brassH)"></path></g></g></g><g data-ct-pic="-12 -12 24 24"><g filter="url(#ct-bevel)"><circle r="9" fill="url(#ct-brass)"></circle></g><path d="M-5 -2.4 L5 2.4" stroke="#3A2406" stroke-width="1.2"></path></g><g data-ct-pic="-132 -130 266 268"><circle r="110" fill="url(#ct-dome)" opacity="0.6"></circle><circle cx="3" cy="5" r="112" fill="none" stroke="#000" stroke-width="10" opacity="0.35" filter="url(#ct-blur3)"></circle><path d="M-84 -48 A98 98 0 0 1 -30 -93" stroke="#FFF" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.45" filter="url(#ct-soft)"></path><path d="M70 62 A94 94 0 0 1 40 84" stroke="#FFF" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.25"></path></g></g><g data-ct-pic="147 453 192 44"><g transform="translate(150 456)"><rect x="2.4" y="3.6" width="180" height="30" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="180" height="30" rx="3" fill="url(#ct-brass)"></rect></g><rect width="180" height="30" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="174" height="24" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="240.0" y="478.1" text-anchor="middle" font-size="12.5" letter-spacing="1.4" data-shadow-of>FRI 13 NOV · 17:14</text><text class="ct-pf" fill="#33210A" x="240.0" y="477.1" text-anchor="middle" font-size="12.5" letter-spacing="1.4" data-date data-time="0" data-day-name="1" data-day="2" data-month="3">FRI 13 NOV · 17:14</text></svg></div></section>
+<section class="ct-bay ct-group" data-section="temps"><div class="ct-fill"><svg class="ct-art" viewBox="14 500 452 334" preserveAspectRatio="xMidYMid meet" role="img"><g data-ct-pic="152 505 182 40"><g transform="translate(155 508)"><rect x="2.4" y="3.6" width="170" height="26" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="170" height="26" rx="3" fill="url(#ct-brass)"></rect></g><rect width="170" height="26" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="164" height="20" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="240.0" y="527.6" text-anchor="middle" font-size="12.5" letter-spacing="2.6" data-shadow-of>TEMPERATURES</text><text class="ct-pf" fill="#33210A" x="240.0" y="526.6" text-anchor="middle" font-size="12.5" letter-spacing="2.6">TEMPERATURES</text><g data-need="5"><g data-ct-pic="22 544 444 78"><g transform="translate(30 546)"><rect x="5" y="8" width="420" height="56" rx="8" fill="#000" opacity="0.5" filter="url(#ct-sh)"></rect><g filter="url(#ct-bevel)"><rect width="420" height="56" rx="8" fill="url(#ct-brass)"></rect></g><rect width="420" height="56" rx="8" filter="url(#ct-brush)" opacity="0.5"></rect><path d="M70 31 v-8 M87.5 31 v-5 M105 31 v-8 M122.5 31 v-5 M140 31 v-8 M157.5 31 v-5 M175 31 v-8 M192.5 31 v-5 M210 31 v-8 M227.5 31 v-5 M245 31 v-8 M262.5 31 v-5 M280 31 v-8 M297.5 31 v-5 M315 31 v-8 M332.5 31 v-5 M350 31 v-8 " stroke="#33210A" stroke-width="0.8" fill="none"></path><path d="M297.5 30 H350" stroke="#A8140E" stroke-width="1.8"></path><rect x="54" y="33" width="304" height="14" rx="7" fill="#1A1206"></rect><rect x="56" y="35" width="300" height="10" rx="5" fill="#E8F0F0" opacity="0.85"></rect></g></g><g transform="translate(30 546)"><path data-column="5" data-unit-of="6" d="M62 40 H203.0" stroke="#C8282E" stroke-width="4.4" stroke-linecap="round"></path><circle data-bulb="5" data-unit-of="6" cx="60" cy="40" r="6.4" fill="#C8282E"></circle></g><g data-ct-pic="50 550 400 50"><g transform="translate(30 546)"><path d="M58 36.6 H354" stroke="#FFF" stroke-width="1.4" opacity="0.8"></path><rect x="54" y="33" width="304" height="14" rx="7" fill="none" stroke="#000" stroke-width="3" opacity="0.35" filter="url(#ct-soft)" transform="translate(1 2)"></rect><g filter="url(#ct-bevelS)"><ellipse cx="390" cy="28" rx="24" ry="19" fill="#F6F0DE"></ellipse></g><ellipse cx="390" cy="28" rx="24" ry="19" fill="none" stroke="#33210A" stroke-width="0.8"></ellipse></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="100.0" y="566.5" text-anchor="middle" font-size="9" data-shadow-of>20</text><text class="ct-pf" fill="#33210A" x="100.0" y="565.5" text-anchor="middle" font-size="9" data-tick="0" data-unit-of="6">20</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="170.0" y="566.5" text-anchor="middle" font-size="9" data-shadow-of>40</text><text class="ct-pf" fill="#33210A" x="170.0" y="565.5" text-anchor="middle" font-size="9" data-tick="1" data-unit-of="6">40</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="240.0" y="566.5" text-anchor="middle" font-size="9" data-shadow-of>60</text><text class="ct-pf" fill="#33210A" x="240.0" y="565.5" text-anchor="middle" font-size="9" data-tick="2" data-unit-of="6">60</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="310.0" y="566.5" text-anchor="middle" font-size="9" data-shadow-of>80</text><text class="ct-pf" fill="#33210A" x="310.0" y="565.5" text-anchor="middle" font-size="9" data-tick="3" data-unit-of="6">80</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="380.0" y="566.5" text-anchor="middle" font-size="9" data-shadow-of>100</text><text class="ct-pf" fill="#33210A" x="380.0" y="565.5" text-anchor="middle" font-size="9" data-tick="4" data-unit-of="6">100</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="42.0" y="577.7" text-anchor="start" font-size="14" letter-spacing="1" data-shadow-of>CPU</text><text class="ct-pf" fill="#33210A" x="42.0" y="576.7" text-anchor="start" font-size="14" letter-spacing="1">CPU</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="42.0" y="592.4" text-anchor="start" font-size="8.5" data-shadow-of>°C</text><text class="ct-pf" fill="#33210A" x="42.0" y="591.4" text-anchor="start" font-size="8.5" data-deg-of="6">°C</text><text class="ct-pf" fill="#1E2431" x="421.0" y="582.6" text-anchor="middle" font-size="19" data-temp="5" data-unit-of="6">58°</text></g><g data-need="21"><g data-ct-pic="22 614 444 78"><g transform="translate(30 616)"><rect x="5" y="8" width="420" height="56" rx="8" fill="#000" opacity="0.5" filter="url(#ct-sh)"></rect><g filter="url(#ct-bevel)"><rect width="420" height="56" rx="8" fill="url(#ct-brass)"></rect></g><rect width="420" height="56" rx="8" filter="url(#ct-brush)" opacity="0.5"></rect><path d="M70 31 v-8 M87.5 31 v-5 M105 31 v-8 M122.5 31 v-5 M140 31 v-8 M157.5 31 v-5 M175 31 v-8 M192.5 31 v-5 M210 31 v-8 M227.5 31 v-5 M245 31 v-8 M262.5 31 v-5 M280 31 v-8 M297.5 31 v-5 M315 31 v-8 M332.5 31 v-5 M350 31 v-8 " stroke="#33210A" stroke-width="0.8" fill="none"></path><path d="M297.5 30 H350" stroke="#A8140E" stroke-width="1.8"></path><rect x="54" y="33" width="304" height="14" rx="7" fill="#1A1206"></rect><rect x="56" y="35" width="300" height="10" rx="5" fill="#E8F0F0" opacity="0.85"></rect></g></g><g transform="translate(30 616)"><path data-column="21" data-unit-of="22" d="M62 40 H224.0" stroke="#C8282E" stroke-width="4.4" stroke-linecap="round"></path><circle data-bulb="21" data-unit-of="22" cx="60" cy="40" r="6.4" fill="#C8282E"></circle></g><g data-ct-pic="50 620 400 50"><g transform="translate(30 616)"><path d="M58 36.6 H354" stroke="#FFF" stroke-width="1.4" opacity="0.8"></path><rect x="54" y="33" width="304" height="14" rx="7" fill="none" stroke="#000" stroke-width="3" opacity="0.35" filter="url(#ct-soft)" transform="translate(1 2)"></rect><g filter="url(#ct-bevelS)"><ellipse cx="390" cy="28" rx="24" ry="19" fill="#F6F0DE"></ellipse></g><ellipse cx="390" cy="28" rx="24" ry="19" fill="none" stroke="#33210A" stroke-width="0.8"></ellipse></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="100.0" y="636.5" text-anchor="middle" font-size="9" data-shadow-of>20</text><text class="ct-pf" fill="#33210A" x="100.0" y="635.5" text-anchor="middle" font-size="9" data-tick="0" data-unit-of="22">20</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="170.0" y="636.5" text-anchor="middle" font-size="9" data-shadow-of>40</text><text class="ct-pf" fill="#33210A" x="170.0" y="635.5" text-anchor="middle" font-size="9" data-tick="1" data-unit-of="22">40</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="240.0" y="636.5" text-anchor="middle" font-size="9" data-shadow-of>60</text><text class="ct-pf" fill="#33210A" x="240.0" y="635.5" text-anchor="middle" font-size="9" data-tick="2" data-unit-of="22">60</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="310.0" y="636.5" text-anchor="middle" font-size="9" data-shadow-of>80</text><text class="ct-pf" fill="#33210A" x="310.0" y="635.5" text-anchor="middle" font-size="9" data-tick="3" data-unit-of="22">80</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="380.0" y="636.5" text-anchor="middle" font-size="9" data-shadow-of>100</text><text class="ct-pf" fill="#33210A" x="380.0" y="635.5" text-anchor="middle" font-size="9" data-tick="4" data-unit-of="22">100</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="42.0" y="647.7" text-anchor="start" font-size="14" letter-spacing="1" data-shadow-of>GPU</text><text class="ct-pf" fill="#33210A" x="42.0" y="646.7" text-anchor="start" font-size="14" letter-spacing="1">GPU</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="42.0" y="662.4" text-anchor="start" font-size="8.5" data-shadow-of>°C</text><text class="ct-pf" fill="#33210A" x="42.0" y="661.4" text-anchor="start" font-size="8.5" data-deg-of="22">°C</text><text class="ct-pf" fill="#1E2431" x="421.0" y="652.6" text-anchor="middle" font-size="19" data-temp="21" data-unit-of="22">64°</text></g><g data-need="9"><g data-ct-pic="74 714 128 14"><path d="M78 720 H196" stroke="#000" stroke-width="4" opacity="0.35" filter="url(#ct-softU)" transform="translate(2 3)"></path><path d="M78 720 H196" stroke="url(#ct-rope)" stroke-width="3.6" stroke-linecap="round"></path><path d="M78 720 H196" stroke="#FFF" stroke-width="0.8" opacity="0.3" transform="translate(0 -1)"></path></g><g class="ct-knots" data-knots="9" data-max="11" data-scale="100" data-demo="3"><use data-knot="0" href="#ct-knot" x="86.0" y="720"></use><use data-knot="1" href="#ct-knot" x="100.6" y="720"></use><use data-knot="2" href="#ct-knot" x="115.2" y="720"></use><use data-knot="3" href="#ct-knot" x="129.8" y="720"></use><use data-knot="4" href="#ct-knot" x="144.4" y="720"></use><use data-knot="5" href="#ct-knot" x="159.0" y="720"></use><use data-knot="6" href="#ct-knot" x="173.6" y="720"></use><use data-knot="7" href="#ct-knot" x="188.2" y="720"></use></g><text class="ct-fell ct-ink" fill="#1E2430" x="30.0" y="724.6" text-anchor="start" font-size="13" letter-spacing="0.6">Load</text><text class="ct-pf ct-ink" fill="#1E2430" x="232.0" y="725.0" text-anchor="end" font-size="12.5" data-stat="9" data-kind="pct" data-unit-of="10">34%</text></g><g data-need="13"><g data-ct-pic="74 758 128 14"><path d="M78 764 H196" stroke="#000" stroke-width="4" opacity="0.35" filter="url(#ct-softU)" transform="translate(2 3)"></path><path d="M78 764 H196" stroke="url(#ct-rope)" stroke-width="3.6" stroke-linecap="round"></path><path d="M78 764 H196" stroke="#FFF" stroke-width="0.8" opacity="0.3" transform="translate(0 -1)"></path></g><g class="ct-knots" data-knots="13" data-max="15" data-scale="--cpu-clock-max" data-ghz="14" data-demo="6"><use data-knot="0" href="#ct-knot" x="86.0" y="764"></use><use data-knot="1" href="#ct-knot" x="100.6" y="764"></use><use data-knot="2" href="#ct-knot" x="115.2" y="764"></use><use data-knot="3" href="#ct-knot" x="129.8" y="764"></use><use data-knot="4" href="#ct-knot" x="144.4" y="764"></use><use data-knot="5" href="#ct-knot" x="159.0" y="764"></use><use data-knot="6" href="#ct-knot" x="173.6" y="764"></use><use data-knot="7" href="#ct-knot" x="188.2" y="764"></use></g><text class="ct-fell ct-ink" fill="#1E2430" x="30.0" y="768.6" text-anchor="start" font-size="13" letter-spacing="0.6">GHz</text><text class="ct-pf ct-ink" fill="#1E2430" x="232.0" y="769.0" text-anchor="end" font-size="12.5" data-stat="13" data-kind="ghz" data-unit-of="14" data-ghz="14">4.21</text></g><g data-need="17"><g data-ct-pic="74 802 128 14"><path d="M78 808 H196" stroke="#000" stroke-width="4" opacity="0.35" filter="url(#ct-softU)" transform="translate(2 3)"></path><path d="M78 808 H196" stroke="url(#ct-rope)" stroke-width="3.6" stroke-linecap="round"></path><path d="M78 808 H196" stroke="#FFF" stroke-width="0.8" opacity="0.3" transform="translate(0 -1)"></path></g><g class="ct-knots" data-knots="17" data-max="19" data-scale="--cpu-power-max" data-demo="4"><use data-knot="0" href="#ct-knot" x="86.0" y="808"></use><use data-knot="1" href="#ct-knot" x="100.6" y="808"></use><use data-knot="2" href="#ct-knot" x="115.2" y="808"></use><use data-knot="3" href="#ct-knot" x="129.8" y="808"></use><use data-knot="4" href="#ct-knot" x="144.4" y="808"></use><use data-knot="5" href="#ct-knot" x="159.0" y="808"></use><use data-knot="6" href="#ct-knot" x="173.6" y="808"></use><use data-knot="7" href="#ct-knot" x="188.2" y="808"></use></g><text class="ct-fell ct-ink" fill="#1E2430" x="30.0" y="812.6" text-anchor="start" font-size="13" letter-spacing="0.6">Watts</text><text class="ct-pf ct-ink" fill="#1E2430" x="232.0" y="813.0" text-anchor="end" font-size="12.5" data-stat="17" data-kind="w" data-unit-of="18">65</text></g><g data-need="25"><g data-ct-pic="292 714 128 14"><path d="M296 720 H414" stroke="#000" stroke-width="4" opacity="0.35" filter="url(#ct-softU)" transform="translate(2 3)"></path><path d="M296 720 H414" stroke="url(#ct-rope)" stroke-width="3.6" stroke-linecap="round"></path><path d="M296 720 H414" stroke="#FFF" stroke-width="0.8" opacity="0.3" transform="translate(0 -1)"></path></g><g class="ct-knots" data-knots="25" data-max="27" data-scale="100" data-demo="6"><use data-knot="0" href="#ct-knot" x="304.0" y="720"></use><use data-knot="1" href="#ct-knot" x="318.6" y="720"></use><use data-knot="2" href="#ct-knot" x="333.2" y="720"></use><use data-knot="3" href="#ct-knot" x="347.8" y="720"></use><use data-knot="4" href="#ct-knot" x="362.4" y="720"></use><use data-knot="5" href="#ct-knot" x="377.0" y="720"></use><use data-knot="6" href="#ct-knot" x="391.6" y="720"></use><use data-knot="7" href="#ct-knot" x="406.2" y="720"></use></g><text class="ct-fell ct-ink" fill="#1E2430" x="248.0" y="724.6" text-anchor="start" font-size="13" letter-spacing="0.6">Load</text><text class="ct-pf ct-ink" fill="#1E2430" x="450.0" y="725.0" text-anchor="end" font-size="12.5" data-stat="25" data-kind="pct" data-unit-of="26">71%</text></g><g data-need="29"><g data-ct-pic="292 758 128 14"><path d="M296 764 H414" stroke="#000" stroke-width="4" opacity="0.35" filter="url(#ct-softU)" transform="translate(2 3)"></path><path d="M296 764 H414" stroke="url(#ct-rope)" stroke-width="3.6" stroke-linecap="round"></path><path d="M296 764 H414" stroke="#FFF" stroke-width="0.8" opacity="0.3" transform="translate(0 -1)"></path></g><g class="ct-knots" data-knots="29" data-max="31" data-scale="--gpu-clock-max" data-ghz="30" data-demo="6"><use data-knot="0" href="#ct-knot" x="304.0" y="764"></use><use data-knot="1" href="#ct-knot" x="318.6" y="764"></use><use data-knot="2" href="#ct-knot" x="333.2" y="764"></use><use data-knot="3" href="#ct-knot" x="347.8" y="764"></use><use data-knot="4" href="#ct-knot" x="362.4" y="764"></use><use data-knot="5" href="#ct-knot" x="377.0" y="764"></use><use data-knot="6" href="#ct-knot" x="391.6" y="764"></use><use data-knot="7" href="#ct-knot" x="406.2" y="764"></use></g><text class="ct-fell ct-ink" fill="#1E2430" x="248.0" y="768.6" text-anchor="start" font-size="13" letter-spacing="0.6">GHz</text><text class="ct-pf ct-ink" fill="#1E2430" x="450.0" y="769.0" text-anchor="end" font-size="12.5" data-stat="29" data-kind="ghz" data-unit-of="30" data-ghz="30">1.92</text></g><g data-need="33"><g data-ct-pic="292 802 128 14"><path d="M296 808 H414" stroke="#000" stroke-width="4" opacity="0.35" filter="url(#ct-softU)" transform="translate(2 3)"></path><path d="M296 808 H414" stroke="url(#ct-rope)" stroke-width="3.6" stroke-linecap="round"></path><path d="M296 808 H414" stroke="#FFF" stroke-width="0.8" opacity="0.3" transform="translate(0 -1)"></path></g><g class="ct-knots" data-knots="33" data-max="35" data-scale="--gpu-power-max" data-demo="5"><use data-knot="0" href="#ct-knot" x="304.0" y="808"></use><use data-knot="1" href="#ct-knot" x="318.6" y="808"></use><use data-knot="2" href="#ct-knot" x="333.2" y="808"></use><use data-knot="3" href="#ct-knot" x="347.8" y="808"></use><use data-knot="4" href="#ct-knot" x="362.4" y="808"></use><use data-knot="5" href="#ct-knot" x="377.0" y="808"></use><use data-knot="6" href="#ct-knot" x="391.6" y="808"></use><use data-knot="7" href="#ct-knot" x="406.2" y="808"></use></g><text class="ct-fell ct-ink" fill="#1E2430" x="248.0" y="812.6" text-anchor="start" font-size="13" letter-spacing="0.6">Watts</text><text class="ct-pf ct-ink" fill="#1E2430" x="450.0" y="813.0" text-anchor="end" font-size="12.5" data-stat="33" data-kind="w" data-unit-of="34">182</text></g></svg></div></section>
+<section class="ct-bay ct-group" data-section="fans"><div class="ct-fill"><svg class="ct-art" viewBox="14 838 452 204" preserveAspectRatio="xMidYMid meet" role="img"><g data-ct-pic="152 843 182 40"><g transform="translate(155 846)"><rect x="2.4" y="3.6" width="170" height="26" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="170" height="26" rx="3" fill="url(#ct-brass)"></rect></g><rect width="170" height="26" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="164" height="20" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="240.0" y="865.6" text-anchor="middle" font-size="12.5" letter-spacing="2.6" data-shadow-of>FANS</text><text class="ct-pf" fill="#33210A" x="240.0" y="864.6" text-anchor="middle" font-size="12.5" letter-spacing="2.6">FANS</text><g data-need="37"><g transform="translate(76 932)"><g data-ct-pic="-42 -38 96 96"><g opacity="0.45" filter="url(#ct-blur3)" transform="translate(6 9)"><circle r="36" fill="#000"></circle></g></g><g class="ct-prop" data-fan="37" style="transform: rotate(0deg)"><g data-ct-pic="-42 -42 84 84">
+          <g fill="#D8AE50" stroke="#5A3A0A" stroke-width="0.6"><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(90)"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(180)"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(270)"></path></g>
+          <g fill="none" stroke="#FFF2B8" stroke-width="1" opacity="0.6"><path d="M2 -4 C10 -12 14 -24 10 -36"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(90)"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(180)"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(270)"></path></g>
+          <circle cx="12" cy="-30" r="1.8" fill="#C8201E"></circle>
+        </g></g><g data-ct-pic="-43 -43 86 86"><circle r="41" fill="url(#ct-fixed)" opacity="0.4"></circle><g filter="url(#ct-bevel)"><circle r="9" fill="url(#ct-brass)"></circle></g><circle r="3" fill="#6A4612"></circle></g></g><g data-ct-pic="29 983 100 58"><g transform="translate(32 986)"><rect x="2.4" y="3.6" width="88" height="44" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="88" height="44" rx="3" fill="url(#ct-brass)"></rect></g><rect width="88" height="44" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="82" height="38" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="76.0" y="1002.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-shadow-of>CPU FAN</text><text class="ct-pf" fill="#33210A" x="76.0" y="1001.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-cap="36" data-maxlen="10" data-upper>CPU FAN</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="76.0" y="1024.8" text-anchor="middle" font-size="17" data-shadow-of>1,240</text><text class="ct-pf" fill="#33210A" x="76.0" y="1023.9" text-anchor="middle" font-size="17" data-rpm="37">1,240</text></g><g data-need="41"><g transform="translate(186 932)"><g data-ct-pic="-42 -38 96 96"><g opacity="0.45" filter="url(#ct-blur3)" transform="translate(6 9)"><circle r="36" fill="#000"></circle></g></g><g class="ct-prop" data-fan="41" style="transform: rotate(19deg)"><g data-ct-pic="-42 -42 84 84">
+          <g fill="#D8AE50" stroke="#5A3A0A" stroke-width="0.6"><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(90)"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(180)"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(270)"></path></g>
+          <g fill="none" stroke="#FFF2B8" stroke-width="1" opacity="0.6"><path d="M2 -4 C10 -12 14 -24 10 -36"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(90)"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(180)"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(270)"></path></g>
+          <circle cx="12" cy="-30" r="1.8" fill="#1E4AA8"></circle>
+        </g></g><g data-ct-pic="-43 -43 86 86"><circle r="41" fill="url(#ct-fixed)" opacity="0.4"></circle><g filter="url(#ct-bevel)"><circle r="9" fill="url(#ct-brass)"></circle></g><circle r="3" fill="#6A4612"></circle></g></g><g data-ct-pic="139 983 100 58"><g transform="translate(142 986)"><rect x="2.4" y="3.6" width="88" height="44" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="88" height="44" rx="3" fill="url(#ct-brass)"></rect></g><rect width="88" height="44" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="82" height="38" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="186.0" y="1002.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-shadow-of>GPU FAN</text><text class="ct-pf" fill="#33210A" x="186.0" y="1001.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-cap="40" data-maxlen="10" data-upper>GPU FAN</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="186.0" y="1024.8" text-anchor="middle" font-size="17" data-shadow-of>1,680</text><text class="ct-pf" fill="#33210A" x="186.0" y="1023.9" text-anchor="middle" font-size="17" data-rpm="41">1,680</text></g><g data-need="45"><g transform="translate(296 932)"><g data-ct-pic="-42 -38 96 96"><g opacity="0.45" filter="url(#ct-blur3)" transform="translate(6 9)"><circle r="36" fill="#000"></circle></g></g><g class="ct-prop" data-fan="45" style="transform: rotate(38deg)"><g data-ct-pic="-42 -42 84 84">
+          <g fill="#D8AE50" stroke="#5A3A0A" stroke-width="0.6"><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(90)"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(180)"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(270)"></path></g>
+          <g fill="none" stroke="#FFF2B8" stroke-width="1" opacity="0.6"><path d="M2 -4 C10 -12 14 -24 10 -36"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(90)"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(180)"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(270)"></path></g>
+          <circle cx="12" cy="-30" r="1.8" fill="#F4F0E6"></circle>
+        </g></g><g data-ct-pic="-43 -43 86 86"><circle r="41" fill="url(#ct-fixed)" opacity="0.4"></circle><g filter="url(#ct-bevel)"><circle r="9" fill="url(#ct-brass)"></circle></g><circle r="3" fill="#6A4612"></circle></g></g><g data-ct-pic="249 983 100 58"><g transform="translate(252 986)"><rect x="2.4" y="3.6" width="88" height="44" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="88" height="44" rx="3" fill="url(#ct-brass)"></rect></g><rect width="88" height="44" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="82" height="38" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="296.0" y="1002.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-shadow-of>INTAKE</text><text class="ct-pf" fill="#33210A" x="296.0" y="1001.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-cap="44" data-maxlen="10" data-upper>INTAKE</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="296.0" y="1024.8" text-anchor="middle" font-size="17" data-shadow-of>860</text><text class="ct-pf" fill="#33210A" x="296.0" y="1023.9" text-anchor="middle" font-size="17" data-rpm="45">860</text></g><g data-need="49"><g transform="translate(406 932)"><g data-ct-pic="-42 -38 96 96"><g opacity="0.45" filter="url(#ct-blur3)" transform="translate(6 9)"><circle r="36" fill="#000"></circle></g></g><g class="ct-prop" data-fan="49" style="transform: rotate(57deg)"><g data-ct-pic="-42 -42 84 84">
+          <g fill="#D8AE50" stroke="#5A3A0A" stroke-width="0.6"><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(90)"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(180)"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(270)"></path></g>
+          <g fill="none" stroke="#FFF2B8" stroke-width="1" opacity="0.6"><path d="M2 -4 C10 -12 14 -24 10 -36"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(90)"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(180)"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(270)"></path></g>
+          <circle cx="12" cy="-30" r="1.8" fill="#1E7A3E"></circle>
+        </g></g><g data-ct-pic="-43 -43 86 86"><circle r="41" fill="url(#ct-fixed)" opacity="0.4"></circle><g filter="url(#ct-bevel)"><circle r="9" fill="url(#ct-brass)"></circle></g><circle r="3" fill="#6A4612"></circle></g></g><g data-ct-pic="359 983 100 58"><g transform="translate(362 986)"><rect x="2.4" y="3.6" width="88" height="44" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="88" height="44" rx="3" fill="url(#ct-brass)"></rect></g><rect width="88" height="44" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="82" height="38" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="406.0" y="1002.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-shadow-of>EXHAUST</text><text class="ct-pf" fill="#33210A" x="406.0" y="1001.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-cap="48" data-maxlen="10" data-upper>EXHAUST</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="406.0" y="1024.8" text-anchor="middle" font-size="17" data-shadow-of>920</text><text class="ct-pf" fill="#33210A" x="406.0" y="1023.9" text-anchor="middle" font-size="17" data-rpm="49">920</text></g></svg></div></section>
+<section class="ct-bay ct-group" data-section="storage"><div class="ct-fill"><svg class="ct-art" viewBox="14 1044 452 338" preserveAspectRatio="xMidYMax meet" role="img"><g data-ct-pic="152 1047 182 40"><g transform="translate(155 1050)"><rect x="2.4" y="3.6" width="170" height="26" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="170" height="26" rx="3" fill="url(#ct-brass)"></rect></g><rect width="170" height="26" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="164" height="20" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="240.0" y="1069.6" text-anchor="middle" font-size="12.5" letter-spacing="2.6" data-shadow-of>STORAGE</text><text class="ct-pf" fill="#33210A" x="240.0" y="1068.6" text-anchor="middle" font-size="12.5" letter-spacing="2.6">STORAGE</text><g data-need="53"><g transform="translate(92 1094)"><g data-ct-pic="-26 28 62 200"><rect x="-24" y="30" width="48" height="196" fill="url(#ct-depth)" stroke="#1E2430" stroke-width="0.8"></rect><path d="M-24 36 H24 M-24 55 H24 M-24 74 H24 M-24 93 H24 M-24 112 H24 M-24 131 H24 M-24 150 H24 M-24 169 H24 M-24 188 H24 M-24 207 H24 M-24 226 H24 " stroke="#1E2430" stroke-width="0.5" opacity="0.5"></path><path d="M24 36 h9 M24 55 h5 M24 74 h5 M24 93 h5 M24 112 h5 M24 131 h9 M24 150 h5 M24 169 h5 M24 188 h5 M24 207 h5 M24 226 h9 " stroke="#1E2430" stroke-width="0.9"></path></g><g class="ct-line" data-lead="53" data-max="55" data-demo="0.56875"><path data-r="shadow" d="" stroke="#000" stroke-width="4" opacity="0.3" filter="url(#ct-softV)" transform="translate(3 3)"></path><path data-r="rope" d="" stroke="url(#ct-rope)" stroke-width="3.4"></path><path data-r="red" d="" stroke="#C8201E" stroke-width="5"></path><path data-r="white" d="" stroke="#F4F0E6" stroke-width="5"></path></g><g data-ct-pic="-15 -8 32 18"><g filter="url(#ct-bevel)"><rect x="-13" y="-6" width="26" height="12" rx="4" fill="#C89A3E"></rect></g></g><g class="ct-lead" data-lead="53" transform="translate(0 144.1)"><g data-ct-pic="-15 -42 34 56">
+          <path d="M-5 -34 L5 -34 L9 -4 Q0 4 -9 -4 Z" fill="#000" opacity="0.45" filter="url(#ct-soft)" transform="translate(5 6)"></path>
+          <circle cx="0" cy="-36" r="4" fill="none" stroke="#7A7E84" stroke-width="2"></circle>
+          <g filter="url(#ct-bevelS)"><path d="M-5 -34 L5 -34 L9 -4 Q0 4 -9 -4 Z" fill="#8A8E94"></path></g>
+          <path d="M-5 -34 L5 -34 L9 -4 Q0 4 -9 -4 Z" fill="url(#ct-leadH)" opacity="0.6"></path>
+        </g></g></g><text class="ct-pf ct-ink" fill="#1E2430" x="129.0" y="1133.5" text-anchor="start" font-size="9">0</text><text class="ct-pf ct-ink" fill="#1E2430" x="129.0" y="1228.5" text-anchor="start" font-size="9">50</text><text class="ct-pf ct-ink" fill="#1E2430" x="129.0" y="1323.5" text-anchor="start" font-size="9">100</text><g data-ct-pic="31 1333 128 54"><g transform="translate(34 1336)"><rect x="2.4" y="3.6" width="116" height="40" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="116" height="40" rx="3" fill="url(#ct-brass)"></rect></g><rect width="116" height="40" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="110" height="34" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="92.0" y="1351.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-shadow-of>MEMORY 57%</text><text class="ct-pf" fill="#33210A" x="92.0" y="1350.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-pct="53" data-max="55" data-cap="52" data-maxlen="8" data-prefix="MEMORY">MEMORY 57%</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="92.0" y="1370.7" text-anchor="middle" font-size="13" data-shadow-of>18.2 / 32 GB</text><text class="ct-pf" fill="#33210A" x="92.0" y="1369.7" text-anchor="middle" font-size="13" data-of="53" data-max="55" data-unit-of="54">18.2 / 32 GB</text></g><g data-need="57"><g transform="translate(240 1094)"><g data-ct-pic="-26 28 62 200"><rect x="-24" y="30" width="48" height="196" fill="url(#ct-depth)" stroke="#1E2430" stroke-width="0.8"></rect><path d="M-24 36 H24 M-24 55 H24 M-24 74 H24 M-24 93 H24 M-24 112 H24 M-24 131 H24 M-24 150 H24 M-24 169 H24 M-24 188 H24 M-24 207 H24 M-24 226 H24 " stroke="#1E2430" stroke-width="0.5" opacity="0.5"></path><path d="M24 36 h9 M24 55 h5 M24 74 h5 M24 93 h5 M24 112 h5 M24 131 h9 M24 150 h5 M24 169 h5 M24 188 h5 M24 207 h5 M24 226 h9 " stroke="#1E2430" stroke-width="0.9"></path></g><g class="ct-line" data-lead="57" data-max="59" data-demo="0.38125"><path data-r="shadow" d="" stroke="#000" stroke-width="4" opacity="0.3" filter="url(#ct-softV)" transform="translate(3 3)"></path><path data-r="rope" d="" stroke="url(#ct-rope)" stroke-width="3.4"></path><path data-r="red" d="" stroke="#C8201E" stroke-width="5"></path><path data-r="white" d="" stroke="#F4F0E6" stroke-width="5"></path></g><g data-ct-pic="-15 -8 32 18"><g filter="url(#ct-bevel)"><rect x="-13" y="-6" width="26" height="12" rx="4" fill="#C89A3E"></rect></g></g><g class="ct-lead" data-lead="57" transform="translate(0 108.4)"><g data-ct-pic="-15 -42 34 56">
+          <path d="M-5 -34 L5 -34 L9 -4 Q0 4 -9 -4 Z" fill="#000" opacity="0.45" filter="url(#ct-soft)" transform="translate(5 6)"></path>
+          <circle cx="0" cy="-36" r="4" fill="none" stroke="#7A7E84" stroke-width="2"></circle>
+          <g filter="url(#ct-bevelS)"><path d="M-5 -34 L5 -34 L9 -4 Q0 4 -9 -4 Z" fill="#8A8E94"></path></g>
+          <path d="M-5 -34 L5 -34 L9 -4 Q0 4 -9 -4 Z" fill="url(#ct-leadH)" opacity="0.6"></path>
+        </g></g></g><text class="ct-pf ct-ink" fill="#1E2430" x="277.0" y="1133.5" text-anchor="start" font-size="9">0</text><text class="ct-pf ct-ink" fill="#1E2430" x="277.0" y="1228.5" text-anchor="start" font-size="9">50</text><text class="ct-pf ct-ink" fill="#1E2430" x="277.0" y="1323.5" text-anchor="start" font-size="9">100</text><g data-ct-pic="179 1333 128 54"><g transform="translate(182 1336)"><rect x="2.4" y="3.6" width="116" height="40" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="116" height="40" rx="3" fill="url(#ct-brass)"></rect></g><rect width="116" height="40" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="110" height="34" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="240.0" y="1351.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-shadow-of>VIDEO 38%</text><text class="ct-pf" fill="#33210A" x="240.0" y="1350.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-pct="57" data-max="59" data-cap="56" data-maxlen="8" data-prefix="VIDEO">VIDEO 38%</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="240.0" y="1370.7" text-anchor="middle" font-size="13" data-shadow-of>6.1 / 16 GB</text><text class="ct-pf" fill="#33210A" x="240.0" y="1369.7" text-anchor="middle" font-size="13" data-of="57" data-max="59" data-unit-of="58">6.1 / 16 GB</text></g><g data-need="61"><g transform="translate(388 1094)"><g data-ct-pic="-26 28 62 200"><rect x="-24" y="30" width="48" height="196" fill="url(#ct-depth)" stroke="#1E2430" stroke-width="0.8"></rect><path d="M-24 36 H24 M-24 55 H24 M-24 74 H24 M-24 93 H24 M-24 112 H24 M-24 131 H24 M-24 150 H24 M-24 169 H24 M-24 188 H24 M-24 207 H24 M-24 226 H24 " stroke="#1E2430" stroke-width="0.5" opacity="0.5"></path><path d="M24 36 h9 M24 55 h5 M24 74 h5 M24 93 h5 M24 112 h5 M24 131 h9 M24 150 h5 M24 169 h5 M24 188 h5 M24 207 h5 M24 226 h9 " stroke="#1E2430" stroke-width="0.9"></path></g><g class="ct-line" data-lead="61" data-max="63" data-demo="0.412"><path data-r="shadow" d="" stroke="#000" stroke-width="4" opacity="0.3" filter="url(#ct-softV)" transform="translate(3 3)"></path><path data-r="rope" d="" stroke="url(#ct-rope)" stroke-width="3.4"></path><path data-r="red" d="" stroke="#C8201E" stroke-width="5"></path><path data-r="white" d="" stroke="#F4F0E6" stroke-width="5"></path></g><g data-ct-pic="-15 -8 32 18"><g filter="url(#ct-bevel)"><rect x="-13" y="-6" width="26" height="12" rx="4" fill="#C89A3E"></rect></g></g><g class="ct-lead" data-lead="61" transform="translate(0 114.3)"><g data-ct-pic="-15 -42 34 56">
+          <path d="M-5 -34 L5 -34 L9 -4 Q0 4 -9 -4 Z" fill="#000" opacity="0.45" filter="url(#ct-soft)" transform="translate(5 6)"></path>
+          <circle cx="0" cy="-36" r="4" fill="none" stroke="#7A7E84" stroke-width="2"></circle>
+          <g filter="url(#ct-bevelS)"><path d="M-5 -34 L5 -34 L9 -4 Q0 4 -9 -4 Z" fill="#8A8E94"></path></g>
+          <path d="M-5 -34 L5 -34 L9 -4 Q0 4 -9 -4 Z" fill="url(#ct-leadH)" opacity="0.6"></path>
+        </g></g></g><text class="ct-pf ct-ink" fill="#1E2430" x="425.0" y="1133.5" text-anchor="start" font-size="9">0</text><text class="ct-pf ct-ink" fill="#1E2430" x="425.0" y="1228.5" text-anchor="start" font-size="9">50</text><text class="ct-pf ct-ink" fill="#1E2430" x="425.0" y="1323.5" text-anchor="start" font-size="9">100</text><g data-ct-pic="327 1333 128 54"><g transform="translate(330 1336)"><rect x="2.4" y="3.6" width="116" height="40" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="116" height="40" rx="3" fill="url(#ct-brass)"></rect></g><rect width="116" height="40" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="110" height="34" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="388.0" y="1351.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-shadow-of>DISK 41%</text><text class="ct-pf" fill="#33210A" x="388.0" y="1350.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-pct="61" data-max="63" data-cap="60" data-maxlen="8" data-prefix="DISK">DISK 41%</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="388.0" y="1370.7" text-anchor="middle" font-size="13" data-shadow-of>412 / 1000 GB</text><text class="ct-pf" fill="#33210A" x="388.0" y="1369.7" text-anchor="middle" font-size="13" data-of="61" data-max="63" data-unit-of="62">412 / 1000 GB</text></g></svg></div></section>
+<section class="ct-bay ct-group" data-section="network"><div class="ct-fill" data-need="65"><svg class="ct-art" viewBox="14 1380 452 312" preserveAspectRatio="xMidYMax meet" role="img"><g data-ct-pic="152 1383 182 40"><g transform="translate(155 1386)"><rect x="2.4" y="3.6" width="170" height="26" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="170" height="26" rx="3" fill="url(#ct-brass)"></rect></g><rect width="170" height="26" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="164" height="20" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="240.0" y="1405.6" text-anchor="middle" font-size="12.5" letter-spacing="2.6" data-shadow-of>NETWORK</text><text class="ct-pf" fill="#33210A" x="240.0" y="1404.6" text-anchor="middle" font-size="12.5" letter-spacing="2.6">NETWORK</text><g data-ct-pic="30 1460 420 228"><rect x="36" y="1466" width="408" height="216" fill="#F3EEDC" opacity="0.7"></rect><path d="M70 1466 V1682 M104 1466 V1682 M138 1466 V1682 M172 1466 V1682 M206 1466 V1682 M240 1466 V1682 M274 1466 V1682 M308 1466 V1682 M342 1466 V1682 M376 1466 V1682 M410 1466 V1682 M36 1502 H444 M36 1538 H444 M36 1574 H444 M36 1610 H444 M36 1646 H444 " stroke="#5A8AA8" stroke-width="0.5" opacity="0.6"></path><rect x="36" y="1466" width="408" height="216" fill="none" stroke="#1E2430" stroke-width="1.2"></rect><rect x="33" y="1463" width="414" height="222" fill="none" stroke="#1E2430" stroke-width="0.5"></rect></g><g class="ct-plot" data-in="65" data-in-unit="66" data-out="69" data-out-unit="70"><path data-c="out" d="" stroke="#B8306A" stroke-width="1.6" fill="none" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round"></path><path data-c="in" class="ct-pencils" d="" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"></path><path data-c="cross" class="ct-pencils" d="" stroke-width="1.2" fill="none" opacity="0.9"></path><g data-c="ring"><circle r="5" fill="none" stroke="#C8201E" stroke-width="1.6"></circle><circle r="1.4" fill="#C8201E"></circle></g></g><text class="ct-cv ct-pencil" fill="#3A3A44" x="40.0" y="1451.0" text-anchor="start" font-size="19" data-netv="65" data-unit-of="66" data-prefix="in">in 12.4 MB/s</text><g><text class="ct-cv" fill="#B8306A" x="440.0" y="1451.0" text-anchor="end" font-size="19" data-netv="69" data-unit-of="70" data-prefix="out">out 1.1 MB/s</text></g><text class="ct-pf ct-ink" fill="#1E2430" x="30.0" y="1470.4" text-anchor="end" font-size="8.5" data-full="1">16</text><text class="ct-pf ct-ink" fill="#1E2430" x="30.0" y="1578.4" text-anchor="end" font-size="8.5" data-full="0.5">8</text><text class="ct-pf ct-ink" fill="#1E2430" x="30.0" y="1686.4" text-anchor="end" font-size="8.5">0</text></svg></div></section>
+<!--/rg-groups-->
+  </div>
+  <footer class="ct-foot"><svg class="ct-art ct-footart" viewBox="0 1690 480 212" preserveAspectRatio="xMidYMid meet" role="img"><g data-ct-pic="56 1690 380 90"><g transform="translate(60 1722) rotate(-3)">
+      <rect x="4" y="6" width="360" height="40" rx="2" fill="#000" opacity="0.45" filter="url(#ct-sh)"></rect>
+      <g filter="url(#ct-bevel)"><rect width="360" height="15" rx="1.5" fill="url(#ct-ebony)"></rect><rect y="25" width="360" height="15" rx="1.5" fill="url(#ct-ebony)"></rect></g>
+      <path d="M2 2 H358 M2 27 H358" stroke="#FFF" stroke-width="0.8" opacity="0.25"></path>
+      <g filter="url(#ct-bevel)"><path d="M70 4 L96 36 L104 36 L78 4 Z M256 4 L282 36 L290 36 L264 4 Z" fill="#D8AE50"></path><circle cx="74" cy="7" r="3.4" fill="#C89A3E"></circle><circle cx="100" cy="33" r="3.4" fill="#C89A3E"></circle><circle cx="260" cy="7" r="3.4" fill="#C89A3E"></circle><circle cx="286" cy="33" r="3.4" fill="#C89A3E"></circle><circle cx="180" cy="7.5" r="5" fill="#C89A3E"></circle></g>
+    </g></g><g data-ct-pic="34 1846 160 52"><g transform="translate(40 1880) rotate(-9)">
+      <path d="M0 -4 H130 L146 0 L130 4 H0 Z" fill="#000" opacity="0.4" filter="url(#ct-soft)" transform="translate(3 5)"></path>
+      <rect x="0" y="-4" width="130" height="8" fill="#C8281E"></rect><rect x="0" y="-4" width="130" height="2.6" fill="#FFF" opacity="0.3"></rect><rect x="0" y="1.6" width="130" height="2.4" fill="#000" opacity="0.25"></rect>
+      <path d="M130 -4 L142 -1 V1 L130 4 Z" fill="#E8C898"></path><path d="M142 -1 L147 0 L142 1 Z" fill="#2A2A2E"></path>
+      <rect x="0" y="-4" width="10" height="8" fill="#C89A3E"></rect>
+    </g></g><g data-need="73"><g data-ct-pic="167 1787 302 94"><g transform="translate(170 1790)"><rect x="2.4" y="3.6" width="290" height="80" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="290" height="80" rx="3" fill="url(#ct-brass)"></rect></g><rect width="290" height="80" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="284" height="74" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="315.0" y="1819.5" text-anchor="middle" font-size="10" letter-spacing="3" data-shadow-of>UNDER WAY FOR</text><text class="ct-pf" fill="#33210A" x="315.0" y="1818.5" text-anchor="middle" font-size="10" letter-spacing="3">UNDER WAY FOR</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="315.0" y="1854.2" text-anchor="middle" font-size="24" letter-spacing="1" data-shadow-of>4 DAYS · 7 HRS</text><text class="ct-pf" fill="#33210A" x="315.0" y="1853.2" text-anchor="middle" font-size="24" letter-spacing="1" data-uptime="73">4 DAYS · 7 HRS</text></g></svg></footer>
+  <div class="ct-lamp" aria-hidden="true"></div>
+  <div class="ct-vig" aria-hidden="true"></div>
+</div>
+<template data-rg-group="plate" data-rg-label="Brass plate">
+  <section class="ct-bay ct-shell" data-section><h2 class="ct-title"><span>{{title}}</span></h2><!--rg-items--></section>
+</template>
+<template data-rg-group="plain" data-rg-label="Bare chart">
+  <section class="ct-bay ct-shell" data-section><!--rg-items--></section>
+</template>
+<template data-rg-widget="clock" data-rg-label="Compass clock" data-rg-size="large" data-rg-sources="clock" data-rg-width="312" data-rg-height="342">
+  <div class="ct-w" data-need="{{time}}"><svg class="ct-art" viewBox="84 150 312 342" preserveAspectRatio="xMidYMid meet" role="img"><g data-ct-pic="80 140 330 334"><g transform="translate(240 300)"><circle cx="9" cy="13" r="146" fill="#000" opacity="0.55" filter="url(#ct-sh)"></circle><g filter="url(#ct-bevel)"><rect x="-154" y="-9" width="18" height="18" rx="3" fill="#C89A3E"></rect><rect x="136" y="-9" width="18" height="18" rx="3" fill="#C89A3E"></rect></g><g filter="url(#ct-bevel)"><path d="M-142 0 a142 142 0 1 0 284 0 a142 142 0 1 0 -284 0 Z M-133 0 a133 133 0 1 1 266 0 a133 133 0 1 1 -266 0 Z" fill="url(#ct-brass)" fill-rule="evenodd"></path></g><circle r="133" fill="#1A1206"></circle><g filter="url(#ct-bevel)"><circle r="127" fill="url(#ct-brass)"></circle><rect x="-9" y="-136" width="18" height="10" rx="2" fill="#C89A3E"></rect><rect x="-9" y="126" width="18" height="10" rx="2" fill="#C89A3E"></rect></g><circle r="127" filter="url(#ct-brush)" opacity="0.4"></circle><circle r="112" fill="#1A1206"></circle><circle r="110" fill="url(#ct-card)"></circle><path d="M0.0 -108.0 L0.0 -100.0 M11.3 -107.4 L10.8 -102.4 M22.5 -105.6 L21.4 -100.7 M33.4 -102.7 L31.8 -98.0 M43.9 -98.7 L41.9 -94.1 M54.0 -93.5 L50.0 -86.6 M63.5 -87.4 L60.5 -83.3 M72.3 -80.3 L68.9 -76.5 M80.3 -72.3 L76.5 -68.9 M87.4 -63.5 L83.3 -60.5 M93.5 -54.0 L86.6 -50.0 M98.7 -43.9 L94.1 -41.9 M102.7 -33.4 L98.0 -31.8 M105.6 -22.5 L100.7 -21.4 M107.4 -11.3 L102.4 -10.8 M108.0 0.0 L100.0 0.0 M107.4 11.3 L102.4 10.8 M105.6 22.5 L100.7 21.4 M102.7 33.4 L98.0 31.8 M98.7 43.9 L94.1 41.9 M93.5 54.0 L86.6 50.0 M87.4 63.5 L83.3 60.5 M80.3 72.3 L76.5 68.9 M72.3 80.3 L68.9 76.5 M63.5 87.4 L60.5 83.3 M54.0 93.5 L50.0 86.6 M43.9 98.7 L41.9 94.1 M33.4 102.7 L31.8 98.0 M22.5 105.6 L21.4 100.7 M11.3 107.4 L10.8 102.4 M0.0 108.0 L0.0 100.0 M-11.3 107.4 L-10.8 102.4 M-22.5 105.6 L-21.4 100.7 M-33.4 102.7 L-31.8 98.0 M-43.9 98.7 L-41.9 94.1 M-54.0 93.5 L-50.0 86.6 M-63.5 87.4 L-60.5 83.3 M-72.3 80.3 L-68.9 76.5 M-80.3 72.3 L-76.5 68.9 M-87.4 63.5 L-83.3 60.5 M-93.5 54.0 L-86.6 50.0 M-98.7 43.9 L-94.1 41.9 M-102.7 33.4 L-98.0 31.8 M-105.6 22.5 L-100.7 21.4 M-107.4 11.3 L-102.4 10.8 M-108.0 0.0 L-100.0 0.0 M-107.4 -11.3 L-102.4 -10.8 M-105.6 -22.5 L-100.7 -21.4 M-102.7 -33.4 L-98.0 -31.8 M-98.7 -43.9 L-94.1 -41.9 M-93.5 -54.0 L-86.6 -50.0 M-87.4 -63.5 L-83.3 -60.5 M-80.3 -72.3 L-76.5 -68.9 M-72.3 -80.3 L-68.9 -76.5 M-63.5 -87.4 L-60.5 -83.3 M-54.0 -93.5 L-50.0 -86.6 M-43.9 -98.7 L-41.9 -94.1 M-33.4 -102.7 L-31.8 -98.0 M-22.5 -105.6 L-21.4 -100.7 M-11.3 -107.4 L-10.8 -102.4 " stroke="#1E2431" stroke-width="0.9" fill="none"></path><circle r="76" fill="none" stroke="#1E2431" stroke-width="0.6" opacity="0.6"></circle><path d="M0 0 L0.0 -70.0 L9.2 -9.2 Z M0 0 L70.0 0.0 L9.2 9.2 Z M0 0 L0.0 70.0 L-9.2 9.2 Z M0 0 L-70.0 0.0 L-9.2 -9.2 Z M0 0 L31.1 -31.1 L11.0 0.0 Z M0 0 L31.1 31.1 L0.0 11.0 Z M0 0 L-31.1 31.1 L-11.0 0.0 Z M0 0 L-31.1 -31.1 L-0.0 -11.0 Z " fill="#C8D4DC"></path><path d="M0 0 L-9.2 -9.2 L0.0 -70.0 Z M0 0 L9.2 -9.2 L70.0 0.0 Z M0 0 L9.2 9.2 L0.0 70.0 Z M0 0 L-9.2 9.2 L-70.0 0.0 Z M0 0 L0.0 -11.0 L31.1 -31.1 Z M0 0 L11.0 0.0 L31.1 31.1 Z M0 0 L0.0 11.0 L-31.1 31.1 Z M0 0 L-11.0 0.0 L-31.1 -31.1 Z " fill="#2A4A6A"></path><path d="M0 0 L-9.2 -9.2 L0.0 -70.0 Z M0 0 L9.2 -9.2 L70.0 0.0 Z M0 0 L9.2 9.2 L0.0 70.0 Z M0 0 L-9.2 9.2 L-70.0 0.0 Z M0 0 L0.0 -70.0 L9.2 -9.2 Z M0 0 L70.0 0.0 L9.2 9.2 Z M0 0 L0.0 70.0 L-9.2 9.2 Z M0 0 L-70.0 0.0 L-9.2 -9.2 Z M0 0 L0.0 -11.0 L31.1 -31.1 Z M0 0 L11.0 0.0 L31.1 31.1 Z M0 0 L0.0 11.0 L-31.1 31.1 Z M0 0 L-11.0 0.0 L-31.1 -31.1 Z M0 0 L31.1 -31.1 L11.0 0.0 Z M0 0 L31.1 31.1 L0.0 11.0 Z M0 0 L-31.1 31.1 L-11.0 0.0 Z M0 0 L-31.1 -31.1 L-0.0 -11.0 Z " fill="none" stroke="#1E2431" stroke-width="0.5"></path></g></g><text class="ct-pf" fill="#1E2431" x="284.0" y="229.9" text-anchor="middle" font-size="15">1</text><text class="ct-pf" fill="#1E2431" x="316.2" y="262.1" text-anchor="middle" font-size="15">2</text><text class="ct-pf" fill="#1E2431" x="328.0" y="306.1" text-anchor="middle" font-size="15">3</text><text class="ct-pf" fill="#1E2431" x="316.2" y="350.1" text-anchor="middle" font-size="15">4</text><text class="ct-pf" fill="#1E2431" x="284.0" y="382.4" text-anchor="middle" font-size="15">5</text><text class="ct-pf" fill="#1E2431" x="240.0" y="394.1" text-anchor="middle" font-size="15">6</text><text class="ct-pf" fill="#1E2431" x="196.0" y="382.4" text-anchor="middle" font-size="15">7</text><text class="ct-pf" fill="#1E2431" x="163.8" y="350.1" text-anchor="middle" font-size="15">8</text><text class="ct-pf" fill="#1E2431" x="152.0" y="306.1" text-anchor="middle" font-size="15">9</text><text class="ct-pf" fill="#1E2431" x="163.8" y="262.1" text-anchor="middle" font-size="15">10</text><text class="ct-pf" fill="#1E2431" x="196.0" y="229.9" text-anchor="middle" font-size="15">11</text><text class="ct-pf" fill="#1E2431" x="240.0" y="218.2" text-anchor="middle" font-size="15">12</text><g transform="translate(240 300)"><g class="ct-hand" data-hand="s" data-time="{{time}}" style="transform: rotate(0deg)"><path d="M0 -72 L5 0 L0 8 L-5 0 Z" fill="#000" opacity="0.3" transform="translate(2 3)"></path><path d="M0 -72 L5 0 H-5 Z" fill="#C8201E"></path><path d="M0 -72 L0 0 H-5 Z" fill="#8A1210"></path><path d="M-5 0 H5 L0 30 Z" fill="#1E2431"></path></g><g transform="translate(5 8)" opacity="0.45"><g class="ct-hand" data-hand="h" data-time="{{time}}" style="transform: rotate(157deg)"><g data-ct-pic="-8 -70 16 76"><g filter="url(#ct-soft)"><path d="M-4 0 L-1.4 -42 L0 -66 L1.4 -42 L4 0 Z"></path></g></g></g><g class="ct-hand" data-hand="m" data-time="{{time}}" style="transform: rotate(84deg)"><g data-ct-pic="-8 -104 16 110"><g filter="url(#ct-soft)"><path d="M-4 0 L-1.4 -66 L0 -100 L1.4 -66 L4 0 Z"></path></g></g></g></g><g class="ct-hand" data-hand="h" data-time="{{time}}" style="transform: rotate(157deg)"><g data-ct-pic="-6 -68 12 70"><g filter="url(#ct-bevel)"><path d="M-1.6 -40 L0 -66 L1.6 -40 Z" fill="#D0D4D8"></path><path d="M-4.4 0 L-2 -42 H2 L4.4 0 Z" fill="url(#ct-brassH)"></path></g></g></g><g class="ct-hand" data-hand="m" data-time="{{time}}" style="transform: rotate(84deg)"><g data-ct-pic="-6 -102 12 104"><g filter="url(#ct-bevel)"><path d="M-1.6 -64 L0 -100 L1.6 -64 Z" fill="#D0D4D8"></path><path d="M-4.4 0 L-2 -66 H2 L4.4 0 Z" fill="url(#ct-brassH)"></path></g></g></g><g data-ct-pic="-12 -12 24 24"><g filter="url(#ct-bevel)"><circle r="9" fill="url(#ct-brass)"></circle></g><path d="M-5 -2.4 L5 2.4" stroke="#3A2406" stroke-width="1.2"></path></g><g data-ct-pic="-132 -130 266 268"><circle r="110" fill="url(#ct-dome)" opacity="0.6"></circle><circle cx="3" cy="5" r="112" fill="none" stroke="#000" stroke-width="10" opacity="0.35" filter="url(#ct-blur3)"></circle><path d="M-84 -48 A98 98 0 0 1 -30 -93" stroke="#FFF" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.45" filter="url(#ct-soft)"></path><path d="M70 62 A94 94 0 0 1 40 84" stroke="#FFF" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.25"></path></g></g><g data-ct-pic="147 453 192 44"><g transform="translate(150 456)"><rect x="2.4" y="3.6" width="180" height="30" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="180" height="30" rx="3" fill="url(#ct-brass)"></rect></g><rect width="180" height="30" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="174" height="24" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="240.0" y="478.1" text-anchor="middle" font-size="12.5" letter-spacing="1.4" data-shadow-of>FRI 13 NOV · 17:14</text><text class="ct-pf" fill="#33210A" x="240.0" y="477.1" text-anchor="middle" font-size="12.5" letter-spacing="1.4" data-date data-time="{{time}}" data-day-name="{{day_name}}" data-day="{{day}}" data-month="{{month_name}}">FRI 13 NOV · 17:14</text></svg></div>
+</template>
+<template data-rg-widget="gauge" data-rg-label="Marine thermometer" data-rg-size="large" data-rg-width="434" data-rg-height="84">
+  <div class="ct-w" data-need="{{value}}"><svg class="ct-art" viewBox="24 540 434 84" preserveAspectRatio="xMidYMid meet" role="img"><g data-ct-pic="22 544 444 78"><g transform="translate(30 546)"><rect x="5" y="8" width="420" height="56" rx="8" fill="#000" opacity="0.5" filter="url(#ct-sh)"></rect><g filter="url(#ct-bevel)"><rect width="420" height="56" rx="8" fill="url(#ct-brass)"></rect></g><rect width="420" height="56" rx="8" filter="url(#ct-brush)" opacity="0.5"></rect><path d="M70 31 v-8 M87.5 31 v-5 M105 31 v-8 M122.5 31 v-5 M140 31 v-8 M157.5 31 v-5 M175 31 v-8 M192.5 31 v-5 M210 31 v-8 M227.5 31 v-5 M245 31 v-8 M262.5 31 v-5 M280 31 v-8 M297.5 31 v-5 M315 31 v-8 M332.5 31 v-5 M350 31 v-8 " stroke="#33210A" stroke-width="0.8" fill="none"></path><path d="M297.5 30 H350" stroke="#A8140E" stroke-width="1.8"></path><rect x="54" y="33" width="304" height="14" rx="7" fill="#1A1206"></rect><rect x="56" y="35" width="300" height="10" rx="5" fill="#E8F0F0" opacity="0.85"></rect></g></g><g transform="translate(30 546)"><path data-column="{{value}}" data-unit-of="{{unit}}" d="M62 40 H203.0" stroke="#C8282E" stroke-width="4.4" stroke-linecap="round"></path><circle data-bulb="{{value}}" data-unit-of="{{unit}}" cx="60" cy="40" r="6.4" fill="#C8282E"></circle></g><g data-ct-pic="50 550 400 50"><g transform="translate(30 546)"><path d="M58 36.6 H354" stroke="#FFF" stroke-width="1.4" opacity="0.8"></path><rect x="54" y="33" width="304" height="14" rx="7" fill="none" stroke="#000" stroke-width="3" opacity="0.35" filter="url(#ct-soft)" transform="translate(1 2)"></rect><g filter="url(#ct-bevelS)"><ellipse cx="390" cy="28" rx="24" ry="19" fill="#F6F0DE"></ellipse></g><ellipse cx="390" cy="28" rx="24" ry="19" fill="none" stroke="#33210A" stroke-width="0.8"></ellipse></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="100.0" y="566.5" text-anchor="middle" font-size="9" data-shadow-of>20</text><text class="ct-pf" fill="#33210A" x="100.0" y="565.5" text-anchor="middle" font-size="9" data-tick="0" data-unit-of="{{unit}}">20</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="170.0" y="566.5" text-anchor="middle" font-size="9" data-shadow-of>40</text><text class="ct-pf" fill="#33210A" x="170.0" y="565.5" text-anchor="middle" font-size="9" data-tick="1" data-unit-of="{{unit}}">40</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="240.0" y="566.5" text-anchor="middle" font-size="9" data-shadow-of>60</text><text class="ct-pf" fill="#33210A" x="240.0" y="565.5" text-anchor="middle" font-size="9" data-tick="2" data-unit-of="{{unit}}">60</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="310.0" y="566.5" text-anchor="middle" font-size="9" data-shadow-of>80</text><text class="ct-pf" fill="#33210A" x="310.0" y="565.5" text-anchor="middle" font-size="9" data-tick="3" data-unit-of="{{unit}}">80</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="380.0" y="566.5" text-anchor="middle" font-size="9" data-shadow-of>100</text><text class="ct-pf" fill="#33210A" x="380.0" y="565.5" text-anchor="middle" font-size="9" data-tick="4" data-unit-of="{{unit}}">100</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="42.0" y="577.7" text-anchor="start" font-size="14" letter-spacing="1" data-shadow-of>CPU</text><text class="ct-pf" fill="#33210A" x="42.0" y="576.7" text-anchor="start" font-size="14" letter-spacing="1" data-cap="{{caption}}" data-maxlen="4" data-upper>CPU</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="42.0" y="592.4" text-anchor="start" font-size="8.5" data-shadow-of>°C</text><text class="ct-pf" fill="#33210A" x="42.0" y="591.4" text-anchor="start" font-size="8.5" data-deg-of="{{unit}}">°C</text><text class="ct-pf" fill="#1E2431" x="421.0" y="582.6" text-anchor="middle" font-size="19" data-temp="{{value}}" data-unit-of="{{unit}}">58°</text></svg></div>
+</template>
+<template data-rg-widget="gauge" data-rg-label="Deck gauge" data-rg-size="medium" data-rg-width="140" data-rg-height="172">
+  <div class="ct-w" data-need="{{value}}"><svg class="ct-art" viewBox="0 0 140 172" preserveAspectRatio="xMidYMid meet" role="img"><g data-ct-pic="16 8 128 132"><g transform="translate(70 62)"><circle cx="6" cy="9" r="52" fill="#000" opacity="0.55" filter="url(#ct-sh)"></circle><g filter="url(#ct-bevel)"><circle r="52" fill="url(#ct-brass)"></circle></g><circle r="52" filter="url(#ct-brush)" opacity="0.4"></circle><circle r="46" fill="#1A1206"></circle><circle r="44.6" fill="url(#ct-card)"></circle><path d="M38.31 -3.77 A38.5 38.5 0 0 1 27.22 27.22" stroke="#A8140E" stroke-width="2.6" fill="none" opacity="0.85"></path><path d="M-29.70 29.70 L-24.75 24.75 M-37.04 19.80 L-33.95 18.15 M-41.19 8.19 L-37.76 7.51 M-41.80 -4.12 L-38.31 -3.77 M-38.80 -16.07 L-32.34 -13.39 M-32.47 -26.64 L-29.76 -24.42 M-23.33 -34.92 L-21.39 -32.01 M-12.19 -40.19 L-11.18 -36.84 M0.00 -42.00 L0.00 -35.00 M12.19 -40.19 L11.18 -36.84 M23.33 -34.92 L21.39 -32.01 M32.47 -26.64 L29.76 -24.42 M38.80 -16.07 L32.34 -13.39 M41.80 -4.12 L38.31 -3.77 M41.19 8.19 L37.76 7.51 M37.04 19.80 L33.95 18.15 M29.70 29.70 L24.75 24.75 " stroke="#1E2431" stroke-width="0.9" fill="none"></path></g></g><text class="ct-pf" fill="#1E2431" x="49.5" y="85.1" text-anchor="middle" font-size="8" data-num="0" data-unit-of="{{unit}}">20</text><text class="ct-pf" fill="#1E2431" x="43.2" y="53.5" text-anchor="middle" font-size="8" data-num="1" data-unit-of="{{unit}}">40</text><text class="ct-pf" fill="#1E2431" x="70.0" y="35.6" text-anchor="middle" font-size="8" data-num="2" data-unit-of="{{unit}}">60</text><text class="ct-pf" fill="#1E2431" x="96.8" y="53.5" text-anchor="middle" font-size="8" data-num="3" data-unit-of="{{unit}}">80</text><text class="ct-pf" fill="#1E2431" x="90.5" y="85.1" text-anchor="middle" font-size="8" data-num="4" data-unit-of="{{unit}}">100</text><g transform="translate(70 62)"><g class="ct-dial" data-dial="{{value}}" data-unit-of="{{unit}}" style="transform: rotate(-6.8deg)"><g data-ct-pic="-6 -42 12 60"><path d="M0 -40 L3.4 0 L0 6 L-3.4 0 Z" fill="#000" opacity="0.3" transform="translate(1.5 2)"></path><path d="M0 -40 L3.4 0 H-3.4 Z" fill="#C8201E"></path><path d="M0 -40 L0 0 H-3.4 Z" fill="#8A1210"></path><path d="M-3.4 0 H3.4 L0 16 Z" fill="#1E2431"></path></g></g><g data-ct-pic="-8 -8 16 16"><g filter="url(#ct-bevel)"><circle r="5" fill="url(#ct-brass)"></circle></g></g><g data-ct-pic="-46 -46 92 92"><circle r="44.6" fill="url(#ct-dome)" opacity="0.6"></circle><path d="M-34 -18 A38 38 0 0 1 -12 -36" stroke="#FFF" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.4"></path></g></g><text class="ct-fell ct-ink" fill="#1E2430" x="70.0" y="138.0" text-anchor="middle" font-size="13" letter-spacing="0.6" data-cap="{{caption}}" data-maxlen="12">Sensor</text><text class="ct-pf ct-ink" fill="#1E2430" x="70.0" y="162.0" text-anchor="middle" font-size="20" data-temp="{{value}}" data-unit-of="{{unit}}">34%</text></svg></div>
+</template>
+<template data-rg-widget="bar" data-rg-label="Log line" data-rg-size="medium" data-rg-width="164" data-rg-height="30">
+  <div class="ct-w" data-need="{{value}}"><svg class="ct-art" viewBox="74 700 164 30" preserveAspectRatio="xMidYMid meet" role="img"><g data-ct-pic="74 714 128 14"><path d="M78 720 H196" stroke="#000" stroke-width="4" opacity="0.35" filter="url(#ct-softU)" transform="translate(2 3)"></path><path d="M78 720 H196" stroke="url(#ct-rope)" stroke-width="3.6" stroke-linecap="round"></path><path d="M78 720 H196" stroke="#FFF" stroke-width="0.8" opacity="0.3" transform="translate(0 -1)"></path></g><g class="ct-knots" data-knots="{{value}}" data-max="{{max}}" data-scale="100" data-ghz="{{unit}}" data-demo="5"><use data-knot="0" href="#ct-knot" x="86.0" y="720"></use><use data-knot="1" href="#ct-knot" x="100.6" y="720"></use><use data-knot="2" href="#ct-knot" x="115.2" y="720"></use><use data-knot="3" href="#ct-knot" x="129.8" y="720"></use><use data-knot="4" href="#ct-knot" x="144.4" y="720"></use><use data-knot="5" href="#ct-knot" x="159.0" y="720"></use><use data-knot="6" href="#ct-knot" x="173.6" y="720"></use><use data-knot="7" href="#ct-knot" x="188.2" y="720"></use></g><text class="ct-fell ct-ink" fill="#1E2430" x="78.0" y="712.0" text-anchor="start" font-size="13" letter-spacing="0.6" data-cap="{{caption}}" data-maxlen="6">Load</text><text class="ct-pf ct-ink" fill="#1E2430" x="196.0" y="713.0" text-anchor="end" font-size="12.5" data-stat="{{value}}" data-kind="auto" data-unit-of="{{unit}}" data-ghz="{{unit}}">34%</text></svg></div>
+</template>
+<template data-rg-widget="fan" data-rg-label="Propeller" data-rg-size="medium" data-rg-sources="fan" data-rg-colors="#C8201E #1E4AA8 #F4F0E6 #1E7A3E" data-rg-width="92" data-rg-height="152">
+  <div class="ct-w" data-need="{{value}}"><svg class="ct-art" viewBox="30 884 92 152" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(76 932)"><g data-ct-pic="-42 -38 96 96"><g opacity="0.45" filter="url(#ct-blur3)" transform="translate(6 9)"><circle r="36" fill="#000"></circle></g></g><g class="ct-prop" data-fan="{{value}}" style="transform: rotate(0deg)"><g data-ct-pic="-42 -42 84 84">
+          <g fill="#D8AE50" stroke="#5A3A0A" stroke-width="0.6"><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(90)"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(180)"></path><path d="M0 0 C12 -8 20 -26 10 -40 C-6 -36 -12 -18 0 0 Z" transform="rotate(270)"></path></g>
+          <g fill="none" stroke="#FFF2B8" stroke-width="1" opacity="0.6"><path d="M2 -4 C10 -12 14 -24 10 -36"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(90)"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(180)"></path><path d="M2 -4 C10 -12 14 -24 10 -36" transform="rotate(270)"></path></g>
+          <circle cx="12" cy="-30" r="1.8" fill="{{color}}"></circle>
+        </g></g><g data-ct-pic="-43 -43 86 86"><circle r="41" fill="url(#ct-fixed)" opacity="0.4"></circle><g filter="url(#ct-bevel)"><circle r="9" fill="url(#ct-brass)"></circle></g><circle r="3" fill="#6A4612"></circle></g></g><g data-ct-pic="29 983 100 58"><g transform="translate(32 986)"><rect x="2.4" y="3.6" width="88" height="44" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="88" height="44" rx="3" fill="url(#ct-brass)"></rect></g><rect width="88" height="44" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="82" height="38" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="76.0" y="1002.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-shadow-of>CPU FAN</text><text class="ct-pf" fill="#33210A" x="76.0" y="1001.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-cap="{{caption}}" data-maxlen="10" data-upper>CPU FAN</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="76.0" y="1024.8" text-anchor="middle" font-size="17" data-shadow-of>1,240</text><text class="ct-pf" fill="#33210A" x="76.0" y="1023.9" text-anchor="middle" font-size="17" data-rpm="{{value}}">1,240</text></svg></div>
+</template>
+<template data-rg-widget="pool" data-rg-label="Sounding lead" data-rg-size="large" data-rg-default-for="memory disk" data-rg-width="124" data-rg-height="300">
+  <div class="ct-w" data-need="{{value}}"><svg class="ct-art" viewBox="30 1080 124 300" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(92 1094)"><g data-ct-pic="-26 28 62 200"><rect x="-24" y="30" width="48" height="196" fill="url(#ct-depth)" stroke="#1E2430" stroke-width="0.8"></rect><path d="M-24 36 H24 M-24 55 H24 M-24 74 H24 M-24 93 H24 M-24 112 H24 M-24 131 H24 M-24 150 H24 M-24 169 H24 M-24 188 H24 M-24 207 H24 M-24 226 H24 " stroke="#1E2430" stroke-width="0.5" opacity="0.5"></path><path d="M24 36 h9 M24 55 h5 M24 74 h5 M24 93 h5 M24 112 h5 M24 131 h9 M24 150 h5 M24 169 h5 M24 188 h5 M24 207 h5 M24 226 h9 " stroke="#1E2430" stroke-width="0.9"></path></g><g class="ct-line" data-lead="{{value}}" data-max="{{max}}" data-demo="0.5"><path data-r="shadow" d="" stroke="#000" stroke-width="4" opacity="0.3" filter="url(#ct-softV)" transform="translate(3 3)"></path><path data-r="rope" d="" stroke="url(#ct-rope)" stroke-width="3.4"></path><path data-r="red" d="" stroke="#C8201E" stroke-width="5"></path><path data-r="white" d="" stroke="#F4F0E6" stroke-width="5"></path></g><g data-ct-pic="-15 -8 32 18"><g filter="url(#ct-bevel)"><rect x="-13" y="-6" width="26" height="12" rx="4" fill="#C89A3E"></rect></g></g><g class="ct-lead" data-lead="{{value}}" transform="translate(0 131.0)"><g data-ct-pic="-15 -42 34 56">
+          <path d="M-5 -34 L5 -34 L9 -4 Q0 4 -9 -4 Z" fill="#000" opacity="0.45" filter="url(#ct-soft)" transform="translate(5 6)"></path>
+          <circle cx="0" cy="-36" r="4" fill="none" stroke="#7A7E84" stroke-width="2"></circle>
+          <g filter="url(#ct-bevelS)"><path d="M-5 -34 L5 -34 L9 -4 Q0 4 -9 -4 Z" fill="#8A8E94"></path></g>
+          <path d="M-5 -34 L5 -34 L9 -4 Q0 4 -9 -4 Z" fill="url(#ct-leadH)" opacity="0.6"></path>
+        </g></g></g><text class="ct-pf ct-ink" fill="#1E2430" x="129.0" y="1133.5" text-anchor="start" font-size="9">0</text><text class="ct-pf ct-ink" fill="#1E2430" x="129.0" y="1228.5" text-anchor="start" font-size="9">50</text><text class="ct-pf ct-ink" fill="#1E2430" x="129.0" y="1323.5" text-anchor="start" font-size="9">100</text><g data-ct-pic="31 1333 128 54"><g transform="translate(34 1336)"><rect x="2.4" y="3.6" width="116" height="40" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="116" height="40" rx="3" fill="url(#ct-brass)"></rect></g><rect width="116" height="40" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="110" height="34" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="92.0" y="1351.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-shadow-of>MEMORY 57%</text><text class="ct-pf" fill="#33210A" x="92.0" y="1350.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-pct="{{value}}" data-max="{{max}}" data-cap="{{caption}}" data-maxlen="8" data-prefix="MEMORY">MEMORY 57%</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="92.0" y="1370.7" text-anchor="middle" font-size="13" data-shadow-of>18.2 / 32 GB</text><text class="ct-pf" fill="#33210A" x="92.0" y="1369.7" text-anchor="middle" font-size="13" data-of="{{value}}" data-max="{{max}}" data-unit-of="{{unit}}">18.2 / 32 GB</text></svg></div>
+</template>
+<template data-rg-widget="graph" data-rg-label="Plotted course" data-rg-size="large" data-rg-default-for="network" data-rg-traces="2" data-rg-width="444" data-rg-height="262">
+  <div class="ct-w" data-need="{{value}}"><svg class="ct-art" viewBox="18 1428 444 262" preserveAspectRatio="xMidYMid meet" role="img"><g data-traces="{{traces}}"><g data-ct-pic="30 1460 420 228"><rect x="36" y="1466" width="408" height="216" fill="#F3EEDC" opacity="0.7"></rect><path d="M70 1466 V1682 M104 1466 V1682 M138 1466 V1682 M172 1466 V1682 M206 1466 V1682 M240 1466 V1682 M274 1466 V1682 M308 1466 V1682 M342 1466 V1682 M376 1466 V1682 M410 1466 V1682 M36 1502 H444 M36 1538 H444 M36 1574 H444 M36 1610 H444 M36 1646 H444 " stroke="#5A8AA8" stroke-width="0.5" opacity="0.6"></path><rect x="36" y="1466" width="408" height="216" fill="none" stroke="#1E2430" stroke-width="1.2"></rect><rect x="33" y="1463" width="414" height="222" fill="none" stroke="#1E2430" stroke-width="0.5"></rect></g><g class="ct-plot" data-in="{{value}}" data-in-unit="{{unit}}" data-out="{{value@2}}" data-out-unit="{{unit@2}}"><path data-c="out" data-trace2 d="" stroke="#B8306A" stroke-width="1.6" fill="none" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round"></path><path data-c="in" class="ct-pencils" d="" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"></path><path data-c="cross" class="ct-pencils" d="" stroke-width="1.2" fill="none" opacity="0.9"></path><g data-c="ring"><circle r="5" fill="none" stroke="#C8201E" stroke-width="1.6"></circle><circle r="1.4" fill="#C8201E"></circle></g></g><text class="ct-cv ct-pencil" fill="#3A3A44" x="40.0" y="1451.0" text-anchor="start" font-size="19" data-netv="{{value}}" data-unit-of="{{unit}}" data-prefix="in" data-cap="{{caption}}" data-maxlen="10">in 12.4 MB/s</text><g data-trace2><text class="ct-cv" fill="#B8306A" x="440.0" y="1451.0" text-anchor="end" font-size="19" data-netv="{{value@2}}" data-unit-of="{{unit@2}}" data-prefix="out" data-cap="{{caption@2}}" data-maxlen="10">out 1.1 MB/s</text></g><text class="ct-pf ct-ink" fill="#1E2430" x="30.0" y="1470.4" text-anchor="end" font-size="8.5" data-full="1">16</text><text class="ct-pf ct-ink" fill="#1E2430" x="30.0" y="1578.4" text-anchor="end" font-size="8.5" data-full="0.5">8</text><text class="ct-pf ct-ink" fill="#1E2430" x="30.0" y="1686.4" text-anchor="end" font-size="8.5">0</text></g></svg></div>
+</template>
+<template data-rg-widget="reading" data-rg-label="Brass plate" data-rg-size="small" data-rg-width="126" data-rg-height="50">
+  <div class="ct-w" data-need="{{value}}"><svg class="ct-art" viewBox="30 1332 126 50" preserveAspectRatio="xMidYMid meet" role="img"><g data-ct-pic="31 1333 128 54"><g transform="translate(34 1336)"><rect x="2.4" y="3.6" width="116" height="40" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="116" height="40" rx="3" fill="url(#ct-brass)"></rect></g><rect width="116" height="40" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="110" height="34" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="92.0" y="1351.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-shadow-of>READING</text><text class="ct-pf" fill="#33210A" x="92.0" y="1350.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-cap="{{caption}}" data-maxlen="14" data-upper>READING</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="92.0" y="1370.7" text-anchor="middle" font-size="13" data-shadow-of>18.2 / 32 GB</text><text class="ct-pf" fill="#33210A" x="92.0" y="1369.7" text-anchor="middle" font-size="13" data-reading="{{value}}" data-unit-of="{{unit}}">18.2 / 32 GB</text></svg></div>
+</template>
+<template data-rg-widget="uptime" data-rg-label="Under way plate" data-rg-size="large" data-rg-sources="uptime" data-rg-width="298" data-rg-height="92">
+  <div class="ct-w" data-need="{{seconds}}"><svg class="ct-art" viewBox="166 1786 298 92" preserveAspectRatio="xMidYMid meet" role="img"><g data-ct-pic="167 1787 302 94"><g transform="translate(170 1790)"><rect x="2.4" y="3.6" width="290" height="80" rx="3" fill="#000" opacity="0.6" filter="url(#ct-soft)"></rect><g filter="url(#ct-bevel)"><rect width="290" height="80" rx="3" fill="url(#ct-brass)"></rect></g><rect width="290" height="80" rx="3" filter="url(#ct-brush)" opacity="0.5"></rect><rect x="3" y="3" width="284" height="74" rx="1.5" fill="none" stroke="#3A2406" stroke-width="0.6" opacity="0.55"></rect></g></g><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="315.0" y="1819.5" text-anchor="middle" font-size="10" letter-spacing="3" data-shadow-of>UNDER WAY FOR</text><text class="ct-pf" fill="#33210A" x="315.0" y="1818.5" text-anchor="middle" font-size="10" letter-spacing="3">UNDER WAY FOR</text><text class="ct-pf" fill="rgb(255,240,190)" fill-opacity="0.60" x="315.0" y="1854.2" text-anchor="middle" font-size="24" letter-spacing="1" data-shadow-of>4 DAYS · 7 HRS</text><text class="ct-pf" fill="#33210A" x="315.0" y="1853.2" text-anchor="middle" font-size="24" letter-spacing="1" data-uptime="{{seconds}}">4 DAYS · 7 HRS</text></svg></div>
+</template>
+<script type="application/json" id="rg-template-options">
+[
+    {"id": "chart", "label": "Chart", "type": "choice", "var": "--chart-name", "default": "admiralty", "choices": [{"value": "admiralty", "label": "Admiralty"}, {"value": "sepia", "label": "Sepia"}, {"value": "night", "label": "Night"}]},
+    {"id": "fit", "label": "Fit to panel", "type": "choice", "var": "--rg-fit", "default": "fill", "help": "How the design is fitted to the panel's size", "choices": [{"value": "fill", "label": "Arrange and stretch to fit"}, {"value": "cover", "label": "Fill the panel (crop)"}, {"value": "contain", "label": "Fit inside (bands)"}, {"value": "stretch", "label": "Stretch"}]},
+    {"id": "columns", "label": "Layout", "type": "choice", "var": "--rg-columns", "default": "0", "help": "How many columns the groups are arranged in", "choices": [{"value": "0", "label": "Automatic"}, {"value": "1", "label": "One column (1 x 5)"}, {"value": "2", "label": "Two columns (2 x 3)"}, {"value": "3", "label": "Three columns (3 x 2)"}, {"value": "5", "label": "Five columns (5 x 1)"}]},
+    {"id": "fps", "label": "Motion frames per second", "type": "number", "var": "--motion-fps", "min": 0, "max": 30, "step": 1, "default": 10, "help": "The propellers and the needle; 0 stops them"},
+    {"id": "cpu_clock_max", "label": "CPU clock full scale (GHz)", "type": "number", "var": "--cpu-clock-max", "min": 1, "max": 10, "step": 0.1, "default": 5.5, "help": "Used when the sensor has no maximum of its own"},
+    {"id": "cpu_power_max", "label": "CPU power full scale (W)", "type": "number", "var": "--cpu-power-max", "min": 10, "max": 1000, "step": 5, "default": 125},
+    {"id": "gpu_clock_max", "label": "GPU clock full scale (GHz)", "type": "number", "var": "--gpu-clock-max", "min": 0.5, "max": 10, "step": 0.1, "default": 2.6},
+    {"id": "gpu_power_max", "label": "GPU power full scale (W)", "type": "number", "var": "--gpu-power-max", "min": 10, "max": 1500, "step": 5, "default": 300},
+    {"id": "net_in_max", "label": "Inbound full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-in-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the plot to the minute's peak"},
+    {"id": "net_out_max", "label": "Outbound full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-out-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the plot to the minute's peak"}
+]
+</script>
+
+<script type="application/json" id="rg-placeholder-config">
+{
+    "0": {"hint": "Clock - Time", "source": "clock", "instance": 1, "field": "time"},
+    "1": {"hint": "Clock - Day name", "source": "clock", "instance": 1, "field": "day_name"},
+    "2": {"hint": "Clock - Day of month", "source": "clock", "instance": 1, "field": "day", "format": "{:.0}"},
+    "3": {"hint": "Clock - Month name", "source": "clock", "instance": 1, "field": "month_name"},
+    "4": {"hint": "CPU temperature (gauge) - Caption", "source": "cpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "5": {"hint": "CPU temperature (gauge) - Value", "source": "cpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "6": {"hint": "CPU temperature (gauge) - Unit", "source": "cpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "7": {"hint": "CPU temperature (gauge) - Max", "source": "cpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "8": {"hint": "CPU usage - Caption", "source": "cpu", "metric": "usage", "instance": 0, "field": "caption"},
+    "9": {"hint": "CPU usage - Value", "source": "cpu", "metric": "usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "10": {"hint": "CPU usage - Unit", "source": "cpu", "metric": "usage", "instance": 0, "field": "unit"},
+    "11": {"hint": "CPU usage - Max", "source": "cpu", "metric": "usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "12": {"hint": "CPU frequency - Caption", "source": "cpu", "metric": "frequency", "instance": 0, "field": "caption"},
+    "13": {"hint": "CPU frequency - Value", "source": "cpu", "metric": "frequency", "instance": 0, "field": "value", "format": "{:.2}"},
+    "14": {"hint": "CPU frequency - Unit", "source": "cpu", "metric": "frequency", "instance": 0, "field": "unit"},
+    "15": {"hint": "CPU frequency - Max", "source": "cpu", "metric": "frequency", "instance": 0, "field": "max", "format": "{:.2}"},
+    "16": {"hint": "CPU power (no source; map by hand) - Caption", "source": "", "instance": 0, "field": "caption"},
+    "17": {"hint": "CPU power (no source; map by hand) - Value", "source": "", "instance": 0, "field": "value", "format": "{:.0}"},
+    "18": {"hint": "CPU power (no source; map by hand) - Unit", "source": "", "instance": 0, "field": "unit"},
+    "19": {"hint": "CPU power (no source; map by hand) - Max", "source": "", "instance": 0, "field": "max", "format": "{:.0}"},
+    "20": {"hint": "GPU temperature (gauge) - Caption", "source": "gpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "21": {"hint": "GPU temperature (gauge) - Value", "source": "gpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "22": {"hint": "GPU temperature (gauge) - Unit", "source": "gpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "23": {"hint": "GPU temperature (gauge) - Max", "source": "gpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "24": {"hint": "GPU utilisation - Caption", "source": "gpu", "metric": "utilization", "instance": 0, "field": "caption"},
+    "25": {"hint": "GPU utilisation - Value", "source": "gpu", "metric": "utilization", "instance": 0, "field": "value", "format": "{:.0}"},
+    "26": {"hint": "GPU utilisation - Unit", "source": "gpu", "metric": "utilization", "instance": 0, "field": "unit"},
+    "27": {"hint": "GPU utilisation - Max", "source": "gpu", "metric": "utilization", "instance": 0, "field": "max", "format": "{:.0}"},
+    "28": {"hint": "GPU core clock - Caption", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "caption"},
+    "29": {"hint": "GPU core clock - Value", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "value", "format": "{:.0}"},
+    "30": {"hint": "GPU core clock - Unit", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "unit"},
+    "31": {"hint": "GPU core clock - Max", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "max", "format": "{:.0}"},
+    "32": {"hint": "GPU power - Caption", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "caption"},
+    "33": {"hint": "GPU power - Value", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "34": {"hint": "GPU power - Unit", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "unit"},
+    "35": {"hint": "GPU power - Max", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "36": {"hint": "Fan 1 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "37": {"hint": "Fan 1 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "38": {"hint": "Fan 1 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "39": {"hint": "Fan 1 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "40": {"hint": "Fan 2 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "41": {"hint": "Fan 2 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "42": {"hint": "Fan 2 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "43": {"hint": "Fan 2 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "44": {"hint": "Fan 3 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "45": {"hint": "Fan 3 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "46": {"hint": "Fan 3 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "47": {"hint": "Fan 3 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "48": {"hint": "Fan 4 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "49": {"hint": "Fan 4 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "50": {"hint": "Fan 4 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "51": {"hint": "Fan 4 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "52": {"hint": "Memory used - Caption", "source": "memory", "metric": "used", "instance": 0, "field": "caption"},
+    "53": {"hint": "Memory used - Value", "source": "memory", "metric": "used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "54": {"hint": "Memory used - Unit", "source": "memory", "metric": "used", "instance": 0, "field": "unit"},
+    "55": {"hint": "Memory used - Max", "source": "memory", "metric": "used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "56": {"hint": "GPU memory used - Caption", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "caption"},
+    "57": {"hint": "GPU memory used - Value", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "58": {"hint": "GPU memory used - Unit", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "unit"},
+    "59": {"hint": "GPU memory used - Max", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "60": {"hint": "Disk used - Caption", "source": "disk", "metric": "used", "instance": 0, "field": "caption"},
+    "61": {"hint": "Disk used - Value", "source": "disk", "metric": "used", "instance": 0, "field": "value", "format": "{:.0}"},
+    "62": {"hint": "Disk used - Unit", "source": "disk", "metric": "used", "instance": 0, "field": "unit"},
+    "63": {"hint": "Disk used - Max", "source": "disk", "metric": "used", "instance": 0, "field": "max", "format": "{:.0}"},
+    "64": {"hint": "Network download - Caption", "source": "network", "metric": "download_speed", "instance": 0, "field": "caption"},
+    "65": {"hint": "Network download - Value", "source": "network", "metric": "download_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "66": {"hint": "Network download - Unit", "source": "network", "metric": "download_speed", "instance": 0, "field": "unit"},
+    "67": {"hint": "Network download - Max", "source": "network", "metric": "download_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "68": {"hint": "Network upload - Caption", "source": "network", "metric": "upload_speed", "instance": 0, "field": "caption"},
+    "69": {"hint": "Network upload - Value", "source": "network", "metric": "upload_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "70": {"hint": "Network upload - Unit", "source": "network", "metric": "upload_speed", "instance": 0, "field": "unit"},
+    "71": {"hint": "Network upload - Max", "source": "network", "metric": "upload_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "72": {"hint": "Clock - Hour (for morning / afternoon / evening / night)", "source": "clock", "instance": 1, "field": "hour", "format": "{:.0}"},
+    "73": {"hint": "Uptime - Seconds", "source": "uptime", "instance": 1, "field": "seconds", "format": "{:.0}"}
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var T_MIN = 20, T_MAX = 100, WARM = 72, HOT = 85;
+  var SAMPLES = 31, SAMPLE_MS = 2000;   // one minute of plot
+  var root = document.documentElement;
+  var css = getComputedStyle(root);
+  function cssNum(name, fallback) { var n = parseFloat(css.getPropertyValue(name)); return isFinite(n) ? n : fallback; }
+
+  // The chart: Admiralty is the design's. The paper, the land, the two
+  // shallow tints, the deep water, the contours, the printed ink and the
+  // pencil follow it; brass, enamel and the compass card keep their own.
+  var DESIGN = ['#F3EEDC', '#EAD9A8', '#D4E6EE', '#B8D6E6', '#7AAAC8', '#5A8AA8', '#1E2430', '#3A3A44'];
+  var CHARTS = {
+    admiralty: DESIGN,
+    sepia: ['#E8D8B4', '#D4B67C', '#DECFA4', '#CEBC8C', '#A88A54', '#8A6A3A', '#3A2410', '#3A2A1E'],
+    night: ['#14202E', '#22322A', '#1A2C40', '#20384E', '#3A6A8A', '#4A7A9A', '#C8D8E8', '#E8E4D8']
+  };
+  var chartName = (css.getPropertyValue('--chart-name') || 'admiralty').trim() || 'admiralty';
+  if (!CHARTS[chartName]) chartName = 'admiralty';
+  root.setAttribute('data-chart', chartName);
+  var CHART = CHARTS[chartName];
+  // a baked part in the chart's colours: the design's hexes swapped
+  function inChart(s) {
+    if (CHART === DESIGN) return s;
+    return s.replace(/#(F3EEDC|EAD9A8|D4E6EE|B8D6E6|7AAAC8|5A8AA8|1E2430|3A3A44)\b/gi, function (m) {
+      return CHART[DESIGN.indexOf(m.toUpperCase())];
+    });
+  }
+
+  function num(v) {
+    if (v === undefined || v === null) return NaN;
+    var n = parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? n : NaN;
+  }
+  function fmt(n, places) {
+    if (!isFinite(n)) return '--';
+    var p = Math.abs(n) >= 100 ? 0 : places;
+    return n.toLocaleString('en-US', { maximumFractionDigits: p });
+  }
+  // figures without thousands separators, as the design writes 412 / 1000 GB
+  function plain(n) { return n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) >= 100 ? 0 : 1, useGrouping: false }); }
+  function known(s) { return s !== undefined && s !== null && s !== '' && s !== '--'; }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function attr(el, name, value) { if (el.getAttribute(name) !== value) el.setAttribute(name, value); }
+  // (the engraved edge is the lettering again, just before it: it follows)
+  function text(el, value) {
+    if (el.textContent === value) return;
+    el.textContent = value;
+    for (var sh = el.previousElementSibling; sh && sh.hasAttribute('data-shadow-of'); sh = sh.previousElementSibling) sh.textContent = value;
+  }
+  function each(sel, fn, scope) { Array.prototype.forEach.call((scope || document).querySelectorAll(sel), fn); }
+  function hide(el, on) { if (el.hasAttribute('hidden') !== on) el.toggleAttribute('hidden', on); }
+  function isMhz(u) { return /^mhz$/i.test(String(u || '').trim()); }
+  function unitWord(u) { u = String(u || '').trim(); return /^°?[CFK]$/i.test(u.replace(/\s/g, '')) ? '' : u; }
+  function isTemp(u) { return /^°?[CFK]$|CELSIUS|FAHRENHEIT|KELVIN/.test(String(u || '').replace(/\s/g, '').toUpperCase()); }
+  function degC(t, u) {
+    u = String(u || '').replace(/\s/g, '').toUpperCase();
+    return /F/.test(u) ? (t - 32) * 5 / 9 : /^K$|KELVIN/.test(u) ? t - 273.15 : t;
+  }
+  function setTurn(el, deg) { var t = 'rotate(' + deg.toFixed(1) + 'deg)'; if (el.style.transform !== t) el.style.transform = t; }
+  // Names shortened to the fan or the first word when too long.
+  function fit(s, n) {
+    s = String(s).replace(/_/g, ' ').trim();
+    if (n > 0 && s.length > n) {
+      var fan = /\b(?:fan|pump)\s*\d*$/i.exec(s);                 // "it87952 Fan 2": the fan is the name
+      if (fan && fan[0].length <= n && fan.index > 0) s = fan[0];
+      else {
+        var first = s.split(/[\s·-]+/)[0];
+        s = first && first.length <= n ? first : s.slice(0, n - 1).replace(/[\s·-]+$/, '') + '…';
+      }
+    }
+    return s;
+  }
+  function title(s) { return s.toLowerCase().replace(/(^|[\s·-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function speedFactor(unit) {
+    var u = String(unit == null ? '' : unit).replace(/\s/g, '').toUpperCase();
+    return u === 'B/S' ? 1 / 1048576 : u === 'KB/S' ? 1 / 1024 : u === 'MB/S' ? 1 : u === 'GB/S' ? 1024 : NaN;
+  }
+  function nice(peak) {
+    var want = Math.max(peak * 1.05, 0.01), p = Math.pow(10, Math.floor(Math.log(want) / Math.LN10));
+    var steps = [1, 2, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= want) return steps[i] * p;
+    return 10 * p;
+  }
+
+  // ------------------------------------------------------- pictures
+  // The chart's coast and islands, every instrument's still parts, the
+  // dividers and the propellers are drawn once into bitmaps, in the
+  // chart's colours: the copy carries every definition it uses. Text stays
+  // out (an SVG drawn as an image has no web fonts).
+  var ser0 = new XMLSerializer();
+  function refs(textIn, seen) {
+    var out = '';
+    textIn.replace(/(?:url\(#|href="#)([\w-]+)/g, function (m, id) {
+      if (seen[id]) return m;
+      seen[id] = true;
+      var el = document.getElementById(id);
+      if (!el) return m;
+      var t = ser0.serializeToString(el);
+      out += refs(t, seen) + t;
+      return m;
+    });
+    return out;
+  }
+  function picture(g, x, y, w, h, k) {
+    var body = '';
+    Array.prototype.forEach.call(g.childNodes, function (n) { body += ser0.serializeToString(n); });
+    var defs = refs(body, {}), pw = Math.max(1, Math.round(w * k)), ph = Math.max(1, Math.round(h * k));
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas'), url;
+      c.width = pw; c.height = ph;
+      c.getContext('2d').drawImage(img, 0, 0, pw, ph);
+      try { url = c.toDataURL('image/png'); } catch (e) { return; }     // left as drawn
+      var pic = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+      pic.setAttribute('href', url);
+      pic.setAttribute('x', x); pic.setAttribute('y', y);
+      pic.setAttribute('width', w); pic.setAttribute('height', h);
+      pic.setAttribute('preserveAspectRatio', 'none');
+      while (g.firstChild) g.removeChild(g.firstChild);
+      g.appendChild(pic);
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(inChart(
+      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + pw + '" height="' + ph +
+      '" viewBox="' + x + ' ' + y + ' ' + w + ' ' + h + '" preserveAspectRatio="none"><defs>' + defs + '</defs>' + body + '</svg>'));
+  }
+  each('[data-ct-bake]', function (g) {
+    var svg = g.ownerSVGElement, vb = svg && svg.viewBox.baseVal;
+    if (vb && vb.width) picture(g, vb.x, vb.y, vb.width, vb.height, 2);
+  });
+  each('[data-ct-pic]', function (g) {
+    var b = g.getAttribute('data-ct-pic').split(/\s+/).map(Number);
+    picture(g, b[0], b[1], b[2], b[3], 2);
+  });
+
+  // ------------------------------------------------------- table and paper
+  // Tiles the stylesheet repeats, drawn once from the design's noise with
+  // stitched edges: the teak edge (grain running down), the paper's fine
+  // grain and its soft brown age patches (a larger tile, so the two repeat
+  // out of step), the brushing of the custom layout's brass plates.
+  function tileSvg(varName, w, h, body) {
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0);
+      try { root.style.setProperty(varName, 'url("' + c.toDataURL('image/png') + '")'); } catch (e) { /* plain paper */ }
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">' + body + '</svg>');
+  }
+  // a design filter for a w x h tile: its region the tile, its noise stitched
+  function tiled(id, w, h) {
+    var f = document.getElementById(id);
+    return f ? ser0.serializeToString(f)
+      .replace(/ x="0" y="0" width="100%" height="100%"/, ' filterUnits="userSpaceOnUse" x="0" y="0" width="' + w + '" height="' + h + '"')
+      .replace(/<feTurbulence /g, '<feTurbulence stitchTiles="stitch" ') : '';
+  }
+  tileSvg('--teak', 320, 960, '<defs>' + tiled('ct-teak', 320, 960) + '</defs><rect width="320" height="960" fill="#6A3E1E"></rect><rect width="320" height="960" filter="url(#ct-teak)"></rect>');
+  tileSvg('--grain', 256, 256, '<defs>' + tiled('ct-paper', 256, 256) + '</defs><rect width="256" height="256" filter="url(#ct-paper)" opacity="0.5"></rect>');
+  tileSvg('--age', 960, 960, '<defs>' + tiled('ct-age', 960, 960) + '</defs><rect width="960" height="960" filter="url(#ct-age)" opacity="0.35"></rect>');
+  tileSvg('--brush', 400, 100, '<defs>' + tiled('ct-brush', 400, 100) + '</defs><rect width="400" height="100" filter="url(#ct-brush)" opacity="0.5"></rect>');
+
+  // ------------------------------------------------------- tweens
+  // Columns, leads and the plotted lines move to a new value over 300 ms
+  // at 30 frames a second (at once when motion is off, or when the change
+  // is under 2 px); `el.lvl` is where they are drawn now. `span` is the px
+  // of a full scale.
+  var tweens = [], tweenOn = true, tick = 0;
+  function tween(el, to, draw, span) {
+    if (!isFinite(to)) return;
+    if (el.lvl === undefined || !tweenOn || Math.abs(el.lvl - to) * span < 2) {
+      tweens = tweens.filter(function (t) { return t.el !== el; });
+      el.lvl = to; draw(el, to); return;
+    }
+    tweens = tweens.filter(function (t) { return t.el !== el; });
+    tweens.push({ el: el, from: el.lvl, to: to, at: Date.now(), draw: draw });
+    if (!tick) tick = setInterval(step, 33);
+  }
+  function step() {
+    var now = Date.now();
+    tweens = tweens.filter(function (t) {
+      var k = Math.min(1, (now - t.at) / 300), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      t.el.lvl = t.from + (t.to - t.from) * e;
+      t.draw(t.el, t.el.lvl);
+      return k < 1;
+    });
+    if (!tweens.length) { clearInterval(tick); tick = 0; }
+  }
+
+  // ------------------------------------------------------- the plot
+  // Each traced sensor keeps its last minute, in MB/s (rg-Sens network
+  // sensors default to KB/s; 1 MB = 1024 KB as the source counts). In: in
+  // pencil through 31 samples 13.6 px apart from x 36, 208 px for the full
+  // scale up from y 1682, a cross on every fifth, a red ring on the newest;
+  // out: dashed, 60 px for its own.
+  var hist = {}, latest = {}, everMapped = false, STORE = 'rg-chart-history';
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+    if (saved && Date.now() - saved.at < 90000 && saved.hist) {
+      Object.keys(saved.hist).forEach(function (id) {
+        if (Array.isArray(saved.hist[id])) hist[id] = saved.hist[id].filter(isFinite).slice(-SAMPLES);
+      });
+    }
+  } catch (e) { /* no storage: the plot starts blank */ }
+  var DEMO_IN = [11.54, 12.78, 8.9, 9.26, 9.14, 8.99, 10.9, 6.63, 3.12, 3.29, 2.52, 6.36, 8.26, 5.78, 7.17, 7.62, 9.6, 14.07, 11.82, 9.26,
+    7.86, 4.94, 7.31, 7.75, 4.3, 3.99, 2.23, 3.82, 9.39, 9.58, 12.4];
+  var DEMO_OUT = [1.94, 2.08, 1.22, 0.59, 0.88, 0.92, 0.44, 0.76, 1.72, 1.89, 1.56, 1.92, 2.2, 1.45, 0.72, 0.93, 0.96, 0.4, 0.56, 1.52,
+    1.8, 1.51, 1.88, 2.31, 1.66, 0.86, 0.99, 1.04, 0.42, 0.42, 1.1];
+  var X0 = 36, DX = 13.6, BASE = 1682;
+  function heights(list, full, h) { return list.map(function (v) { return h * clamp01(v / full); }); }
+  function scaleText(n) { return n >= 10 ? String(Math.round(n)) : n >= 1 ? fmt(n, 1) : fmt(n, 2); }
+  function line(hs) {
+    var n = hs.length, d = '';
+    hs.forEach(function (h, i) { d += (i ? ' L' : 'M') + (X0 + DX * (SAMPLES - n + i)).toFixed(1) + ' ' + (BASE - h).toFixed(1); });
+    return d;
+  }
+  function drawPlot(g, hi, ho) {
+    var n = hi.length, cross = '';
+    hi.forEach(function (h, i) {
+      var k = SAMPLES - n + i;
+      if (k % 5 === 0 && k < SAMPLES - 1) {
+        var x = X0 + DX * k, y = BASE - h;
+        cross += 'M' + (x - 3).toFixed(1) + ' ' + (y - 3).toFixed(1) + ' l6 6 m-6 0 l6 -6 ';
+      }
+    });
+    each('[data-c="in"]', function (p) { attr(p, 'd', line(hi)); }, g);
+    each('[data-c="out"]', function (p) { attr(p, 'd', line(ho)); }, g);
+    each('[data-c="cross"]', function (p) { attr(p, 'd', cross); }, g);
+    each('[data-c="ring"]', function (r) {
+      hide(r, !n);
+      if (n) attr(r, 'transform', 'translate(' + (X0 + DX * (SAMPLES - 1)) + ' ' + (BASE - hi[n - 1]).toFixed(1) + ')');
+    }, g);
+  }
+  function plotData(g) {
+    var outId = g.getAttribute('data-out');
+    if (!everMapped) return { inL: DEMO_IN, outL: outId ? DEMO_OUT : [], full: 16, fullOut: 4 };
+    var inL = hist[g.getAttribute('data-in')] || [], outL = outId ? hist[outId] || [] : [];
+    var fi = cssNum('--net-in-max', 0), fo = cssNum('--net-out-max', 0);
+    return {
+      inL: inL, outL: outL,
+      full: fi > 0 ? fi : nice(Math.max.apply(null, inL.concat([0]))),
+      fullOut: fo > 0 ? fo : nice(Math.max.apply(null, outL.concat([0])))
+    };
+  }
+  // the lines move to their new heights (a point that is new starts on the baseline)
+  function drawPlots() {
+    each('.ct-plot', function (g) {
+      var d = plotData(g), hi = heights(d.inL, d.full, 208), ho = heights(d.outL, d.fullOut, 60);
+      each('[data-full]', function (el) { text(el, scaleText(d.full * +el.getAttribute('data-full'))); }, g.ownerSVGElement);
+      var fi = g.hi || [], fo = g.ho || [];
+      function pad(a, n) { var o = a.slice(Math.max(0, a.length - n)); while (o.length < n) o.unshift(0); return o; }
+      var ai = pad(fi.length === hi.length && hi.length === SAMPLES ? fi.slice(1).concat([fi[fi.length - 1]]) : fi, hi.length);
+      var ao = pad(fo.length === ho.length && ho.length === SAMPLES ? fo.slice(1).concat([fo[fo.length - 1]]) : fo, ho.length);
+      if (!g.hi) { ai = hi; ao = ho; }
+      g.hi = hi; g.ho = ho;
+      g.lvl = 0;
+      tween(g, 1, function (el, k) {
+        drawPlot(el, hi.map(function (h, i) { return ai[i] + (h - ai[i]) * k; }), ho.map(function (h, i) { return ao[i] + (h - ao[i]) * k; }));
+      }, 208);
+    });
+  }
+  function sample() {
+    var any = false;
+    Object.keys(latest).forEach(function (id) {
+      var n = latest[id];
+      if (!isFinite(n)) return;
+      var list = hist[id] || (hist[id] = []);
+      list.push(Math.round(n * 1000) / 1000);
+      if (list.length > SAMPLES) list.shift();
+      any = true;
+    });
+    if (!any) return;
+    drawPlots();
+    try { sessionStorage.setItem(STORE, JSON.stringify({ at: Date.now(), hist: hist })); } catch (e) { /* ignore */ }
+  }
+  setInterval(sample, SAMPLE_MS);
+  drawPlots();
+
+  // ------------------------------------------------------- thermometers, knots, leads
+  // A thermometer: the column from the bulb to 70 + 280 x share (20 to
+  // 100 °C), red, orange from 72, brighter red from 85.
+  function columnColour(c) { return c >= HOT ? '#E0201A' : c >= WARM ? '#E8701E' : '#C8282E'; }
+  function drawColumn(p, f) { attr(p, 'd', 'M62 40 H' + (70 + 280 * f).toFixed(1)); }
+  each('[data-column]', function (p) { var m = /H([\d.]+)/.exec(p.getAttribute('d')); p.lvl = m ? (+m[1] - 70) / 280 : 0; });
+  function drawDial(g, f) { setTurn(g, -135 + 270 * f); }
+  each('.ct-dial', function (g) { g.lvl = 0.475; });
+  function setKnots(g, n) { each('[data-knot]', function (u) { hide(u, +u.getAttribute('data-knot') >= n); }, g); }
+  each('[data-knots][data-demo]', function (g) { setKnots(g, +g.getAttribute('data-demo')); });
+  // A sounding: the lead's foot 36 + 190 x share px below the cleat; its
+  // line to the ring above the weight, a cloth mark every 38 px from 36,
+  // red and white by turns, stopping above the weight.
+  function drawLead(g, f) {
+    var foot = 36 + 190 * f, end = foot - 38, red = '', white = '';
+    for (var k = 0, y = 36; y + 4 < end; k++, y += 38) {
+      if (k % 2) white += 'M0 ' + y + ' v4 '; else red += 'M0 ' + y + ' v4 ';
+    }
+    var d = 'M0 0 V' + end.toFixed(1);
+    each('[data-r="shadow"], [data-r="rope"]', function (p) { attr(p, 'd', d); }, g);
+    each('[data-r="red"]', function (p) { attr(p, 'd', red); }, g);
+    each('[data-r="white"]', function (p) { attr(p, 'd', white); }, g);
+    var lead = g.parentNode.querySelector('.ct-lead');
+    if (lead) attr(lead, 'transform', 'translate(0 ' + foot.toFixed(1) + ')');
+  }
+  each('.ct-line[data-demo]', function (g) { var f = +g.getAttribute('data-demo'); g.lvl = f; drawLead(g, f); });
+
+  // ------------------------------------------------------- values
+  var MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function share(v, id, maxId, fallback) {
+    var val = num(v[id]), max = num(v[maxId]);
+    return isFinite(val) ? clamp01(val / (max > 0 ? max : fallback)) : NaN;
+  }
+  function paintText(el, colour) { if (el.style.fill !== colour) el.style.fill = colour; }
+  // a temperature's share of 20 to 100 (another sensor: of 0 to 100)
+  function tempShare(v, id, unitId) {
+    var t = num(v[id]), u = v[unitId], other = known(u) && !isTemp(u);
+    if (!isFinite(t)) return { f: NaN };
+    var c = other ? t : degC(t, u);
+    return { f: clamp01(other ? t / 100 : (c - T_MIN) / (T_MAX - T_MIN)), c: c, hot: c >= HOT, other: other, t: t, u: u };
+  }
+  window.updateValues = function (v) {
+    if (!v || typeof v !== 'object') return;
+    var anyMapped = Object.keys(v).some(function (k) { return known(v[k]); });
+    if (!anyMapped) return;                      // nothing bound: the design's own table stays
+
+    // The dividers and the date plate ("9:24 PM" reads 21:24).
+    function time(el) {
+      var raw = v[el.getAttribute('data-time') || '0'], m = /(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(known(raw) ? String(raw) : '');
+      if (!m) return null;
+      var h = +m[1];
+      if (/pm/i.test(raw) && h < 12) h += 12;
+      if (/am/i.test(raw) && h === 12) h = 0;
+      return { h: h, m: +m[2] };
+    }
+    each('[data-hand][data-time]', function (g) {
+      var t = time(g), k = g.getAttribute('data-hand');
+      if (t && k !== 's') setTurn(g, k === 'h' ? ((t.h % 12) + t.m / 60) * 30 : t.m * 6);
+    });
+    function dateText(el) {
+      var dn = v[el.getAttribute('data-day-name')], d = num(v[el.getAttribute('data-day')]), mo = v[el.getAttribute('data-month')];
+      var mon = known(mo) ? (isFinite(num(mo)) ? MONTHS[(num(mo) - 1 + 12) % 12] : String(mo).slice(0, 3).toUpperCase()) : '';
+      return [known(dn) ? String(dn).slice(0, 3).toUpperCase() : '', isFinite(d) ? String(Math.round(d)) : '', mon].filter(Boolean).join(' ');
+    }
+    each('[data-date]', function (el) {
+      var t = time(el), s = dateText(el);
+      s += t ? (s ? ' · ' : '') + two(t.h) + ':' + two(t.m) : '';
+      if (s) text(el, s);
+    });
+
+    // Thermometers and gauges: 20 to 100 °C (another sensor: 0 to 100).
+    each('[data-column]', function (p) {
+      var s = tempShare(v, p.getAttribute('data-column'), p.getAttribute('data-unit-of'));
+      attr(p, 'stroke', columnColour(s.other ? s.t : s.c));
+      tween(p, isFinite(s.f) ? s.f : 0, drawColumn, 280);
+    });
+    each('[data-bulb]', function (b) {
+      var s = tempShare(v, b.getAttribute('data-bulb'), b.getAttribute('data-unit-of'));
+      attr(b, 'fill', columnColour(s.other ? s.t : s.c));
+    });
+    each('.ct-dial', function (g) {
+      var s = tempShare(v, g.getAttribute('data-dial'), g.getAttribute('data-unit-of'));
+      tween(g, isFinite(s.f) ? s.f : 0, drawDial, 80);
+    });
+    each('[data-tick], [data-num]', function (el) {
+      var u = v[el.getAttribute('data-unit-of')], k = +(el.getAttribute('data-tick') || el.getAttribute('data-num'));
+      text(el, known(u) && !isTemp(u) ? String(k * 25) : String(20 + k * 20));
+    });
+    each('[data-deg-of]', function (el) {
+      var u = v[el.getAttribute('data-deg-of')], s = String(u || '').replace(/\s/g, '').toUpperCase();
+      text(el, !known(u) ? '°C' : isTemp(u) ? (/F/.test(s) ? '°F' : /^K$|KELVIN/.test(s) ? 'K' : '°C') : unitWord(u).slice(0, 4));
+    });
+    each('[data-temp]', function (el) {
+      var s = tempShare(v, el.getAttribute('data-temp'), el.getAttribute('data-unit-of'));
+      text(el, !isFinite(s.f) ? '--' : s.other ? fmt(s.t, 1) + (unitWord(s.u) === '%' ? '%' : '') : Math.round(s.t) + '°');
+      paintText(el, isFinite(s.f) && (s.other ? s.t >= HOT : s.hot) ? '#A8140E' : '');
+    });
+
+    // Log lines: round(share x 8) knots.
+    each('[data-knots]', function (g) {
+      var val = num(v[g.getAttribute('data-knots')]), max = num(v[g.getAttribute('data-max')]), ghz = g.getAttribute('data-ghz');
+      if (ghz && isMhz(v[ghz])) { val /= 1000; max /= 1000; }
+      var scale = g.getAttribute('data-scale') || '100', fb = scale.charAt(0) === '-' ? cssNum(scale, 100) : +scale;
+      setKnots(g, isFinite(val) ? Math.round(clamp01(val / (max > 0 ? max : fb)) * 8) : 0);
+    });
+    each('[data-stat]', function (el) {
+      var val = num(v[el.getAttribute('data-stat')]), kind = el.getAttribute('data-kind'), s;
+      var ghz = el.getAttribute('data-ghz'), mhz = ghz && isMhz(v[ghz]);
+      if (mhz) val /= 1000;
+      if (!isFinite(val)) s = '--';
+      else if (kind === 'pct') s = Math.round(val) + '%';
+      else if (kind === 'ghz') s = fmt(val, 2);
+      else if (kind === 'w') s = String(Math.round(val));
+      else {
+        var un = mhz ? 'GHz' : unitWord(v[el.getAttribute('data-unit-of')]);
+        s = fmt(val, 1) + (un === '%' ? '%' : un ? ' ' + un : '');
+      }
+      text(el, s);
+    });
+    each('[data-cap]', function (el) {
+      if (el.hasAttribute('data-pct') || el.hasAttribute('data-netv')) return;
+      var c = v[el.getAttribute('data-cap')], n = +el.getAttribute('data-maxlen');
+      if (!el.hasAttribute('data-default')) el.setAttribute('data-default', el.textContent);
+      var s = known(c) ? fit(c, n) : el.getAttribute('data-default');
+      text(el, el.hasAttribute('data-upper') ? s.toUpperCase() : known(c) ? title(s) : s);
+    });
+
+    // Propellers: the rpm on the plate, the speed of the turn.
+    each('[data-rpm]', function (el) {
+      var r = num(v[el.getAttribute('data-rpm')]);
+      text(el, isFinite(r) ? Math.round(r).toLocaleString('en-US') : '--');
+    });
+    each('[data-reading]', function (el) {
+      var r = num(v[el.getAttribute('data-reading')]), u = v[el.getAttribute('data-unit-of')];
+      if (isMhz(u)) { r /= 1000; u = 'GHz'; }
+      var w = isTemp(u) ? '°' : unitWord(u);
+      text(el, !isFinite(r) ? '--' : fmt(r, 1) + (w === '°' || w === '%' ? w : w ? ' ' + w : ''));
+    });
+    each('.ct-prop[data-fan]', function (g) { var r = num(v[g.getAttribute('data-fan')]); g.rpm = isFinite(r) ? Math.max(0, r) : 0; });
+
+    // Soundings: the lead goes down with the share; the plate.
+    each('.ct-line', function (g) {
+      var f = share(v, g.getAttribute('data-lead'), g.getAttribute('data-max'), 100);
+      if (isFinite(f)) tween(g, f, drawLead, 190);
+    });
+    each('[data-pct]', function (el) {
+      var f = share(v, el.getAttribute('data-pct'), el.getAttribute('data-max'), 100);
+      var capId = el.getAttribute('data-cap'), pre = capId && known(v[capId]) ? fit(v[capId], +el.getAttribute('data-maxlen') || 8) : el.getAttribute('data-prefix') || '';
+      text(el, ((pre ? pre + ' ' : '') + (isFinite(f) ? Math.round(f * 100) + '%' : '--')).toUpperCase());
+      paintText(el, isFinite(f) && f >= 0.9 ? '#A8140E' : '');
+    });
+    each('[data-of]', function (el) {
+      var val = num(v[el.getAttribute('data-of')]), max = num(v[el.getAttribute('data-max')]), u = v[el.getAttribute('data-unit-of')];
+      text(el, isFinite(val) ? plain(val) + (max > 0 ? ' / ' + plain(max) : '') + (known(u) ? ' ' + String(u) : '') : '--');
+    });
+
+    // Network: the latest reading of each traced sensor, for the plot.
+    each('.ct-plot', function (g) {
+      [['data-in', 'data-in-unit'], ['data-out', 'data-out-unit']].forEach(function (a) {
+        var id = g.getAttribute(a[0]);
+        if (!id) return;
+        var f = speedFactor(v[g.getAttribute(a[1])]);
+        latest[id] = num(v[id]) * (isFinite(f) ? f : 1);
+      });
+    });
+    each('[data-netv]', function (el) {
+      var f = speedFactor(v[el.getAttribute('data-unit-of')]), n = num(v[el.getAttribute('data-netv')]) * (isFinite(f) ? f : 1);
+      var capId = el.getAttribute('data-cap'), pre = capId && known(v[capId]) ? fit(v[capId], +el.getAttribute('data-maxlen') || 10).toLowerCase() : el.getAttribute('data-prefix');
+      text(el, (pre ? pre + ' ' : '') + (isFinite(n) ? fmt(n, Math.abs(n) < 1 ? 2 : 1) + ' MB/s' : '--'));
+    });
+    if (!everMapped) { everMapped = true; drawPlots(); }
+
+    // The plate: days and hours (hours and minutes on the first day).
+    each('[data-uptime]', function (el) {
+      var sec = num(v[el.getAttribute('data-uptime')]);
+      if (!isFinite(sec)) return;
+      var d = Math.floor(sec / 86400), h = Math.floor(sec / 3600) % 24, m = Math.floor(sec / 60) % 60;
+      text(el, d ? d + (d === 1 ? ' DAY · ' : ' DAYS · ') + h + (h === 1 ? ' HR' : ' HRS') : h + (h === 1 ? ' HR · ' : ' HRS · ') + m + ' MIN');
+    });
+
+    // Hide what has no data.
+    each('[data-need]', function (el) {
+      var raw = v[el.getAttribute('data-need')];
+      hide(el, !isFinite(num(raw)) && !known(raw));
+    });
+    each('[data-section]', function (el) {
+      hide(el, el.querySelector('[data-need]') !== null && el.querySelector('[data-need]:not([hidden])') === null);
+    });
+  };
+
+  // ------------------------------------------------------- motion
+  // The needle steps round the card once a second (it is the seconds hand,
+  // not north); each propeller turns once every 4800 / rpm seconds (one at
+  // 0 rpm stands still). The light on the propellers stays put.
+  var fps = cssNum('--motion-fps', 0);
+  var reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduced = !!(reducedQuery && reducedQuery.matches);
+  var enabled = true, speed = 1, timer = null, last = 0;
+  function seconds(deg) { each('[data-hand="s"]', function (g) { setTurn(g, deg); }); }
+  function frame() {
+    var now = Date.now(), dt = Math.min((now - last) / 1000, 1);
+    last = now;
+    seconds((Math.floor(now / 1000) % 60) * 6);
+    each('.ct-prop[data-fan]', function (g) {
+      if (!(g.rpm > 0) || g.closest('[hidden]')) return;
+      g.turn = ((g.turn || 0) + dt * speed * g.rpm * 0.075) % 360;
+      setTurn(g, g.turn);
+    });
+  }
+  function applyMotion() {
+    var on = enabled && !reduced && fps > 0;
+    tweenOn = on;
+    root.classList.toggle('still', !on);
+    if (timer) { clearInterval(timer); timer = null; }
+    if (!on) { seconds(0); return; }             // still: everything holds where it is
+    last = Date.now();
+    timer = setInterval(frame, 1000 / Math.min(fps, 30));
+    frame();
+  }
+  window.addEventListener('rg-motion', function (e) {
+    enabled = !!e.detail.enabled;
+    speed = e.detail.speed > 0 ? e.detail.speed : 1;
+    applyMotion();
+  });
+  if (reducedQuery && reducedQuery.addEventListener) {
+    reducedQuery.addEventListener('change', function (e) { reduced = e.matches; applyMotion(); });
+  }
+  if (root.getAttribute('data-rg-motion') === 'off') enabled = false;
+  applyMotion();
+})();
+</script>
+
+</body>
+</html>
