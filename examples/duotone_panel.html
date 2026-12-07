@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=480">
+<meta name="rg-design-size" content="480x1920">
+<meta name="rg-layouts" content="480x1920 960x1370 1440x1086 2880x874">
+<meta name="rg-group-size" content="480x664+210">
+<title>Duotone Sensor Panel</title>
+<!--
+  Duotone sensor panel for the rg-Sens CSS Template displayer, 480x1920
+  portrait: very large condensed type over a slowly drifting blend of two
+  saturated colours, with one ink for everything else. No tiles, boxes or
+  fills: thin rules between sections, readings as thin horizontal sliders
+  with a round marker at the value, fans as small rings with a turning
+  pointer, the network as two plain lines. A fine grain lies over the whole
+  page. A sibling of the other example panels: the same placeholders 0-73
+  and the same setup.
+
+  Setup: give the panel a Combination source, choose this file as the template
+  under Display, and press Scan Placeholders. That adds the sensors below under
+  Content (ones you already have are kept and reused) and binds every
+  placeholder to the sensor with the matching source and metric:
+
+    Clock      time (hours and minutes, the seconds marker), day name, day,
+               month
+    CPU        three sensors: temperature, usage, frequency
+    GPU        five sensors: temperature, utilization, core clock, power usage,
+               memory used
+    Fan Speed  up to four fans (the sensor's caption names the fan)
+    Memory     used
+    Disk       used
+    Network    two sensors: download speed, upload speed
+    Uptime     one sensor
+
+  Anything left unbound is hidden: a temperature row, a slider cell, a fan,
+  a storage row, a whole section. The processor's power cell has no rg-Sens
+  source and stays hidden unless you bind a sensor to it by hand.
+
+  A temperature slider runs from 20 to 100 degrees, with a tick at 85; from
+  85 its line thickens, its marker grows and its label gains "· high".
+  Sliders run to the sensor's maximum, else the full scales below; a storage
+  slider takes the hot style from 90 % ("· full"). There is no warning
+  colour, by design: one ink. Each chart keeps the last minute (31 readings,
+  2 s apart), scaled to the minute's peak or a fixed full scale, in MB/s
+  whatever unit the sensor reports.
+
+  Motion: the background discs drift and swell over 46 to 70 s; the seconds
+  marker slides across each minute from the real seconds; the fan pointers
+  turn once every 4800 / rpm seconds (a fan at 0 rpm stands still); at
+  --motion-fps frames a second. 0 stops the motion, as do the panel's
+  Animation switch and the system's reduced-motion setting: the background
+  is then a still blend and the seconds marker steps once a second.
+
+  Options (the panel's Display tab, or the top of duotone_panel.css): the
+  duo (Ultraviolet, Lagoon, Ember, Citron), how the design fits the panel,
+  the frame rate and the full scales.
+
+  Size: the design is drawn for 480x1920, but its six sections re-arrange to
+  suit the panel: one column of six, two of three, three of two or six side
+  by side, the header above and the uptime beneath. The blend and its discs
+  follow any shape.
+
+  The grain is a noise filter, costly to redraw; it carries data-rg-bake, so
+  rg-Sens draws it once into a bitmap.
+
+  Fonts: Antonio and Barlow Condensed, bundled under examples/fonts (SIL Open
+  Font License). Nothing is fetched from the network.
+-->
+
+<link rel="stylesheet" href="duotone_panel.css">
+</head>
+<body>
+<div class="panel">
+  <div class="du-bg" aria-hidden="true"><div class="du-disc du-cb" data-path="a" data-period="46" data-d="760" style="--cx: 83.33; --cy: 12.500; --d: 760"></div><div class="du-disc du-ca" data-path="b" data-period="58" data-d="820" style="--cx: 8.33; --cy: 39.583; --d: 820"></div><div class="du-disc du-cb" data-path="c" data-period="52" data-d="700" style="--cx: 89.58; --cy: 61.458; --d: 700"></div><div class="du-disc du-cb" data-path="a" data-period="64" data-d="760" style="--cx: 12.50; --cy: 81.250; --d: 760"></div><div class="du-disc du-ca" data-path="b" data-period="50" data-d="620" style="--cx: 87.50; --cy: 96.875; --d: 620"></div><div class="du-disc du-ca" data-path="c" data-period="70" data-d="520" style="--cx: 25.00; --cy: 6.250; --d: 520"></div></div>
+  <header class="du-head"><span class="du-cap du-l">System sensors</span><span class="du-cap du-r" data-date data-day-name="1" data-day="2" data-month="3">FRI 13 NOV</span></header>
+  <div class="groups">
+<!--rg-groups 0-71-->
+<section class="du-bay du-group" data-section="clock"><div class="du-fill" data-need="0"><svg class="du-art" viewBox="0 74 480 664" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(0 0)"><text class="du-a i" x="24.0" y="362.3" text-anchor="start" font-size="324" font-weight="700" letter-spacing="4" data-hh="0">17</text><text class="du-a i" x="448.0" y="661.3" text-anchor="end" font-size="324" font-weight="700" letter-spacing="4" data-mm="0">14</text><text class="du-b i" x="448.0" y="105.2" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2">HOURS</text><text class="du-b i" x="448.0" y="364.2" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7">24 H</text><text class="du-b i" x="32.0" y="397.2" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">MINUTES</text><text class="du-b i" x="32.0" y="663.2" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7">LOCAL</text><path class="si" d="M32 694 H448" stroke-width="1.5" opacity="0.45" fill="none"></path><path class="si" d="M32 689 v10 M448 689 v10 M240 690 v8 M136 691 v6 M344 691 v6" stroke-width="1.5" fill="none"></path><g class="du-sec" style="transform: translateX(152px)"><circle class="i" cx="32" cy="694" r="7"></circle><path class="si" d="M32 680 V708" stroke-width="1.5"></path></g><text class="du-b i" x="32.0" y="727.2" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">SECONDS</text><text class="du-b i" x="448.0" y="727.2" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2">60</text></g></svg></div></section>
+<section class="du-bay du-group" data-section="temps"><div class="du-fill"><svg class="du-art" viewBox="0 738 480 222" preserveAspectRatio="xMidYMid meet" role="img"><path class="si" d="M32 744.5 H448" stroke-width="1" opacity="0.4" fill="none"></path><g data-need="5"><text class="du-a i" x="32.0" y="834.0" text-anchor="start" font-size="84" font-weight="700"><tspan data-temp="5" data-unit-of="6">58</tspan><tspan class="du-a" font-size="30" font-weight="400" dx="4" dy="-41.9" data-deg-of="6">°</tspan></text><text class="du-b i" x="160.0" y="784.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">CPU TEMPERATURE<tspan data-hotword></tspan></text><g class="du-sl" data-x0="160" data-x1="448" data-y="808" data-val="5" data-kind="temp" data-unit-of="6" fill="none"><path class="si" d="M160 808 H448" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M160 803 v10 M448 803 v10 M394 803 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M160 808 H296.8" stroke-width="3"></path><circle class="i" data-c="mark" cx="296.8" cy="808" r="6.5"></circle></g><text class="du-b i" x="160.0" y="836.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7" data-tick="0" data-unit-of="6">20</text><text class="du-b i" x="448.0" y="836.0" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7" data-tick="1" data-unit-of="6">100 °C</text></g><g data-need="21"><text class="du-a i" x="32.0" y="940.0" text-anchor="start" font-size="84" font-weight="700"><tspan data-temp="21" data-unit-of="22">64</tspan><tspan class="du-a" font-size="30" font-weight="400" dx="4" dy="-41.9" data-deg-of="22">°</tspan></text><text class="du-b i" x="160.0" y="890.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">GPU TEMPERATURE<tspan data-hotword></tspan></text><g class="du-sl" data-x0="160" data-x1="448" data-y="914" data-val="21" data-kind="temp" data-unit-of="22" fill="none"><path class="si" d="M160 914 H448" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M160 909 v10 M448 909 v10 M394 909 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M160 914 H318.4" stroke-width="3"></path><circle class="i" data-c="mark" cx="318.4" cy="914" r="6.5"></circle></g><text class="du-b i" x="160.0" y="942.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7" data-tick="0" data-unit-of="22">20</text><text class="du-b i" x="448.0" y="942.0" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7" data-tick="1" data-unit-of="22">100 °C</text></g></svg></div></section>
+<section class="du-bay du-group" data-section="work"><div class="du-fill"><svg class="du-art" viewBox="0 960 480 284" preserveAspectRatio="xMidYMid meet" role="img"><path class="si" d="M32 966.5 H448" stroke-width="1" opacity="0.4" fill="none"></path><g data-need="9"><text class="du-b i" x="32.0" y="998.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">CPU LOAD</text><text class="du-a i" x="32.0" y="1042.0" text-anchor="start" font-size="40" font-weight="700"><tspan data-stat="9" data-kind="pct" data-unit-of="10">34</tspan></text><text class="du-b i" x="228.0" y="1038.0" text-anchor="end" font-size="13" font-weight="600" letter-spacing="2.2" data-unitw="10" data-kind2="pct">%</text><g class="du-sl" data-x0="32" data-x1="228" data-y="1054" data-val="9" data-max="11" data-scale="100" fill="none"><path class="si" d="M32 1054 H228" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M32 1049 v10 M228 1049 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M32 1054 H98.6" stroke-width="3"></path><circle class="i" data-c="mark" cx="98.6" cy="1054" r="6.5"></circle></g></g><g data-need="13"><text class="du-b i" x="32.0" y="1086.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">CPU CLOCK</text><text class="du-a i" x="32.0" y="1130.0" text-anchor="start" font-size="40" font-weight="700"><tspan data-stat="13" data-kind="ghz" data-unit-of="14" data-ghz="14">4.21</tspan></text><text class="du-b i" x="228.0" y="1126.0" text-anchor="end" font-size="13" font-weight="600" letter-spacing="2.2" data-unitw="14" data-kind2="ghz" data-ghz="14">GHz</text><g class="du-sl" data-x0="32" data-x1="228" data-y="1142" data-val="13" data-max="15" data-scale="--cpu-clock-max" data-ghz="14" fill="none"><path class="si" d="M32 1142 H228" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M32 1137 v10 M228 1137 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M32 1142 H181.9" stroke-width="3"></path><circle class="i" data-c="mark" cx="181.9" cy="1142" r="6.5"></circle></g></g><g data-need="17"><text class="du-b i" x="32.0" y="1174.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">CPU POWER</text><text class="du-a i" x="32.0" y="1218.0" text-anchor="start" font-size="40" font-weight="700"><tspan data-stat="17" data-kind="w" data-unit-of="18">65</tspan></text><text class="du-b i" x="228.0" y="1214.0" text-anchor="end" font-size="13" font-weight="600" letter-spacing="2.2" data-unitw="18" data-kind2="w">W</text><g class="du-sl" data-x0="32" data-x1="228" data-y="1230" data-val="17" data-max="19" data-scale="--cpu-power-max" fill="none"><path class="si" d="M32 1230 H228" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M32 1225 v10 M228 1225 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M32 1230 H133.9" stroke-width="3"></path><circle class="i" data-c="mark" cx="133.9" cy="1230" r="6.5"></circle></g></g><g data-need="25"><text class="du-b i" x="252.0" y="998.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">GPU LOAD</text><text class="du-a i" x="252.0" y="1042.0" text-anchor="start" font-size="40" font-weight="700"><tspan data-stat="25" data-kind="pct" data-unit-of="26">71</tspan></text><text class="du-b i" x="448.0" y="1038.0" text-anchor="end" font-size="13" font-weight="600" letter-spacing="2.2" data-unitw="26" data-kind2="pct">%</text><g class="du-sl" data-x0="252" data-x1="448" data-y="1054" data-val="25" data-max="27" data-scale="100" fill="none"><path class="si" d="M252 1054 H448" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M252 1049 v10 M448 1049 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M252 1054 H391.2" stroke-width="3"></path><circle class="i" data-c="mark" cx="391.2" cy="1054" r="6.5"></circle></g></g><g data-need="29"><text class="du-b i" x="252.0" y="1086.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">GPU CLOCK</text><text class="du-a i" x="252.0" y="1130.0" text-anchor="start" font-size="40" font-weight="700"><tspan data-stat="29" data-kind="ghz" data-unit-of="30" data-ghz="30">1.92</tspan></text><text class="du-b i" x="448.0" y="1126.0" text-anchor="end" font-size="13" font-weight="600" letter-spacing="2.2" data-unitw="30" data-kind2="ghz" data-ghz="30">GHz</text><g class="du-sl" data-x0="252" data-x1="448" data-y="1142" data-val="29" data-max="31" data-scale="--gpu-clock-max" data-ghz="30" fill="none"><path class="si" d="M252 1142 H448" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M252 1137 v10 M448 1137 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M252 1142 H396.6" stroke-width="3"></path><circle class="i" data-c="mark" cx="396.6" cy="1142" r="6.5"></circle></g></g><g data-need="33"><text class="du-b i" x="252.0" y="1174.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">GPU POWER</text><text class="du-a i" x="252.0" y="1218.0" text-anchor="start" font-size="40" font-weight="700"><tspan data-stat="33" data-kind="w" data-unit-of="34">182</tspan></text><text class="du-b i" x="448.0" y="1214.0" text-anchor="end" font-size="13" font-weight="600" letter-spacing="2.2" data-unitw="34" data-kind2="w">W</text><g class="du-sl" data-x0="252" data-x1="448" data-y="1230" data-val="33" data-max="35" data-scale="--gpu-power-max" fill="none"><path class="si" d="M252 1230 H448" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M252 1225 v10 M448 1225 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M252 1230 H371.0" stroke-width="3"></path><circle class="i" data-c="mark" cx="371.0" cy="1230" r="6.5"></circle></g></g></svg></div></section>
+<section class="du-bay du-group" data-section="fans"><div class="du-fill"><svg class="du-art" viewBox="0 1244 480 122" preserveAspectRatio="xMidYMid meet" role="img"><path class="si" d="M32 1250.5 H448" stroke-width="1" opacity="0.4" fill="none"></path><text class="du-b i" x="32.0" y="1279.2" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">FANS · RPM</text><g data-need="37"><g transform="translate(0 0)"><g transform="translate(46 1318)" fill="none"><circle class="si" r="13" stroke-width="1.5" opacity="0.45"></circle><g class="du-spin" data-fan="37" style="transform: rotate(0deg)"><path class="si" d="M0 0 V-13" stroke-width="3" stroke-linecap="round"></path><circle class="i" cy="-13" r="3.4"></circle></g></g><text class="du-a i" x="68.0" y="1331.9" text-anchor="start" font-size="36" font-weight="700" data-rpm="37">1240</text><text class="du-b i" x="68.0" y="1353.2" text-anchor="start" font-size="11.5" font-weight="600" letter-spacing="1.6" data-cap="36" data-maxlen="8" data-upper>CPU</text></g></g><g data-need="41"><g transform="translate(0 0)"><g transform="translate(152 1318)" fill="none"><circle class="si" r="13" stroke-width="1.5" opacity="0.45"></circle><g class="du-spin" data-fan="41" style="transform: rotate(67deg)"><path class="si" d="M0 0 V-13" stroke-width="3" stroke-linecap="round"></path><circle class="i" cy="-13" r="3.4"></circle></g></g><text class="du-a i" x="174.0" y="1331.9" text-anchor="start" font-size="36" font-weight="700" data-rpm="41">1680</text><text class="du-b i" x="174.0" y="1353.2" text-anchor="start" font-size="11.5" font-weight="600" letter-spacing="1.6" data-cap="40" data-maxlen="8" data-upper>GPU</text></g></g><g data-need="45"><g transform="translate(0 0)"><g transform="translate(258 1318)" fill="none"><circle class="si" r="13" stroke-width="1.5" opacity="0.45"></circle><g class="du-spin" data-fan="45" style="transform: rotate(134deg)"><path class="si" d="M0 0 V-13" stroke-width="3" stroke-linecap="round"></path><circle class="i" cy="-13" r="3.4"></circle></g></g><text class="du-a i" x="280.0" y="1331.9" text-anchor="start" font-size="36" font-weight="700" data-rpm="45">860</text><text class="du-b i" x="280.0" y="1353.2" text-anchor="start" font-size="11.5" font-weight="600" letter-spacing="1.6" data-cap="44" data-maxlen="8" data-upper>INTAKE</text></g></g><g data-need="49"><g transform="translate(0 0)"><g transform="translate(364 1318)" fill="none"><circle class="si" r="13" stroke-width="1.5" opacity="0.45"></circle><g class="du-spin" data-fan="49" style="transform: rotate(201deg)"><path class="si" d="M0 0 V-13" stroke-width="3" stroke-linecap="round"></path><circle class="i" cy="-13" r="3.4"></circle></g></g><text class="du-a i" x="386.0" y="1331.9" text-anchor="start" font-size="36" font-weight="700" data-rpm="49">920</text><text class="du-b i" x="386.0" y="1353.2" text-anchor="start" font-size="11.5" font-weight="600" letter-spacing="1.6" data-cap="48" data-maxlen="8" data-upper>EXHAUST</text></g></g></svg></div></section>
+<section class="du-bay du-group" data-section="storage"><div class="du-fill"><svg class="du-art" viewBox="0 1366 480 212" preserveAspectRatio="xMidYMid meet" role="img"><path class="si" d="M32 1372.5 H448" stroke-width="1" opacity="0.4" fill="none"></path><g data-need="53"><text class="du-a i" x="32.0" y="1432.0" text-anchor="start" font-size="46" font-weight="700"><tspan data-pct="53" data-max="55">57</tspan><tspan class="du-b" font-size="13" font-weight="600" letter-spacing="2.2" dx="5" dy="-2.5">%</tspan></text><text class="du-b i" x="160.0" y="1406.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">MEMORY<tspan data-hotword></tspan></text><text class="du-b i" x="448.0" y="1406.0" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7" data-of="53" data-max="55" data-unit-of="54">18.2 / 32 GB</text><g class="du-sl" data-x0="160" data-x1="448" data-y="1422" data-val="53" data-max="55" data-scale="100" data-kind="pct" fill="none"><path class="si" d="M160 1422 H448" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M160 1417 v10 M448 1417 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M160 1422 H324.2" stroke-width="3"></path><circle class="i" data-c="mark" cx="324.2" cy="1422" r="6.5"></circle></g></g><g data-need="57"><text class="du-a i" x="32.0" y="1496.0" text-anchor="start" font-size="46" font-weight="700"><tspan data-pct="57" data-max="59">38</tspan><tspan class="du-b" font-size="13" font-weight="600" letter-spacing="2.2" dx="5" dy="-2.5">%</tspan></text><text class="du-b i" x="160.0" y="1470.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">VIDEO<tspan data-hotword></tspan></text><text class="du-b i" x="448.0" y="1470.0" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7" data-of="57" data-max="59" data-unit-of="58">6.1 / 16 GB</text><g class="du-sl" data-x0="160" data-x1="448" data-y="1486" data-val="57" data-max="59" data-scale="100" data-kind="pct" fill="none"><path class="si" d="M160 1486 H448" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M160 1481 v10 M448 1481 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M160 1486 H269.4" stroke-width="3"></path><circle class="i" data-c="mark" cx="269.4" cy="1486" r="6.5"></circle></g></g><g data-need="61"><text class="du-a i" x="32.0" y="1560.0" text-anchor="start" font-size="46" font-weight="700"><tspan data-pct="61" data-max="63">41</tspan><tspan class="du-b" font-size="13" font-weight="600" letter-spacing="2.2" dx="5" dy="-2.5">%</tspan></text><text class="du-b i" x="160.0" y="1534.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">DISK<tspan data-hotword></tspan></text><text class="du-b i" x="448.0" y="1534.0" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7" data-of="61" data-max="63" data-unit-of="62">412 / 1000 GB</text><g class="du-sl" data-x0="160" data-x1="448" data-y="1550" data-val="61" data-max="63" data-scale="100" data-kind="pct" fill="none"><path class="si" d="M160 1550 H448" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M160 1545 v10 M448 1545 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M160 1550 H278.1" stroke-width="3"></path><circle class="i" data-c="mark" cx="278.1" cy="1550" r="6.5"></circle></g></g></svg></div></section>
+<section class="du-bay du-group" data-section="network"><div class="du-fill" data-need="65"><svg class="du-art" viewBox="0 1578 480 206" preserveAspectRatio="xMidYMid meet" role="img"><path class="si" d="M32 1584.5 H448" stroke-width="1" opacity="0.4" fill="none"></path><text class="du-b i" x="32.0" y="1613.2" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" data-netcap="DOWN">DOWN · MB/S</text><text class="du-a i" x="32.0" y="1672.0" text-anchor="start" font-size="56" font-weight="700"><tspan data-netv="65" data-unit-of="66">12.4</tspan></text><g class="du-chart" data-id="65" data-unit="66" data-y0="1610" data-y1="1672" data-which="in" data-demo="0"><path class="si" data-c="line" d="" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"></path><circle class="i" data-c="dot" cx="442" cy="-20" r="5.5"></circle></g><g data-need="69"><text class="du-b i" x="32.0" y="1707.2" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" data-netcap="UP">UP · MB/S</text><text class="du-a i" x="32.0" y="1766.0" text-anchor="start" font-size="56" font-weight="700"><tspan data-netv="69" data-unit-of="70">1.1</tspan></text><g class="du-chart" data-id="69" data-unit="70" data-y0="1704" data-y1="1766" data-which="out" data-demo="1"><path class="si" data-c="line" d="" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"></path><circle class="i" data-c="dot" cx="442" cy="-20" r="5.5"></circle></g></g></svg></div></section>
+<!--/rg-groups-->
+  </div>
+  <footer class="du-foot"><div class="du-uprow" data-need="73"><span class="du-cap du-l">Uptime</span><span class="du-cap du-r">Since boot</span><svg class="du-upnum" viewBox="0 1784 240 126" preserveAspectRatio="xMinYMin meet" role="img"><text class="du-a i" x="32.0" y="1889.8" text-anchor="start" font-size="68" font-weight="700" data-up="73"><tspan data-u="d">4</tspan><tspan class="du-a" font-size="22" font-weight="400" dy="0.1" dx="6">D</tspan><tspan dx="22" dy="-0.1" data-u="h">07</tspan><tspan class="du-a" font-size="22" font-weight="400" dy="0.1" dx="8">H</tspan></text></svg></div></footer>
+  <svg class="du-grain" aria-hidden="true"><defs><filter id="du-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"></feTurbulence><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  1.6 0 0 0 -0.35" result="g"></feColorMatrix><feComposite in="g" in2="SourceAlpha" operator="in"></feComposite></filter></defs><rect data-rg-bake x="0" y="0" width="100%" height="100%" fill="#000" filter="url(#du-grain)"></rect></svg>
+</div>
+<template data-rg-group="ruled" data-rg-label="Ruled">
+  <section class="du-bay du-shell" data-section><h2 class="du-title"><span>{{title}}</span></h2><!--rg-items--></section>
+</template>
+<template data-rg-group="plain" data-rg-label="Bare">
+  <section class="du-bay du-shell du-plain" data-section><!--rg-items--></section>
+</template>
+<template data-rg-widget="clock" data-rg-label="Big clock" data-rg-size="large" data-rg-sources="clock" data-rg-width="440" data-rg-height="652">
+  <div class="du-w" data-need="{{time}}"><svg class="du-art" viewBox="16 80 440 652" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(0 0)"><text class="du-a i" x="24.0" y="362.3" text-anchor="start" font-size="324" font-weight="700" letter-spacing="4" data-hh="{{time}}">17</text><text class="du-a i" x="448.0" y="661.3" text-anchor="end" font-size="324" font-weight="700" letter-spacing="4" data-mm="{{time}}">14</text><text class="du-b i" x="448.0" y="105.2" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2">HOURS</text><text class="du-b i" x="448.0" y="364.2" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7">24 H</text><text class="du-b i" x="32.0" y="397.2" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">MINUTES</text><text class="du-b i" x="32.0" y="663.2" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7">LOCAL</text><path class="si" d="M32 694 H448" stroke-width="1.5" opacity="0.45" fill="none"></path><path class="si" d="M32 689 v10 M448 689 v10 M240 690 v8 M136 691 v6 M344 691 v6" stroke-width="1.5" fill="none"></path><g class="du-sec" style="transform: translateX(152px)"><circle class="i" cx="32" cy="694" r="7"></circle><path class="si" d="M32 680 V708" stroke-width="1.5"></path></g><text class="du-b i" x="32.0" y="727.2" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">SECONDS</text><text class="du-b i" x="448.0" y="727.2" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2">60</text></g></svg></div>
+</template>
+<template data-rg-widget="gauge" data-rg-label="Temperature row" data-rg-size="large" data-rg-width="432" data-rg-height="104">
+  <div class="du-w" data-need="{{value}}"><svg class="du-art" viewBox="24 748 432 104" preserveAspectRatio="xMidYMid meet" role="img"><text class="du-a i" x="32.0" y="834.0" text-anchor="start" font-size="84" font-weight="700"><tspan data-temp="{{value}}" data-unit-of="{{unit}}">58</tspan><tspan class="du-a" font-size="30" font-weight="400" dx="4" dy="-41.9" data-deg-of="{{unit}}">°</tspan></text><text class="du-b i" x="160.0" y="784.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" data-cap="{{caption}}" data-maxlen="22" data-upper>SENSOR<tspan data-hotword></tspan></text><g class="du-sl" data-x0="160" data-x1="448" data-y="808" data-val="{{value}}" data-kind="temp" data-unit-of="{{unit}}" fill="none"><path class="si" d="M160 808 H448" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M160 803 v10 M448 803 v10 M394 803 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M160 808 H296.8" stroke-width="3"></path><circle class="i" data-c="mark" cx="296.8" cy="808" r="6.5"></circle></g><text class="du-b i" x="160.0" y="836.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7" data-tick="0" data-unit-of="{{unit}}">20</text><text class="du-b i" x="448.0" y="836.0" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7" data-tick="1" data-unit-of="{{unit}}">100 °C</text></svg></div>
+</template>
+<template data-rg-widget="gauge" data-rg-label="Temperature block" data-rg-size="medium" data-rg-width="212" data-rg-height="172">
+  <div class="du-w" data-need="{{value}}"><svg class="du-art" viewBox="24 978 212 172" preserveAspectRatio="xMidYMid meet" role="img"><text class="du-b i" x="32.0" y="998.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" data-cap="{{caption}}" data-maxlen="14" data-upper>SENSOR<tspan data-hotword></tspan></text><text class="du-a i" x="32.0" y="1088.0" text-anchor="start" font-size="84" font-weight="700"><tspan data-temp="{{value}}" data-unit-of="{{unit}}">58</tspan><tspan class="du-a" font-size="30" font-weight="400" dx="4" dy="-41.9" data-deg-of="{{unit}}">°</tspan></text><g class="du-sl" data-x0="32" data-x1="228" data-y="1112" data-val="{{value}}" data-kind="temp" data-unit-of="{{unit}}" fill="none"><path class="si" d="M32 1112 H228" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M32 1107 v10 M228 1107 v10 M191.25 1107 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M32 1112 H125.1" stroke-width="3"></path><circle class="i" data-c="mark" cx="125.1" cy="1112" r="6.5"></circle></g><text class="du-b i" x="32.0" y="1138.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7" data-tick="0" data-unit-of="{{unit}}">20</text><text class="du-b i" x="228.0" y="1138.0" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7" data-tick="1" data-unit-of="{{unit}}">100 °C</text></svg></div>
+</template>
+<template data-rg-widget="bar" data-rg-label="Slider cell" data-rg-size="medium" data-rg-width="212" data-rg-height="84">
+  <div class="du-w" data-need="{{value}}"><svg class="du-art" viewBox="24 978 212 84" preserveAspectRatio="xMidYMid meet" role="img"><text class="du-b i" x="32.0" y="998.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" data-cap="{{caption}}" data-maxlen="14" data-upper>SENSOR</text><text class="du-a i" x="32.0" y="1042.0" text-anchor="start" font-size="40" font-weight="700"><tspan data-stat="{{value}}" data-kind="auto" data-unit-of="{{unit}}" data-ghz="{{unit}}">50</tspan></text><text class="du-b i" x="228.0" y="1038.0" text-anchor="end" font-size="13" font-weight="600" letter-spacing="2.2" data-unitw="{{unit}}" data-kind2="auto" data-ghz="{{unit}}"></text><g class="du-sl" data-x0="32" data-x1="228" data-y="1054" data-val="{{value}}" data-max="{{max}}" data-scale="100" data-ghz="{{unit}}" fill="none"><path class="si" d="M32 1054 H228" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M32 1049 v10 M228 1049 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M32 1054 H130.0" stroke-width="3"></path><circle class="i" data-c="mark" cx="130.0" cy="1054" r="6.5"></circle></g></svg></div>
+</template>
+<template data-rg-widget="pool" data-rg-label="Storage row" data-rg-size="large" data-rg-default-for="memory disk" data-rg-width="432" data-rg-height="60">
+  <div class="du-w" data-need="{{value}}"><svg class="du-art" viewBox="24 1384 432 60" preserveAspectRatio="xMidYMid meet" role="img"><text class="du-a i" x="32.0" y="1432.0" text-anchor="start" font-size="46" font-weight="700"><tspan data-pct="{{value}}" data-max="{{max}}">57</tspan><tspan class="du-b" font-size="13" font-weight="600" letter-spacing="2.2" dx="5" dy="-2.5">%</tspan></text><text class="du-b i" x="160.0" y="1406.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" data-cap="{{caption}}" data-maxlen="20" data-upper>SENSOR<tspan data-hotword></tspan></text><text class="du-b i" x="448.0" y="1406.0" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2" opacity="0.7" data-of="{{value}}" data-max="{{max}}" data-unit-of="{{unit}}">18.2 / 32 GB</text><g class="du-sl" data-x0="160" data-x1="448" data-y="1422" data-val="{{value}}" data-max="{{max}}" data-scale="100" data-kind="pct" fill="none"><path class="si" d="M160 1422 H448" stroke-width="1.5" opacity="0.45"></path><path class="si" d="M160 1417 v10 M448 1417 v10" stroke-width="1.5"></path><path class="si" data-c="fill" d="M160 1422 H324.2" stroke-width="3"></path><circle class="i" data-c="mark" cx="324.2" cy="1422" r="6.5"></circle></g></svg></div>
+</template>
+<template data-rg-widget="fan" data-rg-label="Fan" data-rg-size="medium" data-rg-sources="fan" data-rg-width="106" data-rg-height="60">
+  <div class="du-w" data-need="{{value}}"><svg class="du-art" viewBox="26 1298 106 60" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(0 0)"><g transform="translate(46 1318)" fill="none"><circle class="si" r="13" stroke-width="1.5" opacity="0.45"></circle><g class="du-spin" data-fan="{{value}}" style="transform: rotate(0deg)"><path class="si" d="M0 0 V-13" stroke-width="3" stroke-linecap="round"></path><circle class="i" cy="-13" r="3.4"></circle></g></g><text class="du-a i" x="68.0" y="1331.9" text-anchor="start" font-size="36" font-weight="700" data-rpm="{{value}}">1240</text><text class="du-b i" x="68.0" y="1353.2" text-anchor="start" font-size="11.5" font-weight="600" letter-spacing="1.6" data-cap="{{caption}}" data-maxlen="8" data-upper>CPU</text></g></svg></div>
+</template>
+<template data-rg-widget="graph" data-rg-label="Line chart" data-rg-size="large" data-rg-default-for="network" data-rg-traces="2" data-rg-width="432" data-rg-height="184">
+  <div class="du-w" data-need="{{value}}"><svg class="du-art" viewBox="24 1592 432 184" preserveAspectRatio="xMidYMid meet" role="img"><g data-traces="{{traces}}"><text class="du-b i" x="32.0" y="1613.2" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" data-cap="{{caption}}" data-maxlen="10" data-netcap="DOWN">DOWN · MB/S</text><text class="du-a i" x="32.0" y="1672.0" text-anchor="start" font-size="56" font-weight="700"><tspan data-netv="{{value}}" data-unit-of="{{unit}}">12.4</tspan></text><g class="du-chart" data-id="{{value}}" data-unit="{{unit}}" data-y0="1610" data-y1="1672" data-which="in" data-demo="0"><path class="si" data-c="line" d="" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"></path><circle class="i" data-c="dot" cx="442" cy="-20" r="5.5"></circle></g><g data-trace2 data-need="{{value@2}}"><text class="du-b i" x="32.0" y="1707.2" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" data-cap="{{caption@2}}" data-maxlen="10" data-netcap="UP">UP · MB/S</text><text class="du-a i" x="32.0" y="1766.0" text-anchor="start" font-size="56" font-weight="700"><tspan data-netv="{{value@2}}" data-unit-of="{{unit@2}}">1.1</tspan></text><g class="du-chart" data-id="{{value@2}}" data-unit="{{unit@2}}" data-y0="1704" data-y1="1766" data-which="out" data-demo="1"><path class="si" data-c="line" d="" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"></path><circle class="i" data-c="dot" cx="442" cy="-20" r="5.5"></circle></g></g></g></svg></div>
+</template>
+<template data-rg-widget="reading" data-rg-label="Figure" data-rg-size="small" data-rg-width="160" data-rg-height="70">
+  <div class="du-w" data-need="{{value}}"><svg class="du-art" viewBox="24 1384 160 70" preserveAspectRatio="xMidYMid meet" role="img"><text class="du-b i" x="32.0" y="1400.0" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2" data-cap="{{caption}}" data-maxlen="12" data-upper>SENSOR</text><text class="du-a i" x="32.0" y="1446.0" text-anchor="start" font-size="46" font-weight="700" data-reading="{{value}}" data-unit-of="{{unit}}" data-fitw="150">57</text></svg></div>
+</template>
+<template data-rg-widget="uptime" data-rg-label="Uptime" data-rg-size="large" data-rg-sources="uptime" data-rg-width="432" data-rg-height="104">
+  <div class="du-w" data-need="{{seconds}}"><svg class="du-art" viewBox="24 1798 432 104" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(0 0)"><text class="du-b i" x="32.0" y="1819.2" text-anchor="start" font-size="12" font-weight="600" letter-spacing="2.2">UPTIME</text><text class="du-b i" x="448.0" y="1819.2" text-anchor="end" font-size="12" font-weight="600" letter-spacing="2.2">SINCE BOOT</text><text class="du-a i" x="32.0" y="1889.8" text-anchor="start" font-size="68" font-weight="700" data-up="{{seconds}}"><tspan data-u="d">4</tspan><tspan class="du-a" font-size="22" font-weight="400" dy="0.1" dx="6">D</tspan><tspan dx="22" dy="-0.1" data-u="h">07</tspan><tspan class="du-a" font-size="22" font-weight="400" dy="0.1" dx="8">H</tspan></text></g></svg></div>
+</template>
+<script type="application/json" id="rg-template-options">
+[
+    {"id": "duo", "label": "Duo", "type": "choice", "var": "--duo", "default": "ultraviolet", "help": "The two colours of the blend and the one ink", "choices": [{"value": "ultraviolet", "label": "Ultraviolet"}, {"value": "lagoon", "label": "Lagoon"}, {"value": "ember", "label": "Ember"}, {"value": "citron", "label": "Citron"}]},
+    {"id": "fit", "label": "Fit to panel", "type": "choice", "var": "--rg-fit", "default": "fill", "help": "How the design is fitted to the panel's size", "choices": [{"value": "fill", "label": "Arrange and stretch to fit"}, {"value": "cover", "label": "Fill the panel (crop)"}, {"value": "contain", "label": "Fit inside (bands)"}, {"value": "stretch", "label": "Stretch"}]},
+    {"id": "columns", "label": "Layout", "type": "choice", "var": "--rg-columns", "default": "0", "help": "How many columns the sections are arranged in", "choices": [{"value": "0", "label": "Automatic"}, {"value": "1", "label": "One column (1 x 6)"}, {"value": "2", "label": "Two columns (2 x 3)"}, {"value": "3", "label": "Three columns (3 x 2)"}, {"value": "6", "label": "Six columns (6 x 1)"}]},
+    {"id": "fps", "label": "Motion frames per second", "type": "number", "var": "--motion-fps", "min": 0, "max": 30, "step": 1, "default": 10, "help": "The drifting blend, the seconds marker and the fan pointers; 0 stops them"},
+    {"id": "cpu_clock_max", "label": "CPU clock full scale (GHz)", "type": "number", "var": "--cpu-clock-max", "min": 1, "max": 10, "step": 0.1, "default": 5.5, "help": "Used when the sensor has no maximum of its own"},
+    {"id": "cpu_power_max", "label": "CPU power full scale (W)", "type": "number", "var": "--cpu-power-max", "min": 10, "max": 1000, "step": 5, "default": 125},
+    {"id": "gpu_clock_max", "label": "GPU clock full scale (GHz)", "type": "number", "var": "--gpu-clock-max", "min": 0.5, "max": 10, "step": 0.1, "default": 2.6},
+    {"id": "gpu_power_max", "label": "GPU power full scale (W)", "type": "number", "var": "--gpu-power-max", "min": 10, "max": 1500, "step": 5, "default": 300},
+    {"id": "net_in_max", "label": "Download full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-in-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the chart to the minute's peak"},
+    {"id": "net_out_max", "label": "Upload full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-out-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the chart to the minute's peak"}
+]
+</script>
+
+<script type="application/json" id="rg-placeholder-config">
+{
+    "0": {"hint": "Clock - Time", "source": "clock", "instance": 1, "field": "time"},
+    "1": {"hint": "Clock - Day name", "source": "clock", "instance": 1, "field": "day_name"},
+    "2": {"hint": "Clock - Day of month", "source": "clock", "instance": 1, "field": "day", "format": "{:.0}"},
+    "3": {"hint": "Clock - Month name", "source": "clock", "instance": 1, "field": "month_name"},
+    "4": {"hint": "CPU temperature (gauge) - Caption", "source": "cpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "5": {"hint": "CPU temperature (gauge) - Value", "source": "cpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "6": {"hint": "CPU temperature (gauge) - Unit", "source": "cpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "7": {"hint": "CPU temperature (gauge) - Max", "source": "cpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "8": {"hint": "CPU usage - Caption", "source": "cpu", "metric": "usage", "instance": 0, "field": "caption"},
+    "9": {"hint": "CPU usage - Value", "source": "cpu", "metric": "usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "10": {"hint": "CPU usage - Unit", "source": "cpu", "metric": "usage", "instance": 0, "field": "unit"},
+    "11": {"hint": "CPU usage - Max", "source": "cpu", "metric": "usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "12": {"hint": "CPU frequency - Caption", "source": "cpu", "metric": "frequency", "instance": 0, "field": "caption"},
+    "13": {"hint": "CPU frequency - Value", "source": "cpu", "metric": "frequency", "instance": 0, "field": "value", "format": "{:.2}"},
+    "14": {"hint": "CPU frequency - Unit", "source": "cpu", "metric": "frequency", "instance": 0, "field": "unit"},
+    "15": {"hint": "CPU frequency - Max", "source": "cpu", "metric": "frequency", "instance": 0, "field": "max", "format": "{:.2}"},
+    "16": {"hint": "CPU power (no source; map by hand) - Caption", "source": "", "instance": 0, "field": "caption"},
+    "17": {"hint": "CPU power (no source; map by hand) - Value", "source": "", "instance": 0, "field": "value", "format": "{:.0}"},
+    "18": {"hint": "CPU power (no source; map by hand) - Unit", "source": "", "instance": 0, "field": "unit"},
+    "19": {"hint": "CPU power (no source; map by hand) - Max", "source": "", "instance": 0, "field": "max", "format": "{:.0}"},
+    "20": {"hint": "GPU temperature (gauge) - Caption", "source": "gpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "21": {"hint": "GPU temperature (gauge) - Value", "source": "gpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "22": {"hint": "GPU temperature (gauge) - Unit", "source": "gpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "23": {"hint": "GPU temperature (gauge) - Max", "source": "gpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "24": {"hint": "GPU utilisation - Caption", "source": "gpu", "metric": "utilization", "instance": 0, "field": "caption"},
+    "25": {"hint": "GPU utilisation - Value", "source": "gpu", "metric": "utilization", "instance": 0, "field": "value", "format": "{:.0}"},
+    "26": {"hint": "GPU utilisation - Unit", "source": "gpu", "metric": "utilization", "instance": 0, "field": "unit"},
+    "27": {"hint": "GPU utilisation - Max", "source": "gpu", "metric": "utilization", "instance": 0, "field": "max", "format": "{:.0}"},
+    "28": {"hint": "GPU core clock - Caption", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "caption"},
+    "29": {"hint": "GPU core clock - Value", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "value", "format": "{:.0}"},
+    "30": {"hint": "GPU core clock - Unit", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "unit"},
+    "31": {"hint": "GPU core clock - Max", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "max", "format": "{:.0}"},
+    "32": {"hint": "GPU power - Caption", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "caption"},
+    "33": {"hint": "GPU power - Value", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "34": {"hint": "GPU power - Unit", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "unit"},
+    "35": {"hint": "GPU power - Max", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "36": {"hint": "Fan 1 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "37": {"hint": "Fan 1 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "38": {"hint": "Fan 1 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "39": {"hint": "Fan 1 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "40": {"hint": "Fan 2 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "41": {"hint": "Fan 2 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "42": {"hint": "Fan 2 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "43": {"hint": "Fan 2 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "44": {"hint": "Fan 3 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "45": {"hint": "Fan 3 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "46": {"hint": "Fan 3 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "47": {"hint": "Fan 3 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "48": {"hint": "Fan 4 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "49": {"hint": "Fan 4 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "50": {"hint": "Fan 4 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "51": {"hint": "Fan 4 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "52": {"hint": "Memory used - Caption", "source": "memory", "metric": "used", "instance": 0, "field": "caption"},
+    "53": {"hint": "Memory used - Value", "source": "memory", "metric": "used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "54": {"hint": "Memory used - Unit", "source": "memory", "metric": "used", "instance": 0, "field": "unit"},
+    "55": {"hint": "Memory used - Max", "source": "memory", "metric": "used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "56": {"hint": "GPU memory used - Caption", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "caption"},
+    "57": {"hint": "GPU memory used - Value", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "58": {"hint": "GPU memory used - Unit", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "unit"},
+    "59": {"hint": "GPU memory used - Max", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "60": {"hint": "Disk used - Caption", "source": "disk", "metric": "used", "instance": 0, "field": "caption"},
+    "61": {"hint": "Disk used - Value", "source": "disk", "metric": "used", "instance": 0, "field": "value", "format": "{:.0}"},
+    "62": {"hint": "Disk used - Unit", "source": "disk", "metric": "used", "instance": 0, "field": "unit"},
+    "63": {"hint": "Disk used - Max", "source": "disk", "metric": "used", "instance": 0, "field": "max", "format": "{:.0}"},
+    "64": {"hint": "Network download - Caption", "source": "network", "metric": "download_speed", "instance": 0, "field": "caption"},
+    "65": {"hint": "Network download - Value", "source": "network", "metric": "download_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "66": {"hint": "Network download - Unit", "source": "network", "metric": "download_speed", "instance": 0, "field": "unit"},
+    "67": {"hint": "Network download - Max", "source": "network", "metric": "download_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "68": {"hint": "Network upload - Caption", "source": "network", "metric": "upload_speed", "instance": 0, "field": "caption"},
+    "69": {"hint": "Network upload - Value", "source": "network", "metric": "upload_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "70": {"hint": "Network upload - Unit", "source": "network", "metric": "upload_speed", "instance": 0, "field": "unit"},
+    "71": {"hint": "Network upload - Max", "source": "network", "metric": "upload_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "72": {"hint": "Clock - Hour (for morning / afternoon / evening / night)", "source": "clock", "instance": 1, "field": "hour", "format": "{:.0}"},
+    "73": {"hint": "Uptime - Seconds", "source": "uptime", "instance": 1, "field": "seconds", "format": "{:.0}"}
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var T_MIN = 20, T_MAX = 100, HOT = 85, FULL_HOT = 0.9;
+  var SAMPLES = 31, SAMPLE_MS = 2000;   // one minute of chart
+  var root = document.documentElement;
+  var css = getComputedStyle(root);
+  function cssNum(name, fallback) { var n = parseFloat(css.getPropertyValue(name)); return isFinite(n) ? n : fallback; }
+
+  // The duo: the stylesheet keys the two colours and the ink off the root.
+  var duo = (css.getPropertyValue('--duo') || 'ultraviolet').trim();
+  if (!/^(ultraviolet|lagoon|ember|citron)$/.test(duo)) duo = 'ultraviolet';
+  root.setAttribute('data-duo', duo);
+
+  function num(v) {
+    if (v === undefined || v === null) return NaN;
+    var n = parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? n : NaN;
+  }
+  function fmt(n, places) {
+    if (!isFinite(n)) return '--';
+    var p = Math.abs(n) >= 100 ? 0 : places;
+    return n.toLocaleString('en-US', { maximumFractionDigits: p, useGrouping: false });
+  }
+  function plain(n) { return n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) >= 100 ? 0 : 1, useGrouping: false }); }
+  function known(s) { return s !== undefined && s !== null && s !== '' && s !== '--'; }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function attr(el, name, value) { if (el.getAttribute(name) !== value) el.setAttribute(name, value); }
+  function text(el, value) { if (el.textContent !== value) el.textContent = value; }
+  function each(sel, fn, scope) { Array.prototype.forEach.call((scope || document).querySelectorAll(sel), fn); }
+  function hide(el, on) { if (el.hasAttribute('hidden') !== on) el.toggleAttribute('hidden', on); }
+  function hot(el, on) { if (el && el.classList.contains('hot') !== on) el.classList.toggle('hot', on); }
+  function isMhz(u) { return /^mhz$/i.test(String(u || '').trim()); }
+  function unitWord(u) { u = String(u || '').trim(); return /^°?[CFK]$/i.test(u.replace(/\s/g, '')) ? '' : u; }
+  function isTemp(u) { return /^°?[CFK]$|CELSIUS|FAHRENHEIT|KELVIN/.test(String(u || '').replace(/\s/g, '').toUpperCase()); }
+  function degC(t, u) {
+    u = String(u || '').replace(/\s/g, '').toUpperCase();
+    return /F/.test(u) ? (t - 32) * 5 / 9 : /^K$|KELVIN/.test(u) ? t - 273.15 : t;
+  }
+  function fit(s, n) {
+    s = String(s).replace(/_/g, ' ').trim();
+    if (n > 0 && s.length > n) {
+      var fan = /\b(?:fan|pump)\s*\d*$/i.exec(s);
+      if (fan && fan[0].length <= n && fan.index > 0) s = fan[0];
+      else {
+        var first = s.split(/[\s·-]+/)[0];
+        s = first && first.length <= n ? first : s.slice(0, n - 1).replace(/[\s·-]+$/, '') + '…';
+      }
+    }
+    return s;
+  }
+  function squeeze(el) {
+    // A text that has room for so many px (data-fitw) is narrowed to fit.
+    var w = +el.getAttribute('data-fitw');
+    if (!(w > 0)) return;
+    el.removeAttribute('textLength');
+    try { if (el.getComputedTextLength() > w) { el.setAttribute('textLength', w); el.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } } catch (e) { /* not laid out */ }
+  }
+  function speedFactor(unit) {
+    var u = String(unit == null ? '' : unit).replace(/\s/g, '').toUpperCase();
+    return u === 'B/S' ? 1 / 1048576 : u === 'KB/S' ? 1 / 1024 : u === 'MB/S' ? 1 : u === 'GB/S' ? 1024 : NaN;
+  }
+  function nice(peak) {
+    var want = Math.max(peak * 1.05, 0.01), p = Math.pow(10, Math.floor(Math.log(want) / Math.LN10));
+    var steps = [1, 2, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= want) return steps[i] * p;
+    return 10 * p;
+  }
+
+
+  // ------------------------------------------------------- sliders
+  // A 3 px line from the start to the value and a marker of radius 6.5
+  // there; hot, the line is 7 px, the marker 9 and the label gains a word.
+  function setSlider(g, f, isHot, word) {
+    var x0 = +g.getAttribute('data-x0'), x1 = +g.getAttribute('data-x1'), y = g.getAttribute('data-y');
+    var xv = (x0 + (x1 - x0) * clamp01(f)).toFixed(1);
+    each('[data-c="fill"]', function (p) { attr(p, 'd', 'M' + x0 + ' ' + y + ' H' + xv); attr(p, 'stroke-width', isHot ? '7' : '3'); }, g);
+    each('[data-c="mark"]', function (c) { attr(c, 'cx', xv); attr(c, 'r', isHot ? '9' : '6.5'); }, g);
+    var scope = g.parentNode;
+    if (scope) each('[data-hotword]', function (t) { text(t, isHot ? ' · ' + word : ''); }, scope);
+  }
+
+  // ------------------------------------------------------- the charts
+  // Each traced sensor keeps its last minute, in MB/s (rg-Sens network
+  // sensors default to KB/s; 1 MB = 1024 KB as the source counts): a line
+  // of 31 readings 9.4 px apart from x 160 to 442, between the chart's top
+  // and bottom, with a dot on the newest.
+  var hist = {}, latest = {}, everMapped = false, STORE = 'rg-duotone-history';
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+    if (saved && Date.now() - saved.at < 90000 && saved.hist) {
+      Object.keys(saved.hist).forEach(function (id) {
+        if (Array.isArray(saved.hist[id])) hist[id] = saved.hist[id].filter(isFinite).slice(-SAMPLES);
+      });
+    }
+  } catch (e) { /* no storage: the charts start empty */ }
+  var DEMO = [[0.721, 0.798, 0.556, 0.579, 0.571, 0.561, 0.682, 0.415, 0.195, 0.205, 0.158, 0.397, 0.516, 0.361, 0.448, 0.477, 0.6, 0.879, 0.739, 0.579, 0.492, 0.308, 0.456, 0.484, 0.268, 0.25, 0.139, 0.239, 0.587, 0.598, 0.774], [0.484, 0.521, 0.306, 0.147, 0.223, 0.231, 0.11, 0.19, 0.431, 0.473, 0.394, 0.482, 0.553, 0.361, 0.181, 0.232, 0.242, 0.102, 0.144, 0.382, 0.452, 0.379, 0.471, 0.576, 0.415, 0.218, 0.248, 0.26, 0.105, 0.106, 0.274]];
+  function drawChart(g, list, full) {
+    var y0 = +g.getAttribute('data-y0'), y1 = +g.getAttribute('data-y1'), n = list.length, start = SAMPLES - n;
+    var pts = list.map(function (v, i) { return [160 + 9.4 * (start + i), y1 - (y1 - y0) * clamp01(v / full)]; });
+    each('[data-c="line"]', function (p) {
+      attr(p, 'd', pts.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' '));
+    }, g);
+    each('[data-c="dot"]', function (c) {
+      hide(c, !n);
+      if (n) attr(c, 'cy', pts[n - 1][1].toFixed(1));
+    }, g);
+  }
+  function drawCharts() {
+    each('.du-chart', function (g) {
+      if (!everMapped) { drawChart(g, DEMO[+g.getAttribute('data-demo')] || DEMO[0], 1); return; }
+      var list = hist[g.getAttribute('data-id')] || [], fixed = cssNum(g.getAttribute('data-which') === 'out' ? '--net-out-max' : '--net-in-max', 0);
+      drawChart(g, list, fixed > 0 ? fixed : nice(Math.max.apply(null, list.concat([0]))));
+    });
+  }
+  function sample() {
+    var any = false;
+    Object.keys(latest).forEach(function (id) {
+      var n = latest[id];
+      if (!isFinite(n)) return;
+      var list = hist[id] || (hist[id] = []);
+      list.push(Math.round(n * 1000) / 1000);
+      if (list.length > SAMPLES) list.shift();
+      any = true;
+    });
+    if (!any) return;
+    drawCharts();
+    try { sessionStorage.setItem(STORE, JSON.stringify({ at: Date.now(), hist: hist })); } catch (e) { /* ignore */ }
+  }
+  setInterval(sample, SAMPLE_MS);
+  drawCharts();
+
+  // ------------------------------------------------------- values
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function share(v, id, maxId, fallback) {
+    var val = num(v[id]), max = num(v[maxId]);
+    return isFinite(val) ? clamp01(val / (max > 0 ? max : fallback)) : NaN;
+  }
+  function tempShare(v, id, unitId) {
+    var t = num(v[id]), u = v[unitId], other = known(u) && !isTemp(u);
+    if (!isFinite(t)) return { f: NaN };
+    var c = other ? t : degC(t, u);
+    return { f: clamp01(other ? t / 100 : (c - T_MIN) / (T_MAX - T_MIN)), c: c, hot: (other ? t : c) >= HOT, other: other, t: t, u: u };
+  }
+  function scaleOf(el) {
+    var s = el.getAttribute('data-scale') || '100';
+    return s.charAt(0) === '-' ? cssNum(s, 100) : +s;
+  }
+  function withUnit(n, u) {
+    if (isMhz(u)) { n /= 1000; u = 'GHz'; }
+    var w = isTemp(u) ? '°' : unitWord(u);
+    return !isFinite(n) ? '--' : fmt(n, 1) + (w === '°' || w === '%' ? w : w ? ' ' + w : '');
+  }
+  function clockOf(raw) {
+    var m = /(\d{1,2}):(\d{2})/.exec(known(raw) ? String(raw) : '');
+    if (!m) return null;
+    var h = +m[1];
+    if (/pm/i.test(raw) && h < 12) h += 12;
+    if (/am/i.test(raw) && h === 12) h = 0;
+    return { h: h, m: m[2] };
+  }
+  window.updateValues = function (v) {
+    if (!v || typeof v !== 'object') return;
+    var anyMapped = Object.keys(v).some(function (k) { return known(v[k]); });
+    if (!anyMapped) return;                      // nothing bound: the design's own readings stay
+
+    // The hours and the minutes, the date.
+    each('[data-hh]', function (el) { var t = clockOf(v[el.getAttribute('data-hh')]); if (t) text(el, two(t.h)); });
+    each('[data-mm]', function (el) { var t = clockOf(v[el.getAttribute('data-mm')]); if (t) text(el, t.m); });
+    each('[data-date]', function (el) {
+      var dn = v[el.getAttribute('data-day-name')], d = num(v[el.getAttribute('data-day')]), mo = v[el.getAttribute('data-month')];
+      var s = [known(dn) ? String(dn).slice(0, 3) : '', isFinite(d) ? String(Math.round(d)) : '', known(mo) ? String(mo).slice(0, 3) : ''].filter(Boolean).join(' ').toUpperCase();
+      if (s) text(el, s);
+    });
+
+    // Temperatures: a slider from 20 to 100 °C (another sensor: 0 to 100),
+    // hot from 85.
+    each('.du-sl[data-kind="temp"]', function (g) {
+      var s = tempShare(v, g.getAttribute('data-val'), g.getAttribute('data-unit-of'));
+      setSlider(g, isFinite(s.f) ? s.f : 0, !!s.hot, 'high');
+    });
+    each('[data-temp]', function (el) {
+      var s = tempShare(v, el.getAttribute('data-temp'), el.getAttribute('data-unit-of'));
+      text(el, !isFinite(s.f) ? '--' : String(Math.round(s.t)));
+    });
+    each('[data-deg-of]', function (el) {
+      var u = v[el.getAttribute('data-deg-of')];
+      text(el, !known(u) || isTemp(u) ? '°' : unitWord(u).slice(0, 4));
+    });
+    each('[data-tick]', function (el) {
+      var u = v[el.getAttribute('data-unit-of')], k = +el.getAttribute('data-tick'), s = String(u || '').replace(/\s/g, '').toUpperCase();
+      var t = !known(u) || !isTemp(u) && known(u) ? null : s;
+      if (known(u) && !isTemp(u)) text(el, k ? '100' : '0');
+      else if (t && /F/.test(t)) text(el, k ? '212 °F' : '68');
+      else if (t && /^K$|KELVIN/.test(t)) text(el, k ? '373 K' : '293');
+      else text(el, k ? '100 °C' : '20');
+    });
+
+    // Load, clock, power: the numeral, its unit, a slider on the sensor's
+    // maximum, else the full scales.
+    each('[data-stat]', function (el) {
+      var val = num(v[el.getAttribute('data-stat')]), kind = el.getAttribute('data-kind');
+      var ghz = el.getAttribute('data-ghz');
+      if (ghz && isMhz(v[ghz])) val /= 1000;
+      text(el, !isFinite(val) ? '--' : kind === 'pct' || kind === 'w' ? String(Math.round(val)) : kind === 'ghz' ? fmt(val, 2) : fmt(val, 1));
+    });
+    each('[data-unitw]', function (el) {
+      var kind = el.getAttribute('data-kind2'), ghz = el.getAttribute('data-ghz'), u = v[el.getAttribute('data-unitw')];
+      text(el, kind === 'pct' ? '%' : kind === 'ghz' ? 'GHZ' : kind === 'w' ? 'W' : isMhz(u) ? 'GHZ' : isTemp(u) ? '°' : unitWord(u).toUpperCase());
+    });
+    each('.du-sl[data-scale]', function (g) {
+      var val = num(v[g.getAttribute('data-val')]), max = num(v[g.getAttribute('data-max')]), ghz = g.getAttribute('data-ghz');
+      if (ghz && isMhz(v[ghz])) { val /= 1000; max /= 1000; }
+      var f = isFinite(val) ? clamp01(val / (max > 0 ? max : scaleOf(g))) : 0;
+      setSlider(g, f, g.getAttribute('data-kind') === 'pct' && f >= FULL_HOT, 'full');
+    });
+    each('[data-cap]', function (el) {
+      if (el.hasAttribute('data-netcap')) return;
+      var c = v[el.getAttribute('data-cap')], n = +el.getAttribute('data-maxlen');
+      if (!el.hasAttribute('data-default')) el.setAttribute('data-default', el.firstChild ? el.firstChild.textContent : el.textContent);
+      var s = known(c) ? fit(c, n) : el.getAttribute('data-default');
+      s = el.hasAttribute('data-upper') ? s.toUpperCase() : s;
+      // a label with a hot word keeps it in its own tspan after the name
+      if (el.firstChild && el.firstChild.nodeType === 3) { if (el.firstChild.nodeValue !== s) el.firstChild.nodeValue = s; }
+      else text(el, s);
+    });
+    each('[data-reading]', function (el) {
+      text(el, withUnit(num(v[el.getAttribute('data-reading')]), v[el.getAttribute('data-unit-of')]));
+      squeeze(el);
+    });
+
+    // Fans: the rpm and the speed of the pointer.
+    each('[data-rpm]', function (el) { var r = num(v[el.getAttribute('data-rpm')]); text(el, isFinite(r) ? String(Math.round(r)) : '--'); });
+    each('.du-spin[data-fan]', function (g) { var r = num(v[g.getAttribute('data-fan')]); g.rpm = isFinite(r) ? Math.max(0, r) : 0; });
+
+    // Storage: the percentage and used / total.
+    each('[data-pct]', function (el) {
+      var f = share(v, el.getAttribute('data-pct'), el.getAttribute('data-max'), 100);
+      text(el, isFinite(f) ? String(Math.round(f * 100)) : '--');
+    });
+    each('[data-of]', function (el) {
+      var val = num(v[el.getAttribute('data-of')]), max = num(v[el.getAttribute('data-max')]), u = unitWord(v[el.getAttribute('data-unit-of')]);
+      text(el, isFinite(val) ? (plain(val) + (max > 0 ? ' / ' + plain(max) : '') + (u ? ' ' + u : '')).toUpperCase() : '--');
+    });
+
+    // Network: the latest rate of each traced sensor, for the charts.
+    each('.du-chart', function (g) {
+      var id = g.getAttribute('data-id'), f = speedFactor(v[g.getAttribute('data-unit')]);
+      latest[id] = num(v[id]) * (isFinite(f) ? f : 1);
+    });
+    each('[data-netv]', function (el) {
+      var f = speedFactor(v[el.getAttribute('data-unit-of')]), n = num(v[el.getAttribute('data-netv')]) * (isFinite(f) ? f : 1);
+      text(el, isFinite(n) ? fmt(n, Math.abs(n) < 1 ? 2 : 1) : '--');
+    });
+    each('[data-netcap]', function (el) {
+      var c = el.getAttribute('data-cap'), w = c && known(v[c]) ? fit(v[c], +el.getAttribute('data-maxlen') || 10).toUpperCase() : el.getAttribute('data-netcap');
+      text(el, w + ' · MB/S');
+    });
+    if (!everMapped) { everMapped = true; drawCharts(); }
+
+    // Uptime: days and hours (the hours two digits).
+    each('[data-up]', function (el) {
+      var sec = num(v[el.getAttribute('data-up')]);
+      if (!isFinite(sec)) return;
+      var parts = { d: String(Math.floor(sec / 86400)), h: two(Math.floor(sec / 3600) % 24) };
+      each('[data-u]', function (t) { text(t, parts[t.getAttribute('data-u')]); }, el);
+    });
+
+    // Hide what has no data.
+    each('[data-need]', function (el) {
+      var raw = v[el.getAttribute('data-need')];
+      hide(el, !isFinite(num(raw)) && !known(raw));
+    });
+    each('[data-section]', function (el) {
+      hide(el, el.querySelector('[data-need]') !== null && el.querySelector('[data-need]:not([hidden])') === null);
+    });
+  };
+
+  // ------------------------------------------------------- motion
+  // The discs drift and swell along three shared paths over 46 to 70 s
+  // (easing out and back); the seconds marker slides across each minute
+  // from the real seconds; each fan pointer turns once every 4800 / rpm
+  // seconds. Still: the blend holds and the marker steps once a second.
+  var PATHS = { a: [70, 110, 1, 1.15], b: [-90, -80, 1.1, 0.95], c: [60, -130, 1, 1] };
+  var fps = cssNum('--motion-fps', 0);
+  var reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduced = !!(reducedQuery && reducedQuery.matches);
+  var enabled = true, speed = 1, timer = null, secTimer = null, last = 0, lastSec = '';
+  function setTransform(el, t) { if (el.style.transform !== t) el.style.transform = t; }
+  function seconds(now, smooth) {
+    var d = new Date(now), s = d.getSeconds() + (smooth ? d.getMilliseconds() / 1000 : 0);
+    var t = 'translateX(' + (416 * s / 60).toFixed(1) + 'px)';
+    if (t === lastSec) return;
+    lastSec = t;
+    each('.du-sec', function (g) { setTransform(g, t); });
+  }
+  function drift(now) {
+    each('.du-disc', function (el) {
+      var p = PATHS[el.getAttribute('data-path')] || PATHS.a, period = +el.getAttribute('data-period') * 1000;
+      var ph = (now % period) / period, q = ph < 0.5 ? ph * 2 : 2 - ph * 2, e = (1 - Math.cos(Math.PI * q)) / 2;
+      var k = el.offsetWidth / (+el.getAttribute('data-d') || 1);
+      setTransform(el, 'translate(' + (p[0] * e * k).toFixed(1) + 'px, ' + (p[1] * e * k).toFixed(1) + 'px) scale(' + (p[2] + (p[3] - p[2]) * e).toFixed(4) + ')');
+    });
+  }
+  function frame() {
+    var now = Date.now(), dt = Math.min((now - last) / 1000, 1);
+    last = now;
+    seconds(now, true);
+    drift(now);
+    each('.du-spin[data-fan]', function (g) {
+      if (!(g.rpm > 0) || g.closest('[hidden]')) return;
+      g.turn = ((g.turn || 0) + dt * speed * g.rpm * 0.075) % 360;
+      setTransform(g, 'rotate(' + g.turn.toFixed(1) + 'deg)');
+    });
+  }
+  function applyMotion() {
+    var on = enabled && !reduced && fps > 0;
+    root.classList.toggle('still', !on);
+    if (timer) { clearInterval(timer); timer = null; }
+    if (secTimer) { clearInterval(secTimer); secTimer = null; }
+    if (!on) {
+      drift(0);
+      seconds(Date.now(), false);
+      secTimer = setInterval(function () { seconds(Date.now(), false); }, 1000);
+      return;
+    }
+    last = Date.now();
+    timer = setInterval(frame, 1000 / Math.min(fps, 30));
+    frame();
+  }
+  window.addEventListener('rg-motion', function (e) {
+    enabled = !!e.detail.enabled;
+    speed = e.detail.speed > 0 ? e.detail.speed : 1;
+    applyMotion();
+  });
+  if (reducedQuery && reducedQuery.addEventListener) {
+    reducedQuery.addEventListener('change', function (e) { reduced = e.matches; applyMotion(); });
+  }
+  window.addEventListener('resize', function () { if (!timer) drift(0); });
+  if (root.getAttribute('data-rg-motion') === 'off') enabled = false;
+  applyMotion();
+})();
+</script>
+
+</body>
+</html>

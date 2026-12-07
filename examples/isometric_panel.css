@@ -1,0 +1,129 @@
+/* Isometric Sensor Panel: stylesheet for isometric_panel.html (rg-Sens CSS
+   Template displayer). The font, the palettes and the layout. The page
+   script builds every block; a block's three faces take the three tones of
+   its colour from the classes here (.rA .f0 = colour A's top), so a palette
+   is only a set of variables. Setup notes are at the top of the HTML file. */
+
+/* Bundled font, SIL Open Font License (OFL.txt in its folder): Jost,
+   variable, used at 500 and 700. Keep the fonts folder next to this file. */
+@font-face { font-family: "Jost"; font-weight: 100 900; font-style: normal;
+  src: local("Jost"), url("fonts/jost/Jost%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the scenes re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the scenes are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Palette: paper (Paper), candy (Candy) or night (Night). */
+  --palette: paper;
+  /* Frames a second for the fan rotors; 0 stops them. */
+  --motion-fps: 10;
+  /* Towers' full scale when a sensor has no maximum of its own. Clocks are
+     in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The network rows' full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Paper: each colour is top / left / right. */
+  --ground: #F1EDE4; --grid: rgba(43, 42, 51, 0.07); --ink: #2B2A33; --cap: rgba(43, 42, 51, 0.62);
+  --P0: #FCFAF5; --P1: #E4DED1; --P2: #D0C9BA;
+  --E0: #FFFFFF; --E1: #EAE5DA; --E2: #D9D2C4;
+  --A0: #A6B0FF; --A1: #6F7BF0; --A2: #4C56C4;
+  --B0: #FFAB9D; --B1: #F26D5E; --B2: #C94D40;
+  --C0: #8FE5D6; --C1: #3FBFAC; --C2: #2A9383;
+  --D0: #FFE596; --D1: #F4C343; --D2: #C99B2C;
+  --H0: #FF9090; --H1: #E63946; --H2: #B3202C;
+}
+:root[data-palette="candy"] {
+  --ground: #FFF2F5; --grid: rgba(70, 40, 80, 0.07); --ink: #3A2B45; --cap: rgba(58, 43, 69, 0.62);
+  --P0: #FFFFFF; --P1: #F3DDE6; --P2: #E3C6D3;
+  --E0: #FFFFFF; --E1: #F6E6EC; --E2: #E8D2DB;
+  --A0: #CDB0FF; --A1: #9B6BF2; --A2: #7448C9;
+  --B0: #FFB0CF; --B1: #F2609A; --B2: #C7417A;
+  --C0: #A2DCFF; --C1: #4FAEF0; --C2: #2F84C4;
+  --D0: #DDF294; --D1: #A9D13C; --D2: #7FA526;
+}
+/* Night: dark plates and empty blocks; the colours stay as in Paper. */
+:root[data-palette="night"] {
+  --ground: #1B1C2A; --grid: rgba(255, 255, 255, 0.06); --ink: #ECEBFA; --cap: rgba(236, 235, 250, 0.62);
+  --P0: #34364D; --P1: #272940; --P2: #1F2033;
+  --E0: #42445E; --E1: #30324A; --E2: #26283C;
+}
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- blocks: three faces in three tones of one colour */
+.rP .f0 { fill: var(--P0); } .rP .f1 { fill: var(--P1); } .rP .f2 { fill: var(--P2); }
+.rE .f0 { fill: var(--E0); } .rE .f1 { fill: var(--E1); } .rE .f2 { fill: var(--E2); }
+.rA .f0 { fill: var(--A0); } .rA .f1 { fill: var(--A1); } .rA .f2 { fill: var(--A2); }
+.rB .f0 { fill: var(--B0); } .rB .f1 { fill: var(--B1); } .rB .f2 { fill: var(--B2); }
+.rC .f0 { fill: var(--C0); } .rC .f1 { fill: var(--C1); } .rC .f2 { fill: var(--C2); }
+.rD .f0 { fill: var(--D0); } .rD .f1 { fill: var(--D1); } .rD .f2 { fill: var(--D2); }
+.rH .f0 { fill: var(--H0); } .rH .f1 { fill: var(--H1); } .rH .f2 { fill: var(--H2); }
+.fA0 { fill: var(--A0); } .fB0 { fill: var(--B0); } .fC0 { fill: var(--C0); } .fD0 { fill: var(--D0); } .iso-ink { fill: var(--ink); }
+
+/* ---- type: Jost with tabular figures; values in ink, captions at 62 % */
+.ij, .ic { font-family: "Jost", "Century Gothic", system-ui, sans-serif; font-feature-settings: "tnum" 1; }
+.ij { fill: var(--ink); } .ic { fill: var(--cap); }
+/* Night: the light ink over the light tops of the towers needs a halo in
+   the ground colour to stay readable (a value floats over its tower). */
+:root[data-palette="night"] .iso-float { stroke: var(--ground); stroke-width: 2.2px; stroke-linejoin: round; paint-order: stroke; }
+
+/* ---- the grid: a 48.497 x 28 tile of 30 degree lines over the whole page */
+.iso-grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.iso-gl { stroke: var(--grid); }
+
+/* ---- the page */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--ground); }
+/* The header and the uptime are set flat, 32 px in from each side. */
+.iso-head, .iso-foot { flex: none; position: relative; margin: 0 32px; }
+.iso-head { height: 53px; }
+.iso-foot { height: 97px; }
+.iso-cap { position: absolute; top: 39.6px; white-space: nowrap; color: var(--cap); text-transform: uppercase;
+  font: 500 12px/1 "Jost", "Century Gothic", system-ui, sans-serif; letter-spacing: 1.4px; font-feature-settings: "tnum" 1; }
+.iso-l { left: 0; } .iso-r { right: 0; }
+.iso-uprow { position: absolute; inset: 0; }
+.iso-uprow > .iso-cap { top: 29.5px; font-size: 11px; }
+.iso-up { position: absolute; top: 45.6px; white-space: nowrap; color: var(--ink);
+  font: 700 30px/1 "Jost", "Century Gothic", system-ui, sans-serif; font-feature-settings: "tnum" 1; }
+
+/* The scenes: a grid of --rg-cols columns. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.iso-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.iso-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.iso-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each scene's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 340px; }
+.groups > [data-section="towers"] { min-height: 325px; }
+.groups > [data-section="fans"] { min-height: 245px; }
+.groups > [data-section="storage"] { min-height: 350px; }
+.groups > [data-section="network"] { min-height: 330px; }
+
+/* ---- custom layouts: scenes built from the templates at the end of the
+   page; each widget is a small scene of its own */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.panel:has(.rg-widget-uptime) .iso-foot [data-need="73"] { visibility: hidden; }
+.iso-shell { padding: 4px 24px 6px; }
+.iso-title { margin: 6px 0 2px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 500 11px/1.2 "Jost", "Century Gothic", system-ui, sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: var(--cap); }
+.iso-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .iso-w { width: 100%; height: 100%; }
+.iso-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.iso-upw { position: relative; }
+.iso-upw > .iso-cap { top: 18px; left: 0; font-size: 11px; }
+.iso-upw > .iso-up { top: 36px; left: 0; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

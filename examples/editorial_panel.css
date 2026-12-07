@@ -1,0 +1,129 @@
+/* Editorial Sensor Panel: stylesheet for editorial_panel.html (rg-Sens CSS
+   Template displayer). The fonts, the papers and markers, and the layout.
+   One ink on one paper, with a highlighter as the only colour. Setup notes
+   are at the top of the HTML file. */
+
+/* Bundled fonts, all SIL Open Font License (OFL.txt in each folder):
+   UnifrakturMaguntia (the nameplate), Playfair Display (variable; headlines
+   and numerals at 700 and 900), PT Serif and PT Serif Italic (body copy and
+   captions), IBM Plex Mono Medium (labels). Keep the fonts folder next to
+   this file. */
+@font-face { font-family: "UnifrakturMaguntia"; font-weight: 400; font-style: normal;
+  src: local("UnifrakturMaguntia"), url("fonts/unifraktur-maguntia/UnifrakturMaguntia-Book.ttf") format("truetype"); }
+@font-face { font-family: "Playfair Display"; font-weight: 400 900; font-style: normal;
+  src: local("Playfair Display"), url("fonts/playfair-display/PlayfairDisplay%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "PT Serif"; font-weight: 400; font-style: normal;
+  src: local("PT Serif"), url("fonts/pt-serif/PT_Serif-Web-Regular.ttf") format("truetype"); }
+@font-face { font-family: "PT Serif"; font-weight: 400; font-style: italic;
+  src: local("PT Serif Italic"), url("fonts/pt-serif/PT_Serif-Web-Italic.ttf") format("truetype"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal;
+  src: local("IBM Plex Mono Medium"), url("fonts/ibm-plex-mono/IBMPlexMono-Medium.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the sections re-arrange and
+     stretch to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the sections are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Marker: yellow (Yellow), pink (Pink) or mint (Mint). */
+  --marker: yellow;
+  /* Paper: newsprint (Newsprint), white (White) or night (Night). */
+  --paper-name: newsprint;
+  /* Frames a second for the fan asterisks; 0 stops them. */
+  --motion-fps: 10;
+  /* Table bars' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The dot chart's full scales in MB/s (17 rows down, 8 up); 0 follows the
+     minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Newsprint with a yellow marker */
+  --paper: #E9E5D9; --ink: #1C1A16; --mark: #FFE14D;
+  --grain-op: 0.45; --grain-blend: multiply;
+}
+:root[data-paper="white"] { --paper: #FFFFFF; --ink: #141414; --grain-op: 0.25; }
+:root[data-paper="night"] { --paper: #171612; --ink: #EDE8DA; --grain-blend: screen; }
+:root[data-marker="pink"] { --mark: #FFA3C7; }
+:root[data-marker="mint"] { --mark: #9DE8C2; }
+/* On Night paper the marker is a dark tint behind the light ink. */
+:root[data-paper="night"] { --mark: #6A5900; }
+:root[data-paper="night"][data-marker="pink"] { --mark: #7A2748; }
+:root[data-paper="night"][data-marker="mint"] { --mark: #1F5E44; }
+
+html, body { margin: 0; background: var(--paper); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- ink, paper, marker */
+.ed-k { stroke: var(--ink); } .ed-f { fill: var(--ink); } .ed-pf { fill: var(--paper); } .ed-mk { fill: var(--mark); }
+.ed-s { font-feature-settings: "lnum" 1, "tnum" 1; }
+.ed-p { font-feature-settings: "lnum" 1; -webkit-hyphens: auto; hyphens: auto; }
+.ed-drop::first-letter { float: left; font-family: "Playfair Display", "Times New Roman", serif; font-weight: 900; font-size: 45px;
+  line-height: 36px; padding: 3px 6px 0 0; }
+
+/* ---- the grain: one baked noise layer, multiplied over the page (screen on
+   Night). Nothing between it and the content may start a stacking context. */
+.ed-grain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  mix-blend-mode: var(--grain-blend); opacity: var(--grain-op); }
+
+/* ---- the page */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--paper); color: var(--ink); }
+
+/* The nameplate and the closing line run the panel's whole width, 28 px in
+   from each side. */
+.ed-head, .ed-foot { flex: none; position: relative; margin: 0 28px; }
+.ed-head { height: 156px; }
+.ed-foot { height: 168px; }
+.ed-caps { position: absolute; white-space: nowrap; color: var(--ink); text-transform: uppercase;
+  font: 500 9.5px/1.2 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 1.2px; }
+.ed-l { left: 0; } .ed-r { right: 0; } .ed-c { left: 0; right: 0; text-align: center; }
+.ed-plate { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; color: var(--ink);
+  font: 400 50px/1 "UnifrakturMaguntia", "Old English Text MT", serif; }
+.ed-rule3, .ed-rule1 { position: absolute; left: 0; right: 0; background: var(--ink); }
+.ed-rule3 { height: 3px; } .ed-rule1 { height: 1px; }
+.ed-close { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; color: var(--ink);
+  font: 700 23px/1.2 "Playfair Display", "Times New Roman", serif; font-feature-settings: "lnum" 1; }
+.ed-since { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; color: var(--ink);
+  font: italic 400 14px/1.2 "PT Serif", Georgia, serif; }
+
+/* The sections: a grid of --rg-cols columns; each holds a 480-wide page at
+   the design's size, which the script scales into the cell. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.ed-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.ed-fill { position: relative; flex: 1; min-height: 0; }
+.ed-page { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); transform-origin: center; }
+.ed-art { position: absolute; left: 0; top: 0; overflow: visible; }
+.ed-text { position: absolute; width: 480px; height: 0; }
+
+/* The default layout: each section's least height; what is left is shared. */
+.groups > [data-section="lead"] { min-height: 260px; }
+.groups > [data-section="temps"] { min-height: 246px; }
+.groups > [data-section="table"] { min-height: 155px; }
+.groups > [data-section="fans"] { min-height: 140px; }
+.groups > [data-section="storage"] { min-height: 206px; }
+.groups > [data-section="network"] { min-height: 398px; }
+
+/* ---- custom layouts: sections built from the templates at the end of the
+   page, each under a ruled caps title */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.panel:has(.rg-widget-uptime) .ed-foot [data-need="73"] { visibility: hidden; }
+.ed-shell { padding: 4px 28px 6px; }
+.ed-title { margin: 8px 0 4px; flex: none; display: flex; align-items: center; gap: 10px; white-space: nowrap; overflow: hidden;
+  font: 500 9.5px/1.2 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink); }
+.ed-title::before, .ed-title::after { content: ""; flex: 1; height: 1px; background: var(--ink); }
+.ed-title > span { overflow: hidden; text-overflow: ellipsis; }
+.ed-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.ed-w { position: relative; }
+.ed-w > .ed-page { position: relative; left: auto; top: auto; transform: none; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

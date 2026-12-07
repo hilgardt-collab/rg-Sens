@@ -852,11 +852,15 @@ mod tests {
         let softglass = include_str!("../../examples/softglass_panel.html");
         let neobrutalist = include_str!("../../examples/neobrutalist_panel.html");
         let darkline = include_str!("../../examples/darkline_panel.html");
+        let bento = include_str!("../../examples/bento_panel.html");
+        let duotone = include_str!("../../examples/duotone_panel.html");
+        let isometric = include_str!("../../examples/isometric_panel.html");
+        let editorial = include_str!("../../examples/editorial_panel.html");
         for panel in [
             hifi, atomic, blueprint, nixie, memphis, cockpit, porcelain, watch, submarine, railway,
             camera, embroidery, paper, pcb, glass, bricks, aquarium, fairground, mosaic, workbench,
             bakery, knit, observatory, greenhouse, jukebox, lighthouse, sushi, switchboard,
-            apothecary, billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline,
+            apothecary, billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial,
         ] {
             assert!(detect_placeholders(panel).is_empty());
             assert!(!panel.contains("fonts.googleapis.com"));
@@ -865,7 +869,7 @@ mod tests {
             hifi, atomic, nixie, memphis, cockpit, porcelain, watch, submarine, railway, camera,
             embroidery, paper, glass, bricks, aquarium, fairground, mosaic, workbench, bakery,
             knit, observatory, greenhouse, jukebox, lighthouse, sushi, switchboard, apothecary,
-            billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline,
+            billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial,
         ] {
             assert_eq!(extract_placeholder_defaults(plain).len(), deco.len());
         }
@@ -898,7 +902,7 @@ mod tests {
             memphis, cockpit, porcelain, watch, submarine, railway, camera, embroidery, paper, pcb,
             glass, bricks, aquarium, fairground, mosaic, workbench, bakery, knit,
             observatory, greenhouse, jukebox, lighthouse, sushi, switchboard, apothecary,
-            billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline,
+            billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial,
         ] {
             let other = extract_placeholder_defaults(other);
             for (index, default) in &deco {

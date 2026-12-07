@@ -1,0 +1,129 @@
+/* Bento Sensor Panel: stylesheet for bento_panel.html (rg-Sens CSS Template
+   displayer). The font, the palettes and the layout. Every tile, ring, pill
+   and capsule is a plain shape coloured by a class here, so a palette is
+   only a set of variables. Setup notes are at the top of the HTML file. */
+
+/* Bundled font, SIL Open Font License (OFL.txt in its folder): Nunito,
+   variable, used at 700, 800 and 900. Keep the fonts folder next to this
+   file. */
+@font-face { font-family: "Nunito"; font-weight: 200 1000; font-style: normal;
+  src: local("Nunito"), url("fonts/nunito/Nunito%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Palette: pastel (Pastel), citrus (Citrus) or dusk (Dusk). */
+  --palette: pastel;
+  /* Frames a second for the minute bar, the fan blades and the status
+     badge; 0 stops them. */
+  --motion-fps: 10;
+  /* Pill bars' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The chart's full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Pastel: each pair is the tile's fill, then its deep colour. */
+  --ground: #F3EFE8; --ink: #23222A; --white: #FFFFFF; --track: rgba(35, 34, 42, 0.11);
+  --status: #23222A; --on-status: #F3EFE8; --hot: #E5383B;
+  --lavender: #DAD3FF; --lavender-d: #6F58E8;
+  --peach: #FFD6C4; --peach-d: #F0683A;
+  --mint: #C9F0DD; --mint-d: #1E9E68;
+  --butter: #FFE9A6; --butter-d: #D99A00;
+  --sky: #CFE6FF; --sky-d: #2E7BDD;
+  --rose: #FFD1E4; --rose-d: #DB4488;
+  --badge: var(--mint); --tick: var(--ink);
+}
+:root[data-palette="citrus"] {
+  --ground: #FBF6E6; --ink: #1F2A1E; --white: #FFFFFF; --track: rgba(31, 42, 30, 0.11);
+  --status: #1F2A1E; --on-status: #FBF6E6; --hot: #D62828;
+  --lavender: #FFE27A; --lavender-d: #C98A00;
+  --peach: #FFC79A; --peach-d: #E8590C;
+  --mint: #D4F2A0; --mint-d: #4E9A06;
+  --butter: #FFF0B8; --butter-d: #D4A200;
+  --sky: #BEEBD8; --sky-d: #0E8F6E;
+  --rose: #FFD0C4; --rose-d: #E03E52;
+}
+/* Dusk: dark tints for the tiles, bright pastels for the deep colours, a
+   light status tile; the badge is the bright mint, its tick in the ground
+   colour so it still reads. */
+:root[data-palette="dusk"] {
+  --ground: #16151B; --ink: #F3F0FA; --white: #24232B; --track: rgba(255, 255, 255, 0.12);
+  --status: #F3F0FA; --on-status: #16151B; --hot: #FF6B6B;
+  --lavender: #2F2A4D; --lavender-d: #A99BFF;
+  --peach: #49302A; --peach-d: #FF9E7A;
+  --mint: #213D32; --mint-d: #6FE0AE;
+  --butter: #45391E; --butter-d: #FFD25E;
+  --sky: #21344B; --sky-d: #7DB8FF;
+  --rose: #462A39; --rose-d: #FF8CBC;
+  --badge: var(--mint-d); --tick: var(--ground);
+}
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- type: Nunito with tabular figures; ink, captions at 58 % */
+.bn { font-family: "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif; font-feature-settings: "tnum" 1; }
+.k { fill: var(--ink); } .c { fill: var(--ink); fill-opacity: 0.58; } .on-status { fill: var(--on-status); }
+.trk { fill: var(--track); } .strk { stroke: var(--track); }
+.f-white { fill: var(--white); } .p-white { stroke: var(--white); } .f-status { fill: var(--status); }
+.f-lavender { fill: var(--lavender); } .d-lavender { fill: var(--lavender-d); } .s-lavender { stroke: var(--lavender-d); } .p-lavender { stroke: var(--lavender); }
+.f-peach { fill: var(--peach); } .d-peach { fill: var(--peach-d); } .s-peach { stroke: var(--peach-d); } .p-peach { stroke: var(--peach); }
+.f-mint { fill: var(--mint); } .d-mint { fill: var(--mint-d); } .s-mint { stroke: var(--mint-d); } .p-mint { stroke: var(--mint); }
+.f-butter { fill: var(--butter); } .d-butter { fill: var(--butter-d); } .s-butter { stroke: var(--butter-d); } .p-butter { stroke: var(--butter); }
+.f-sky { fill: var(--sky); } .d-sky { fill: var(--sky-d); } .s-sky { stroke: var(--sky-d); } .p-sky { stroke: var(--sky); }
+.f-rose { fill: var(--rose); } .d-rose { fill: var(--rose-d); } .s-rose { stroke: var(--rose-d); } .p-rose { stroke: var(--rose); }
+.bn-badge { fill: var(--badge); } .bn-tick { stroke: var(--tick); }
+/* Hot: a temperature from 85, a storage share from 90 %. */
+text.hot, .hot > tspan, .bn-pill.hot { fill: var(--hot); }
+.bn-ring.hot { stroke: var(--hot); }
+.hot > .bn-badge { fill: var(--hot); }
+.bn-spin, .bn-pulse { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the page */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; padding: 10px 0; --foot-h: 258px; background: var(--ground); }
+/* Six side by side: the uptime and status tiles are drawn smaller. */
+:root[data-rg-columns="4"] .panel, :root[data-rg-columns="5"] .panel, :root[data-rg-columns="6"] .panel,
+:root[data-rg-columns="7"] .panel, :root[data-rg-columns="8"] .panel { --foot-h: 180px; }
+.bn-foot { flex: none; position: relative; height: var(--foot-h); display: flex; justify-content: center; }
+.bn-footart { flex: none; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.bn-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.bn-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.bn-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 280px; }
+.groups > [data-section="temps"] { min-height: 236px; }
+.groups > [data-section="work"] { min-height: 205px; }
+.groups > [data-section="fans"] { min-height: 140px; }
+.groups > [data-section="storage"] { min-height: 245px; }
+.groups > [data-section="network"] { min-height: 370px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page; each widget is a tile of its own, in the colour chosen for it */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.panel:has(.rg-widget-uptime) .bn-foot [data-need="73"] { visibility: hidden; }
+.bn-shell { padding: 4px 12px; }
+.bn-title { margin: 8px 6px 2px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 800 15px/1.2 "Nunito", system-ui, sans-serif; color: var(--ink); }
+.bn-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .bn-w { width: 100%; height: 100%; }
+.bn-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

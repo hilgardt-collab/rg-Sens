@@ -1652,6 +1652,22 @@ mod tests {
                 include_str!("../../examples/darkline_panel.html"),
                 include_str!("../../examples/darkline_panel.css"),
             ),
+            (
+                include_str!("../../examples/bento_panel.html"),
+                include_str!("../../examples/bento_panel.css"),
+            ),
+            (
+                include_str!("../../examples/duotone_panel.html"),
+                include_str!("../../examples/duotone_panel.css"),
+            ),
+            (
+                include_str!("../../examples/isometric_panel.html"),
+                include_str!("../../examples/isometric_panel.css"),
+            ),
+            (
+                include_str!("../../examples/editorial_panel.html"),
+                include_str!("../../examples/editorial_panel.css"),
+            ),
         ];
         for (html, css) in panels {
             assert!(html.contains(r#"<meta name="rg-design-size" content="480x1920">"#));

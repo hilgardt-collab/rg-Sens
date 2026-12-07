@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=480">
+<meta name="rg-design-size" content="480x1920">
+<meta name="rg-layouts" content="480x1920 960x1282 1440x916 2400x538">
+<meta name="rg-group-size" content="480x388+150">
+<title>Isometric Sensor Panel</title>
+<!--
+  Isometric sensor panel for the rg-Sens CSS Template displayer, 480x1920
+  portrait: flat-shaded 3D blocks on a 30 degree grid. Every box shows three
+  faces in three flat tones of one colour (top lightest, left mid, right
+  darkest), with no gradients, outlines or shadows; five scenes of blocks
+  each stand on a thin plate over a pale field with a faint isometric grid:
+  a clock of unit cubes with two rows of seconds cubes, a row of towers for
+  the processor and graphics readings, four fan blocks with turning rotors,
+  three stacks of ten slabs for storage, and two rows of columns for the
+  last minute of network traffic. The labels are slanted 30 degrees to lie
+  along the blocks. A sibling of the other example panels: the same
+  placeholders 0-73 and the same setup.
+
+  Setup: give the panel a Combination source, choose this file as the template
+  under Display, and press Scan Placeholders. That adds the sensors below under
+  Content (ones you already have are kept and reused) and binds every
+  placeholder to the sensor with the matching source and metric:
+
+    Clock      time (the cube digits), day name, day, month
+    CPU        three sensors: temperature, usage, frequency
+    GPU        five sensors: temperature, utilization, core clock, power usage,
+               memory used
+    Fan Speed  up to four fans (the sensor's caption names the fan)
+    Memory     used
+    Disk       used
+    Network    two sensors: download speed, upload speed
+    Uptime     one sensor
+
+  The scenes are built by the page script from the readings, so a tower, a
+  fan block or a stack whose sensor is unbound is simply left out and the
+  rest close up on their plate; a scene with nothing bound is hidden. The
+  processor's power tower has no rg-Sens source and stays out unless you
+  bind a sensor to it by hand.
+
+  A temperature tower is 10 + 110 x (T - 20) / 80 units tall and turns to
+  the hot colour from 85 degrees; the other towers are 4 + 80 x share of the
+  sensor's maximum, else of the full scales below. A storage stack lights
+  round(share x 10) of its ten slabs, hot from 90 %. The network rows keep
+  the last minute (31 readings, 2 s apart): download columns up to 90 units
+  tall, upload up to 30, each scaled to the minute's peak or a fixed full
+  scale, in MB/s whatever unit the sensor reports; the newest column of each
+  row is in the fourth colour.
+
+  Motion: one more seconds cube lights each second (the back row over
+  seconds 1 to 30, the front row over 31 to 60, all clear at the top of the
+  minute); the fan rotors turn in their blocks' top faces once every
+  4800 / rpm seconds (a fan at 0 rpm stands still); at --motion-fps frames a
+  second. 0 stops the rotors, as do the panel's Animation switch and the
+  system's reduced-motion setting; the seconds cubes still step once a
+  second.
+
+  Options (the panel's Display tab, or the top of isometric_panel.css): the
+  palette (Paper, Candy, Night), how the design fits the panel, the frame
+  rate and the full scales.
+
+  Size: the design is drawn for 480x1920, but its five scenes re-arrange to
+  suit the panel: one column of five, two of three, three of two or five
+  side by side, the header above and the uptime beneath. The grid covers any
+  shape.
+
+  Font: Jost, bundled under examples/fonts (SIL Open Font License). Nothing
+  is fetched from the network.
+-->
+
+<link rel="stylesheet" href="isometric_panel.css">
+</head>
+<body>
+<div class="panel">
+  <svg class="iso-grid" aria-hidden="true"><defs><pattern id="iso-grid" width="48.497" height="28" patternUnits="userSpaceOnUse"><path class="iso-gl" d="M0 14 L24.249 0 M24.249 28 L48.497 14 M0 14 L24.249 28 M24.249 0 L48.497 14" stroke-width="1" fill="none"></path></pattern></defs><rect width="100%" height="100%" fill="url(#iso-grid)"></rect></svg>
+  <header class="iso-head"><span class="iso-cap iso-l">System sensors</span><span class="iso-cap iso-r" data-size>480 × 1920</span></header>
+  <div class="groups">
+<!--rg-groups 0-71-->
+<section class="iso-bay iso-group" data-section="clock"><div class="iso-fill" data-need="0"><svg class="iso-art" viewBox="0 53 480 378" preserveAspectRatio="xMidYMid meet" role="img" data-iso="clock" data-cx="240" data-by="405.8"><g class="iso-cfg"><g data-c data-time="0" data-dn="1" data-day="2" data-month="3"></g></g><g class="iso-out"></g></svg></div></section>
+<section class="iso-bay iso-group" data-section="towers"><div class="iso-fill"><svg class="iso-art" viewBox="0 431 480 362" preserveAspectRatio="xMidYMid meet" role="img" data-iso="towers" data-cx="240" data-by="768.25"><g class="iso-cfg"><g data-t data-need="5" data-kind="temp" data-val="5" data-unit="6" data-max="7" data-name="CPU" data-u="°C" data-scale="" data-demo="58" data-grp="0"></g><g data-t data-need="9" data-kind="pct" data-val="9" data-unit="10" data-max="11" data-name="Load" data-u="%" data-scale="100" data-demo="34" data-grp="0"></g><g data-t data-need="13" data-kind="ghz" data-val="13" data-unit="14" data-max="15" data-name="Clock" data-u="GHz" data-scale="--cpu-clock-max" data-demo="4.21" data-grp="0"></g><g data-t data-need="17" data-kind="w" data-val="17" data-unit="18" data-max="19" data-name="Power" data-u="W" data-scale="--cpu-power-max" data-demo="65" data-grp="0"></g><g data-t data-need="21" data-kind="temp" data-val="21" data-unit="22" data-max="23" data-name="GPU" data-u="°C" data-scale="" data-demo="64" data-grp="1"></g><g data-t data-need="25" data-kind="pct" data-val="25" data-unit="26" data-max="27" data-name="Load" data-u="%" data-scale="100" data-demo="71" data-grp="1"></g><g data-t data-need="29" data-kind="ghz" data-val="29" data-unit="30" data-max="31" data-name="Clock" data-u="GHz" data-scale="--gpu-clock-max" data-demo="1.92" data-grp="1"></g><g data-t data-need="33" data-kind="w" data-val="33" data-unit="34" data-max="35" data-name="Power" data-u="W" data-scale="--gpu-power-max" data-demo="182" data-grp="1"></g></g><g class="iso-out"></g></svg></div></section>
+<section class="iso-bay iso-group" data-section="fans"><div class="iso-fill"><svg class="iso-art" viewBox="0 793 480 276" preserveAspectRatio="xMidYMid meet" role="img" data-iso="fans" data-cx="240" data-by="1044.45"><g class="iso-cfg"><g data-f data-need="37" data-val="37" data-cap="36" data-name="CPU" data-demo="1240"></g><g data-f data-need="41" data-val="41" data-cap="40" data-name="GPU" data-demo="1680"></g><g data-f data-need="45" data-val="45" data-cap="44" data-name="Intake" data-demo="860"></g><g data-f data-need="49" data-val="49" data-cap="48" data-name="Exhaust" data-demo="920"></g></g><g class="iso-out"></g></svg></div></section>
+<section class="iso-bay iso-group" data-section="storage"><div class="iso-fill"><svg class="iso-art" viewBox="0 1069 480 388" preserveAspectRatio="xMidYMid meet" role="img" data-iso="storage" data-cx="240" data-by="1432.3"><g class="iso-cfg"><g data-st data-need="53" data-val="53" data-unit="54" data-max="55" data-name="Memory" data-demo="18.2" data-demomax="32"></g><g data-st data-need="57" data-val="57" data-unit="58" data-max="59" data-name="Video" data-demo="6.1" data-demomax="16"></g><g data-st data-need="61" data-val="61" data-unit="62" data-max="63" data-name="Disk" data-demo="412" data-demomax="1000"></g></g><g class="iso-out"></g></svg></div></section>
+<section class="iso-bay iso-group" data-section="network"><div class="iso-fill"><svg class="iso-art" viewBox="0 1457 480 366" preserveAspectRatio="xMidYMid meet" role="img" data-iso="network" data-cx="240" data-by="1797.65"><g class="iso-cfg"><g data-n data-need="65" data-in="65" data-in-unit="66"></g><g data-n-out data-need="69" data-out="69" data-out-unit="70"></g></g><g class="iso-out"></g></svg></div></section>
+<!--/rg-groups-->
+  </div>
+  <footer class="iso-foot"><div class="iso-uprow" data-need="73"><span class="iso-cap iso-l">Uptime</span><span class="iso-up iso-l" data-up="73">4 d 7 h</span></div></footer>
+</div>
+<template data-rg-group="plain" data-rg-label="Bare field">
+  <section class="iso-bay iso-shell" data-section><h2 class="iso-title"><span>{{title}}</span></h2><!--rg-items--></section>
+</template>
+<template data-rg-group="untitled" data-rg-label="No title">
+  <section class="iso-bay iso-shell" data-section><!--rg-items--></section>
+</template>
+<template data-rg-widget="clock" data-rg-label="Cube clock" data-rg-size="large" data-rg-sources="clock" data-rg-width="440" data-rg-height="340">
+  <div class="iso-w" data-need="{{time}}"><svg class="iso-art" viewBox="0 0 440 340" preserveAspectRatio="xMidYMid meet" role="img" data-iso="clock" data-autofit><g class="iso-cfg"><g data-c data-time="{{time}}" data-dn="{{day_name}}" data-day="{{day}}" data-month="{{month_name}}"></g></g><g class="iso-out"></g></svg></div>
+</template>
+<template data-rg-widget="gauge" data-rg-label="Tower" data-rg-size="medium" data-rg-colors="coral mint violet yellow" data-rg-width="170" data-rg-height="270">
+  <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 170 270" preserveAspectRatio="xMidYMid meet" role="img" data-iso="towers" data-autofit><g class="iso-cfg"><g data-t data-need="{{value}}" data-kind="auto" data-val="{{value}}" data-unit="{{unit}}" data-max="{{max}}" data-name="Sensor" data-u="" data-scale="100" data-demo="58" data-grp="0" data-cap="{{caption}}" data-role="{{color}}"></g></g><g class="iso-out"></g></svg></div>
+</template>
+<template data-rg-widget="bar" data-rg-label="Small tower" data-rg-size="small" data-rg-colors="mint coral violet yellow" data-rg-width="130" data-rg-height="200">
+  <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 130 200" preserveAspectRatio="xMidYMid meet" role="img" data-iso="towers" data-autofit><g class="iso-cfg"><g data-t data-need="{{value}}" data-kind="auto-small" data-val="{{value}}" data-unit="{{unit}}" data-max="{{max}}" data-name="Sensor" data-u="" data-scale="100" data-demo="50" data-grp="1" data-cap="{{caption}}" data-role="{{color}}"></g></g><g class="iso-out"></g></svg></div>
+</template>
+<template data-rg-widget="pool" data-rg-label="Slab stack" data-rg-size="medium" data-rg-default-for="memory disk" data-rg-colors="yellow violet coral mint" data-rg-width="190" data-rg-height="230">
+  <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 190 230" preserveAspectRatio="xMidYMid meet" role="img" data-iso="storage" data-autofit><g class="iso-cfg"><g data-st data-need="{{value}}" data-val="{{value}}" data-unit="{{unit}}" data-max="{{max}}" data-name="Sensor" data-demo="57" data-demomax="100" data-cap="{{caption}}" data-role="{{color}}"></g></g><g class="iso-out"></g></svg></div>
+</template>
+<template data-rg-widget="fan" data-rg-label="Fan block" data-rg-size="medium" data-rg-sources="fan" data-rg-colors="violet coral mint yellow" data-rg-width="150" data-rg-height="150">
+  <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 150 150" preserveAspectRatio="xMidYMid meet" role="img" data-iso="fans" data-autofit><g class="iso-cfg"><g data-f data-need="{{value}}" data-val="{{value}}" data-cap="{{caption}}" data-name="Fan" data-demo="1240" data-role="{{color}}"></g></g><g class="iso-out"></g></svg></div>
+</template>
+<template data-rg-widget="graph" data-rg-label="Columns" data-rg-size="large" data-rg-default-for="network" data-rg-traces="2" data-rg-width="420" data-rg-height="300">
+  <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet" role="img" data-iso="network" data-autofit><g class="iso-cfg"><g data-traces="{{traces}}"><g data-n data-need="{{value}}" data-in="{{value}}" data-in-unit="{{unit}}"></g><g data-n-out data-trace2 data-need="{{value@2}}" data-out="{{value@2}}" data-out-unit="{{unit@2}}"></g></g></g><g class="iso-out"></g></svg></div>
+</template>
+<template data-rg-widget="reading" data-rg-label="Plate figure" data-rg-size="small" data-rg-width="150" data-rg-height="110">
+  <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 150 110" preserveAspectRatio="xMidYMid meet" role="img" data-iso="figure" data-autofit><g class="iso-cfg"><g data-fig data-need="{{value}}" data-val="{{value}}" data-unit="{{unit}}" data-cap="{{caption}}" data-demo="58"></g></g><g class="iso-out"></g></svg></div>
+</template>
+<template data-rg-widget="uptime" data-rg-label="Uptime" data-rg-size="large" data-rg-sources="uptime" data-rg-width="300" data-rg-height="80">
+  <div class="iso-w iso-upw" data-need="{{seconds}}"><span class="iso-cap">Uptime</span><span class="iso-up" data-up="{{seconds}}">4 d 7 h</span></div>
+</template>
+<script type="application/json" id="rg-template-options">
+[
+    {"id": "palette", "label": "Palette", "type": "choice", "var": "--palette", "default": "paper", "choices": [{"value": "paper", "label": "Paper"}, {"value": "candy", "label": "Candy"}, {"value": "night", "label": "Night"}]},
+    {"id": "fit", "label": "Fit to panel", "type": "choice", "var": "--rg-fit", "default": "fill", "help": "How the design is fitted to the panel's size", "choices": [{"value": "fill", "label": "Arrange and stretch to fit"}, {"value": "cover", "label": "Fill the panel (crop)"}, {"value": "contain", "label": "Fit inside (bands)"}, {"value": "stretch", "label": "Stretch"}]},
+    {"id": "columns", "label": "Layout", "type": "choice", "var": "--rg-columns", "default": "0", "help": "How many columns the scenes are arranged in", "choices": [{"value": "0", "label": "Automatic"}, {"value": "1", "label": "One column (1 x 5)"}, {"value": "2", "label": "Two columns (2 x 3)"}, {"value": "3", "label": "Three columns (3 x 2)"}, {"value": "5", "label": "Five columns (5 x 1)"}]},
+    {"id": "fps", "label": "Motion frames per second", "type": "number", "var": "--motion-fps", "min": 0, "max": 30, "step": 1, "default": 10, "help": "The fan rotors; 0 stops them (the seconds cubes still step)"},
+    {"id": "cpu_clock_max", "label": "CPU clock full scale (GHz)", "type": "number", "var": "--cpu-clock-max", "min": 1, "max": 10, "step": 0.1, "default": 5.5, "help": "Used when the sensor has no maximum of its own"},
+    {"id": "cpu_power_max", "label": "CPU power full scale (W)", "type": "number", "var": "--cpu-power-max", "min": 10, "max": 1000, "step": 5, "default": 125},
+    {"id": "gpu_clock_max", "label": "GPU clock full scale (GHz)", "type": "number", "var": "--gpu-clock-max", "min": 0.5, "max": 10, "step": 0.1, "default": 2.6},
+    {"id": "gpu_power_max", "label": "GPU power full scale (W)", "type": "number", "var": "--gpu-power-max", "min": 10, "max": 1500, "step": 5, "default": 300},
+    {"id": "net_in_max", "label": "Download full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-in-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the columns to the minute's peak"},
+    {"id": "net_out_max", "label": "Upload full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-out-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the columns to the minute's peak"}
+]
+</script>
+
+<script type="application/json" id="rg-placeholder-config">
+{
+    "0": {"hint": "Clock - Time", "source": "clock", "instance": 1, "field": "time"},
+    "1": {"hint": "Clock - Day name", "source": "clock", "instance": 1, "field": "day_name"},
+    "2": {"hint": "Clock - Day of month", "source": "clock", "instance": 1, "field": "day", "format": "{:.0}"},
+    "3": {"hint": "Clock - Month name", "source": "clock", "instance": 1, "field": "month_name"},
+    "4": {"hint": "CPU temperature (gauge) - Caption", "source": "cpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "5": {"hint": "CPU temperature (gauge) - Value", "source": "cpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "6": {"hint": "CPU temperature (gauge) - Unit", "source": "cpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "7": {"hint": "CPU temperature (gauge) - Max", "source": "cpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "8": {"hint": "CPU usage - Caption", "source": "cpu", "metric": "usage", "instance": 0, "field": "caption"},
+    "9": {"hint": "CPU usage - Value", "source": "cpu", "metric": "usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "10": {"hint": "CPU usage - Unit", "source": "cpu", "metric": "usage", "instance": 0, "field": "unit"},
+    "11": {"hint": "CPU usage - Max", "source": "cpu", "metric": "usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "12": {"hint": "CPU frequency - Caption", "source": "cpu", "metric": "frequency", "instance": 0, "field": "caption"},
+    "13": {"hint": "CPU frequency - Value", "source": "cpu", "metric": "frequency", "instance": 0, "field": "value", "format": "{:.2}"},
+    "14": {"hint": "CPU frequency - Unit", "source": "cpu", "metric": "frequency", "instance": 0, "field": "unit"},
+    "15": {"hint": "CPU frequency - Max", "source": "cpu", "metric": "frequency", "instance": 0, "field": "max", "format": "{:.2}"},
+    "16": {"hint": "CPU power (no source; map by hand) - Caption", "source": "", "instance": 0, "field": "caption"},
+    "17": {"hint": "CPU power (no source; map by hand) - Value", "source": "", "instance": 0, "field": "value", "format": "{:.0}"},
+    "18": {"hint": "CPU power (no source; map by hand) - Unit", "source": "", "instance": 0, "field": "unit"},
+    "19": {"hint": "CPU power (no source; map by hand) - Max", "source": "", "instance": 0, "field": "max", "format": "{:.0}"},
+    "20": {"hint": "GPU temperature (gauge) - Caption", "source": "gpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "21": {"hint": "GPU temperature (gauge) - Value", "source": "gpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "22": {"hint": "GPU temperature (gauge) - Unit", "source": "gpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "23": {"hint": "GPU temperature (gauge) - Max", "source": "gpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "24": {"hint": "GPU utilisation - Caption", "source": "gpu", "metric": "utilization", "instance": 0, "field": "caption"},
+    "25": {"hint": "GPU utilisation - Value", "source": "gpu", "metric": "utilization", "instance": 0, "field": "value", "format": "{:.0}"},
+    "26": {"hint": "GPU utilisation - Unit", "source": "gpu", "metric": "utilization", "instance": 0, "field": "unit"},
+    "27": {"hint": "GPU utilisation - Max", "source": "gpu", "metric": "utilization", "instance": 0, "field": "max", "format": "{:.0}"},
+    "28": {"hint": "GPU core clock - Caption", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "caption"},
+    "29": {"hint": "GPU core clock - Value", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "value", "format": "{:.0}"},
+    "30": {"hint": "GPU core clock - Unit", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "unit"},
+    "31": {"hint": "GPU core clock - Max", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "max", "format": "{:.0}"},
+    "32": {"hint": "GPU power - Caption", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "caption"},
+    "33": {"hint": "GPU power - Value", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "34": {"hint": "GPU power - Unit", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "unit"},
+    "35": {"hint": "GPU power - Max", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "36": {"hint": "Fan 1 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "37": {"hint": "Fan 1 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "38": {"hint": "Fan 1 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "39": {"hint": "Fan 1 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "40": {"hint": "Fan 2 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "41": {"hint": "Fan 2 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "42": {"hint": "Fan 2 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "43": {"hint": "Fan 2 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "44": {"hint": "Fan 3 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "45": {"hint": "Fan 3 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "46": {"hint": "Fan 3 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "47": {"hint": "Fan 3 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "48": {"hint": "Fan 4 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "49": {"hint": "Fan 4 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "50": {"hint": "Fan 4 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "51": {"hint": "Fan 4 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "52": {"hint": "Memory used - Caption", "source": "memory", "metric": "used", "instance": 0, "field": "caption"},
+    "53": {"hint": "Memory used - Value", "source": "memory", "metric": "used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "54": {"hint": "Memory used - Unit", "source": "memory", "metric": "used", "instance": 0, "field": "unit"},
+    "55": {"hint": "Memory used - Max", "source": "memory", "metric": "used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "56": {"hint": "GPU memory used - Caption", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "caption"},
+    "57": {"hint": "GPU memory used - Value", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "58": {"hint": "GPU memory used - Unit", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "unit"},
+    "59": {"hint": "GPU memory used - Max", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "60": {"hint": "Disk used - Caption", "source": "disk", "metric": "used", "instance": 0, "field": "caption"},
+    "61": {"hint": "Disk used - Value", "source": "disk", "metric": "used", "instance": 0, "field": "value", "format": "{:.0}"},
+    "62": {"hint": "Disk used - Unit", "source": "disk", "metric": "used", "instance": 0, "field": "unit"},
+    "63": {"hint": "Disk used - Max", "source": "disk", "metric": "used", "instance": 0, "field": "max", "format": "{:.0}"},
+    "64": {"hint": "Network download - Caption", "source": "network", "metric": "download_speed", "instance": 0, "field": "caption"},
+    "65": {"hint": "Network download - Value", "source": "network", "metric": "download_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "66": {"hint": "Network download - Unit", "source": "network", "metric": "download_speed", "instance": 0, "field": "unit"},
+    "67": {"hint": "Network download - Max", "source": "network", "metric": "download_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "68": {"hint": "Network upload - Caption", "source": "network", "metric": "upload_speed", "instance": 0, "field": "caption"},
+    "69": {"hint": "Network upload - Value", "source": "network", "metric": "upload_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "70": {"hint": "Network upload - Unit", "source": "network", "metric": "upload_speed", "instance": 0, "field": "unit"},
+    "71": {"hint": "Network upload - Max", "source": "network", "metric": "upload_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "72": {"hint": "Clock - Hour (for morning / afternoon / evening / night)", "source": "clock", "instance": 1, "field": "hour", "format": "{:.0}"},
+    "73": {"hint": "Uptime - Seconds", "source": "uptime", "instance": 1, "field": "seconds", "format": "{:.0}"}
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var T_MIN = 20, T_MAX = 100, HOT = 85, FULL_HOT = 0.9, SQ = 0.8660;
+  var SAMPLES = 31, SAMPLE_MS = 2000;   // one minute of chart
+  var root = document.documentElement;
+  var css = getComputedStyle(root);
+  function cssNum(name, fallback) { var n = parseFloat(css.getPropertyValue(name)); return isFinite(n) ? n : fallback; }
+
+  // The palette: the stylesheet keys every colour off the root's name.
+  var pal = (css.getPropertyValue('--palette') || 'paper').trim();
+  if (!/^(paper|candy|night)$/.test(pal)) pal = 'paper';
+  root.setAttribute('data-palette', pal);
+
+  function num(v) {
+    if (v === undefined || v === null) return NaN;
+    var n = parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? n : NaN;
+  }
+  function fmt(n, places) {
+    if (!isFinite(n)) return '--';
+    var p = Math.abs(n) >= 100 ? 0 : places;
+    return n.toLocaleString('en-US', { maximumFractionDigits: p, useGrouping: false });
+  }
+  function plain(n) { return n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) >= 100 ? 0 : 1, useGrouping: false }); }
+  function known(s) { return s !== undefined && s !== null && s !== '' && s !== '--'; }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function attr(el, name, value) { if (el.getAttribute(name) !== value) el.setAttribute(name, value); }
+  function text(el, value) { if (el.textContent !== value) el.textContent = value; }
+  function each(sel, fn, scope) { Array.prototype.forEach.call((scope || document).querySelectorAll(sel), fn); }
+  function hide(el, on) { if (el.hasAttribute('hidden') !== on) el.toggleAttribute('hidden', on); }
+  function hot(el, on) { if (el && el.classList.contains('hot') !== on) el.classList.toggle('hot', on); }
+  function isMhz(u) { return /^mhz$/i.test(String(u || '').trim()); }
+  function unitWord(u) { u = String(u || '').trim(); return /^°?[CFK]$/i.test(u.replace(/\s/g, '')) ? '' : u; }
+  function isTemp(u) { return /^°?[CFK]$|CELSIUS|FAHRENHEIT|KELVIN/.test(String(u || '').replace(/\s/g, '').toUpperCase()); }
+  function degC(t, u) {
+    u = String(u || '').replace(/\s/g, '').toUpperCase();
+    return /F/.test(u) ? (t - 32) * 5 / 9 : /^K$|KELVIN/.test(u) ? t - 273.15 : t;
+  }
+  function fit(s, n) {
+    s = String(s).replace(/_/g, ' ').trim();
+    if (n > 0 && s.length > n) {
+      var fan = /\b(?:fan|pump)\s*\d*$/i.exec(s);
+      if (fan && fan[0].length <= n && fan.index > 0) s = fan[0];
+      else {
+        var first = s.split(/[\s·-]+/)[0];
+        s = first && first.length <= n ? first : s.slice(0, n - 1).replace(/[\s·-]+$/, '') + '…';
+      }
+    }
+    return s;
+  }
+  function squeeze(el) {
+    // A text that has room for so many px (data-fitw) is narrowed to fit.
+    var w = +el.getAttribute('data-fitw');
+    if (!(w > 0)) return;
+    el.removeAttribute('textLength');
+    try { if (el.getComputedTextLength() > w) { el.setAttribute('textLength', w); el.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } } catch (e) { /* not laid out */ }
+  }
+  function speedFactor(unit) {
+    var u = String(unit == null ? '' : unit).replace(/\s/g, '').toUpperCase();
+    return u === 'B/S' ? 1 / 1048576 : u === 'KB/S' ? 1 / 1024 : u === 'MB/S' ? 1 : u === 'GB/S' ? 1024 : NaN;
+  }
+  function nice(peak) {
+    var want = Math.max(peak * 1.05, 0.01), p = Math.pow(10, Math.floor(Math.log(want) / Math.LN10));
+    var steps = [1, 2, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= want) return steps[i] * p;
+    return 10 * p;
+  }
+
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  // ------------------------------------------------------- the projection
+  // Each scene has its own 3D units (x to the lower right, y to the lower
+  // left, z up) and a scale u in px per unit:
+  //   screen x = ox + (x - y) 0.866 u,  screen y = oy + (x + y) 0.5 u - z u.
+  // A box shows its top, its left face (the y + d plane) and its right face
+  // (the x + w plane), in the three tones of its colour; boxes are drawn
+  // back to front by layer, then x + w + y + d, then z.
+  function P(s, x, y, z) { return [s.ox + (x - y) * SQ * s.u, s.oy + (x + y) * 0.5 * s.u - z * s.u]; }
+  function face(s, pts) {
+    return 'M' + pts.map(function (p) { var r = P(s, p[0], p[1], p[2]); return r[0].toFixed(1) + ' ' + r[1].toFixed(1); }).join(' L') + ' Z';
+  }
+  function boxSvg(s, b) {
+    var x = b.x, y = b.y, z = b.z, w = b.w, d = b.d, h = b.h;
+    return '<g class="r' + b.r + '"' + (b.attr || '') + '>'
+      + '<path class="f0" d="' + face(s, [[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]]) + '"></path>'
+      + '<path class="f1" d="' + face(s, [[x, y + d, z + h], [x + w, y + d, z + h], [x + w, y + d, z], [x, y + d, z]]) + '"></path>'
+      + '<path class="f2" d="' + face(s, [[x + w, y, z + h], [x + w, y + d, z + h], [x + w, y + d, z], [x + w, y, z]]) + '"></path></g>'
+      + (b.after ? b.after(s) : '');
+  }
+  function corners(b) {
+    var out = [];
+    [0, 1].forEach(function (i) { [0, 1].forEach(function (j) { [0, 1].forEach(function (k) { out.push([b.x + i * b.w, b.y + j * b.d, b.z + k * b.h]); }); }); });
+    return out;
+  }
+  // Labels lie along the blocks: in a scene running down to the right, along
+  // x (skew +30); up to the right, along y (skew -30); both narrowed to
+  // 0.866. The anchor is the projected point, the baseline 0.0275 em under it.
+  var ST = {
+    v22: ['ij', 22, 700], v20: ['ij', 20, 700], v17: ['ij', 17, 700], v15: ['ij', 15, 700], v14: ['ij', 14, 700], v13: ['ij', 13, 700],
+    c11: ['ic', 11, 500, 1.4], c10: ['ic', 10, 500, 1.4], c95: ['ic', 9.5, 500, 0.8], c95s: ['ic', 9.5, 500, 0.6]
+  };
+  function labelSvg(s, l) {
+    var p = P(s, l.pt[0], l.pt[1], l.pt[2]), st = ST[l.st], ay = p[1] - (l.lift || 0);
+    return '<text class="' + st[0] + (l.lift ? ' iso-float' : '') + '" font-size="' + st[1] + '" font-weight="' + st[2] + '"' + (st[3] ? ' letter-spacing="' + st[3] + '"' : '')
+      + ' text-anchor="' + (l.anchor || 'start') + '" y="' + (0.0275 * st[1]).toFixed(2) + '" transform="matrix(0.866 ' + (0.5 * l.dir) + ' 0 1 '
+      + p[0].toFixed(1) + ' ' + ay.toFixed(1) + ')">' + esc(l.txt) + (l.tail || '') + '</text>';
+  }
+
+  // ------------------------------------------------------- readings
+  var vals = {}, everMapped = false;
+  function val(id, demo) {
+    if (!everMapped) return demo;
+    return num(vals[id]);
+  }
+  function str(id, demo) { return !everMapped ? demo : known(vals[id]) ? String(vals[id]) : demo; }
+  function cfgs(svg, sel) {
+    return Array.prototype.filter.call(svg.querySelectorAll('.iso-cfg ' + sel), function (g) { return !everMapped || !g.hasAttribute('hidden'); });
+  }
+  function scaleOf(el) {
+    var s = el.getAttribute('data-scale') || '100';
+    return s.charAt(0) === '-' ? cssNum(s, 100) : +s || 100;
+  }
+  // a widget's colour, chosen in the layout (else the scene's own)
+  var ROLE = { violet: 'A', coral: 'B', mint: 'C', yellow: 'D' };
+  function roleOf(g, fallback) { return ROLE[g.getAttribute('data-role')] || fallback; }
+  function capOf(g, fallback, n) {
+    var c = g.getAttribute('data-cap');
+    return everMapped && c && known(vals[c]) ? fit(vals[c], n) : fallback;
+  }
+
+  // ------------------------------------------------------- the scenes
+  var FONT = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001',
+    '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'];
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function cap1(s) { s = String(s).trim(); return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(); }
+  var nowSec = new Date().getSeconds();
+
+  // The clock: unit cubes in a 3 x 5 pixel font (hours in A, minutes in B,
+  // the colon in D) on a plate; two rows of thirty small seconds cubes lit
+  // in C up to the current second; the date along the top.
+  function clockScene(svg) {
+    var g = cfgs(svg, '[data-c]')[0] || svg.querySelector('[data-c]');
+    var raw = str(g.getAttribute('data-time'), '17:14'), m = /(\d{1,2}):(\d{2})/.exec(raw), h = 17, mi = 14;
+    if (m) { h = +m[1]; mi = +m[2]; if (/pm/i.test(raw) && h < 12) h += 12; if (/am/i.test(raw) && h === 12) h = 0; }
+    var digits = [Math.floor(h / 10), h % 10, Math.floor(mi / 10), mi % 10], starts = [0, 4, 10, 14], boxes = [];
+    boxes.push({ x: -0.6, y: -0.6, z: -0.25, w: 18.2, d: 3.3, h: 0.25, r: 'P', layer: -1 });
+    digits.forEach(function (dg, i) {
+      var rows = FONT[dg] || FONT[0];
+      for (var r = 0; r < 5; r++) for (var c = 0; c < 3; c++) {
+        if (rows.charAt(r * 3 + c) === '1') boxes.push({ x: starts[i] + c, y: 0, z: 4 - r, w: 1, d: 1, h: 1, r: i < 2 ? 'A' : 'B', layer: 0 });
+      }
+    });
+    boxes.push({ x: 8, y: 0, z: 1, w: 1, d: 1, h: 1, r: 'D', layer: 0 }, { x: 8, y: 0, z: 3, w: 1, d: 1, h: 1, r: 'D', layer: 0 });
+    for (var k = 1; k <= 60; k++) {
+      var row = k <= 30 ? 0 : 1, idx = (k - 1) % 30;
+      boxes.push({ x: idx * 17 / 30, y: row ? 2.05 : 1.4, z: 0, w: 0.27, d: 0.27, h: 0.27, r: k <= nowSec ? 'C' : 'E', layer: 0, attr: ' data-sec="' + k + '"' });
+    }
+    var dn = str(g.getAttribute('data-dn'), 'Friday'), d = val(g.getAttribute('data-day'), 13), mo = str(g.getAttribute('data-month'), 'November');
+    var date = [known(dn) ? cap1(dn) : '', isFinite(d) ? String(Math.round(d)) : '', known(mo) ? cap1(mo) : ''].filter(Boolean).join(' ') || 'Today';
+    return {
+      u: 22, boxes: boxes, plate: boxes[0], labels: [
+        { pt: [3.4, 0, 5.75], txt: date, st: 'v15', dir: 1 },
+        { pt: [0.1, 3.75, 0], txt: 'SECONDS · TWO ROWS OF THIRTY', st: 'c11', dir: 1 }]
+    };
+  }
+
+  // Towers: temperatures 40 x 40, 10 + 110 x (T - 20) / 80 tall, the rest
+  // 26 x 26, 4 + 80 x share tall; gaps of 9, 22 between the groups; the
+  // value 9 px above each top, the name and unit on the plate.
+  function towerScene(svg, tallest) {
+    var items = cfgs(svg, '[data-t]').map(function (g) {
+      var kind = g.getAttribute('data-kind'), id = g.getAttribute('data-val'), uid = g.getAttribute('data-unit');
+      var u = everMapped ? vals[uid] : (kind === 'temp' ? '°C' : g.getAttribute('data-u'));
+      var auto = kind === 'auto' || kind === 'auto-small', temp = kind === 'temp' || auto && (isTemp(u) || !everMapped && kind === 'auto');
+      var v = val(id, +g.getAttribute('data-demo')), f, txt, unit;
+      if (temp) {
+        var c = isTemp(u) || !known(u) ? degC(v, u) : v;
+        f = isFinite(v) ? clamp01(known(u) && !isTemp(u) ? v / 100 : (c - T_MIN) / (T_MAX - T_MIN)) : 0;
+        txt = isFinite(v) ? String(Math.round(v)) : '--';
+        unit = !known(u) || isTemp(u) ? (/F/i.test(String(u)) ? '°F' : /^K$|KELVIN/i.test(String(u).trim()) ? 'K' : '°C') : unitWord(u);
+        var isHot = isFinite(c) && (known(u) && !isTemp(u) ? v : c) >= HOT;
+      } else {
+        var max = everMapped ? num(vals[g.getAttribute('data-max')]) : NaN, mhz = isMhz(u);
+        if (mhz) { v /= 1000; max /= 1000; }
+        f = isFinite(v) ? clamp01(v / (max > 0 ? max : scaleOf(g))) : 0;
+        txt = !isFinite(v) ? '--' : kind === 'pct' || kind === 'w' ? String(Math.round(v)) : kind === 'ghz' || mhz ? fmt(v, 2) : fmt(v, 1);
+        unit = kind === 'pct' ? '%' : kind === 'ghz' || mhz ? 'GHz' : kind === 'w' ? 'W' : unitWord(u);
+      }
+      var w = kind === 'auto-small' ? 26 : temp || kind === 'auto' ? 40 : 26;
+      if (tallest) f = 1;
+      // a widget tower has less headroom to reserve: 10 + 80 x share, or
+      // 4 + 48 x share for the small one
+      var h = kind === 'auto' ? (temp ? 10 + 80 * f : 4 + 86 * f) : kind === 'auto-small' ? 4 + 48 * f : temp ? 10 + 110 * f : 4 + 80 * f;
+      return {
+        w: w, temp: temp, h: h, grp: +g.getAttribute('data-grp'), hot: !!isHot && !tallest, role: roleOf(g, null),
+        txt: txt, unit: unit, name: capOf(g, g.getAttribute('data-name'), temp ? 6 : 8)
+      };
+    });
+    var t = 0, prev = null;
+    items.forEach(function (it, i) { if (i) t += it.grp !== prev ? 22 : 9; it.t = t; t += it.w; prev = it.grp; });
+    var L = t, boxes = [], labels = [], plate = { x: -8, y: -8, z: -5, w: 92, d: L + 16, h: 5, r: 'P', layer: -1 };
+    boxes.push(plate);
+    items.forEach(function (it) {
+      var y = L - it.t - it.w, x = 40 - it.w, cy = y + it.w / 2;
+      boxes.push({ x: x, y: y, z: 0, w: it.w, d: it.w, h: it.h, r: it.hot ? 'H' : it.role || (it.grp ? 'C' : 'B'), layer: 0 });
+      labels.push({ pt: [x + it.w / 2, cy, it.h], lift: 9, txt: it.txt, st: it.temp ? 'v22' : 'v13', dir: -1, anchor: 'middle' });
+      labels.push({ pt: [it.temp ? 55 : 52, cy, 0], txt: it.temp ? it.name : it.name.toUpperCase(), st: it.temp ? 'v14' : 'c95', dir: -1, anchor: 'middle' });
+      labels.push({ pt: [it.temp ? 70 : 64, cy, 0], txt: it.unit, st: 'c95', dir: -1, anchor: 'middle' });
+    });
+    return { u: 1.15, boxes: boxes, plate: plate, labels: labels, empty: !items.length };
+  }
+
+  // Fans: blocks of 36 x 36 x 14 in A, 66 apart, each with a rotor in its
+  // top face; the speed and name on the plate in front.
+  function fanScene(svg) {
+    var items = cfgs(svg, '[data-f]');
+    var n = items.length, boxes = [], labels = [], W = 66 * Math.max(n - 1, 0) + 36;
+    var plate = { x: -8, y: -8, z: -4, w: W + 16, d: 92, h: 4, r: 'P', layer: -1 };
+    boxes.push(plate);
+    items.forEach(function (g, k) {
+      var x = 66 * k, r = val(g.getAttribute('data-val'), +g.getAttribute('data-demo'));
+      boxes.push({
+        x: x, y: 0, z: 0, w: 36, d: 36, h: 14, r: roleOf(g, 'A'), layer: 0, after: function (s) {
+          var c = P(s, x + 18, 18, 14), a = (SQ * s.u).toFixed(4), b = (0.5 * s.u).toFixed(4);
+          var bl = '<ellipse cx="0" cy="-8" rx="4.4" ry="7"';
+          return '<g transform="matrix(' + a + ' ' + b + ' -' + a + ' ' + b + ' ' + c[0].toFixed(1) + ' ' + c[1].toFixed(1) + ')"><circle class="iso-ink" r="15.5"></circle>'
+            + '<g class="f' + roleOf(g, 'A') + '0 iso-rot" data-rpm="' + (isFinite(r) ? Math.max(0, r) : 0) + '" data-key="' + k + '">'
+            + bl + '></ellipse>' + bl + ' transform="rotate(120)"></ellipse>' + bl + ' transform="rotate(240)"></ellipse></g>'
+            + '<circle class="f' + roleOf(g, 'A') + '0" r="2.6"></circle></g>';
+        }
+      });
+      labels.push({ pt: [x + 1, 56, 0], txt: isFinite(r) ? String(Math.round(r)) : '--', st: 'v17', dir: 1 });
+      labels.push({ pt: [x + 1, 72, 0], txt: capOf(g, g.getAttribute('data-name'), 9).toUpperCase(), st: 'c95', dir: 1 });
+    });
+    if (n > 1) labels.push({ pt: [96 * W / 234, -8, 0], lift: 12, txt: 'FANS · RPM', st: 'c11', dir: 1 });
+    return { u: 1.25, boxes: boxes, plate: plate, labels: labels, empty: !n };
+  }
+
+  // Storage: stacks of ten 54 x 54 slabs, 84 apart; round(share x 10) lit
+  // in D (hot from 90 %); the percentage above, name and used / total on the
+  // plate.
+  function storeScene(svg, tallest) {
+    var items = cfgs(svg, '[data-st]'), n = items.length, L = 54 + 84 * Math.max(n - 1, 0), boxes = [], labels = [];
+    var plate = { x: -8, y: -8, z: -5, w: 116, d: L + 16, h: 5, r: 'P', layer: -1 };
+    boxes.push(plate);
+    items.forEach(function (g, k) {
+      var v = val(g.getAttribute('data-val'), +g.getAttribute('data-demo')), mx = everMapped ? num(vals[g.getAttribute('data-max')]) : +g.getAttribute('data-demomax');
+      var f = isFinite(v) ? clamp01(v / (mx > 0 ? mx : 100)) : 0, lit = Math.round(f * 10), isHot = f >= FULL_HOT && !tallest;
+      var y = L - 84 * k - 54, u = everMapped ? unitWord(vals[g.getAttribute('data-unit')]) : 'GB';
+      for (var j = 0; j < 10; j++) boxes.push({ x: 0, y: y, z: 9 * j, w: 54, d: 54, h: 6.5, r: j < lit ? (isHot ? 'H' : roleOf(g, 'D')) : 'E', layer: 0 });
+      labels.push({ pt: [27, y + 27, 88], lift: 12, txt: isFinite(v) ? Math.round(f * 100) + '%' : '--', st: 'v20', dir: -1, anchor: 'middle' });
+      labels.push({ pt: [69, y + 27, 0], txt: capOf(g, g.getAttribute('data-name'), 9), st: 'v13', dir: -1, anchor: 'middle' });
+      labels.push({ pt: [86, y + 27, 0], txt: isFinite(v) ? (plain(v) + (mx > 0 ? ' / ' + plain(mx) : '') + (u ? ' ' + u : '')).toUpperCase() : '--', st: 'c95s', dir: -1, anchor: 'middle' });
+    });
+    return { u: 1.2, boxes: boxes, plate: plate, labels: labels, empty: !n };
+  }
+
+  // Network: 31 columns of 7 x 7, 9.4 apart: download in A up to 90 units,
+  // upload in B up to 30 in front of it, the newest of each in D; columns
+  // still waiting for a reading are low stubs in the empty tone.
+  var hist = {}, latest = {}, STORE = 'rg-isometric-history';
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+    if (saved && Date.now() - saved.at < 90000 && saved.hist) {
+      Object.keys(saved.hist).forEach(function (id) {
+        if (Array.isArray(saved.hist[id])) hist[id] = saved.hist[id].filter(isFinite).slice(-SAMPLES);
+      });
+    }
+  } catch (e) { /* no storage: the rows start empty */ }
+  var DEMO_IN = [11.54, 12.78, 8.9, 9.26, 9.14, 8.99, 10.9, 6.63, 3.12, 3.29, 2.52, 6.36, 8.26, 5.78, 7.17, 7.62, 9.6, 14.07, 11.82, 9.26,
+    7.86, 4.94, 7.31, 7.75, 4.3, 3.99, 2.23, 3.82, 9.39, 9.58, 12.4];
+  var DEMO_OUT = [1.94, 2.08, 1.22, 0.59, 0.88, 0.92, 0.44, 0.76, 1.72, 1.89, 1.56, 1.92, 2.2, 1.45, 0.72, 0.93, 0.96, 0.4, 0.56, 1.52,
+    1.8, 1.51, 1.88, 2.31, 1.66, 0.86, 0.99, 1.04, 0.42, 0.42, 1.1];
+  function rate(id, unitId) { var f = speedFactor(vals[unitId]); return num(vals[id]) * (isFinite(f) ? f : 1); }
+  function netScene(svg, tallest) {
+    var gi = svg.querySelector('[data-n]'), go = cfgs(svg, '[data-n-out]')[0];
+    var inId = gi.getAttribute('data-in'), outId = go ? go.getAttribute('data-out') : null;
+    var inL = everMapped ? hist[inId] || [] : DEMO_IN, outL = !go ? [] : everMapped ? hist[outId] || [] : DEMO_OUT;
+    var fi = cssNum('--net-in-max', 0), fo = cssNum('--net-out-max', 0);
+    var full = !everMapped ? 16 : fi > 0 ? fi : nice(Math.max.apply(null, inL.concat([0])));
+    var fullOut = !everMapped ? 4 : fo > 0 ? fo : nice(Math.max.apply(null, outL.concat([0])));
+    var plate = { x: -8, y: -8, z: -4, w: 305, d: go ? 65 : 47, h: 4, r: 'P', layer: -1 }, boxes = [plate];
+    function row(list, y, hmax, hmin, scale, role, layer) {
+      for (var i = 0; i < SAMPLES; i++) {
+        var j = i - (SAMPLES - list.length), v = j >= 0 ? list[j] : NaN, has = isFinite(v);
+        var hgt = tallest ? hmax : has ? Math.max(hmin, hmax * clamp01(v / scale)) : hmin;
+        boxes.push({ x: 9.4 * i, y: y, z: 0, w: 7, d: 7, h: hgt, r: !has && !tallest ? 'E' : i === SAMPLES - 1 ? 'D' : role, layer: layer });
+      }
+    }
+    row(inL, 0, 90, 3, full, 'A', 0);
+    if (go) row(outL, 18, 30, 2, fullOut, 'B', 1);
+    var rIn = everMapped ? rate(inId, gi.getAttribute('data-in-unit')) : 12.4, rOut = !go ? NaN : everMapped ? rate(outId, go.getAttribute('data-out-unit')) : 1.1;
+    var unit = function (t, dx) { return '<tspan class="ic" font-size="10" font-weight="500" letter-spacing="1.4" dx="' + dx + '">' + t + '</tspan>'; };
+    var labels = [{ pt: [118, 0, 108], txt: isFinite(rIn) ? fmt(rIn, Math.abs(rIn) < 1 ? 2 : 1) : '--', tail: unit('MB/S DOWN', 6), st: 'v22', dir: 1 }];
+    if (go) labels.push({ pt: [2, 46, 0], txt: isFinite(rOut) ? fmt(rOut, Math.abs(rOut) < 1 ? 2 : 1) : '--', tail: unit('MB/S UP', 6), st: 'v17', dir: 1 });
+    labels.push({ pt: [150, go ? 46 : 28, 0], txt: 'LAST 60 SECONDS', st: 'c10', dir: 1 });
+    return { u: 1.15, boxes: boxes, plate: plate, labels: labels };
+  }
+  function sample() {
+    var any = false;
+    Object.keys(latest).forEach(function (id) {
+      var n = latest[id];
+      if (!isFinite(n)) return;
+      var list = hist[id] || (hist[id] = []);
+      list.push(Math.round(n * 1000) / 1000);
+      if (list.length > SAMPLES) list.shift();
+      any = true;
+    });
+    if (!any) return;
+    renderAll();
+    try { sessionStorage.setItem(STORE, JSON.stringify({ at: Date.now(), hist: hist })); } catch (e) { /* ignore */ }
+  }
+  setInterval(sample, SAMPLE_MS);
+
+  // A figure for custom layouts: the reading lying on a small plate, its
+  // name beneath.
+  function figureScene(svg) {
+    var g = svg.querySelector('[data-fig]'), v = val(g.getAttribute('data-val'), +g.getAttribute('data-demo'));
+    var u = everMapped ? vals[g.getAttribute('data-unit')] : '°C', w = isTemp(u) ? '°' : unitWord(u);
+    if (isMhz(u)) { v /= 1000; w = 'GHz'; }
+    var plate = { x: 0, y: 0, z: -5, w: 74, d: 44, h: 5, r: 'P', layer: -1 };
+    return {
+      u: 1.6, boxes: [plate], plate: plate, labels: [
+        { pt: [6, 24, 0], txt: (isFinite(v) ? fmt(v, 1) : '--') + (w === '°' || w === '%' ? w : w ? ' ' + w : ''), st: 'v22', dir: 1 },
+        { pt: [6, 38, 0], txt: capOf(g, 'SENSOR', 12).toUpperCase(), st: 'c95', dir: 1 }]
+    };
+  }
+
+  var BUILD = { clock: clockScene, towers: towerScene, fans: fanScene, storage: storeScene, network: netScene, figure: figureScene };
+  var angles = {};
+
+  // Place a scene: centred on its data-cx with its plate's lowest corner on
+  // data-by; a widget (data-autofit) gets a view box around its blocks at
+  // their tallest, set once.
+  function place(svg, sc, build) {
+    if (svg.hasAttribute('data-autofit')) {
+      if (!svg.isoBox) {
+        var big = build(svg, true), s0 = { u: big.u, ox: 0, oy: 0 }, xs = [], ys = [];
+        big.boxes.forEach(function (b) { corners(b).forEach(function (c) { var p = P(s0, c[0], c[1], c[2]); xs.push(p[0]); ys.push(p[1]); }); });
+        big.labels.forEach(function (l) { var p = P(s0, l.pt[0], l.pt[1], l.pt[2]); xs.push(p[0] - 10, p[0] + 10); ys.push(p[1] - (l.lift || 0) - 22, p[1] + 4); });
+        var x0 = Math.min.apply(null, xs) - 14, x1 = Math.max.apply(null, xs) + 14, y0 = Math.min.apply(null, ys) - 6, y1 = Math.max.apply(null, ys) + 6;
+        svg.isoBox = [x0, y0, x1 - x0, y1 - y0];
+        attr(svg, 'viewBox', svg.isoBox.map(function (n) { return n.toFixed(1); }).join(' '));
+      }
+      return { u: sc.u, ox: 0, oy: 0 };
+    }
+    var s = { u: sc.u, ox: 0, oy: 0 }, xs2 = [], maxY = -1e9;
+    corners(sc.plate).forEach(function (c) { var p = P(s, c[0], c[1], c[2]); xs2.push(p[0]); if (p[1] > maxY) maxY = p[1]; });
+    s.ox = +svg.getAttribute('data-cx') - (Math.min.apply(null, xs2) + Math.max.apply(null, xs2)) / 2;
+    s.oy = +svg.getAttribute('data-by') - maxY;
+    return s;
+  }
+  function render(svg, i) {
+    var build = BUILD[svg.getAttribute('data-iso')];
+    if (!build) return;
+    var sc = build(svg, false), out = svg.querySelector('.iso-out');
+    if (!out) return;
+    if (sc.empty) { if (out.innerHTML) out.innerHTML = ''; return; }
+    var s = place(svg, sc, build);
+    sc.boxes.sort(function (a, b) { return (a.layer - b.layer) || ((a.x + a.w + a.y + a.d) - (b.x + b.w + b.y + b.d)) || (a.z - b.z); });
+    var html = sc.boxes.map(function (b) { return boxSvg(s, b); }).join('') + sc.labels.map(function (l) { return labelSvg(s, l); }).join('');
+    if (svg.isoHtml === html) return;
+    svg.isoHtml = html;
+    out.innerHTML = html;
+    each('.iso-rot', function (g) { var a = angles[i + ':' + g.getAttribute('data-key')]; if (a) g.setAttribute('transform', 'rotate(' + a.toFixed(1) + ')'); g.rpm = +g.getAttribute('data-rpm'); }, out);
+  }
+  function renderAll() { each('svg[data-iso]', render); }
+
+  // ------------------------------------------------------- values
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  window.updateValues = function (v) {
+    if (!v || typeof v !== 'object') return;
+    var anyMapped = Object.keys(v).some(function (k) { return known(v[k]); });
+    if (!anyMapped) return;                      // nothing bound: the design's own readings stay
+    vals = v;
+    everMapped = true;
+
+    // Network: the latest rate of each traced sensor, for the rows.
+    each('svg[data-iso="network"]', function (svg) {
+      each('[data-n], [data-n-out]', function (g) {
+        var id = g.getAttribute('data-in') || g.getAttribute('data-out'), u = g.getAttribute('data-in-unit') || g.getAttribute('data-out-unit');
+        if (id) latest[id] = rate(id, u);
+      }, svg);
+    });
+
+    // Uptime: days and hours.
+    each('[data-up]', function (el) {
+      var sec = num(v[el.getAttribute('data-up')]);
+      if (isFinite(sec)) text(el, Math.floor(sec / 86400) + ' d ' + (Math.floor(sec / 3600) % 24) + ' h');
+    });
+
+    // Hide what has no data; then rebuild the scenes from what is left.
+    each('[data-need]', function (el) {
+      var raw = v[el.getAttribute('data-need')];
+      hide(el, !isFinite(num(raw)) && !known(raw));
+    });
+    each('[data-section]', function (el) {
+      hide(el, el.querySelector('[data-need]') !== null && el.querySelector('[data-need]:not([hidden])') === null);
+    });
+    renderAll();
+  };
+  // the panel's own size, where the design wrote 480 x 1920
+  function size() {
+    var p = document.querySelector('.panel');
+    if (p) each('[data-size]', function (el) { var r = p.getBoundingClientRect(); text(el, Math.round(r.width) + ' × ' + Math.round(r.height)); });
+  }
+  window.addEventListener('resize', size);
+  if (window.ResizeObserver && document.querySelector('.panel')) new ResizeObserver(size).observe(document.querySelector('.panel'));
+  size();
+  renderAll();
+
+  // ------------------------------------------------------- motion
+  // One more seconds cube lights each second (cleared at the top of the
+  // minute), whatever the motion setting; the rotors turn in their blocks'
+  // top faces once every 4800 / rpm seconds at --motion-fps frames a second.
+  function seconds() {
+    var s = new Date().getSeconds();
+    if (s === nowSec) return;
+    nowSec = s;
+    each('[data-sec]', function (g) { var c = +g.getAttribute('data-sec') <= s ? 'rC' : 'rE'; if (g.getAttribute('class') !== c) g.setAttribute('class', c); });
+    // keep the cached markup in step, so the next rebuild compares like with like
+    each('svg[data-iso="clock"]', function (svg) { svg.isoHtml = null; });
+  }
+  setInterval(seconds, 250);
+  var fps = cssNum('--motion-fps', 0);
+  var reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduced = !!(reducedQuery && reducedQuery.matches);
+  var enabled = true, speed = 1, timer = null, last = 0;
+  function frame() {
+    var now = Date.now(), dt = Math.min((now - last) / 1000, 1);
+    last = now;
+    each('svg[data-iso="fans"]', function (svg) {
+      var i = Array.prototype.indexOf.call(document.querySelectorAll('svg[data-iso]'), svg);
+      if (svg.closest('[hidden]')) return;
+      each('.iso-rot', function (g) {
+        if (!(g.rpm > 0)) return;
+        var k = i + ':' + g.getAttribute('data-key'), a = ((angles[k] || 0) + dt * speed * g.rpm * 0.075) % 360;
+        angles[k] = a;
+        g.setAttribute('transform', 'rotate(' + a.toFixed(1) + ')');
+      }, svg);
+    });
+  }
+  function applyMotion() {
+    var on = enabled && !reduced && fps > 0;
+    root.classList.toggle('still', !on);
+    if (timer) { clearInterval(timer); timer = null; }
+    if (!on) return;
+    last = Date.now();
+    timer = setInterval(frame, 1000 / Math.min(fps, 30));
+  }
+  window.addEventListener('rg-motion', function (e) {
+    enabled = !!e.detail.enabled;
+    speed = e.detail.speed > 0 ? e.detail.speed : 1;
+    applyMotion();
+  });
+  if (reducedQuery && reducedQuery.addEventListener) {
+    reducedQuery.addEventListener('change', function (e) { reduced = e.matches; applyMotion(); });
+  }
+  if (root.getAttribute('data-rg-motion') === 'off') enabled = false;
+  applyMotion();
+})();
+</script>
+
+</body>
+</html>

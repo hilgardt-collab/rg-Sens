@@ -805,8 +805,12 @@ CSS Template panels are enabled by default; start rg-Sens with
   [Jeweller](../examples/jeweller_panel.html),
   [Swiss Grid](../examples/swiss_panel.html),
   [Soft Glass](../examples/softglass_panel.html),
-  [Neo-Brutalist](../examples/neobrutalist_panel.html) and
-  [Dark Line](../examples/darkline_panel.html) panel examples - full 480x1920
+  [Neo-Brutalist](../examples/neobrutalist_panel.html),
+  [Dark Line](../examples/darkline_panel.html),
+  [Bento](../examples/bento_panel.html),
+  [Duotone](../examples/duotone_panel.html),
+  [Isometric](../examples/isometric_panel.html) and
+  [Editorial](../examples/editorial_panel.html) panel examples - full 480x1920
   panels sharing one placeholder mapping: gauges, fan meters, bars, sections
   that hide when unmapped; setup steps are in the comment at the top of each.
   They load their fonts from `examples/fonts/` (SIL Open Font License; Special
