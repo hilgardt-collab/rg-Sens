@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=480">
+<meta name="rg-design-size" content="480x1920">
+<meta name="rg-layouts" content="480x1920 960x1452 1440x988 2400x608">
+<meta name="rg-group-size" content="480x418+258">
+<title>Neo-Brutalist Sensor Panel</title>
+<!--
+  Neo-Brutalist sensor panel for the rg-Sens CSS Template displayer,
+  480x1920 portrait: loud flat blocks with thick ink outlines and hard
+  offset shadows, tilted stickers, meters of outlined squares, heavy
+  monospaced digits and blunt capitals on a cream field of dots. A flip
+  clock with a blinking colon and a minute bar; reading blocks and square
+  meters for the temperatures, load, clock and power; four fan blocks with
+  turning crosses; square rows for storage; a block of lit squares for the
+  last minute of network traffic; the uptime under a turning starburst. A
+  sibling of the other example panels: the same placeholders 0-73 and the
+  same setup.
+
+  Setup: give the panel a Combination source, choose this file as the template
+  under Display, and press Scan Placeholders. That adds the sensors below under
+  Content (ones you already have are kept and reused) and binds every
+  placeholder to the sensor with the matching source and metric:
+
+    Clock      time (flip cards, date sticker), day name, day, month
+    CPU        three sensors: temperature, usage, frequency
+    GPU        five sensors: temperature, utilization, core clock, power usage,
+               memory used
+    Fan Speed  up to four fans (the sensor's caption names the fan)
+    Memory     used
+    Disk       used
+    Network    two sensors: download speed, upload speed
+    Uptime     one sensor
+
+  Anything left unbound is hidden: a reading block, a stat row, a fan, a
+  storage row, a whole group. The processor's power row has no rg-Sens
+  source and stays hidden unless you bind a sensor to it by hand.
+
+  A temperature meter fills round((T - 20) / 80 x 10) squares; from 85
+  degrees the block turns hot and gains a HOT! sticker. Stat meters fill
+  round(share x 8) on the sensor's maximum, else the full scales below; a
+  storage row round(share x 20), in the hot colour from 90 %. The chart
+  keeps the last minute (31 readings, 2 s apart): download as one to ten
+  squares (the top two rows hot, the newest column paper), upload as one to
+  three, each on the minute's peak (rounded up to 1, 2 or 5 times a power of
+  ten) or a fixed full scale, in MB/s whatever unit the sensor reports. A
+  sticker's width follows its words. The starburst reads OK!, or HOT! in the
+  hot colour while anything is hot; LIVE carries no data. Values snap: there
+  is no easing anywhere.
+
+  Motion: the colon blinks and the minute bar grows one step a second from
+  the clock; each fan cross turns once every 4800 / rpm seconds (a fan at
+  0 rpm stands still) and the starburst once every 16 s, at --motion-fps
+  frames a second. 0 stops the motion, as do the panel's Animation switch
+  and the system's reduced-motion setting: the colon stays lit and the bar
+  half full.
+
+  Options (the panel's Display tab, or the top of neobrutalist_panel.css):
+  the paint (Candy, Acid, Mono: Mono keeps yellow as its only colour, so the
+  meters lose their colour coding), how the design fits the panel, the
+  frame rate and the full scales.
+
+  Size: the design is drawn for 480x1920, but its five groups re-arrange to
+  suit the panel: one column of five, two of three, three of two or five side
+  by side. The dot ground is drawn by the stylesheet.
+
+  Fonts: JetBrains Mono and Space Grotesk, bundled under examples/fonts (SIL
+  Open Font License). Nothing is fetched from the network.
+-->
+
+<link rel="stylesheet" href="neobrutalist_panel.css">
+</head>
+<body>
+<div class="panel">
+  <header class="nb-head"><svg class="nb-art nb-headart" viewBox="0 0 480 86" preserveAspectRatio="xMidYMid meet" role="img"><g class="nb-tag" transform="translate(22 24) rotate(-2)"><rect class="k" data-tw x="4" y="4" width="203" height="32"></rect><rect class="k sk" data-tw data-fill width="203" height="32" stroke-width="3"></rect><text class="nb-sg p" x="9" y="24.4" font-size="20" letter-spacing="0.6">SYSTEM SENSORS</text></g><g class="nb-tag" transform="translate(246 40) rotate(2)" data-dyn><rect class="k" data-tw x="4" y="4" width="110" height="26"></rect><rect class="c4 sk" data-tw data-fill width="110" height="26" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.9" font-size="14" letter-spacing="0.6" data-date data-day-name="1" data-day="2" data-month="3">FRI 13 NOV</text></g><g class="nb-tag" transform="translate(378 34) rotate(4)"><rect class="k" data-tw x="4" y="4" width="55" height="26"></rect><rect class="c2 sk" data-tw data-fill width="55" height="26" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.9" font-size="14" letter-spacing="0.6">LIVE</text></g></svg></header>
+  <div class="groups">
+<!--rg-groups 0-71-->
+<section class="nb-bay nb-group" data-section="clock"><div class="nb-fill" data-need="0"><svg class="nb-art" viewBox="0 86 480 312" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(20 96)"><rect class="k" x="6" y="6" width="440" height="290"></rect><rect class="c1 sk" data-fill width="440" height="290" stroke-width="3"></rect></g><g transform="translate(38 114)"><rect class="k" x="5" y="5" width="86" height="190"></rect><rect class="p sk" data-fill width="86" height="190" stroke-width="3"></rect></g><text class="nb-jb k" x="81.0" y="284.5" text-anchor="middle" font-size="150" data-digit="0" data-time="0">1</text><g transform="translate(132 114)"><rect class="k" x="5" y="5" width="86" height="190"></rect><rect class="p sk" data-fill width="86" height="190" stroke-width="3"></rect></g><text class="nb-jb k" x="175.0" y="284.5" text-anchor="middle" font-size="150" data-digit="1" data-time="0">7</text><g transform="translate(256 114)"><rect class="k" x="5" y="5" width="86" height="190"></rect><rect class="p sk" data-fill width="86" height="190" stroke-width="3"></rect></g><text class="nb-jb k" x="299.0" y="284.5" text-anchor="middle" font-size="150" data-digit="2" data-time="0">1</text><g transform="translate(350 114)"><rect class="k" x="5" y="5" width="86" height="190"></rect><rect class="p sk" data-fill width="86" height="190" stroke-width="3"></rect></g><text class="nb-jb k" x="393.0" y="284.5" text-anchor="middle" font-size="150" data-digit="3" data-time="0">4</text><rect class="k" x="38" y="207.5" width="404" height="3"></rect><g class="nb-colon"><rect class="k" x="230" y="172" width="20" height="20"></rect><rect class="k" x="230" y="232" width="20" height="20"></rect></g><g transform="translate(38 338)"><rect class="k" x="4" y="4" width="404" height="26"></rect><rect class="p sk" data-fill width="404" height="26" stroke-width="3"></rect></g><rect class="k nb-bar" data-bar x="41.5" y="341.5" width="198.5" height="19"></rect><path d="M140.8 341 v20 M240.0 341 v20 M339.3 341 v20" stroke="#FFFFFF" stroke-width="2" style="mix-blend-mode: difference"></path></svg></div></section>
+<section class="nb-bay nb-group" data-section="temps"><div class="nb-fill"><svg class="nb-art" viewBox="0 400 480 418" preserveAspectRatio="xMidYMid meet" role="img"><g class="nb-tag" transform="translate(22 410) rotate(-2)"><rect class="k" data-tw x="4" y="4" width="87" height="27"></rect><rect class="k sk" data-tw data-fill width="87" height="27" stroke-width="3"></rect><text class="nb-sg p" x="9" y="19.8" font-size="15" letter-spacing="0.6">01 TEMP</text></g><g data-need="5"><g transform="translate(20 452)" class="nb-temp" data-hot-of="5" data-unit-of="6" data-cool="c3"><rect class="k" x="6" y="6" width="212" height="186"></rect><rect class="c3 sk" data-fill width="212" height="186" stroke-width="3"></rect></g><g class="nb-tag" transform="translate(32 464)"><rect class="k" data-tw x="4" y="4" width="46" height="26"></rect><rect class="p sk" data-tw data-fill width="46" height="26" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.9" font-size="14" letter-spacing="0.6">CPU</text></g><text class="nb-jb k" x="34.0" y="594.6" text-anchor="start" font-size="96" letter-spacing="-4"><tspan data-temp="5" data-unit-of="6">58</tspan><tspan font-size="44" letter-spacing="0" dx="8" dy="-38.6" data-deg="6">°</tspan></text><g class="nb-meter" data-fillcls="k" data-tmeter="5" data-unit-of="6"><rect data-sq="0" class="k sk" x="34.0" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="1" class="k sk" x="52.6" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="2" class="k sk" x="71.2" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="3" class="k sk" x="89.8" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="4" class="k sk" x="108.4" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="5" class="p sk" x="127.0" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="6" class="p sk" x="145.6" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="7" class="p sk" x="164.2" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="8" class="p sk" x="182.8" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="9" class="p sk" x="201.4" y="602" width="15" height="22" stroke-width="2"></rect></g><g data-hottag="5" data-unit-of="6" visibility="hidden"><g class="nb-tag" transform="translate(160 462) rotate(5)"><rect class="k" data-tw x="4" y="4" width="55" height="26"></rect><rect class="k sk" data-tw data-fill width="55" height="26" stroke-width="3"></rect><text class="nb-sg p" x="9" y="18.9" font-size="14" letter-spacing="0.6">HOT!</text></g></g></g><g class="nb-side"><g transform="translate(20 656)"><rect class="k" x="6" y="6" width="212" height="150"></rect><rect class="p sk" data-fill width="212" height="150" stroke-width="3"></rect></g><g data-need="9"><text class="nb-sg k" x="32.0" y="687.2" text-anchor="start" font-size="13" letter-spacing="0.6">LOAD</text><text class="nb-jb k" x="220.0" y="688.8" text-anchor="end" font-size="16" data-stat="9" data-kind="pct" data-unit-of="10">34%</text><g class="nb-meter" data-fillcls="c2" data-smeter="9" data-max="11" data-scale="100"><rect data-sq="0" class="c2 sk" x="32.0" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="1" class="c2 sk" x="47.2" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="2" class="c2 sk" x="62.4" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="3" class="p sk" x="77.6" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="4" class="p sk" x="92.8" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="5" class="p sk" x="108.0" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="6" class="p sk" x="123.2" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="7" class="p sk" x="138.4" y="694" width="12" height="12" stroke-width="2"></rect></g></g><g data-need="13"><text class="nb-sg k" x="32.0" y="731.2" text-anchor="start" font-size="13" letter-spacing="0.6">GHZ</text><text class="nb-jb k" x="220.0" y="732.8" text-anchor="end" font-size="16" data-stat="13" data-kind="ghz" data-unit-of="14" data-ghz="14">4.21</text><g class="nb-meter" data-fillcls="c1" data-smeter="13" data-max="15" data-scale="--cpu-clock-max" data-ghz="14"><rect data-sq="0" class="c1 sk" x="32.0" y="738" width="12" height="12" stroke-width="2"></rect><rect data-sq="1" class="c1 sk" x="47.2" y="738" width="12" height="12" stroke-width="2"></rect><rect data-sq="2" class="c1 sk" x="62.4" y="738" width="12" height="12" stroke-width="2"></rect><rect data-sq="3" class="c1 sk" x="77.6" y="738" width="12" height="12" stroke-width="2"></rect><rect data-sq="4" class="c1 sk" x="92.8" y="738" width="12" height="12" stroke-width="2"></rect><rect data-sq="5" class="c1 sk" x="108.0" y="738" width="12" height="12" stroke-width="2"></rect><rect data-sq="6" class="p sk" x="123.2" y="738" width="12" height="12" stroke-width="2"></rect><rect data-sq="7" class="p sk" x="138.4" y="738" width="12" height="12" stroke-width="2"></rect></g></g><g data-need="17"><text class="nb-sg k" x="32.0" y="775.2" text-anchor="start" font-size="13" letter-spacing="0.6">WATT</text><text class="nb-jb k" x="220.0" y="776.8" text-anchor="end" font-size="16" data-stat="17" data-kind="w" data-unit-of="18">65</text><g class="nb-meter" data-fillcls="c3" data-smeter="17" data-max="19" data-scale="--cpu-power-max"><rect data-sq="0" class="c3 sk" x="32.0" y="782" width="12" height="12" stroke-width="2"></rect><rect data-sq="1" class="c3 sk" x="47.2" y="782" width="12" height="12" stroke-width="2"></rect><rect data-sq="2" class="c3 sk" x="62.4" y="782" width="12" height="12" stroke-width="2"></rect><rect data-sq="3" class="c3 sk" x="77.6" y="782" width="12" height="12" stroke-width="2"></rect><rect data-sq="4" class="p sk" x="92.8" y="782" width="12" height="12" stroke-width="2"></rect><rect data-sq="5" class="p sk" x="108.0" y="782" width="12" height="12" stroke-width="2"></rect><rect data-sq="6" class="p sk" x="123.2" y="782" width="12" height="12" stroke-width="2"></rect><rect data-sq="7" class="p sk" x="138.4" y="782" width="12" height="12" stroke-width="2"></rect></g></g></g><g data-need="21"><g transform="translate(248 452)" class="nb-temp" data-hot-of="21" data-unit-of="22" data-cool="c4"><rect class="k" x="6" y="6" width="212" height="186"></rect><rect class="c4 sk" data-fill width="212" height="186" stroke-width="3"></rect></g><g class="nb-tag" transform="translate(260 464)"><rect class="k" data-tw x="4" y="4" width="46" height="26"></rect><rect class="p sk" data-tw data-fill width="46" height="26" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.9" font-size="14" letter-spacing="0.6">GPU</text></g><text class="nb-jb k" x="262.0" y="594.6" text-anchor="start" font-size="96" letter-spacing="-4"><tspan data-temp="21" data-unit-of="22">64</tspan><tspan font-size="44" letter-spacing="0" dx="8" dy="-38.6" data-deg="22">°</tspan></text><g class="nb-meter" data-fillcls="k" data-tmeter="21" data-unit-of="22"><rect data-sq="0" class="k sk" x="262.0" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="1" class="k sk" x="280.6" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="2" class="k sk" x="299.2" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="3" class="k sk" x="317.8" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="4" class="k sk" x="336.4" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="5" class="k sk" x="355.0" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="6" class="p sk" x="373.6" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="7" class="p sk" x="392.2" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="8" class="p sk" x="410.8" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="9" class="p sk" x="429.4" y="602" width="15" height="22" stroke-width="2"></rect></g><g data-hottag="21" data-unit-of="22" visibility="hidden"><g class="nb-tag" transform="translate(388 462) rotate(5)"><rect class="k" data-tw x="4" y="4" width="55" height="26"></rect><rect class="k sk" data-tw data-fill width="55" height="26" stroke-width="3"></rect><text class="nb-sg p" x="9" y="18.9" font-size="14" letter-spacing="0.6">HOT!</text></g></g></g><g class="nb-side"><g transform="translate(248 656)"><rect class="k" x="6" y="6" width="212" height="150"></rect><rect class="p sk" data-fill width="212" height="150" stroke-width="3"></rect></g><g data-need="25"><text class="nb-sg k" x="260.0" y="687.2" text-anchor="start" font-size="13" letter-spacing="0.6">LOAD</text><text class="nb-jb k" x="448.0" y="688.8" text-anchor="end" font-size="16" data-stat="25" data-kind="pct" data-unit-of="26">71%</text><g class="nb-meter" data-fillcls="c2" data-smeter="25" data-max="27" data-scale="100"><rect data-sq="0" class="c2 sk" x="260.0" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="1" class="c2 sk" x="275.2" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="2" class="c2 sk" x="290.4" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="3" class="c2 sk" x="305.6" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="4" class="c2 sk" x="320.8" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="5" class="c2 sk" x="336.0" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="6" class="p sk" x="351.2" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="7" class="p sk" x="366.4" y="694" width="12" height="12" stroke-width="2"></rect></g></g><g data-need="29"><text class="nb-sg k" x="260.0" y="731.2" text-anchor="start" font-size="13" letter-spacing="0.6">GHZ</text><text class="nb-jb k" x="448.0" y="732.8" text-anchor="end" font-size="16" data-stat="29" data-kind="ghz" data-unit-of="30" data-ghz="30">1.92</text><g class="nb-meter" data-fillcls="c1" data-smeter="29" data-max="31" data-scale="--gpu-clock-max" data-ghz="30"><rect data-sq="0" class="c1 sk" x="260.0" y="738" width="12" height="12" stroke-width="2"></rect><rect data-sq="1" class="c1 sk" x="275.2" y="738" width="12" height="12" stroke-width="2"></rect><rect data-sq="2" class="c1 sk" x="290.4" y="738" width="12" height="12" stroke-width="2"></rect><rect data-sq="3" class="c1 sk" x="305.6" y="738" width="12" height="12" stroke-width="2"></rect><rect data-sq="4" class="c1 sk" x="320.8" y="738" width="12" height="12" stroke-width="2"></rect><rect data-sq="5" class="c1 sk" x="336.0" y="738" width="12" height="12" stroke-width="2"></rect><rect data-sq="6" class="p sk" x="351.2" y="738" width="12" height="12" stroke-width="2"></rect><rect data-sq="7" class="p sk" x="366.4" y="738" width="12" height="12" stroke-width="2"></rect></g></g><g data-need="33"><text class="nb-sg k" x="260.0" y="775.2" text-anchor="start" font-size="13" letter-spacing="0.6">WATT</text><text class="nb-jb k" x="448.0" y="776.8" text-anchor="end" font-size="16" data-stat="33" data-kind="w" data-unit-of="34">182</text><g class="nb-meter" data-fillcls="c3" data-smeter="33" data-max="35" data-scale="--gpu-power-max"><rect data-sq="0" class="c3 sk" x="260.0" y="782" width="12" height="12" stroke-width="2"></rect><rect data-sq="1" class="c3 sk" x="275.2" y="782" width="12" height="12" stroke-width="2"></rect><rect data-sq="2" class="c3 sk" x="290.4" y="782" width="12" height="12" stroke-width="2"></rect><rect data-sq="3" class="c3 sk" x="305.6" y="782" width="12" height="12" stroke-width="2"></rect><rect data-sq="4" class="c3 sk" x="320.8" y="782" width="12" height="12" stroke-width="2"></rect><rect data-sq="5" class="p sk" x="336.0" y="782" width="12" height="12" stroke-width="2"></rect><rect data-sq="6" class="p sk" x="351.2" y="782" width="12" height="12" stroke-width="2"></rect><rect data-sq="7" class="p sk" x="366.4" y="782" width="12" height="12" stroke-width="2"></rect></g></g></g></svg></div></section>
+<section class="nb-bay nb-group" data-section="fans"><div class="nb-fill"><svg class="nb-art" viewBox="0 818 480 228" preserveAspectRatio="xMidYMid meet" role="img"><g class="nb-tag" transform="translate(22 826) rotate(-2)"><rect class="k" data-tw x="4" y="4" width="87" height="27"></rect><rect class="k sk" data-tw data-fill width="87" height="27" stroke-width="3"></rect><text class="nb-sg p" x="9" y="19.8" font-size="15" letter-spacing="0.6">02 FANS</text></g><g data-need="37"><g transform="translate(20 868)"><rect class="k" x="6" y="6" width="104" height="168"></rect><rect class="c2 sk" data-fill width="104" height="168" stroke-width="3"></rect></g><g class="nb-tag" transform="translate(30 878)" data-dyn><rect class="k" data-tw x="4" y="4" width="44" height="25"></rect><rect class="p sk" data-tw data-fill width="44" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6" data-cap="36" data-maxlen="7" data-upper data-fanname>CPU</text></g><g transform="translate(72 954)"><circle class="k" cx="4" cy="4" r="30"></circle><circle class="p sk" r="30" stroke-width="3"></circle><g class="nb-spin" data-fan="37" style="transform: rotate(0deg)"><path class="k" d="M-7 -24 H7 V-7 H24 V7 H7 V24 H-7 V7 H-24 V-7 H-7 Z"></path></g><circle class="p" r="4"></circle></g><text class="nb-jb k" x="72.0" y="1024.4" text-anchor="middle" font-size="22" data-rpm="37">1240</text></g><g data-need="41"><g transform="translate(132 868)"><rect class="k" x="6" y="6" width="104" height="168"></rect><rect class="c1 sk" data-fill width="104" height="168" stroke-width="3"></rect></g><g class="nb-tag" transform="translate(142 878)" data-dyn><rect class="k" data-tw x="4" y="4" width="44" height="25"></rect><rect class="p sk" data-tw data-fill width="44" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6" data-cap="40" data-maxlen="7" data-upper data-fanname>GPU</text></g><g transform="translate(184 954)"><circle class="k" cx="4" cy="4" r="30"></circle><circle class="p sk" r="30" stroke-width="3"></circle><g class="nb-spin" data-fan="41" style="transform: rotate(20deg)"><path class="k" d="M-7 -24 H7 V-7 H24 V7 H7 V24 H-7 V7 H-24 V-7 H-7 Z"></path></g><circle class="p" r="4"></circle></g><text class="nb-jb k" x="184.0" y="1024.4" text-anchor="middle" font-size="22" data-rpm="41">1680</text></g><g data-need="45"><g transform="translate(244 868)"><rect class="k" x="6" y="6" width="104" height="168"></rect><rect class="c4 sk" data-fill width="104" height="168" stroke-width="3"></rect></g><g class="nb-tag" transform="translate(254 878)" data-dyn><rect class="k" data-tw x="4" y="4" width="35" height="25"></rect><rect class="p sk" data-tw data-fill width="35" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6" data-cap="44" data-maxlen="7" data-upper data-fanname>IN</text></g><g transform="translate(296 954)"><circle class="k" cx="4" cy="4" r="30"></circle><circle class="p sk" r="30" stroke-width="3"></circle><g class="nb-spin" data-fan="45" style="transform: rotate(40deg)"><path class="k" d="M-7 -24 H7 V-7 H24 V7 H7 V24 H-7 V7 H-24 V-7 H-7 Z"></path></g><circle class="p" r="4"></circle></g><text class="nb-jb k" x="296.0" y="1024.4" text-anchor="middle" font-size="22" data-rpm="45">860</text></g><g data-need="49"><g transform="translate(356 868)"><rect class="k" x="6" y="6" width="104" height="168"></rect><rect class="c3 sk" data-fill width="104" height="168" stroke-width="3"></rect></g><g class="nb-tag" transform="translate(366 878)" data-dyn><rect class="k" data-tw x="4" y="4" width="44" height="25"></rect><rect class="p sk" data-tw data-fill width="44" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6" data-cap="48" data-maxlen="7" data-upper data-fanname>OUT</text></g><g transform="translate(408 954)"><circle class="k" cx="4" cy="4" r="30"></circle><circle class="p sk" r="30" stroke-width="3"></circle><g class="nb-spin" data-fan="49" style="transform: rotate(60deg)"><path class="k" d="M-7 -24 H7 V-7 H24 V7 H7 V24 H-7 V7 H-24 V-7 H-7 Z"></path></g><circle class="p" r="4"></circle></g><text class="nb-jb k" x="408.0" y="1024.4" text-anchor="middle" font-size="22" data-rpm="49">920</text></g></svg></div></section>
+<section class="nb-bay nb-group" data-section="storage"><div class="nb-fill"><svg class="nb-art" viewBox="0 1048 480 340" preserveAspectRatio="xMidYMid meet" role="img"><g class="nb-tag" transform="translate(22 1058) rotate(-2)"><rect class="k" data-tw x="4" y="4" width="117" height="27"></rect><rect class="k sk" data-tw data-fill width="117" height="27" stroke-width="3"></rect><text class="nb-sg p" x="9" y="19.8" font-size="15" letter-spacing="0.6">03 STORAGE</text></g><g transform="translate(20 1100)"><rect class="k" x="6" y="6" width="440" height="276"></rect><rect class="p sk" data-fill width="440" height="276" stroke-width="3"></rect></g><g data-need="53"><g class="nb-row" data-row="53" data-max="55" data-cool="c3"><g class="nb-tag" transform="translate(36 1116)" data-dyn><rect class="k" data-tw x="4" y="4" width="69" height="25"></rect><rect class="c3 sk" data-tw data-fill width="69" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6">MEMORY</text></g><text class="nb-jb k" x="140.0" y="1135.4" text-anchor="start" font-size="13" data-of="53" data-max="55" data-unit-of="54">18.2/32GB</text><text class="nb-jb k" x="444.0" y="1143.7" text-anchor="end" font-size="34" letter-spacing="-1.5"><tspan data-pct="53" data-max="55">57</tspan>%</text><g class="nb-meter" data-fillcls="c3"><rect data-sq="0" class="c3 sk" x="36.0" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="1" class="c3 sk" x="56.4" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="2" class="c3 sk" x="76.8" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="3" class="c3 sk" x="97.2" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="4" class="c3 sk" x="117.6" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="5" class="c3 sk" x="138.0" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="6" class="c3 sk" x="158.4" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="7" class="c3 sk" x="178.8" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="8" class="c3 sk" x="199.2" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="9" class="c3 sk" x="219.6" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="10" class="c3 sk" x="240.0" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="11" class="p sk" x="260.4" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="12" class="p sk" x="280.8" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="13" class="p sk" x="301.2" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="14" class="p sk" x="321.6" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="15" class="p sk" x="342.0" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="16" class="p sk" x="362.4" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="17" class="p sk" x="382.8" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="18" class="p sk" x="403.2" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="19" class="p sk" x="423.6" y="1154" width="17" height="26" stroke-width="2"></rect></g></g></g><g data-need="57"><g class="nb-row" data-row="57" data-max="59" data-cool="c2"><g class="nb-tag" transform="translate(36 1202)" data-dyn><rect class="k" data-tw x="4" y="4" width="61" height="25"></rect><rect class="c2 sk" data-tw data-fill width="61" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6">VIDEO</text></g><text class="nb-jb k" x="140.0" y="1221.4" text-anchor="start" font-size="13" data-of="57" data-max="59" data-unit-of="58">6.1/16GB</text><text class="nb-jb k" x="444.0" y="1229.7" text-anchor="end" font-size="34" letter-spacing="-1.5"><tspan data-pct="57" data-max="59">38</tspan>%</text><g class="nb-meter" data-fillcls="c2"><rect data-sq="0" class="c2 sk" x="36.0" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="1" class="c2 sk" x="56.4" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="2" class="c2 sk" x="76.8" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="3" class="c2 sk" x="97.2" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="4" class="c2 sk" x="117.6" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="5" class="c2 sk" x="138.0" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="6" class="c2 sk" x="158.4" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="7" class="c2 sk" x="178.8" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="8" class="p sk" x="199.2" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="9" class="p sk" x="219.6" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="10" class="p sk" x="240.0" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="11" class="p sk" x="260.4" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="12" class="p sk" x="280.8" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="13" class="p sk" x="301.2" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="14" class="p sk" x="321.6" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="15" class="p sk" x="342.0" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="16" class="p sk" x="362.4" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="17" class="p sk" x="382.8" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="18" class="p sk" x="403.2" y="1240" width="17" height="26" stroke-width="2"></rect><rect data-sq="19" class="p sk" x="423.6" y="1240" width="17" height="26" stroke-width="2"></rect></g></g></g><g data-need="61"><g class="nb-row" data-row="61" data-max="63" data-cool="c4"><g class="nb-tag" transform="translate(36 1288)" data-dyn><rect class="k" data-tw x="4" y="4" width="52" height="25"></rect><rect class="c4 sk" data-tw data-fill width="52" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6">DISK</text></g><text class="nb-jb k" x="140.0" y="1307.4" text-anchor="start" font-size="13" data-of="61" data-max="63" data-unit-of="62">412/1000GB</text><text class="nb-jb k" x="444.0" y="1315.7" text-anchor="end" font-size="34" letter-spacing="-1.5"><tspan data-pct="61" data-max="63">41</tspan>%</text><g class="nb-meter" data-fillcls="c4"><rect data-sq="0" class="c4 sk" x="36.0" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="1" class="c4 sk" x="56.4" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="2" class="c4 sk" x="76.8" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="3" class="c4 sk" x="97.2" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="4" class="c4 sk" x="117.6" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="5" class="c4 sk" x="138.0" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="6" class="c4 sk" x="158.4" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="7" class="c4 sk" x="178.8" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="8" class="p sk" x="199.2" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="9" class="p sk" x="219.6" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="10" class="p sk" x="240.0" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="11" class="p sk" x="260.4" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="12" class="p sk" x="280.8" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="13" class="p sk" x="301.2" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="14" class="p sk" x="321.6" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="15" class="p sk" x="342.0" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="16" class="p sk" x="362.4" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="17" class="p sk" x="382.8" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="18" class="p sk" x="403.2" y="1326" width="17" height="26" stroke-width="2"></rect><rect data-sq="19" class="p sk" x="423.6" y="1326" width="17" height="26" stroke-width="2"></rect></g></g></g></svg></div></section>
+<section class="nb-bay nb-group" data-section="network"><div class="nb-fill" data-need="65"><svg class="nb-art" viewBox="0 1388 480 340" preserveAspectRatio="xMidYMid meet" role="img"><g class="nb-tag" transform="translate(22 1398) rotate(-2)"><rect class="k" data-tw x="4" y="4" width="117" height="27"></rect><rect class="k sk" data-tw data-fill width="117" height="27" stroke-width="3"></rect><text class="nb-sg p" x="9" y="19.8" font-size="15" letter-spacing="0.6">04 NETWORK</text></g><g transform="translate(20 1440)"><rect class="k" x="6" y="6" width="440" height="276"></rect><rect class="k sk" data-fill width="440" height="276" stroke-width="3"></rect></g><g class="nb-tag" transform="translate(36 1454)" data-dyn><rect class="k" data-tw x="4" y="4" width="121" height="25"></rect><rect class="c1 sk" data-tw data-fill width="121" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6" data-netv="65" data-unit-of="66" data-prefix="IN">IN 12.4 MB/S</text></g><g><g class="nb-tag" transform="translate(310 1454)" data-dyn data-right="431"><rect class="k" data-tw x="4" y="4" width="121" height="25"></rect><rect class="c2 sk" data-tw data-fill width="121" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6" data-netv="69" data-unit-of="70" data-prefix="OUT">OUT 1.1 MB/S</text></g></g><path class="p" d="M38.5 1630 h11 v11 h-11 Z M38.5 1616 h11 v11 h-11 Z M38.5 1602 h11 v11 h-11 Z M38.5 1588 h11 v11 h-11 Z M38.5 1574 h11 v11 h-11 Z M38.5 1560 h11 v11 h-11 Z M38.5 1546 h11 v11 h-11 Z M38.5 1532 h11 v11 h-11 Z M38.5 1518 h11 v11 h-11 Z M38.5 1504 h11 v11 h-11 Z M51.5 1630 h11 v11 h-11 Z M51.5 1616 h11 v11 h-11 Z M51.5 1602 h11 v11 h-11 Z M51.5 1588 h11 v11 h-11 Z M51.5 1574 h11 v11 h-11 Z M51.5 1560 h11 v11 h-11 Z M51.5 1546 h11 v11 h-11 Z M51.5 1532 h11 v11 h-11 Z M51.5 1518 h11 v11 h-11 Z M51.5 1504 h11 v11 h-11 Z M64.5 1630 h11 v11 h-11 Z M64.5 1616 h11 v11 h-11 Z M64.5 1602 h11 v11 h-11 Z M64.5 1588 h11 v11 h-11 Z M64.5 1574 h11 v11 h-11 Z M64.5 1560 h11 v11 h-11 Z M64.5 1546 h11 v11 h-11 Z M64.5 1532 h11 v11 h-11 Z M64.5 1518 h11 v11 h-11 Z M64.5 1504 h11 v11 h-11 Z M77.6 1630 h11 v11 h-11 Z M77.6 1616 h11 v11 h-11 Z M77.6 1602 h11 v11 h-11 Z M77.6 1588 h11 v11 h-11 Z M77.6 1574 h11 v11 h-11 Z M77.6 1560 h11 v11 h-11 Z M77.6 1546 h11 v11 h-11 Z M77.6 1532 h11 v11 h-11 Z M77.6 1518 h11 v11 h-11 Z M77.6 1504 h11 v11 h-11 Z M90.6 1630 h11 v11 h-11 Z M90.6 1616 h11 v11 h-11 Z M90.6 1602 h11 v11 h-11 Z M90.6 1588 h11 v11 h-11 Z M90.6 1574 h11 v11 h-11 Z M90.6 1560 h11 v11 h-11 Z M90.6 1546 h11 v11 h-11 Z M90.6 1532 h11 v11 h-11 Z M90.6 1518 h11 v11 h-11 Z M90.6 1504 h11 v11 h-11 Z M103.6 1630 h11 v11 h-11 Z M103.6 1616 h11 v11 h-11 Z M103.6 1602 h11 v11 h-11 Z M103.6 1588 h11 v11 h-11 Z M103.6 1574 h11 v11 h-11 Z M103.6 1560 h11 v11 h-11 Z M103.6 1546 h11 v11 h-11 Z M103.6 1532 h11 v11 h-11 Z M103.6 1518 h11 v11 h-11 Z M103.6 1504 h11 v11 h-11 Z M116.6 1630 h11 v11 h-11 Z M116.6 1616 h11 v11 h-11 Z M116.6 1602 h11 v11 h-11 Z M116.6 1588 h11 v11 h-11 Z M116.6 1574 h11 v11 h-11 Z M116.6 1560 h11 v11 h-11 Z M116.6 1546 h11 v11 h-11 Z M116.6 1532 h11 v11 h-11 Z M116.6 1518 h11 v11 h-11 Z M116.6 1504 h11 v11 h-11 Z M129.6 1630 h11 v11 h-11 Z M129.6 1616 h11 v11 h-11 Z M129.6 1602 h11 v11 h-11 Z M129.6 1588 h11 v11 h-11 Z M129.6 1574 h11 v11 h-11 Z M129.6 1560 h11 v11 h-11 Z M129.6 1546 h11 v11 h-11 Z M129.6 1532 h11 v11 h-11 Z M129.6 1518 h11 v11 h-11 Z M129.6 1504 h11 v11 h-11 Z M142.7 1630 h11 v11 h-11 Z M142.7 1616 h11 v11 h-11 Z M142.7 1602 h11 v11 h-11 Z M142.7 1588 h11 v11 h-11 Z M142.7 1574 h11 v11 h-11 Z M142.7 1560 h11 v11 h-11 Z M142.7 1546 h11 v11 h-11 Z M142.7 1532 h11 v11 h-11 Z M142.7 1518 h11 v11 h-11 Z M142.7 1504 h11 v11 h-11 Z M155.7 1630 h11 v11 h-11 Z M155.7 1616 h11 v11 h-11 Z M155.7 1602 h11 v11 h-11 Z M155.7 1588 h11 v11 h-11 Z M155.7 1574 h11 v11 h-11 Z M155.7 1560 h11 v11 h-11 Z M155.7 1546 h11 v11 h-11 Z M155.7 1532 h11 v11 h-11 Z M155.7 1518 h11 v11 h-11 Z M155.7 1504 h11 v11 h-11 Z M168.7 1630 h11 v11 h-11 Z M168.7 1616 h11 v11 h-11 Z M168.7 1602 h11 v11 h-11 Z M168.7 1588 h11 v11 h-11 Z M168.7 1574 h11 v11 h-11 Z M168.7 1560 h11 v11 h-11 Z M168.7 1546 h11 v11 h-11 Z M168.7 1532 h11 v11 h-11 Z M168.7 1518 h11 v11 h-11 Z M168.7 1504 h11 v11 h-11 Z M181.7 1630 h11 v11 h-11 Z M181.7 1616 h11 v11 h-11 Z M181.7 1602 h11 v11 h-11 Z M181.7 1588 h11 v11 h-11 Z M181.7 1574 h11 v11 h-11 Z M181.7 1560 h11 v11 h-11 Z M181.7 1546 h11 v11 h-11 Z M181.7 1532 h11 v11 h-11 Z M181.7 1518 h11 v11 h-11 Z M181.7 1504 h11 v11 h-11 Z M194.7 1630 h11 v11 h-11 Z M194.7 1616 h11 v11 h-11 Z M194.7 1602 h11 v11 h-11 Z M194.7 1588 h11 v11 h-11 Z M194.7 1574 h11 v11 h-11 Z M194.7 1560 h11 v11 h-11 Z M194.7 1546 h11 v11 h-11 Z M194.7 1532 h11 v11 h-11 Z M194.7 1518 h11 v11 h-11 Z M194.7 1504 h11 v11 h-11 Z M207.8 1630 h11 v11 h-11 Z M207.8 1616 h11 v11 h-11 Z M207.8 1602 h11 v11 h-11 Z M207.8 1588 h11 v11 h-11 Z M207.8 1574 h11 v11 h-11 Z M207.8 1560 h11 v11 h-11 Z M207.8 1546 h11 v11 h-11 Z M207.8 1532 h11 v11 h-11 Z M207.8 1518 h11 v11 h-11 Z M207.8 1504 h11 v11 h-11 Z M220.8 1630 h11 v11 h-11 Z M220.8 1616 h11 v11 h-11 Z M220.8 1602 h11 v11 h-11 Z M220.8 1588 h11 v11 h-11 Z M220.8 1574 h11 v11 h-11 Z M220.8 1560 h11 v11 h-11 Z M220.8 1546 h11 v11 h-11 Z M220.8 1532 h11 v11 h-11 Z M220.8 1518 h11 v11 h-11 Z M220.8 1504 h11 v11 h-11 Z M233.8 1630 h11 v11 h-11 Z M233.8 1616 h11 v11 h-11 Z M233.8 1602 h11 v11 h-11 Z M233.8 1588 h11 v11 h-11 Z M233.8 1574 h11 v11 h-11 Z M233.8 1560 h11 v11 h-11 Z M233.8 1546 h11 v11 h-11 Z M233.8 1532 h11 v11 h-11 Z M233.8 1518 h11 v11 h-11 Z M233.8 1504 h11 v11 h-11 Z M246.8 1630 h11 v11 h-11 Z M246.8 1616 h11 v11 h-11 Z M246.8 1602 h11 v11 h-11 Z M246.8 1588 h11 v11 h-11 Z M246.8 1574 h11 v11 h-11 Z M246.8 1560 h11 v11 h-11 Z M246.8 1546 h11 v11 h-11 Z M246.8 1532 h11 v11 h-11 Z M246.8 1518 h11 v11 h-11 Z M246.8 1504 h11 v11 h-11 Z M259.8 1630 h11 v11 h-11 Z M259.8 1616 h11 v11 h-11 Z M259.8 1602 h11 v11 h-11 Z M259.8 1588 h11 v11 h-11 Z M259.8 1574 h11 v11 h-11 Z M259.8 1560 h11 v11 h-11 Z M259.8 1546 h11 v11 h-11 Z M259.8 1532 h11 v11 h-11 Z M259.8 1518 h11 v11 h-11 Z M259.8 1504 h11 v11 h-11 Z M272.9 1630 h11 v11 h-11 Z M272.9 1616 h11 v11 h-11 Z M272.9 1602 h11 v11 h-11 Z M272.9 1588 h11 v11 h-11 Z M272.9 1574 h11 v11 h-11 Z M272.9 1560 h11 v11 h-11 Z M272.9 1546 h11 v11 h-11 Z M272.9 1532 h11 v11 h-11 Z M272.9 1518 h11 v11 h-11 Z M272.9 1504 h11 v11 h-11 Z M285.9 1630 h11 v11 h-11 Z M285.9 1616 h11 v11 h-11 Z M285.9 1602 h11 v11 h-11 Z M285.9 1588 h11 v11 h-11 Z M285.9 1574 h11 v11 h-11 Z M285.9 1560 h11 v11 h-11 Z M285.9 1546 h11 v11 h-11 Z M285.9 1532 h11 v11 h-11 Z M285.9 1518 h11 v11 h-11 Z M285.9 1504 h11 v11 h-11 Z M298.9 1630 h11 v11 h-11 Z M298.9 1616 h11 v11 h-11 Z M298.9 1602 h11 v11 h-11 Z M298.9 1588 h11 v11 h-11 Z M298.9 1574 h11 v11 h-11 Z M298.9 1560 h11 v11 h-11 Z M298.9 1546 h11 v11 h-11 Z M298.9 1532 h11 v11 h-11 Z M298.9 1518 h11 v11 h-11 Z M298.9 1504 h11 v11 h-11 Z M311.9 1630 h11 v11 h-11 Z M311.9 1616 h11 v11 h-11 Z M311.9 1602 h11 v11 h-11 Z M311.9 1588 h11 v11 h-11 Z M311.9 1574 h11 v11 h-11 Z M311.9 1560 h11 v11 h-11 Z M311.9 1546 h11 v11 h-11 Z M311.9 1532 h11 v11 h-11 Z M311.9 1518 h11 v11 h-11 Z M311.9 1504 h11 v11 h-11 Z M324.9 1630 h11 v11 h-11 Z M324.9 1616 h11 v11 h-11 Z M324.9 1602 h11 v11 h-11 Z M324.9 1588 h11 v11 h-11 Z M324.9 1574 h11 v11 h-11 Z M324.9 1560 h11 v11 h-11 Z M324.9 1546 h11 v11 h-11 Z M324.9 1532 h11 v11 h-11 Z M324.9 1518 h11 v11 h-11 Z M324.9 1504 h11 v11 h-11 Z M338.0 1630 h11 v11 h-11 Z M338.0 1616 h11 v11 h-11 Z M338.0 1602 h11 v11 h-11 Z M338.0 1588 h11 v11 h-11 Z M338.0 1574 h11 v11 h-11 Z M338.0 1560 h11 v11 h-11 Z M338.0 1546 h11 v11 h-11 Z M338.0 1532 h11 v11 h-11 Z M338.0 1518 h11 v11 h-11 Z M338.0 1504 h11 v11 h-11 Z M351.0 1630 h11 v11 h-11 Z M351.0 1616 h11 v11 h-11 Z M351.0 1602 h11 v11 h-11 Z M351.0 1588 h11 v11 h-11 Z M351.0 1574 h11 v11 h-11 Z M351.0 1560 h11 v11 h-11 Z M351.0 1546 h11 v11 h-11 Z M351.0 1532 h11 v11 h-11 Z M351.0 1518 h11 v11 h-11 Z M351.0 1504 h11 v11 h-11 Z M364.0 1630 h11 v11 h-11 Z M364.0 1616 h11 v11 h-11 Z M364.0 1602 h11 v11 h-11 Z M364.0 1588 h11 v11 h-11 Z M364.0 1574 h11 v11 h-11 Z M364.0 1560 h11 v11 h-11 Z M364.0 1546 h11 v11 h-11 Z M364.0 1532 h11 v11 h-11 Z M364.0 1518 h11 v11 h-11 Z M364.0 1504 h11 v11 h-11 Z M377.0 1630 h11 v11 h-11 Z M377.0 1616 h11 v11 h-11 Z M377.0 1602 h11 v11 h-11 Z M377.0 1588 h11 v11 h-11 Z M377.0 1574 h11 v11 h-11 Z M377.0 1560 h11 v11 h-11 Z M377.0 1546 h11 v11 h-11 Z M377.0 1532 h11 v11 h-11 Z M377.0 1518 h11 v11 h-11 Z M377.0 1504 h11 v11 h-11 Z M390.0 1630 h11 v11 h-11 Z M390.0 1616 h11 v11 h-11 Z M390.0 1602 h11 v11 h-11 Z M390.0 1588 h11 v11 h-11 Z M390.0 1574 h11 v11 h-11 Z M390.0 1560 h11 v11 h-11 Z M390.0 1546 h11 v11 h-11 Z M390.0 1532 h11 v11 h-11 Z M390.0 1518 h11 v11 h-11 Z M390.0 1504 h11 v11 h-11 Z M403.1 1630 h11 v11 h-11 Z M403.1 1616 h11 v11 h-11 Z M403.1 1602 h11 v11 h-11 Z M403.1 1588 h11 v11 h-11 Z M403.1 1574 h11 v11 h-11 Z M403.1 1560 h11 v11 h-11 Z M403.1 1546 h11 v11 h-11 Z M403.1 1532 h11 v11 h-11 Z M403.1 1518 h11 v11 h-11 Z M403.1 1504 h11 v11 h-11 Z M416.1 1630 h11 v11 h-11 Z M416.1 1616 h11 v11 h-11 Z M416.1 1602 h11 v11 h-11 Z M416.1 1588 h11 v11 h-11 Z M416.1 1574 h11 v11 h-11 Z M416.1 1560 h11 v11 h-11 Z M416.1 1546 h11 v11 h-11 Z M416.1 1532 h11 v11 h-11 Z M416.1 1518 h11 v11 h-11 Z M416.1 1504 h11 v11 h-11 Z M429.1 1630 h11 v11 h-11 Z M429.1 1616 h11 v11 h-11 Z M429.1 1602 h11 v11 h-11 Z M429.1 1588 h11 v11 h-11 Z M429.1 1574 h11 v11 h-11 Z M429.1 1560 h11 v11 h-11 Z M429.1 1546 h11 v11 h-11 Z M429.1 1532 h11 v11 h-11 Z M429.1 1518 h11 v11 h-11 Z M429.1 1504 h11 v11 h-11 Z " opacity="0.12"></path><path class="p" d="M38.5 1656 h11 v11 h-11 Z M38.5 1670 h11 v11 h-11 Z M38.5 1684 h11 v11 h-11 Z M51.5 1656 h11 v11 h-11 Z M51.5 1670 h11 v11 h-11 Z M51.5 1684 h11 v11 h-11 Z M64.5 1656 h11 v11 h-11 Z M64.5 1670 h11 v11 h-11 Z M64.5 1684 h11 v11 h-11 Z M77.6 1656 h11 v11 h-11 Z M77.6 1670 h11 v11 h-11 Z M77.6 1684 h11 v11 h-11 Z M90.6 1656 h11 v11 h-11 Z M90.6 1670 h11 v11 h-11 Z M90.6 1684 h11 v11 h-11 Z M103.6 1656 h11 v11 h-11 Z M103.6 1670 h11 v11 h-11 Z M103.6 1684 h11 v11 h-11 Z M116.6 1656 h11 v11 h-11 Z M116.6 1670 h11 v11 h-11 Z M116.6 1684 h11 v11 h-11 Z M129.6 1656 h11 v11 h-11 Z M129.6 1670 h11 v11 h-11 Z M129.6 1684 h11 v11 h-11 Z M142.7 1656 h11 v11 h-11 Z M142.7 1670 h11 v11 h-11 Z M142.7 1684 h11 v11 h-11 Z M155.7 1656 h11 v11 h-11 Z M155.7 1670 h11 v11 h-11 Z M155.7 1684 h11 v11 h-11 Z M168.7 1656 h11 v11 h-11 Z M168.7 1670 h11 v11 h-11 Z M168.7 1684 h11 v11 h-11 Z M181.7 1656 h11 v11 h-11 Z M181.7 1670 h11 v11 h-11 Z M181.7 1684 h11 v11 h-11 Z M194.7 1656 h11 v11 h-11 Z M194.7 1670 h11 v11 h-11 Z M194.7 1684 h11 v11 h-11 Z M207.8 1656 h11 v11 h-11 Z M207.8 1670 h11 v11 h-11 Z M207.8 1684 h11 v11 h-11 Z M220.8 1656 h11 v11 h-11 Z M220.8 1670 h11 v11 h-11 Z M220.8 1684 h11 v11 h-11 Z M233.8 1656 h11 v11 h-11 Z M233.8 1670 h11 v11 h-11 Z M233.8 1684 h11 v11 h-11 Z M246.8 1656 h11 v11 h-11 Z M246.8 1670 h11 v11 h-11 Z M246.8 1684 h11 v11 h-11 Z M259.8 1656 h11 v11 h-11 Z M259.8 1670 h11 v11 h-11 Z M259.8 1684 h11 v11 h-11 Z M272.9 1656 h11 v11 h-11 Z M272.9 1670 h11 v11 h-11 Z M272.9 1684 h11 v11 h-11 Z M285.9 1656 h11 v11 h-11 Z M285.9 1670 h11 v11 h-11 Z M285.9 1684 h11 v11 h-11 Z M298.9 1656 h11 v11 h-11 Z M298.9 1670 h11 v11 h-11 Z M298.9 1684 h11 v11 h-11 Z M311.9 1656 h11 v11 h-11 Z M311.9 1670 h11 v11 h-11 Z M311.9 1684 h11 v11 h-11 Z M324.9 1656 h11 v11 h-11 Z M324.9 1670 h11 v11 h-11 Z M324.9 1684 h11 v11 h-11 Z M338.0 1656 h11 v11 h-11 Z M338.0 1670 h11 v11 h-11 Z M338.0 1684 h11 v11 h-11 Z M351.0 1656 h11 v11 h-11 Z M351.0 1670 h11 v11 h-11 Z M351.0 1684 h11 v11 h-11 Z M364.0 1656 h11 v11 h-11 Z M364.0 1670 h11 v11 h-11 Z M364.0 1684 h11 v11 h-11 Z M377.0 1656 h11 v11 h-11 Z M377.0 1670 h11 v11 h-11 Z M377.0 1684 h11 v11 h-11 Z M390.0 1656 h11 v11 h-11 Z M390.0 1670 h11 v11 h-11 Z M390.0 1684 h11 v11 h-11 Z M403.1 1656 h11 v11 h-11 Z M403.1 1670 h11 v11 h-11 Z M403.1 1684 h11 v11 h-11 Z M416.1 1656 h11 v11 h-11 Z M416.1 1670 h11 v11 h-11 Z M416.1 1684 h11 v11 h-11 Z M429.1 1656 h11 v11 h-11 Z M429.1 1670 h11 v11 h-11 Z M429.1 1684 h11 v11 h-11 Z " opacity="0.12"></path><g class="nb-net" data-in="65" data-in-unit="66" data-out="69" data-out-unit="70"><path data-c="in" class="c1" d=""></path><path data-c="hot" class="hot" d=""></path><path data-c="new" class="p" d=""></path><path data-c="out" class="c2" d=""></path></g><rect class="p" x="38" y="1646" width="404" height="3"></rect></svg></div></section>
+<!--/rg-groups-->
+  </div>
+  <footer class="nb-foot"><svg class="nb-art nb-footart" viewBox="0 1734 480 172" preserveAspectRatio="xMidYMid meet" role="img"><g data-need="73"><g transform="translate(20 1744)"><rect class="k" x="6" y="6" width="440" height="150"></rect><rect class="c2 sk" data-fill width="440" height="150" stroke-width="3"></rect></g><g class="nb-tag" transform="translate(36 1756)"><rect class="k" data-tw x="4" y="4" width="95" height="25"></rect><rect class="p sk" data-tw data-fill width="95" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6">05 UPTIME</text></g><text class="nb-jb k" x="34.0" y="1880.4" text-anchor="start" font-size="76" letter-spacing="-3" data-up="73">4D 07H</text><g transform="translate(398 1806)"><path class="k" d="M42.0 0.0 L29.0 7.8 L36.4 21.0 L21.2 21.2 L21.0 36.4 L7.8 29.0 L0.0 42.0 L-7.8 29.0 L-21.0 36.4 L-21.2 21.2 L-36.4 21.0 L-29.0 7.8 L-42.0 0.0 L-29.0 -7.8 L-36.4 -21.0 L-21.2 -21.2 L-21.0 -36.4 L-7.8 -29.0 L-0.0 -42.0 L7.8 -29.0 L21.0 -36.4 L21.2 -21.2 L36.4 -21.0 L29.0 -7.8 Z" transform="translate(5 5)"></path><g class="nb-spin nb-star"><path class="c1 sk" data-status-star d="M42.0 0.0 L29.0 7.8 L36.4 21.0 L21.2 21.2 L21.0 36.4 L7.8 29.0 L0.0 42.0 L-7.8 29.0 L-21.0 36.4 L-21.2 21.2 L-36.4 21.0 L-29.0 7.8 L-42.0 0.0 L-29.0 -7.8 L-36.4 -21.0 L-21.2 -21.2 L-21.0 -36.4 L-7.8 -29.0 L-0.0 -42.0 L7.8 -29.0 L21.0 -36.4 L21.2 -21.2 L36.4 -21.0 L29.0 -7.8 Z" stroke-width="3" stroke-linejoin="round"></path></g><text class="nb-sg k" x="0.0" y="7.0" text-anchor="middle" font-size="20" letter-spacing="0.6" data-status transform="rotate(-8)">OK!</text></g></g></svg></footer>
+</div>
+<template data-rg-group="sticker" data-rg-label="Sticker heading">
+  <section class="nb-bay nb-shell" data-section><h2 class="nb-title"><span>{{title}}</span></h2><!--rg-items--></section>
+</template>
+<template data-rg-group="plain" data-rg-label="Bare dots">
+  <section class="nb-bay nb-shell" data-section><!--rg-items--></section>
+</template>
+<template data-rg-widget="clock" data-rg-label="Flip clock" data-rg-size="large" data-rg-sources="clock" data-rg-width="450" data-rg-height="300">
+  <div class="nb-w" data-need="{{time}}"><svg class="nb-art" viewBox="16 92 450 300" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(20 96)"><rect class="k" x="6" y="6" width="440" height="290"></rect><rect class="c1 sk" data-fill width="440" height="290" stroke-width="3"></rect></g><g transform="translate(38 114)"><rect class="k" x="5" y="5" width="86" height="190"></rect><rect class="p sk" data-fill width="86" height="190" stroke-width="3"></rect></g><text class="nb-jb k" x="81.0" y="284.5" text-anchor="middle" font-size="150" data-digit="0" data-time="{{time}}">1</text><g transform="translate(132 114)"><rect class="k" x="5" y="5" width="86" height="190"></rect><rect class="p sk" data-fill width="86" height="190" stroke-width="3"></rect></g><text class="nb-jb k" x="175.0" y="284.5" text-anchor="middle" font-size="150" data-digit="1" data-time="{{time}}">7</text><g transform="translate(256 114)"><rect class="k" x="5" y="5" width="86" height="190"></rect><rect class="p sk" data-fill width="86" height="190" stroke-width="3"></rect></g><text class="nb-jb k" x="299.0" y="284.5" text-anchor="middle" font-size="150" data-digit="2" data-time="{{time}}">1</text><g transform="translate(350 114)"><rect class="k" x="5" y="5" width="86" height="190"></rect><rect class="p sk" data-fill width="86" height="190" stroke-width="3"></rect></g><text class="nb-jb k" x="393.0" y="284.5" text-anchor="middle" font-size="150" data-digit="3" data-time="{{time}}">4</text><rect class="k" x="38" y="207.5" width="404" height="3"></rect><g class="nb-colon"><rect class="k" x="230" y="172" width="20" height="20"></rect><rect class="k" x="230" y="232" width="20" height="20"></rect></g><g transform="translate(38 338)"><rect class="k" x="4" y="4" width="404" height="26"></rect><rect class="p sk" data-fill width="404" height="26" stroke-width="3"></rect></g><rect class="k nb-bar" data-bar x="41.5" y="341.5" width="198.5" height="19"></rect><path d="M140.8 341 v20 M240.0 341 v20 M339.3 341 v20" stroke="#FFFFFF" stroke-width="2" style="mix-blend-mode: difference"></path></svg></div>
+</template>
+<template data-rg-widget="gauge" data-rg-label="Reading block" data-rg-size="medium" data-rg-width="222" data-rg-height="196">
+  <div class="nb-w" data-need="{{value}}"><svg class="nb-art" viewBox="16 448 222 196" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(20 452)" class="nb-temp" data-hot-of="{{value}}" data-unit-of="{{unit}}" data-cool="c3"><rect class="k" x="6" y="6" width="212" height="186"></rect><rect class="c3 sk" data-fill width="212" height="186" stroke-width="3"></rect></g><g class="nb-tag" transform="translate(32 464)" data-dyn><rect class="k" data-tw x="4" y="4" width="46" height="26"></rect><rect class="p sk" data-tw data-fill width="46" height="26" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.9" font-size="14" letter-spacing="0.6" data-cap="{{caption}}" data-maxlen="10" data-upper>CPU</text></g><text class="nb-jb k" x="34.0" y="594.6" text-anchor="start" font-size="96" letter-spacing="-4"><tspan data-temp="{{value}}" data-unit-of="{{unit}}">58</tspan><tspan font-size="44" letter-spacing="0" dx="8" dy="-38.6" data-deg="{{unit}}">°</tspan></text><g class="nb-meter" data-fillcls="k" data-tmeter="{{value}}" data-unit-of="{{unit}}"><rect data-sq="0" class="k sk" x="34.0" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="1" class="k sk" x="52.6" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="2" class="k sk" x="71.2" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="3" class="k sk" x="89.8" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="4" class="k sk" x="108.4" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="5" class="p sk" x="127.0" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="6" class="p sk" x="145.6" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="7" class="p sk" x="164.2" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="8" class="p sk" x="182.8" y="602" width="15" height="22" stroke-width="2"></rect><rect data-sq="9" class="p sk" x="201.4" y="602" width="15" height="22" stroke-width="2"></rect></g><g data-hottag="{{value}}" data-unit-of="{{unit}}" visibility="hidden"><g class="nb-tag" transform="translate(160 462) rotate(5)"><rect class="k" data-tw x="4" y="4" width="55" height="26"></rect><rect class="k sk" data-tw data-fill width="55" height="26" stroke-width="3"></rect><text class="nb-sg p" x="9" y="18.9" font-size="14" letter-spacing="0.6">HOT!</text></g></g></svg></div>
+</template>
+<template data-rg-widget="bar" data-rg-label="Square meter" data-rg-size="medium" data-rg-colors="c2 c1 c3 c4" data-rg-width="222" data-rg-height="66">
+  <div class="nb-w" data-need="{{value}}"><svg class="nb-art" viewBox="16 652 222 66" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(20 656)" data-colour><rect class="k" x="6" y="6" width="212" height="56"></rect><rect class="{{color}} sk" data-fill width="212" height="56" stroke-width="3"></rect></g><text class="nb-sg k" x="32.0" y="687.2" text-anchor="start" font-size="13" letter-spacing="0.6" data-cap="{{caption}}" data-maxlen="10" data-upper>LOAD</text><text class="nb-jb k" x="220.0" y="688.8" text-anchor="end" font-size="16" data-stat="{{value}}" data-kind="auto" data-unit-of="{{unit}}" data-ghz="{{unit}}">34%</text><g class="nb-meter" data-fillcls="k" data-smeter="{{value}}" data-max="{{max}}" data-scale="100" data-ghz="{{unit}}"><rect data-sq="0" class="k sk" x="32.0" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="1" class="k sk" x="47.2" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="2" class="k sk" x="62.4" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="3" class="k sk" x="77.6" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="4" class="k sk" x="92.8" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="5" class="p sk" x="108.0" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="6" class="p sk" x="123.2" y="694" width="12" height="12" stroke-width="2"></rect><rect data-sq="7" class="p sk" x="138.4" y="694" width="12" height="12" stroke-width="2"></rect></g></svg></div>
+</template>
+<template data-rg-widget="fan" data-rg-label="Spinner block" data-rg-size="medium" data-rg-sources="fan" data-rg-colors="c2 c1 c4 c3" data-rg-width="114" data-rg-height="178">
+  <div class="nb-w" data-need="{{value}}"><svg class="nb-art" viewBox="16 864 114 178" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(20 868)" data-colour><rect class="k" x="6" y="6" width="104" height="168"></rect><rect class="{{color}} sk" data-fill width="104" height="168" stroke-width="3"></rect></g><g class="nb-tag" transform="translate(30 878)" data-dyn><rect class="k" data-tw x="4" y="4" width="44" height="25"></rect><rect class="p sk" data-tw data-fill width="44" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6" data-cap="{{caption}}" data-maxlen="7" data-upper data-fanname>CPU</text></g><g transform="translate(72 954)"><circle class="k" cx="4" cy="4" r="30"></circle><circle class="p sk" r="30" stroke-width="3"></circle><g class="nb-spin" data-fan="{{value}}" style="transform: rotate(0deg)"><path class="k" d="M-7 -24 H7 V-7 H24 V7 H7 V24 H-7 V7 H-24 V-7 H-7 Z"></path></g><circle class="p" r="4"></circle></g><text class="nb-jb k" x="72.0" y="1024.4" text-anchor="middle" font-size="22" data-rpm="{{value}}">1240</text></svg></div>
+</template>
+<template data-rg-widget="pool" data-rg-label="Square row" data-rg-size="large" data-rg-default-for="memory disk" data-rg-colors="c3 c2 c4" data-rg-width="420" data-rg-height="82">
+  <div class="nb-w" data-need="{{value}}"><svg class="nb-art" viewBox="30 1112 420 82" preserveAspectRatio="xMidYMid meet" role="img"><g class="nb-row" data-row="{{value}}" data-max="{{max}}" data-cool="{{color}}"><g class="nb-tag" transform="translate(36 1116)" data-dyn><rect class="k" data-tw x="4" y="4" width="69" height="25"></rect><rect class="{{color}} sk" data-tw data-fill width="69" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6" data-cap="{{caption}}" data-maxlen="10" data-upper>MEMORY</text></g><text class="nb-jb k" x="140.0" y="1135.4" text-anchor="start" font-size="13" data-of="{{value}}" data-max="{{max}}" data-unit-of="{{unit}}">18.2/32GB</text><text class="nb-jb k" x="444.0" y="1143.7" text-anchor="end" font-size="34" letter-spacing="-1.5"><tspan data-pct="{{value}}" data-max="{{max}}">57</tspan>%</text><g class="nb-meter" data-fillcls="{{color}}"><rect data-sq="0" class="{{color}} sk" x="36.0" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="1" class="{{color}} sk" x="56.4" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="2" class="{{color}} sk" x="76.8" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="3" class="{{color}} sk" x="97.2" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="4" class="{{color}} sk" x="117.6" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="5" class="{{color}} sk" x="138.0" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="6" class="{{color}} sk" x="158.4" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="7" class="{{color}} sk" x="178.8" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="8" class="{{color}} sk" x="199.2" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="9" class="{{color}} sk" x="219.6" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="10" class="p sk" x="240.0" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="11" class="p sk" x="260.4" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="12" class="p sk" x="280.8" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="13" class="p sk" x="301.2" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="14" class="p sk" x="321.6" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="15" class="p sk" x="342.0" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="16" class="p sk" x="362.4" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="17" class="p sk" x="382.8" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="18" class="p sk" x="403.2" y="1154" width="17" height="26" stroke-width="2"></rect><rect data-sq="19" class="p sk" x="423.6" y="1154" width="17" height="26" stroke-width="2"></rect></g></g></svg></div>
+</template>
+<template data-rg-widget="graph" data-rg-label="Square chart" data-rg-size="large" data-rg-default-for="network" data-rg-traces="2" data-rg-width="450" data-rg-height="286">
+  <div class="nb-w" data-need="{{value}}"><svg class="nb-art" viewBox="16 1436 450 286" preserveAspectRatio="xMidYMid meet" role="img"><g data-traces="{{traces}}"><g transform="translate(20 1440)"><rect class="k" x="6" y="6" width="440" height="276"></rect><rect class="k sk" data-fill width="440" height="276" stroke-width="3"></rect></g><g class="nb-tag" transform="translate(36 1454)" data-dyn><rect class="k" data-tw x="4" y="4" width="121" height="25"></rect><rect class="c1 sk" data-tw data-fill width="121" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6" data-netv="{{value}}" data-unit-of="{{unit}}" data-prefix="IN" data-cap="{{caption}}" data-maxlen="8">IN 12.4 MB/S</text></g><g data-trace2><g class="nb-tag" transform="translate(310 1454)" data-dyn data-right="431"><rect class="k" data-tw x="4" y="4" width="121" height="25"></rect><rect class="c2 sk" data-tw data-fill width="121" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6" data-netv="{{value@2}}" data-unit-of="{{unit@2}}" data-prefix="OUT" data-cap="{{caption@2}}" data-maxlen="8">OUT 1.1 MB/S</text></g></g><path class="p" d="M38.5 1630 h11 v11 h-11 Z M38.5 1616 h11 v11 h-11 Z M38.5 1602 h11 v11 h-11 Z M38.5 1588 h11 v11 h-11 Z M38.5 1574 h11 v11 h-11 Z M38.5 1560 h11 v11 h-11 Z M38.5 1546 h11 v11 h-11 Z M38.5 1532 h11 v11 h-11 Z M38.5 1518 h11 v11 h-11 Z M38.5 1504 h11 v11 h-11 Z M51.5 1630 h11 v11 h-11 Z M51.5 1616 h11 v11 h-11 Z M51.5 1602 h11 v11 h-11 Z M51.5 1588 h11 v11 h-11 Z M51.5 1574 h11 v11 h-11 Z M51.5 1560 h11 v11 h-11 Z M51.5 1546 h11 v11 h-11 Z M51.5 1532 h11 v11 h-11 Z M51.5 1518 h11 v11 h-11 Z M51.5 1504 h11 v11 h-11 Z M64.5 1630 h11 v11 h-11 Z M64.5 1616 h11 v11 h-11 Z M64.5 1602 h11 v11 h-11 Z M64.5 1588 h11 v11 h-11 Z M64.5 1574 h11 v11 h-11 Z M64.5 1560 h11 v11 h-11 Z M64.5 1546 h11 v11 h-11 Z M64.5 1532 h11 v11 h-11 Z M64.5 1518 h11 v11 h-11 Z M64.5 1504 h11 v11 h-11 Z M77.6 1630 h11 v11 h-11 Z M77.6 1616 h11 v11 h-11 Z M77.6 1602 h11 v11 h-11 Z M77.6 1588 h11 v11 h-11 Z M77.6 1574 h11 v11 h-11 Z M77.6 1560 h11 v11 h-11 Z M77.6 1546 h11 v11 h-11 Z M77.6 1532 h11 v11 h-11 Z M77.6 1518 h11 v11 h-11 Z M77.6 1504 h11 v11 h-11 Z M90.6 1630 h11 v11 h-11 Z M90.6 1616 h11 v11 h-11 Z M90.6 1602 h11 v11 h-11 Z M90.6 1588 h11 v11 h-11 Z M90.6 1574 h11 v11 h-11 Z M90.6 1560 h11 v11 h-11 Z M90.6 1546 h11 v11 h-11 Z M90.6 1532 h11 v11 h-11 Z M90.6 1518 h11 v11 h-11 Z M90.6 1504 h11 v11 h-11 Z M103.6 1630 h11 v11 h-11 Z M103.6 1616 h11 v11 h-11 Z M103.6 1602 h11 v11 h-11 Z M103.6 1588 h11 v11 h-11 Z M103.6 1574 h11 v11 h-11 Z M103.6 1560 h11 v11 h-11 Z M103.6 1546 h11 v11 h-11 Z M103.6 1532 h11 v11 h-11 Z M103.6 1518 h11 v11 h-11 Z M103.6 1504 h11 v11 h-11 Z M116.6 1630 h11 v11 h-11 Z M116.6 1616 h11 v11 h-11 Z M116.6 1602 h11 v11 h-11 Z M116.6 1588 h11 v11 h-11 Z M116.6 1574 h11 v11 h-11 Z M116.6 1560 h11 v11 h-11 Z M116.6 1546 h11 v11 h-11 Z M116.6 1532 h11 v11 h-11 Z M116.6 1518 h11 v11 h-11 Z M116.6 1504 h11 v11 h-11 Z M129.6 1630 h11 v11 h-11 Z M129.6 1616 h11 v11 h-11 Z M129.6 1602 h11 v11 h-11 Z M129.6 1588 h11 v11 h-11 Z M129.6 1574 h11 v11 h-11 Z M129.6 1560 h11 v11 h-11 Z M129.6 1546 h11 v11 h-11 Z M129.6 1532 h11 v11 h-11 Z M129.6 1518 h11 v11 h-11 Z M129.6 1504 h11 v11 h-11 Z M142.7 1630 h11 v11 h-11 Z M142.7 1616 h11 v11 h-11 Z M142.7 1602 h11 v11 h-11 Z M142.7 1588 h11 v11 h-11 Z M142.7 1574 h11 v11 h-11 Z M142.7 1560 h11 v11 h-11 Z M142.7 1546 h11 v11 h-11 Z M142.7 1532 h11 v11 h-11 Z M142.7 1518 h11 v11 h-11 Z M142.7 1504 h11 v11 h-11 Z M155.7 1630 h11 v11 h-11 Z M155.7 1616 h11 v11 h-11 Z M155.7 1602 h11 v11 h-11 Z M155.7 1588 h11 v11 h-11 Z M155.7 1574 h11 v11 h-11 Z M155.7 1560 h11 v11 h-11 Z M155.7 1546 h11 v11 h-11 Z M155.7 1532 h11 v11 h-11 Z M155.7 1518 h11 v11 h-11 Z M155.7 1504 h11 v11 h-11 Z M168.7 1630 h11 v11 h-11 Z M168.7 1616 h11 v11 h-11 Z M168.7 1602 h11 v11 h-11 Z M168.7 1588 h11 v11 h-11 Z M168.7 1574 h11 v11 h-11 Z M168.7 1560 h11 v11 h-11 Z M168.7 1546 h11 v11 h-11 Z M168.7 1532 h11 v11 h-11 Z M168.7 1518 h11 v11 h-11 Z M168.7 1504 h11 v11 h-11 Z M181.7 1630 h11 v11 h-11 Z M181.7 1616 h11 v11 h-11 Z M181.7 1602 h11 v11 h-11 Z M181.7 1588 h11 v11 h-11 Z M181.7 1574 h11 v11 h-11 Z M181.7 1560 h11 v11 h-11 Z M181.7 1546 h11 v11 h-11 Z M181.7 1532 h11 v11 h-11 Z M181.7 1518 h11 v11 h-11 Z M181.7 1504 h11 v11 h-11 Z M194.7 1630 h11 v11 h-11 Z M194.7 1616 h11 v11 h-11 Z M194.7 1602 h11 v11 h-11 Z M194.7 1588 h11 v11 h-11 Z M194.7 1574 h11 v11 h-11 Z M194.7 1560 h11 v11 h-11 Z M194.7 1546 h11 v11 h-11 Z M194.7 1532 h11 v11 h-11 Z M194.7 1518 h11 v11 h-11 Z M194.7 1504 h11 v11 h-11 Z M207.8 1630 h11 v11 h-11 Z M207.8 1616 h11 v11 h-11 Z M207.8 1602 h11 v11 h-11 Z M207.8 1588 h11 v11 h-11 Z M207.8 1574 h11 v11 h-11 Z M207.8 1560 h11 v11 h-11 Z M207.8 1546 h11 v11 h-11 Z M207.8 1532 h11 v11 h-11 Z M207.8 1518 h11 v11 h-11 Z M207.8 1504 h11 v11 h-11 Z M220.8 1630 h11 v11 h-11 Z M220.8 1616 h11 v11 h-11 Z M220.8 1602 h11 v11 h-11 Z M220.8 1588 h11 v11 h-11 Z M220.8 1574 h11 v11 h-11 Z M220.8 1560 h11 v11 h-11 Z M220.8 1546 h11 v11 h-11 Z M220.8 1532 h11 v11 h-11 Z M220.8 1518 h11 v11 h-11 Z M220.8 1504 h11 v11 h-11 Z M233.8 1630 h11 v11 h-11 Z M233.8 1616 h11 v11 h-11 Z M233.8 1602 h11 v11 h-11 Z M233.8 1588 h11 v11 h-11 Z M233.8 1574 h11 v11 h-11 Z M233.8 1560 h11 v11 h-11 Z M233.8 1546 h11 v11 h-11 Z M233.8 1532 h11 v11 h-11 Z M233.8 1518 h11 v11 h-11 Z M233.8 1504 h11 v11 h-11 Z M246.8 1630 h11 v11 h-11 Z M246.8 1616 h11 v11 h-11 Z M246.8 1602 h11 v11 h-11 Z M246.8 1588 h11 v11 h-11 Z M246.8 1574 h11 v11 h-11 Z M246.8 1560 h11 v11 h-11 Z M246.8 1546 h11 v11 h-11 Z M246.8 1532 h11 v11 h-11 Z M246.8 1518 h11 v11 h-11 Z M246.8 1504 h11 v11 h-11 Z M259.8 1630 h11 v11 h-11 Z M259.8 1616 h11 v11 h-11 Z M259.8 1602 h11 v11 h-11 Z M259.8 1588 h11 v11 h-11 Z M259.8 1574 h11 v11 h-11 Z M259.8 1560 h11 v11 h-11 Z M259.8 1546 h11 v11 h-11 Z M259.8 1532 h11 v11 h-11 Z M259.8 1518 h11 v11 h-11 Z M259.8 1504 h11 v11 h-11 Z M272.9 1630 h11 v11 h-11 Z M272.9 1616 h11 v11 h-11 Z M272.9 1602 h11 v11 h-11 Z M272.9 1588 h11 v11 h-11 Z M272.9 1574 h11 v11 h-11 Z M272.9 1560 h11 v11 h-11 Z M272.9 1546 h11 v11 h-11 Z M272.9 1532 h11 v11 h-11 Z M272.9 1518 h11 v11 h-11 Z M272.9 1504 h11 v11 h-11 Z M285.9 1630 h11 v11 h-11 Z M285.9 1616 h11 v11 h-11 Z M285.9 1602 h11 v11 h-11 Z M285.9 1588 h11 v11 h-11 Z M285.9 1574 h11 v11 h-11 Z M285.9 1560 h11 v11 h-11 Z M285.9 1546 h11 v11 h-11 Z M285.9 1532 h11 v11 h-11 Z M285.9 1518 h11 v11 h-11 Z M285.9 1504 h11 v11 h-11 Z M298.9 1630 h11 v11 h-11 Z M298.9 1616 h11 v11 h-11 Z M298.9 1602 h11 v11 h-11 Z M298.9 1588 h11 v11 h-11 Z M298.9 1574 h11 v11 h-11 Z M298.9 1560 h11 v11 h-11 Z M298.9 1546 h11 v11 h-11 Z M298.9 1532 h11 v11 h-11 Z M298.9 1518 h11 v11 h-11 Z M298.9 1504 h11 v11 h-11 Z M311.9 1630 h11 v11 h-11 Z M311.9 1616 h11 v11 h-11 Z M311.9 1602 h11 v11 h-11 Z M311.9 1588 h11 v11 h-11 Z M311.9 1574 h11 v11 h-11 Z M311.9 1560 h11 v11 h-11 Z M311.9 1546 h11 v11 h-11 Z M311.9 1532 h11 v11 h-11 Z M311.9 1518 h11 v11 h-11 Z M311.9 1504 h11 v11 h-11 Z M324.9 1630 h11 v11 h-11 Z M324.9 1616 h11 v11 h-11 Z M324.9 1602 h11 v11 h-11 Z M324.9 1588 h11 v11 h-11 Z M324.9 1574 h11 v11 h-11 Z M324.9 1560 h11 v11 h-11 Z M324.9 1546 h11 v11 h-11 Z M324.9 1532 h11 v11 h-11 Z M324.9 1518 h11 v11 h-11 Z M324.9 1504 h11 v11 h-11 Z M338.0 1630 h11 v11 h-11 Z M338.0 1616 h11 v11 h-11 Z M338.0 1602 h11 v11 h-11 Z M338.0 1588 h11 v11 h-11 Z M338.0 1574 h11 v11 h-11 Z M338.0 1560 h11 v11 h-11 Z M338.0 1546 h11 v11 h-11 Z M338.0 1532 h11 v11 h-11 Z M338.0 1518 h11 v11 h-11 Z M338.0 1504 h11 v11 h-11 Z M351.0 1630 h11 v11 h-11 Z M351.0 1616 h11 v11 h-11 Z M351.0 1602 h11 v11 h-11 Z M351.0 1588 h11 v11 h-11 Z M351.0 1574 h11 v11 h-11 Z M351.0 1560 h11 v11 h-11 Z M351.0 1546 h11 v11 h-11 Z M351.0 1532 h11 v11 h-11 Z M351.0 1518 h11 v11 h-11 Z M351.0 1504 h11 v11 h-11 Z M364.0 1630 h11 v11 h-11 Z M364.0 1616 h11 v11 h-11 Z M364.0 1602 h11 v11 h-11 Z M364.0 1588 h11 v11 h-11 Z M364.0 1574 h11 v11 h-11 Z M364.0 1560 h11 v11 h-11 Z M364.0 1546 h11 v11 h-11 Z M364.0 1532 h11 v11 h-11 Z M364.0 1518 h11 v11 h-11 Z M364.0 1504 h11 v11 h-11 Z M377.0 1630 h11 v11 h-11 Z M377.0 1616 h11 v11 h-11 Z M377.0 1602 h11 v11 h-11 Z M377.0 1588 h11 v11 h-11 Z M377.0 1574 h11 v11 h-11 Z M377.0 1560 h11 v11 h-11 Z M377.0 1546 h11 v11 h-11 Z M377.0 1532 h11 v11 h-11 Z M377.0 1518 h11 v11 h-11 Z M377.0 1504 h11 v11 h-11 Z M390.0 1630 h11 v11 h-11 Z M390.0 1616 h11 v11 h-11 Z M390.0 1602 h11 v11 h-11 Z M390.0 1588 h11 v11 h-11 Z M390.0 1574 h11 v11 h-11 Z M390.0 1560 h11 v11 h-11 Z M390.0 1546 h11 v11 h-11 Z M390.0 1532 h11 v11 h-11 Z M390.0 1518 h11 v11 h-11 Z M390.0 1504 h11 v11 h-11 Z M403.1 1630 h11 v11 h-11 Z M403.1 1616 h11 v11 h-11 Z M403.1 1602 h11 v11 h-11 Z M403.1 1588 h11 v11 h-11 Z M403.1 1574 h11 v11 h-11 Z M403.1 1560 h11 v11 h-11 Z M403.1 1546 h11 v11 h-11 Z M403.1 1532 h11 v11 h-11 Z M403.1 1518 h11 v11 h-11 Z M403.1 1504 h11 v11 h-11 Z M416.1 1630 h11 v11 h-11 Z M416.1 1616 h11 v11 h-11 Z M416.1 1602 h11 v11 h-11 Z M416.1 1588 h11 v11 h-11 Z M416.1 1574 h11 v11 h-11 Z M416.1 1560 h11 v11 h-11 Z M416.1 1546 h11 v11 h-11 Z M416.1 1532 h11 v11 h-11 Z M416.1 1518 h11 v11 h-11 Z M416.1 1504 h11 v11 h-11 Z M429.1 1630 h11 v11 h-11 Z M429.1 1616 h11 v11 h-11 Z M429.1 1602 h11 v11 h-11 Z M429.1 1588 h11 v11 h-11 Z M429.1 1574 h11 v11 h-11 Z M429.1 1560 h11 v11 h-11 Z M429.1 1546 h11 v11 h-11 Z M429.1 1532 h11 v11 h-11 Z M429.1 1518 h11 v11 h-11 Z M429.1 1504 h11 v11 h-11 Z " opacity="0.12"></path><path class="p" data-trace2 d="M38.5 1656 h11 v11 h-11 Z M38.5 1670 h11 v11 h-11 Z M38.5 1684 h11 v11 h-11 Z M51.5 1656 h11 v11 h-11 Z M51.5 1670 h11 v11 h-11 Z M51.5 1684 h11 v11 h-11 Z M64.5 1656 h11 v11 h-11 Z M64.5 1670 h11 v11 h-11 Z M64.5 1684 h11 v11 h-11 Z M77.6 1656 h11 v11 h-11 Z M77.6 1670 h11 v11 h-11 Z M77.6 1684 h11 v11 h-11 Z M90.6 1656 h11 v11 h-11 Z M90.6 1670 h11 v11 h-11 Z M90.6 1684 h11 v11 h-11 Z M103.6 1656 h11 v11 h-11 Z M103.6 1670 h11 v11 h-11 Z M103.6 1684 h11 v11 h-11 Z M116.6 1656 h11 v11 h-11 Z M116.6 1670 h11 v11 h-11 Z M116.6 1684 h11 v11 h-11 Z M129.6 1656 h11 v11 h-11 Z M129.6 1670 h11 v11 h-11 Z M129.6 1684 h11 v11 h-11 Z M142.7 1656 h11 v11 h-11 Z M142.7 1670 h11 v11 h-11 Z M142.7 1684 h11 v11 h-11 Z M155.7 1656 h11 v11 h-11 Z M155.7 1670 h11 v11 h-11 Z M155.7 1684 h11 v11 h-11 Z M168.7 1656 h11 v11 h-11 Z M168.7 1670 h11 v11 h-11 Z M168.7 1684 h11 v11 h-11 Z M181.7 1656 h11 v11 h-11 Z M181.7 1670 h11 v11 h-11 Z M181.7 1684 h11 v11 h-11 Z M194.7 1656 h11 v11 h-11 Z M194.7 1670 h11 v11 h-11 Z M194.7 1684 h11 v11 h-11 Z M207.8 1656 h11 v11 h-11 Z M207.8 1670 h11 v11 h-11 Z M207.8 1684 h11 v11 h-11 Z M220.8 1656 h11 v11 h-11 Z M220.8 1670 h11 v11 h-11 Z M220.8 1684 h11 v11 h-11 Z M233.8 1656 h11 v11 h-11 Z M233.8 1670 h11 v11 h-11 Z M233.8 1684 h11 v11 h-11 Z M246.8 1656 h11 v11 h-11 Z M246.8 1670 h11 v11 h-11 Z M246.8 1684 h11 v11 h-11 Z M259.8 1656 h11 v11 h-11 Z M259.8 1670 h11 v11 h-11 Z M259.8 1684 h11 v11 h-11 Z M272.9 1656 h11 v11 h-11 Z M272.9 1670 h11 v11 h-11 Z M272.9 1684 h11 v11 h-11 Z M285.9 1656 h11 v11 h-11 Z M285.9 1670 h11 v11 h-11 Z M285.9 1684 h11 v11 h-11 Z M298.9 1656 h11 v11 h-11 Z M298.9 1670 h11 v11 h-11 Z M298.9 1684 h11 v11 h-11 Z M311.9 1656 h11 v11 h-11 Z M311.9 1670 h11 v11 h-11 Z M311.9 1684 h11 v11 h-11 Z M324.9 1656 h11 v11 h-11 Z M324.9 1670 h11 v11 h-11 Z M324.9 1684 h11 v11 h-11 Z M338.0 1656 h11 v11 h-11 Z M338.0 1670 h11 v11 h-11 Z M338.0 1684 h11 v11 h-11 Z M351.0 1656 h11 v11 h-11 Z M351.0 1670 h11 v11 h-11 Z M351.0 1684 h11 v11 h-11 Z M364.0 1656 h11 v11 h-11 Z M364.0 1670 h11 v11 h-11 Z M364.0 1684 h11 v11 h-11 Z M377.0 1656 h11 v11 h-11 Z M377.0 1670 h11 v11 h-11 Z M377.0 1684 h11 v11 h-11 Z M390.0 1656 h11 v11 h-11 Z M390.0 1670 h11 v11 h-11 Z M390.0 1684 h11 v11 h-11 Z M403.1 1656 h11 v11 h-11 Z M403.1 1670 h11 v11 h-11 Z M403.1 1684 h11 v11 h-11 Z M416.1 1656 h11 v11 h-11 Z M416.1 1670 h11 v11 h-11 Z M416.1 1684 h11 v11 h-11 Z M429.1 1656 h11 v11 h-11 Z M429.1 1670 h11 v11 h-11 Z M429.1 1684 h11 v11 h-11 Z " opacity="0.12"></path><g class="nb-net" data-in="{{value}}" data-in-unit="{{unit}}" data-out="{{value@2}}" data-out-unit="{{unit@2}}"><path data-c="in" class="c1" d=""></path><path data-c="hot" class="hot" d=""></path><path data-c="new" class="p" d=""></path><path data-c="out" data-trace2 class="c2" d=""></path></g><rect class="p" x="38" y="1646" width="404" height="3"></rect></g></svg></div>
+</template>
+<template data-rg-widget="reading" data-rg-label="Figure block" data-rg-size="small" data-rg-width="114" data-rg-height="110">
+  <div class="nb-w" data-need="{{value}}"><svg class="nb-art" viewBox="16 864 114 110" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(20 868)"><rect class="k" x="6" y="6" width="104" height="100"></rect><rect class="p sk" data-fill width="104" height="100" stroke-width="3"></rect></g><g class="nb-tag" transform="translate(30 878)" data-dyn><rect class="k" data-tw x="4" y="4" width="78" height="25"></rect><rect class="c1 sk" data-tw data-fill width="78" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6" data-cap="{{caption}}" data-maxlen="8" data-upper>READING</text></g><text class="nb-jb k" x="72.0" y="948.0" text-anchor="middle" font-size="22" data-reading="{{value}}" data-unit-of="{{unit}}">1240</text></svg></div>
+</template>
+<template data-rg-widget="uptime" data-rg-label="Uptime block" data-rg-size="large" data-rg-sources="uptime" data-rg-width="450" data-rg-height="160">
+  <div class="nb-w" data-need="{{seconds}}"><svg class="nb-art" viewBox="16 1740 450 160" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(20 1744)"><rect class="k" x="6" y="6" width="440" height="150"></rect><rect class="c2 sk" data-fill width="440" height="150" stroke-width="3"></rect></g><g class="nb-tag" transform="translate(36 1756)"><rect class="k" data-tw x="4" y="4" width="95" height="25"></rect><rect class="p sk" data-tw data-fill width="95" height="25" stroke-width="3"></rect><text class="nb-sg k" x="9" y="18.0" font-size="13" letter-spacing="0.6">05 UPTIME</text></g><text class="nb-jb k" x="34.0" y="1880.4" text-anchor="start" font-size="76" letter-spacing="-3" data-up="{{seconds}}">4D 07H</text><g transform="translate(398 1806)"><path class="k" d="M42.0 0.0 L29.0 7.8 L36.4 21.0 L21.2 21.2 L21.0 36.4 L7.8 29.0 L0.0 42.0 L-7.8 29.0 L-21.0 36.4 L-21.2 21.2 L-36.4 21.0 L-29.0 7.8 L-42.0 0.0 L-29.0 -7.8 L-36.4 -21.0 L-21.2 -21.2 L-21.0 -36.4 L-7.8 -29.0 L-0.0 -42.0 L7.8 -29.0 L21.0 -36.4 L21.2 -21.2 L36.4 -21.0 L29.0 -7.8 Z" transform="translate(5 5)"></path><g class="nb-spin nb-star"><path class="c1 sk" data-status-star d="M42.0 0.0 L29.0 7.8 L36.4 21.0 L21.2 21.2 L21.0 36.4 L7.8 29.0 L0.0 42.0 L-7.8 29.0 L-21.0 36.4 L-21.2 21.2 L-36.4 21.0 L-29.0 7.8 L-42.0 0.0 L-29.0 -7.8 L-36.4 -21.0 L-21.2 -21.2 L-21.0 -36.4 L-7.8 -29.0 L-0.0 -42.0 L7.8 -29.0 L21.0 -36.4 L21.2 -21.2 L36.4 -21.0 L29.0 -7.8 Z" stroke-width="3" stroke-linejoin="round"></path></g><text class="nb-sg k" x="0.0" y="7.0" text-anchor="middle" font-size="20" letter-spacing="0.6" data-status transform="rotate(-8)">OK!</text></g></svg></div>
+</template>
+<script type="application/json" id="rg-template-options">
+[
+    {"id": "paint", "label": "Paint", "type": "choice", "var": "--paint-name", "default": "candy", "choices": [{"value": "candy", "label": "Candy"}, {"value": "acid", "label": "Acid"}, {"value": "mono", "label": "Mono"}]},
+    {"id": "fit", "label": "Fit to panel", "type": "choice", "var": "--rg-fit", "default": "fill", "help": "How the design is fitted to the panel's size", "choices": [{"value": "fill", "label": "Arrange and stretch to fit"}, {"value": "cover", "label": "Fill the panel (crop)"}, {"value": "contain", "label": "Fit inside (bands)"}, {"value": "stretch", "label": "Stretch"}]},
+    {"id": "columns", "label": "Layout", "type": "choice", "var": "--rg-columns", "default": "0", "help": "How many columns the groups are arranged in", "choices": [{"value": "0", "label": "Automatic"}, {"value": "1", "label": "One column (1 x 5)"}, {"value": "2", "label": "Two columns (2 x 3)"}, {"value": "3", "label": "Three columns (3 x 2)"}, {"value": "5", "label": "Five columns (5 x 1)"}]},
+    {"id": "fps", "label": "Motion frames per second", "type": "number", "var": "--motion-fps", "min": 0, "max": 30, "step": 1, "default": 10, "help": "The fan crosses and the starburst; the colon and minute bar step by the clock; 0 stops them"},
+    {"id": "cpu_clock_max", "label": "CPU clock full scale (GHz)", "type": "number", "var": "--cpu-clock-max", "min": 1, "max": 10, "step": 0.1, "default": 5.5, "help": "Used when the sensor has no maximum of its own"},
+    {"id": "cpu_power_max", "label": "CPU power full scale (W)", "type": "number", "var": "--cpu-power-max", "min": 10, "max": 1000, "step": 5, "default": 125},
+    {"id": "gpu_clock_max", "label": "GPU clock full scale (GHz)", "type": "number", "var": "--gpu-clock-max", "min": 0.5, "max": 10, "step": 0.1, "default": 2.6},
+    {"id": "gpu_power_max", "label": "GPU power full scale (W)", "type": "number", "var": "--gpu-power-max", "min": 10, "max": 1500, "step": 5, "default": 300},
+    {"id": "net_in_max", "label": "Inbound full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-in-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the chart to the minute's peak"},
+    {"id": "net_out_max", "label": "Outbound full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-out-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the chart to the minute's peak"}
+]
+</script>
+
+<script type="application/json" id="rg-placeholder-config">
+{
+    "0": {"hint": "Clock - Time", "source": "clock", "instance": 1, "field": "time"},
+    "1": {"hint": "Clock - Day name", "source": "clock", "instance": 1, "field": "day_name"},
+    "2": {"hint": "Clock - Day of month", "source": "clock", "instance": 1, "field": "day", "format": "{:.0}"},
+    "3": {"hint": "Clock - Month name", "source": "clock", "instance": 1, "field": "month_name"},
+    "4": {"hint": "CPU temperature (gauge) - Caption", "source": "cpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "5": {"hint": "CPU temperature (gauge) - Value", "source": "cpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "6": {"hint": "CPU temperature (gauge) - Unit", "source": "cpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "7": {"hint": "CPU temperature (gauge) - Max", "source": "cpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "8": {"hint": "CPU usage - Caption", "source": "cpu", "metric": "usage", "instance": 0, "field": "caption"},
+    "9": {"hint": "CPU usage - Value", "source": "cpu", "metric": "usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "10": {"hint": "CPU usage - Unit", "source": "cpu", "metric": "usage", "instance": 0, "field": "unit"},
+    "11": {"hint": "CPU usage - Max", "source": "cpu", "metric": "usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "12": {"hint": "CPU frequency - Caption", "source": "cpu", "metric": "frequency", "instance": 0, "field": "caption"},
+    "13": {"hint": "CPU frequency - Value", "source": "cpu", "metric": "frequency", "instance": 0, "field": "value", "format": "{:.2}"},
+    "14": {"hint": "CPU frequency - Unit", "source": "cpu", "metric": "frequency", "instance": 0, "field": "unit"},
+    "15": {"hint": "CPU frequency - Max", "source": "cpu", "metric": "frequency", "instance": 0, "field": "max", "format": "{:.2}"},
+    "16": {"hint": "CPU power (no source; map by hand) - Caption", "source": "", "instance": 0, "field": "caption"},
+    "17": {"hint": "CPU power (no source; map by hand) - Value", "source": "", "instance": 0, "field": "value", "format": "{:.0}"},
+    "18": {"hint": "CPU power (no source; map by hand) - Unit", "source": "", "instance": 0, "field": "unit"},
+    "19": {"hint": "CPU power (no source; map by hand) - Max", "source": "", "instance": 0, "field": "max", "format": "{:.0}"},
+    "20": {"hint": "GPU temperature (gauge) - Caption", "source": "gpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "21": {"hint": "GPU temperature (gauge) - Value", "source": "gpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "22": {"hint": "GPU temperature (gauge) - Unit", "source": "gpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "23": {"hint": "GPU temperature (gauge) - Max", "source": "gpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "24": {"hint": "GPU utilisation - Caption", "source": "gpu", "metric": "utilization", "instance": 0, "field": "caption"},
+    "25": {"hint": "GPU utilisation - Value", "source": "gpu", "metric": "utilization", "instance": 0, "field": "value", "format": "{:.0}"},
+    "26": {"hint": "GPU utilisation - Unit", "source": "gpu", "metric": "utilization", "instance": 0, "field": "unit"},
+    "27": {"hint": "GPU utilisation - Max", "source": "gpu", "metric": "utilization", "instance": 0, "field": "max", "format": "{:.0}"},
+    "28": {"hint": "GPU core clock - Caption", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "caption"},
+    "29": {"hint": "GPU core clock - Value", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "value", "format": "{:.0}"},
+    "30": {"hint": "GPU core clock - Unit", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "unit"},
+    "31": {"hint": "GPU core clock - Max", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "max", "format": "{:.0}"},
+    "32": {"hint": "GPU power - Caption", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "caption"},
+    "33": {"hint": "GPU power - Value", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "34": {"hint": "GPU power - Unit", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "unit"},
+    "35": {"hint": "GPU power - Max", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "36": {"hint": "Fan 1 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "37": {"hint": "Fan 1 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "38": {"hint": "Fan 1 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "39": {"hint": "Fan 1 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "40": {"hint": "Fan 2 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "41": {"hint": "Fan 2 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "42": {"hint": "Fan 2 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "43": {"hint": "Fan 2 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "44": {"hint": "Fan 3 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "45": {"hint": "Fan 3 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "46": {"hint": "Fan 3 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "47": {"hint": "Fan 3 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "48": {"hint": "Fan 4 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "49": {"hint": "Fan 4 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "50": {"hint": "Fan 4 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "51": {"hint": "Fan 4 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "52": {"hint": "Memory used - Caption", "source": "memory", "metric": "used", "instance": 0, "field": "caption"},
+    "53": {"hint": "Memory used - Value", "source": "memory", "metric": "used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "54": {"hint": "Memory used - Unit", "source": "memory", "metric": "used", "instance": 0, "field": "unit"},
+    "55": {"hint": "Memory used - Max", "source": "memory", "metric": "used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "56": {"hint": "GPU memory used - Caption", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "caption"},
+    "57": {"hint": "GPU memory used - Value", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "58": {"hint": "GPU memory used - Unit", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "unit"},
+    "59": {"hint": "GPU memory used - Max", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "60": {"hint": "Disk used - Caption", "source": "disk", "metric": "used", "instance": 0, "field": "caption"},
+    "61": {"hint": "Disk used - Value", "source": "disk", "metric": "used", "instance": 0, "field": "value", "format": "{:.0}"},
+    "62": {"hint": "Disk used - Unit", "source": "disk", "metric": "used", "instance": 0, "field": "unit"},
+    "63": {"hint": "Disk used - Max", "source": "disk", "metric": "used", "instance": 0, "field": "max", "format": "{:.0}"},
+    "64": {"hint": "Network download - Caption", "source": "network", "metric": "download_speed", "instance": 0, "field": "caption"},
+    "65": {"hint": "Network download - Value", "source": "network", "metric": "download_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "66": {"hint": "Network download - Unit", "source": "network", "metric": "download_speed", "instance": 0, "field": "unit"},
+    "67": {"hint": "Network download - Max", "source": "network", "metric": "download_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "68": {"hint": "Network upload - Caption", "source": "network", "metric": "upload_speed", "instance": 0, "field": "caption"},
+    "69": {"hint": "Network upload - Value", "source": "network", "metric": "upload_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "70": {"hint": "Network upload - Unit", "source": "network", "metric": "upload_speed", "instance": 0, "field": "unit"},
+    "71": {"hint": "Network upload - Max", "source": "network", "metric": "upload_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "72": {"hint": "Clock - Hour (for morning / afternoon / evening / night)", "source": "clock", "instance": 1, "field": "hour", "format": "{:.0}"},
+    "73": {"hint": "Uptime - Seconds", "source": "uptime", "instance": 1, "field": "seconds", "format": "{:.0}"}
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var T_MIN = 20, T_MAX = 100, HOT = 85, FULL_HOT = 0.9;
+  var SAMPLES = 31, SAMPLE_MS = 2000;   // one minute of columns
+  var root = document.documentElement;
+  var css = getComputedStyle(root);
+  function cssNum(name, fallback) { var n = parseFloat(css.getPropertyValue(name)); return isFinite(n) ? n : fallback; }
+
+  // The paint: the stylesheet colours everything from eight variables; the
+  // script only names the chosen one on the root.
+  var paint = (css.getPropertyValue('--paint-name') || 'candy').trim() || 'candy';
+  if (!/^(candy|acid|mono)$/.test(paint)) paint = 'candy';
+  root.setAttribute('data-paint', paint);
+
+  function num(v) {
+    if (v === undefined || v === null) return NaN;
+    var n = parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? n : NaN;
+  }
+  function fmt(n, places) {
+    if (!isFinite(n)) return '--';
+    var p = Math.abs(n) >= 100 ? 0 : places;
+    return n.toLocaleString('en-US', { maximumFractionDigits: p, useGrouping: false });
+  }
+  function plain(n) { return n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) >= 100 ? 0 : 1, useGrouping: false }); }
+  function known(s) { return s !== undefined && s !== null && s !== '' && s !== '--'; }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function attr(el, name, value) { if (el.getAttribute(name) !== value) el.setAttribute(name, value); }
+  function text(el, value) { if (el.textContent !== value) el.textContent = value; }
+  function each(sel, fn, scope) { Array.prototype.forEach.call((scope || document).querySelectorAll(sel), fn); }
+  function hide(el, on) { if (el.hasAttribute('hidden') !== on) el.toggleAttribute('hidden', on); }
+  function isMhz(u) { return /^mhz$/i.test(String(u || '').trim()); }
+  function unitWord(u) { u = String(u || '').trim(); return /^°?[CFK]$/i.test(u.replace(/\s/g, '')) ? '' : u; }
+  function isTemp(u) { return /^°?[CFK]$|CELSIUS|FAHRENHEIT|KELVIN/.test(String(u || '').replace(/\s/g, '').toUpperCase()); }
+  function degC(t, u) {
+    u = String(u || '').replace(/\s/g, '').toUpperCase();
+    return /F/.test(u) ? (t - 32) * 5 / 9 : /^K$|KELVIN/.test(u) ? t - 273.15 : t;
+  }
+  function setTurn(el, deg) { var t = 'rotate(' + deg.toFixed(1) + 'deg)'; if (el.style.transform !== t) el.style.transform = t; }
+  function setFill(el, cls) {          // swap a paint class (c1-c4, hot, k, p), keeping the others
+    var keep = (el.getAttribute('class') || '').split(/\s+/).filter(function (c) { return c && !/^(c[1-4]|hot|k|p)$/.test(c); });
+    attr(el, 'class', [cls].concat(keep).join(' '));
+  }
+  // A sticker is as wide as its words + 18 px; one with data-right keeps its right edge.
+  function sizeTag(g) {
+    var t = g.querySelector('text');
+    if (!t || !t.getComputedTextLength) return;
+    var w = Math.round(t.getComputedTextLength() + 18);
+    if (!(w > 18)) return;
+    each('[data-tw]', function (r) { attr(r, 'width', String(w)); }, g);
+    var right = g.getAttribute('data-right'), m = /translate\(([-\d.]+) ([-\d.]+)\)(.*)/.exec(g.getAttribute('transform') || '');
+    if (right && m) attr(g, 'transform', 'translate(' + (+right - w) + ' ' + m[2] + ')' + m[3]);
+  }
+  function tagText(el, s) { if (el.textContent !== s) { el.textContent = s; var g = el.closest('.nb-tag'); if (g) sizeTag(g); } }
+  function meter(g, n, cls) {
+    var fill = cls || g.getAttribute('data-fillcls') || 'k';
+    each('[data-sq]', function (r) { setFill(r, +r.getAttribute('data-sq') < n ? fill : 'p'); }, g);
+  }
+  function fit(s, n) {
+    s = String(s).replace(/_/g, ' ').trim();
+    if (n > 0 && s.length > n) {
+      var fan = /\b(?:fan|pump)\s*\d*$/i.exec(s);
+      if (fan && fan[0].length <= n && fan.index > 0) s = fan[0];
+      else {
+        var first = s.split(/[\s·-]+/)[0];
+        s = first && first.length <= n ? first : s.slice(0, n - 1).replace(/[\s·-]+$/, '') + '…';
+      }
+    }
+    return s;
+  }
+  function title(s) { return s.toLowerCase().replace(/(^|[\s·-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function speedFactor(unit) {
+    var u = String(unit == null ? '' : unit).replace(/\s/g, '').toUpperCase();
+    return u === 'B/S' ? 1 / 1048576 : u === 'KB/S' ? 1 / 1024 : u === 'MB/S' ? 1 : u === 'GB/S' ? 1024 : NaN;
+  }
+  function nice(peak) {
+    var want = Math.max(peak * 1.05, 0.01), p = Math.pow(10, Math.floor(Math.log(want) / Math.LN10));
+    var steps = [1, 2, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= want) return steps[i] * p;
+    return 10 * p;
+  }
+
+  // ------------------------------------------------------- the chart
+  // Each traced sensor keeps its last minute, in MB/s (rg-Sens network
+  // sensors default to KB/s; 1 MB = 1024 KB as the source counts). In: 31
+  // columns at 13.02 px from x 38.5, one to ten squares lit up from y 1630
+  // (colour 1, the top two rows hot, the newest column paper); out: one to
+  // three lit down from y 1656 in colour 2.
+  var hist = {}, latest = {}, everMapped = false, STORE = 'rg-neobrutalist-history';
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+    if (saved && Date.now() - saved.at < 90000 && saved.hist) {
+      Object.keys(saved.hist).forEach(function (id) {
+        if (Array.isArray(saved.hist[id])) hist[id] = saved.hist[id].filter(isFinite).slice(-SAMPLES);
+      });
+    }
+  } catch (e) { /* no storage: the chart starts empty */ }
+  var DEMO_IN = [11.54, 12.78, 8.9, 9.26, 9.14, 8.99, 10.9, 6.63, 3.12, 3.29, 2.52, 6.36, 8.26, 5.78, 7.17, 7.62, 9.6, 14.07, 11.82, 9.26,
+    7.86, 4.94, 7.31, 7.75, 4.3, 3.99, 2.23, 3.82, 9.39, 9.58, 12.4];
+  var DEMO_OUT = [1.94, 2.08, 1.22, 0.59, 0.88, 0.92, 0.44, 0.76, 1.72, 1.89, 1.56, 1.92, 2.2, 1.45, 0.72, 0.93, 0.96, 0.4, 0.56, 1.52,
+    1.8, 1.51, 1.88, 2.31, 1.66, 0.86, 0.99, 1.04, 0.42, 0.42, 1.1];
+  function sq(x, y) { return 'M' + x.toFixed(1) + ' ' + y + ' h11 v11 h-11 Z '; }
+  function count(v, full, n) { var k = Math.round(clamp01(v / full) * n); return k < 1 ? 1 : k > n ? n : k; }
+  function drawNet(g, inL, outL, full, fullOut) {
+    var d = { in: '', hot: '', new: '', out: '' };
+    inL.forEach(function (v, i) {
+      var x = 38.5 + 13.02 * (SAMPLES - inL.length + i), n = count(v, full, 10);
+      for (var r = 0; r < n; r++) d[i === inL.length - 1 ? 'new' : r >= 8 ? 'hot' : 'in'] += sq(x, 1630 - 14 * r);
+    });
+    outL.forEach(function (v, i) {
+      var x = 38.5 + 13.02 * (SAMPLES - outL.length + i), n = count(v, fullOut, 3);
+      for (var r = 0; r < n; r++) d.out += sq(x, 1656 + 14 * r);
+    });
+    Object.keys(d).forEach(function (c) { each('[data-c="' + c + '"]', function (p) { attr(p, 'd', d[c]); }, g); });
+  }
+  function drawNets() {
+    each('.nb-net', function (g) {
+      var outId = g.getAttribute('data-out');
+      if (!everMapped) { drawNet(g, DEMO_IN, outId ? DEMO_OUT : [], 16, 4); return; }
+      var inL = hist[g.getAttribute('data-in')] || [], outL = outId ? hist[outId] || [] : [];
+      var fi = cssNum('--net-in-max', 0), fo = cssNum('--net-out-max', 0);
+      drawNet(g, inL, outL, fi > 0 ? fi : nice(Math.max.apply(null, inL.concat([0]))), fo > 0 ? fo : nice(Math.max.apply(null, outL.concat([0]))));
+    });
+  }
+  function sample() {
+    var any = false;
+    Object.keys(latest).forEach(function (id) {
+      var n = latest[id];
+      if (!isFinite(n)) return;
+      var list = hist[id] || (hist[id] = []);
+      list.push(Math.round(n * 1000) / 1000);
+      if (list.length > SAMPLES) list.shift();
+      any = true;
+    });
+    if (!any) return;
+    drawNets();
+    try { sessionStorage.setItem(STORE, JSON.stringify({ at: Date.now(), hist: hist })); } catch (e) { /* ignore */ }
+  }
+  setInterval(sample, SAMPLE_MS);
+  drawNets();
+  // stickers measured once the fonts are in
+  function sizeAll() { each('.nb-tag[data-dyn]', sizeTag); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeAll); else sizeAll();
+
+  // ------------------------------------------------------- values
+  var DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function share(v, id, maxId, fallback) {
+    var val = num(v[id]), max = num(v[maxId]);
+    return isFinite(val) ? clamp01(val / (max > 0 ? max : fallback)) : NaN;
+  }
+  function tempShare(v, id, unitId) {
+    var t = num(v[id]), u = v[unitId], other = known(u) && !isTemp(u);
+    if (!isFinite(t)) return { f: NaN };
+    var c = other ? t : degC(t, u);
+    return { f: clamp01(other ? t / 100 : (c - T_MIN) / (T_MAX - T_MIN)), hot: (other ? t : c) >= HOT, other: other, t: t, u: u };
+  }
+  window.updateValues = function (v) {
+    if (!v || typeof v !== 'object') return;
+    var anyMapped = Object.keys(v).some(function (k) { return known(v[k]); });
+    if (!anyMapped) return;                      // nothing bound: the design's own readings stay
+    var anyHot = false;
+
+    // The flip cards and the date sticker ("9:24 PM" reads 21:24).
+    function time(el) {
+      var raw = v[el.getAttribute('data-time') || '0'], m = /(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(known(raw) ? String(raw) : '');
+      if (!m) return null;
+      var h = +m[1];
+      if (/pm/i.test(raw) && h < 12) h += 12;
+      if (/am/i.test(raw) && h === 12) h = 0;
+      return { h: h, m: +m[2] };
+    }
+    each('[data-digit]', function (el) { var t = time(el); if (t) text(el, (two(t.h) + two(t.m)).charAt(+el.getAttribute('data-digit'))); });
+    each('[data-date]', function (el) {
+      var dn = v[el.getAttribute('data-day-name')], d = num(v[el.getAttribute('data-day')]), mo = v[el.getAttribute('data-month')];
+      var s = [known(dn) ? String(dn).slice(0, 3) : '', isFinite(d) ? String(Math.round(d)) : '', known(mo) ? String(mo).slice(0, 3) : ''].filter(Boolean).join(' ').toUpperCase();
+      if (s) tagText(el, s);
+    });
+
+    // Temperatures: the reading, ten squares to round((T - 20) / 80 x 10);
+    // from 85 the block turns hot and gains its HOT! sticker.
+    each('[data-temp]', function (el) {
+      var s = tempShare(v, el.getAttribute('data-temp'), el.getAttribute('data-unit-of'));
+      text(el, !isFinite(s.f) ? '--' : String(Math.round(s.t)));
+    });
+    each('[data-deg]', function (el) { var u = v[el.getAttribute('data-deg')]; text(el, known(u) && !isTemp(u) ? (unitWord(u) === '%' ? '%' : '') : '°'); });
+    each('[data-tmeter]', function (g) { var s = tempShare(v, g.getAttribute('data-tmeter'), g.getAttribute('data-unit-of')); meter(g, isFinite(s.f) ? Math.round(s.f * 10) : 0); });
+    each('.nb-temp', function (g) {
+      var s = tempShare(v, g.getAttribute('data-hot-of'), g.getAttribute('data-unit-of'));
+      each('[data-fill]', function (r) { setFill(r, s.hot ? 'hot' : g.getAttribute('data-cool')); }, g);
+      anyHot = anyHot || !!s.hot;
+    });
+    each('[data-hottag]', function (g) { var s = tempShare(v, g.getAttribute('data-hottag'), g.getAttribute('data-unit-of')); attr(g, 'visibility', s.hot ? 'visible' : 'hidden'); });
+
+    // Stat rows: the value; eight squares to round(share x 8) on the
+    // sensor's maximum, else the full scales.
+    each('[data-stat]', function (el) {
+      var val = num(v[el.getAttribute('data-stat')]), kind = el.getAttribute('data-kind'), s;
+      var ghz = el.getAttribute('data-ghz'), mhz = ghz && isMhz(v[ghz]);
+      if (mhz) val /= 1000;
+      if (!isFinite(val)) s = '--';
+      else if (kind === 'pct') s = Math.round(val) + '%';
+      else if (kind === 'ghz') s = fmt(val, 2);
+      else if (kind === 'w') s = String(Math.round(val));
+      else {
+        var un = mhz ? 'GHz' : unitWord(v[el.getAttribute('data-unit-of')]);
+        s = fmt(val, 1) + (un === '%' ? '%' : un ? ' ' + un : '');
+      }
+      text(el, s);
+    });
+    each('[data-smeter]', function (g) {
+      var val = num(v[g.getAttribute('data-smeter')]), max = num(v[g.getAttribute('data-max')]), ghz = g.getAttribute('data-ghz');
+      if (ghz && isMhz(v[ghz])) { val /= 1000; max /= 1000; }
+      var scale = g.getAttribute('data-scale') || '100', fb = scale.charAt(0) === '-' ? cssNum(scale, 100) : +scale;
+      meter(g, isFinite(val) ? Math.round(clamp01(val / (max > 0 ? max : fb)) * 8) : 0);
+    });
+    each('[data-cap]', function (el) {
+      if (el.hasAttribute('data-netv')) return;
+      var c = v[el.getAttribute('data-cap')], n = +el.getAttribute('data-maxlen');
+      if (!el.hasAttribute('data-default')) el.setAttribute('data-default', el.textContent);
+      if (known(c) && el.hasAttribute('data-fanname')) c = String(c).replace(/^(.+?)\s+fan$/i, '$1');   // "CPU Fan" reads CPU
+      var s = known(c) ? fit(c, n) : el.getAttribute('data-default');
+      tagText(el, el.hasAttribute('data-upper') ? s.toUpperCase() : s);
+    });
+    each('[data-reading]', function (el) {
+      var r = num(v[el.getAttribute('data-reading')]), u = v[el.getAttribute('data-unit-of')];
+      if (isMhz(u)) { r /= 1000; u = 'GHz'; }
+      var w = isTemp(u) ? '°' : unitWord(u);
+      text(el, !isFinite(r) ? '--' : fmt(r, 1) + (w === '°' || w === '%' ? w : w ? ' ' + w : ''));
+    });
+
+    // Fans: the rpm, the speed of the cross.
+    each('[data-rpm]', function (el) { var r = num(v[el.getAttribute('data-rpm')]); text(el, isFinite(r) ? String(Math.round(r)) : '--'); });
+    each('.nb-spin[data-fan]', function (g) { var r = num(v[g.getAttribute('data-fan')]); g.rpm = isFinite(r) ? Math.max(0, r) : 0; });
+
+    // Storage: the share, the amount, twenty squares to round(share x 20),
+    // the row's colour or the hot colour from 90 %.
+    each('.nb-row', function (g) {
+      var f = share(v, g.getAttribute('data-row'), g.getAttribute('data-max'), 100), cls = f >= FULL_HOT ? 'hot' : g.getAttribute('data-cool');
+      anyHot = anyHot || f >= FULL_HOT;
+      each('.nb-tag [data-fill]', function (r) { setFill(r, cls); }, g);
+      each('.nb-meter', function (m) { meter(m, isFinite(f) ? Math.round(f * 20) : 0, cls); }, g);
+    });
+    each('[data-pct]', function (el) { var f = share(v, el.getAttribute('data-pct'), el.getAttribute('data-max'), 100); text(el, isFinite(f) ? String(Math.round(f * 100)) : '--'); });
+    each('[data-of]', function (el) {
+      var val = num(v[el.getAttribute('data-of')]), max = num(v[el.getAttribute('data-max')]), u = v[el.getAttribute('data-unit-of')];
+      text(el, isFinite(val) ? plain(val) + (max > 0 ? '/' + plain(max) : '') + (known(u) ? String(u) : '') : '--');
+    });
+
+    // Network: the latest rate of each traced sensor, for the chart.
+    each('.nb-net', function (g) {
+      [['data-in', 'data-in-unit'], ['data-out', 'data-out-unit']].forEach(function (a) {
+        var id = g.getAttribute(a[0]);
+        if (!id) return;
+        var f = speedFactor(v[g.getAttribute(a[1])]);
+        latest[id] = num(v[id]) * (isFinite(f) ? f : 1);
+      });
+    });
+    each('[data-netv]', function (el) {
+      var f = speedFactor(v[el.getAttribute('data-unit-of')]), n = num(v[el.getAttribute('data-netv')]) * (isFinite(f) ? f : 1);
+      var c = el.getAttribute('data-cap'), pre = c && known(v[c]) ? fit(v[c], +el.getAttribute('data-maxlen') || 8) : el.getAttribute('data-prefix');
+      tagText(el, (pre + ' ' + (isFinite(n) ? fmt(n, Math.abs(n) < 1 ? 2 : 1) : '--') + ' MB/S').toUpperCase());
+    });
+    if (!everMapped) { everMapped = true; drawNets(); }
+
+    // Uptime: "4D 07H" (hours padded so the width stays put; "3H 53M" on
+    // the first day); smaller from a hundred days.
+    each('[data-up]', function (el) {
+      var sec = num(v[el.getAttribute('data-up')]);
+      if (!isFinite(sec)) return;
+      var d = Math.floor(sec / 86400), h = Math.floor(sec / 3600) % 24, m = Math.floor(sec / 60) % 60;
+      text(el, d ? d + 'D ' + two(h) + 'H' : h + 'H ' + two(m) + 'M');
+      attr(el, 'font-size', d >= 100 ? '56' : '76');
+    });
+    each('[data-status]', function (el) { text(el, anyHot ? 'HOT!' : 'OK!'); });
+    each('[data-status-star]', function (p) { setFill(p, anyHot ? 'hot' : 'c1'); });
+
+    // Hide what has no data.
+    each('[data-need]', function (el) {
+      var raw = v[el.getAttribute('data-need')];
+      hide(el, !isFinite(num(raw)) && !known(raw));
+    });
+    each('.nb-side', function (el) {         // a stats box goes when all its rows have
+      hide(el, el.querySelector('[data-need]:not([hidden])') === null);
+    });
+    each('[data-section]', function (el) {
+      hide(el, el.querySelector('[data-need]') !== null && el.querySelector('[data-need]:not([hidden])') === null);
+    });
+  };
+
+  // ------------------------------------------------------- motion
+  // The colon blinks half a second on, half off; the minute bar grows one
+  // step a second from the clock; each fan cross turns once every
+  // 4800 / rpm seconds (one at 0 rpm stands still); the starburst once
+  // every 16 s. Still: the colon lit, the bar half full, nothing turns.
+  var fps = cssNum('--motion-fps', 0);
+  var reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduced = !!(reducedQuery && reducedQuery.matches);
+  var enabled = true, speed = 1, timer = null, last = 0;
+  function bar(f) { each('[data-bar]', function (r) { attr(r, 'width', (397 * f).toFixed(1)); }); }
+  function colon(on) { each('.nb-colon', function (g) { attr(g, 'opacity', on ? '1' : '0'); }); }
+  function frame() {
+    var now = Date.now(), dt = Math.min((now - last) / 1000, 1);
+    last = now;
+    var d = new Date(now);
+    bar(d.getSeconds() / 60);
+    colon(d.getMilliseconds() < 500);
+    each('.nb-star', function (g) { setTurn(g, (now % 16000) / 16000 * 360); });
+    each('.nb-spin[data-fan]', function (g) {
+      if (!(g.rpm > 0) || g.closest('[hidden]')) return;
+      g.turn = ((g.turn || 0) + dt * speed * g.rpm * 0.075) % 360;
+      setTurn(g, g.turn);
+    });
+  }
+  function applyMotion() {
+    var on = enabled && !reduced && fps > 0;
+    root.classList.toggle('still', !on);
+    if (timer) { clearInterval(timer); timer = null; }
+    if (!on) { bar(0.5); colon(true); return; }
+    last = Date.now();
+    timer = setInterval(frame, 1000 / Math.min(fps, 30));
+    frame();
+  }
+  window.addEventListener('rg-motion', function (e) {
+    enabled = !!e.detail.enabled;
+    speed = e.detail.speed > 0 ? e.detail.speed : 1;
+    applyMotion();
+  });
+  if (reducedQuery && reducedQuery.addEventListener) {
+    reducedQuery.addEventListener('change', function (e) { reduced = e.matches; applyMotion(); });
+  }
+  if (root.getAttribute('data-rg-motion') === 'off') enabled = false;
+  applyMotion();
+})();
+</script>
+
+</body>
+</html>

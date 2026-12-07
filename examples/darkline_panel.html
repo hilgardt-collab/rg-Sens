@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=480">
+<meta name="rg-design-size" content="480x1920">
+<meta name="rg-layouts" content="480x1920 960x1452 1440x988 2400x608">
+<meta name="rg-group-size" content="480x460+166">
+<title>Dark Line Sensor Panel</title>
+<!--
+  Dark Line sensor panel for the rg-Sens CSS Template displayer, 480x1920
+  portrait: a near-black, fine-line instrument style with one neon accent.
+  Rounded tiles a shade lighter than the ground, hairline strokes, small
+  mono capitals with wide tracking and light grotesque numerals. A tick
+  ring that lights up to the current second around a dial; segment arcs
+  and ten-minute sparklines for the temperatures; line bars for load, clock
+  and power; fan rings; segment bars for storage; a line chart of the last
+  minute of network traffic; the uptime with a status dot. A sibling of the
+  other example panels: the same placeholders 0-73 and the same setup.
+
+  Setup: give the panel a Combination source, choose this file as the template
+  under Display, and press Scan Placeholders. That adds the sensors below under
+  Content (ones you already have are kept and reused) and binds every
+  placeholder to the sensor with the matching source and metric:
+
+    Clock      time (dial, figures, date), day name, day, month
+    CPU        three sensors: temperature, usage, frequency
+    GPU        five sensors: temperature, utilization, core clock, power usage,
+               memory used
+    Fan Speed  up to four fans (the sensor's caption names the fan)
+    Memory     used
+    Disk       used
+    Network    two sensors: download speed, upload speed
+    Uptime     one sensor
+
+  Anything left unbound is hidden: a gauge, a line bar, a fan, a storage
+  row, a whole group. The processor's power cell has no rg-Sens source and
+  stays hidden unless you bind a sensor to it by hand.
+
+  A gauge lights round((T - 20) / 80 x 48) of its 48 segments, red from
+  segment 39 (85 degrees), its figure red from 85. Each sparkline keeps the
+  last ten minutes (24 readings, 25 s apart), scaled to its own range, which
+  is written beside it. Line bars run to the sensor's maximum, else the full
+  scales below; a storage bar lights round(share x 70) strokes, red from
+  90 %. The chart keeps the last minute (31 readings, 2 s apart): download
+  rising 140 px for the full scale, upload falling 92 px for its own, each on
+  the minute's peak (rounded up to 1, 2 or 5 times a power of ten, written
+  on the scale) or a fixed full scale, in MB/s whatever unit the sensor
+  reports; the peak and mean of the minute beneath. The status reads
+  NOMINAL, or HOT while anything is hot; the panel's own size is shown where
+  the design wrote 480 x 1920.
+
+  Motion: the seconds hand steps once a second and the ticks light up to
+  it; the fan rings turn once every 4800 / rpm seconds (a fan at 0 rpm stands
+  still); the status dot pulses every 2 s; at --motion-fps frames a second.
+  0 stops the motion, as do the panel's Animation switch and the system's
+  reduced-motion setting: the ticks then show the second it stopped at.
+
+  Options (the panel's Display tab, or the top of darkline_panel.css): the
+  accent (Lime, Cyan, Amber, Magenta), how the design fits the panel, the
+  frame rate and the full scales.
+
+  Size: the design is drawn for 480x1920, but its five groups re-arrange to
+  suit the panel: one column of five, two of three, three of two or five side
+  by side.
+
+  Fonts: JetBrains Mono and Space Grotesk, bundled under examples/fonts (SIL
+  Open Font License). Nothing is fetched from the network.
+-->
+
+<link rel="stylesheet" href="darkline_panel.css">
+</head>
+<body>
+<div class="panel">
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute"><defs><pattern id="dl-dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.7" fill="#FFF" opacity="0.1"></circle></pattern><linearGradient id="dl-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="dl-st" stop-opacity="0.22"></stop><stop offset="1" class="dl-st" stop-opacity="0"></stop></linearGradient><linearGradient id="dl-fade2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E8ECF0" stop-opacity="0.14"></stop><stop offset="1" stop-color="#E8ECF0" stop-opacity="0"></stop></linearGradient></defs></svg>
+  <div class="groups">
+<!--rg-groups 0-71-->
+<section class="dl-bay dl-group" data-section="clock"><div class="dl-fill" data-need="0"><svg class="dl-art" viewBox="0 10 480 460" preserveAspectRatio="xMidYMid meet" role="img"><rect class="tile" x="16.5" y="16.5" width="447" height="447" rx="16"></rect><path class="sac" d="M30 46.5 h10" stroke-width="1" opacity="0.7"></path><text class="dl-jb tl" x="46.0" y="51.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6">SYSTEM SENSORS</text><text class="dl-jb lb" x="448.0" y="51.0" text-anchor="end" font-size="9.5" font-weight="500" letter-spacing="1.6" data-date data-day-name="1" data-day="2" data-month="3">FRI 13 NOV</text><g transform="translate(240 246)" stroke-linecap="round" fill="none"><path class="s39" d="M14.8 -141.2 L15.9 -151.2 M29.5 -138.9 L31.6 -148.7 M43.9 -135.1 L47.0 -144.6 M57.8 -129.7 L61.8 -138.9 M83.5 -114.9 L89.3 -123.0 M95.0 -105.5 L101.7 -113.0 M105.5 -95.0 L113.0 -101.7 M114.9 -83.5 L123.0 -89.3 M129.7 -57.8 L138.9 -61.8 M135.1 -43.9 L144.6 -47.0 M138.9 -29.5 L148.7 -31.6 M141.2 -14.8 L151.2 -15.9 M141.2 14.8 L151.2 15.9 M138.9 29.5 L148.7 31.6 M135.1 43.9 L144.6 47.0 M129.7 57.8 L138.9 61.8 M114.9 83.5 L123.0 89.3 M105.5 95.0 L113.0 101.7 M95.0 105.5 L101.7 113.0 M83.5 114.9 L89.3 123.0 M57.8 129.7 L61.8 138.9 M43.9 135.1 L47.0 144.6 M29.5 138.9 L31.6 148.7 M14.8 141.2 L15.9 151.2 M-14.8 141.2 L-15.9 151.2 M-29.5 138.9 L-31.6 148.7 M-43.9 135.1 L-47.0 144.6 M-57.8 129.7 L-61.8 138.9 M-83.5 114.9 L-89.3 123.0 M-95.0 105.5 L-101.7 113.0 M-105.5 95.0 L-113.0 101.7 M-114.9 83.5 L-123.0 89.3 M-129.7 57.8 L-138.9 61.8 M-135.1 43.9 L-144.6 47.0 M-138.9 29.5 L-148.7 31.6 M-141.2 14.8 L-151.2 15.9 M-141.2 -14.8 L-151.2 -15.9 M-138.9 -29.5 L-148.7 -31.6 M-135.1 -43.9 L-144.6 -47.0 M-129.7 -57.8 L-138.9 -61.8 M-114.9 -83.5 L-123.0 -89.3 M-105.5 -95.0 L-113.0 -101.7 M-95.0 -105.5 L-101.7 -113.0 M-83.5 -114.9 L-89.3 -123.0 M-57.8 -129.7 L-61.8 -138.9 M-43.9 -135.1 L-47.0 -144.6 M-29.5 -138.9 L-31.6 -148.7 M-14.8 -141.2 L-15.9 -151.2 " stroke-width="1.2"></path><path class="s7a" d="M0.0 -138.0 L0.0 -154.0 M69.0 -119.5 L77.0 -133.4 M119.5 -69.0 L133.4 -77.0 M138.0 -0.0 L154.0 -0.0 M119.5 69.0 L133.4 77.0 M69.0 119.5 L77.0 133.4 M0.0 138.0 L0.0 154.0 M-69.0 119.5 L-77.0 133.4 M-119.5 69.0 L-133.4 77.0 M-138.0 0.0 L-154.0 0.0 M-119.5 -69.0 L-133.4 -77.0 M-69.0 -119.5 L-77.0 -133.4 " stroke-width="1.6"></path><path class="sac" data-lit="minor" d="" stroke-width="1.6"></path><path class="sac" data-lit="major" d="" stroke-width="2"></path><circle class="s1c" r="112" stroke-width="1"></circle><circle class="s1c" r="60" stroke-width="1" stroke-dasharray="1 5"></circle></g><text class="dl-jb lb" x="240.0" y="126.7" text-anchor="middle" font-size="10" font-weight="500" letter-spacing="1.6">12</text><text class="dl-jb lb" x="364.0" y="250.7" text-anchor="middle" font-size="10" font-weight="500" letter-spacing="1.6">03</text><text class="dl-jb lb" x="240.0" y="374.7" text-anchor="middle" font-size="10" font-weight="500" letter-spacing="1.6">06</text><text class="dl-jb lb" x="116.0" y="250.7" text-anchor="middle" font-size="10" font-weight="500" letter-spacing="1.6">09</text><g transform="translate(240 246)" stroke-linecap="round"><g class="dl-hand" data-hand="h" data-time="0" style="transform: rotate(157deg)"><path class="stx" d="M0 12 V-66" stroke-width="3"></path></g><g class="dl-hand" data-hand="m" data-time="0" style="transform: rotate(84deg)"><path class="stx" d="M0 16 V-104" stroke-width="1.6"></path></g><g class="dl-hand" data-hand="s" style="transform: rotate(132deg)"><path class="sac" d="M0 24 V-128" stroke-width="1"></path><circle class="ac" cy="-148" r="3.4"></circle></g><circle class="gnd sac" r="3.4" stroke-width="1.4"></circle></g><text class="dl-sg tx" x="240.0" y="450.5" text-anchor="middle" font-size="26" font-weight="300" letter-spacing="1" data-hm="0">17:14</text><text class="dl-jb lb" x="32.0" y="447.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6">SEC</text><text class="dl-jb ac" x="448.0" y="447.0" text-anchor="end" font-size="9.5" font-weight="500" letter-spacing="1.6">60 TICKS</text></svg></div></section>
+<section class="dl-bay dl-group" data-section="temps"><div class="dl-fill"><svg class="dl-art" viewBox="0 468 480 442" preserveAspectRatio="xMidYMid meet" role="img"><g data-need="5"><rect class="tile" x="16.5" y="474.5" width="218" height="249" rx="16"></rect><path class="sac" d="M30 504.5 h10" stroke-width="1" opacity="0.7"></path><text class="dl-jb tl" x="46.0" y="509.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6">CPU</text><text class="dl-jb lb" x="219.0" y="509.0" text-anchor="end" font-size="9.5" font-weight="500" letter-spacing="1.6">PACKAGE</text><g class="dl-arc" data-arc="5" data-unit-of="6" transform="translate(125.5 596)" stroke-linecap="round" fill="none"><path data-s="off" class="s2a" d="" stroke-width="2"></path><path data-s="offhot" class="s4a" d="" stroke-width="2"></path><path data-s="on" class="sac" d="" stroke-width="2.4"></path><path data-s="onhot" class="sff" d="" stroke-width="2.4"></path></g><text class="dl-sg tx" x="127.5" y="614.4" text-anchor="middle" font-size="46" font-weight="300" letter-spacing="-1"><tspan data-temp="5" data-unit-of="6">58</tspan></text><text class="dl-jb lb" x="125.5" y="631.0" text-anchor="middle" font-size="9.5" font-weight="500" letter-spacing="1.6" data-deg-of="6">°C</text><text class="dl-jb lb" x="38.0" y="658.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6" data-tick="0" data-unit-of="6">20</text><text class="dl-jb lb" x="213.0" y="658.9" text-anchor="end" font-size="8.5" font-weight="500" letter-spacing="1.6" data-tick="1" data-unit-of="6">100</text><text class="dl-jb lb" x="36.0" y="676.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6">10 MIN</text><text class="dl-jb lb" x="215.0" y="676.9" text-anchor="end" font-size="8.5" font-weight="500" letter-spacing="1.6" data-range="5">43–61</text><g class="dl-spark" data-spark="5" data-unit-of="6" data-x0="36" data-demo="0"><path data-c="area" d="" fill="url(#dl-fade)"></path><path data-c="line" class="sac" d="" stroke-width="1.2" fill="none" stroke-linejoin="round"></path><circle data-c="dot" class="ac" r="2.6"></circle></g></g><g data-need="21"><rect class="tile" x="245.5" y="474.5" width="218" height="249" rx="16"></rect><path class="sac" d="M259 504.5 h10" stroke-width="1" opacity="0.7"></path><text class="dl-jb tl" x="275.0" y="509.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6">GPU</text><text class="dl-jb lb" x="448.0" y="509.0" text-anchor="end" font-size="9.5" font-weight="500" letter-spacing="1.6">EDGE</text><g class="dl-arc" data-arc="21" data-unit-of="22" transform="translate(354.5 596)" stroke-linecap="round" fill="none"><path data-s="off" class="s2a" d="" stroke-width="2"></path><path data-s="offhot" class="s4a" d="" stroke-width="2"></path><path data-s="on" class="sac" d="" stroke-width="2.4"></path><path data-s="onhot" class="sff" d="" stroke-width="2.4"></path></g><text class="dl-sg tx" x="356.5" y="614.4" text-anchor="middle" font-size="46" font-weight="300" letter-spacing="-1"><tspan data-temp="21" data-unit-of="22">64</tspan></text><text class="dl-jb lb" x="354.5" y="631.0" text-anchor="middle" font-size="9.5" font-weight="500" letter-spacing="1.6" data-deg-of="22">°C</text><text class="dl-jb lb" x="267.0" y="658.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6" data-tick="0" data-unit-of="22">20</text><text class="dl-jb lb" x="442.0" y="658.9" text-anchor="end" font-size="8.5" font-weight="500" letter-spacing="1.6" data-tick="1" data-unit-of="22">100</text><text class="dl-jb lb" x="265.0" y="676.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6">10 MIN</text><text class="dl-jb lb" x="444.0" y="676.9" text-anchor="end" font-size="8.5" font-weight="500" letter-spacing="1.6" data-range="21">49–66</text><g class="dl-spark" data-spark="21" data-unit-of="22" data-x0="265" data-demo="1"><path data-c="area" d="" fill="url(#dl-fade)"></path><path data-c="line" class="sac" d="" stroke-width="1.2" fill="none" stroke-linejoin="round"></path><circle data-c="dot" class="ac" r="2.6"></circle></g></g><rect class="tile" x="16.5" y="734.5" width="447" height="169" rx="16"></rect><path class="sac" d="M30 764.5 h10" stroke-width="1" opacity="0.7"></path><text class="dl-jb tl" x="46.0" y="769.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6">LOAD · CLOCK · POWER</text><path class="s1c" d="M166.5 778 v46 M310.5 778 v46 M166.5 832 v46 M310.5 832 v46" stroke-width="1" fill="none"></path><g data-need="9"><text class="dl-jb lb" x="32.0" y="788.4" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6">CPU LOAD</text><text class="dl-jb tx" x="32.0" y="813.0" text-anchor="start" font-size="19" font-weight="400"><tspan data-stat="9" data-kind="pct" data-unit-of="10">34</tspan><tspan dx="6" dy="-0.5" font-size="9" font-weight="500" letter-spacing="1.6" class="lb" data-unitw="10" data-kind2="pct">%</tspan></text><path class="s2a" d="M32 822.5 h128" stroke-width="1" fill="none"></path><path class="sac dl-bar" d="M32 822.5 h43.5" data-x="32" data-w="128" stroke-width="2.4" fill="none" stroke-linecap="round" data-sbar="9" data-max="11" data-scale="100"></path></g><g data-need="13"><text class="dl-jb lb" x="176.0" y="788.4" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6">CPU CLOCK</text><text class="dl-jb tx" x="176.0" y="813.0" text-anchor="start" font-size="19" font-weight="400"><tspan data-stat="13" data-kind="ghz" data-unit-of="14" data-ghz="14">4.21</tspan><tspan dx="6" dy="-0.5" font-size="9" font-weight="500" letter-spacing="1.6" class="lb" data-unitw="14" data-kind2="ghz" data-ghz="14">GHZ</tspan></text><path class="s2a" d="M176 822.5 h128" stroke-width="1" fill="none"></path><path class="sac dl-bar" d="M176 822.5 h97.9" data-x="176" data-w="128" stroke-width="2.4" fill="none" stroke-linecap="round" data-sbar="13" data-max="15" data-scale="--cpu-clock-max" data-ghz="14"></path></g><g data-need="17"><text class="dl-jb lb" x="320.0" y="788.4" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6">CPU POWER</text><text class="dl-jb tx" x="320.0" y="813.0" text-anchor="start" font-size="19" font-weight="400"><tspan data-stat="17" data-kind="w" data-unit-of="18">65</tspan><tspan dx="6" dy="-0.5" font-size="9" font-weight="500" letter-spacing="1.6" class="lb" data-unitw="18" data-kind2="w">W</tspan></text><path class="s2a" d="M320 822.5 h128" stroke-width="1" fill="none"></path><path class="sac dl-bar" d="M320 822.5 h66.6" data-x="320" data-w="128" stroke-width="2.4" fill="none" stroke-linecap="round" data-sbar="17" data-max="19" data-scale="--cpu-power-max"></path></g><g data-need="25"><text class="dl-jb lb" x="32.0" y="842.4" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6">GPU LOAD</text><text class="dl-jb tx" x="32.0" y="867.0" text-anchor="start" font-size="19" font-weight="400"><tspan data-stat="25" data-kind="pct" data-unit-of="26">71</tspan><tspan dx="6" dy="-0.5" font-size="9" font-weight="500" letter-spacing="1.6" class="lb" data-unitw="26" data-kind2="pct">%</tspan></text><path class="s2a" d="M32 876.5 h128" stroke-width="1" fill="none"></path><path class="sac dl-bar" d="M32 876.5 h90.9" data-x="32" data-w="128" stroke-width="2.4" fill="none" stroke-linecap="round" data-sbar="25" data-max="27" data-scale="100"></path></g><g data-need="29"><text class="dl-jb lb" x="176.0" y="842.4" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6">GPU CLOCK</text><text class="dl-jb tx" x="176.0" y="867.0" text-anchor="start" font-size="19" font-weight="400"><tspan data-stat="29" data-kind="ghz" data-unit-of="30" data-ghz="30">1.92</tspan><tspan dx="6" dy="-0.5" font-size="9" font-weight="500" letter-spacing="1.6" class="lb" data-unitw="30" data-kind2="ghz" data-ghz="30">GHZ</tspan></text><path class="s2a" d="M176 876.5 h128" stroke-width="1" fill="none"></path><path class="sac dl-bar" d="M176 876.5 h94.5" data-x="176" data-w="128" stroke-width="2.4" fill="none" stroke-linecap="round" data-sbar="29" data-max="31" data-scale="--gpu-clock-max" data-ghz="30"></path></g><g data-need="33"><text class="dl-jb lb" x="320.0" y="842.4" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6">GPU POWER</text><text class="dl-jb tx" x="320.0" y="867.0" text-anchor="start" font-size="19" font-weight="400"><tspan data-stat="33" data-kind="w" data-unit-of="34">182</tspan><tspan dx="6" dy="-0.5" font-size="9" font-weight="500" letter-spacing="1.6" class="lb" data-unitw="34" data-kind2="w">W</tspan></text><path class="s2a" d="M320 876.5 h128" stroke-width="1" fill="none"></path><path class="sac dl-bar" d="M320 876.5 h77.7" data-x="320" data-w="128" stroke-width="2.4" fill="none" stroke-linecap="round" data-sbar="33" data-max="35" data-scale="--gpu-power-max"></path></g></svg></div></section>
+<section class="dl-bay dl-group" data-section="fans"><div class="dl-fill"><svg class="dl-art" viewBox="0 908 480 162" preserveAspectRatio="xMidYMid meet" role="img"><rect class="tile" x="16.5" y="914.5" width="447" height="149" rx="16"></rect><path class="sac" d="M30 944.5 h10" stroke-width="1" opacity="0.7"></path><text class="dl-jb tl" x="46.0" y="949.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6">FANS</text><text class="dl-jb lb" x="448.0" y="949.0" text-anchor="end" font-size="9.5" font-weight="500" letter-spacing="1.6">RPM</text><path class="s1c" d="M129.5 976 v60 M234.5 976 v60 M339.5 976 v60" stroke-width="1" fill="none"></path><g data-need="37"><g transform="translate(53 1004)" fill="none"><circle class="s2a" r="20" stroke-width="1"></circle><g class="dl-spin" data-fan="37" style="transform: rotate(0deg)"><circle class="sac" r="20" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="18 23.89"></circle><path class="stx" d="M0 0 V-13" stroke-width="1.2" stroke-linecap="round"></path></g><circle class="tx" r="2"></circle></g><text class="dl-jb tx" x="82.0" y="1000.3" text-anchor="start" font-size="17" font-weight="400" data-rpm="37">1240</text><text class="dl-jb lb" x="82.0" y="1018.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.2" data-cap="36" data-maxlen="9" data-upper>CPU</text></g><g data-need="41"><g transform="translate(158 1004)" fill="none"><circle class="s2a" r="20" stroke-width="1"></circle><g class="dl-spin" data-fan="41" style="transform: rotate(31deg)"><circle class="sac" r="20" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="18 23.89"></circle><path class="stx" d="M0 0 V-13" stroke-width="1.2" stroke-linecap="round"></path></g><circle class="tx" r="2"></circle></g><text class="dl-jb tx" x="187.0" y="1000.3" text-anchor="start" font-size="17" font-weight="400" data-rpm="41">1680</text><text class="dl-jb lb" x="187.0" y="1018.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.2" data-cap="40" data-maxlen="9" data-upper>GPU</text></g><g data-need="45"><g transform="translate(263 1004)" fill="none"><circle class="s2a" r="20" stroke-width="1"></circle><g class="dl-spin" data-fan="45" style="transform: rotate(62deg)"><circle class="sac" r="20" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="18 23.89"></circle><path class="stx" d="M0 0 V-13" stroke-width="1.2" stroke-linecap="round"></path></g><circle class="tx" r="2"></circle></g><text class="dl-jb tx" x="292.0" y="1000.3" text-anchor="start" font-size="17" font-weight="400" data-rpm="45">860</text><text class="dl-jb lb" x="292.0" y="1018.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.2" data-cap="44" data-maxlen="9" data-upper>INTAKE</text></g><g data-need="49"><g transform="translate(368 1004)" fill="none"><circle class="s2a" r="20" stroke-width="1"></circle><g class="dl-spin" data-fan="49" style="transform: rotate(93deg)"><circle class="sac" r="20" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="18 23.89"></circle><path class="stx" d="M0 0 V-13" stroke-width="1.2" stroke-linecap="round"></path></g><circle class="tx" r="2"></circle></g><text class="dl-jb tx" x="397.0" y="1000.3" text-anchor="start" font-size="17" font-weight="400" data-rpm="49">920</text><text class="dl-jb lb" x="397.0" y="1018.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.2" data-cap="48" data-maxlen="9" data-upper>EXHAUST</text></g></svg></div></section>
+<section class="dl-bay dl-group" data-section="storage"><div class="dl-fill"><svg class="dl-art" viewBox="0 1068 480 272" preserveAspectRatio="xMidYMid meet" role="img"><rect class="tile" x="16.5" y="1074.5" width="447" height="259" rx="16"></rect><path class="sac" d="M30 1104.5 h10" stroke-width="1" opacity="0.7"></path><text class="dl-jb tl" x="46.0" y="1109.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6">STORAGE</text><text class="dl-jb lb" x="448.0" y="1109.0" text-anchor="end" font-size="9.5" font-weight="500" letter-spacing="1.6">GB</text><g data-need="53"><text class="dl-jb tl" x="32.0" y="1135.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6">MEMORY</text><text class="dl-jb lb" x="120.0" y="1135.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6" data-of="53" data-max="55">18.2 / 32</text><text class="dl-sg tx" x="432.0" y="1140.3" text-anchor="end" font-size="24" font-weight="300"><tspan data-pct="53" data-max="55">57</tspan></text><text class="dl-jb lb" x="448.0" y="1139.1" text-anchor="end" font-size="10" font-weight="500" letter-spacing="1.6">%</text><g class="dl-seg" data-seg="53" data-max="55" data-y="1150" fill="none"><path data-s="off" class="s2a" d="" stroke-width="2"></path><path data-s="on" class="sac" d="" stroke-width="2"></path></g></g><g data-need="57"><text class="dl-jb tl" x="32.0" y="1203.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6">VIDEO</text><text class="dl-jb lb" x="120.0" y="1203.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6" data-of="57" data-max="59">6.1 / 16</text><text class="dl-sg tx" x="432.0" y="1208.3" text-anchor="end" font-size="24" font-weight="300"><tspan data-pct="57" data-max="59">38</tspan></text><text class="dl-jb lb" x="448.0" y="1207.1" text-anchor="end" font-size="10" font-weight="500" letter-spacing="1.6">%</text><g class="dl-seg" data-seg="57" data-max="59" data-y="1218" fill="none"><path data-s="off" class="s2a" d="" stroke-width="2"></path><path data-s="on" class="sac" d="" stroke-width="2"></path></g></g><g data-need="61"><text class="dl-jb tl" x="32.0" y="1271.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6">DISK</text><text class="dl-jb lb" x="120.0" y="1271.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6" data-of="61" data-max="63">412 / 1000</text><text class="dl-sg tx" x="432.0" y="1276.3" text-anchor="end" font-size="24" font-weight="300"><tspan data-pct="61" data-max="63">41</tspan></text><text class="dl-jb lb" x="448.0" y="1275.1" text-anchor="end" font-size="10" font-weight="500" letter-spacing="1.6">%</text><g class="dl-seg" data-seg="61" data-max="63" data-y="1286" fill="none"><path data-s="off" class="s2a" d="" stroke-width="2"></path><path data-s="on" class="sac" d="" stroke-width="2"></path></g></g></svg></div></section>
+<section class="dl-bay dl-group" data-section="network"><div class="dl-fill" data-need="65"><svg class="dl-art" viewBox="0 1338 480 412" preserveAspectRatio="xMidYMid meet" role="img"><rect class="tile" x="16.5" y="1344.5" width="447" height="399" rx="16"></rect><path class="sac" d="M30 1374.5 h10" stroke-width="1" opacity="0.7"></path><text class="dl-jb tl" x="46.0" y="1379.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6">NETWORK</text><text class="dl-jb lb" x="448.0" y="1379.0" text-anchor="end" font-size="9.5" font-weight="500" letter-spacing="1.6">MB/S</text><text class="dl-sg ac" x="32.0" y="1420.7" text-anchor="start" font-size="28" font-weight="300"><tspan data-netv="65" data-unit-of="66">12.4</tspan><tspan dx="14" dy="-0.9" font-size="9.5" font-weight="500" letter-spacing="1.6" class="lb" data-netcap="IN">IN</tspan></text><g><text class="dl-sg tx" x="448.0" y="1420.7" text-anchor="end" font-size="28" font-weight="300"><tspan dy="-0.9" font-size="9.5" font-weight="500" letter-spacing="1.6" class="lb" data-netcap="OUT">OUT</tspan><tspan dx="12" dy="0.9" data-netv="69" data-unit-of="70">1.1</tspan></text></g><rect x="32" y="1432" width="416" height="250" fill="url(#dl-dots)"></rect><path class="s39" d="M32 1582.5 H448" stroke-width="1"></path><path class="s1c" d="M32 1432.5 H448 M32 1682.5 H448" stroke-width="1"></path><g class="dl-net" data-in="65" data-in-unit="66" data-out="69" data-out-unit="70"><path data-c="inA" d="" fill="url(#dl-fade)"></path><path data-c="outA" d="" fill="url(#dl-fade2)"></path><path data-c="in" class="sac" d="" stroke-width="1.6" fill="none" stroke-linejoin="round"></path><path data-c="out" class="stx" d="" stroke-width="1.2" fill="none" stroke-linejoin="round" opacity="0.8"></path><path data-c="mark" class="sac" d="" stroke-width="1" stroke-dasharray="2 3" opacity="0.6"></path><circle data-c="dotIn" class="ac" cx="448" r="3.2"></circle><circle data-c="dotOut" class="tx" cx="448" r="2.6"></circle></g><text class="dl-jb lb" x="36.0" y="1446.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6" data-full="1">16</text><text class="dl-jb lb" x="36.0" y="1578.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6">0</text><g><text class="dl-jb lb" x="36.0" y="1678.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6" data-fullout="1">4</text></g><text class="dl-jb lb" x="32.0" y="1706.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6">−60 S</text><text class="dl-jb ac" x="448.0" y="1706.9" text-anchor="end" font-size="8.5" font-weight="500" letter-spacing="1.6">NOW</text><text class="dl-jb lb" x="32.0" y="1728.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6" data-peak>PEAK 12.9 · MEAN 7.6</text></svg></div></section>
+<!--/rg-groups-->
+  </div>
+  <footer class="dl-foot"><svg class="dl-art dl-footart" viewBox="0 1748 480 162" preserveAspectRatio="xMidYMid meet" role="img"><rect class="tile" x="16.5" y="1754.5" width="447" height="149" rx="16"></rect><path class="sac" d="M30 1784.5 h10" stroke-width="1" opacity="0.7"></path><text class="dl-jb tl" x="46.0" y="1789.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6">UPTIME</text><text class="dl-jb lb" x="448.0" y="1789.0" text-anchor="end" font-size="9.5" font-weight="500" letter-spacing="1.6">SINCE BOOT</text><g data-need="73"><text class="dl-sg tx" x="32" y="1850.2" font-size="44" font-weight="300" letter-spacing="-1" data-up="73"><tspan data-u="d">4</tspan><tspan class="lb dl-jb" font-size="11" font-weight="500" letter-spacing="1.6" dx="4" dy="-1.7">D</tspan><tspan dx="14" dy="1.7" data-u="h">07</tspan><tspan class="lb dl-jb" font-size="11" font-weight="500" letter-spacing="1.6" dx="4" dy="-1.7">H</tspan><tspan dx="14" dy="1.7" opacity="0.45" data-u="m">12</tspan><tspan class="lb dl-jb" font-size="11" font-weight="500" letter-spacing="1.6" dx="4" dy="-1.7">M</tspan></text><circle class="ac dl-pulse" data-status-dot cx="38" cy="1872" r="4"></circle><text class="dl-jb ac" x="50.0" y="1876.4" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6" data-status>NOMINAL</text><text class="dl-jb lb" x="448.0" y="1876.4" text-anchor="end" font-size="9.5" font-weight="500" letter-spacing="1.6" data-size>480 × 1920</text></g></svg></footer>
+</div>
+<template data-rg-group="tile" data-rg-label="Tile">
+  <section class="dl-bay dl-shell" data-section><div class="dl-tile"><h2 class="dl-title"><span>{{title}}</span></h2><!--rg-items--></div></section>
+</template>
+<template data-rg-group="plain" data-rg-label="Bare ground">
+  <section class="dl-bay dl-shell" data-section><!--rg-items--></section>
+</template>
+<template data-rg-widget="clock" data-rg-label="Tick ring" data-rg-size="large" data-rg-sources="clock" data-rg-width="320" data-rg-height="380">
+  <div class="dl-w" data-need="{{time}}"><svg class="dl-art" viewBox="80 84 320 380" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(240 246)" stroke-linecap="round" fill="none"><path class="s39" d="M14.8 -141.2 L15.9 -151.2 M29.5 -138.9 L31.6 -148.7 M43.9 -135.1 L47.0 -144.6 M57.8 -129.7 L61.8 -138.9 M83.5 -114.9 L89.3 -123.0 M95.0 -105.5 L101.7 -113.0 M105.5 -95.0 L113.0 -101.7 M114.9 -83.5 L123.0 -89.3 M129.7 -57.8 L138.9 -61.8 M135.1 -43.9 L144.6 -47.0 M138.9 -29.5 L148.7 -31.6 M141.2 -14.8 L151.2 -15.9 M141.2 14.8 L151.2 15.9 M138.9 29.5 L148.7 31.6 M135.1 43.9 L144.6 47.0 M129.7 57.8 L138.9 61.8 M114.9 83.5 L123.0 89.3 M105.5 95.0 L113.0 101.7 M95.0 105.5 L101.7 113.0 M83.5 114.9 L89.3 123.0 M57.8 129.7 L61.8 138.9 M43.9 135.1 L47.0 144.6 M29.5 138.9 L31.6 148.7 M14.8 141.2 L15.9 151.2 M-14.8 141.2 L-15.9 151.2 M-29.5 138.9 L-31.6 148.7 M-43.9 135.1 L-47.0 144.6 M-57.8 129.7 L-61.8 138.9 M-83.5 114.9 L-89.3 123.0 M-95.0 105.5 L-101.7 113.0 M-105.5 95.0 L-113.0 101.7 M-114.9 83.5 L-123.0 89.3 M-129.7 57.8 L-138.9 61.8 M-135.1 43.9 L-144.6 47.0 M-138.9 29.5 L-148.7 31.6 M-141.2 14.8 L-151.2 15.9 M-141.2 -14.8 L-151.2 -15.9 M-138.9 -29.5 L-148.7 -31.6 M-135.1 -43.9 L-144.6 -47.0 M-129.7 -57.8 L-138.9 -61.8 M-114.9 -83.5 L-123.0 -89.3 M-105.5 -95.0 L-113.0 -101.7 M-95.0 -105.5 L-101.7 -113.0 M-83.5 -114.9 L-89.3 -123.0 M-57.8 -129.7 L-61.8 -138.9 M-43.9 -135.1 L-47.0 -144.6 M-29.5 -138.9 L-31.6 -148.7 M-14.8 -141.2 L-15.9 -151.2 " stroke-width="1.2"></path><path class="s7a" d="M0.0 -138.0 L0.0 -154.0 M69.0 -119.5 L77.0 -133.4 M119.5 -69.0 L133.4 -77.0 M138.0 -0.0 L154.0 -0.0 M119.5 69.0 L133.4 77.0 M69.0 119.5 L77.0 133.4 M0.0 138.0 L0.0 154.0 M-69.0 119.5 L-77.0 133.4 M-119.5 69.0 L-133.4 77.0 M-138.0 0.0 L-154.0 0.0 M-119.5 -69.0 L-133.4 -77.0 M-69.0 -119.5 L-77.0 -133.4 " stroke-width="1.6"></path><path class="sac" data-lit="minor" d="" stroke-width="1.6"></path><path class="sac" data-lit="major" d="" stroke-width="2"></path><circle class="s1c" r="112" stroke-width="1"></circle><circle class="s1c" r="60" stroke-width="1" stroke-dasharray="1 5"></circle></g><text class="dl-jb lb" x="240.0" y="126.7" text-anchor="middle" font-size="10" font-weight="500" letter-spacing="1.6">12</text><text class="dl-jb lb" x="364.0" y="250.7" text-anchor="middle" font-size="10" font-weight="500" letter-spacing="1.6">03</text><text class="dl-jb lb" x="240.0" y="374.7" text-anchor="middle" font-size="10" font-weight="500" letter-spacing="1.6">06</text><text class="dl-jb lb" x="116.0" y="250.7" text-anchor="middle" font-size="10" font-weight="500" letter-spacing="1.6">09</text><g transform="translate(240 246)" stroke-linecap="round"><g class="dl-hand" data-hand="h" data-time="{{time}}" style="transform: rotate(157deg)"><path class="stx" d="M0 12 V-66" stroke-width="3"></path></g><g class="dl-hand" data-hand="m" data-time="{{time}}" style="transform: rotate(84deg)"><path class="stx" d="M0 16 V-104" stroke-width="1.6"></path></g><g class="dl-hand" data-hand="s" style="transform: rotate(132deg)"><path class="sac" d="M0 24 V-128" stroke-width="1"></path><circle class="ac" cy="-148" r="3.4"></circle></g><circle class="gnd sac" r="3.4" stroke-width="1.4"></circle></g><text class="dl-sg tx" x="240.0" y="450.5" text-anchor="middle" font-size="26" font-weight="300" letter-spacing="1" data-hm="{{time}}">17:14</text></svg></div>
+</template>
+<template data-rg-widget="gauge" data-rg-label="Segment arc" data-rg-size="medium" data-rg-width="219" data-rg-height="250">
+  <div class="dl-w" data-need="{{value}}"><svg class="dl-art" viewBox="16 474 219 250" preserveAspectRatio="xMidYMid meet" role="img"><rect class="tile" x="16.5" y="474.5" width="218" height="249" rx="16"></rect><path class="sac" d="M30 504.5 h10" stroke-width="1" opacity="0.7"></path><text class="dl-jb tl" x="46.0" y="509.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6" data-cap="{{caption}}" data-maxlen="10" data-upper>CPU</text><text class="dl-jb lb" x="219.0" y="509.0" text-anchor="end" font-size="9.5" font-weight="500" letter-spacing="1.6" data-deg-of="{{unit}}">°C</text><g class="dl-arc" data-arc="{{value}}" data-unit-of="{{unit}}" transform="translate(125.5 596)" stroke-linecap="round" fill="none"><path data-s="off" class="s2a" d="" stroke-width="2"></path><path data-s="offhot" class="s4a" d="" stroke-width="2"></path><path data-s="on" class="sac" d="" stroke-width="2.4"></path><path data-s="onhot" class="sff" d="" stroke-width="2.4"></path></g><text class="dl-sg tx" x="127.5" y="614.4" text-anchor="middle" font-size="46" font-weight="300" letter-spacing="-1"><tspan data-temp="{{value}}" data-unit-of="{{unit}}">58</tspan></text><text class="dl-jb lb" x="125.5" y="631.0" text-anchor="middle" font-size="9.5" font-weight="500" letter-spacing="1.6" data-deg-of="{{unit}}">°C</text><text class="dl-jb lb" x="38.0" y="658.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6" data-tick="0" data-unit-of="{{unit}}">20</text><text class="dl-jb lb" x="213.0" y="658.9" text-anchor="end" font-size="8.5" font-weight="500" letter-spacing="1.6" data-tick="1" data-unit-of="{{unit}}">100</text><text class="dl-jb lb" x="36.0" y="676.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6">10 MIN</text><text class="dl-jb lb" x="215.0" y="676.9" text-anchor="end" font-size="8.5" font-weight="500" letter-spacing="1.6" data-range="{{value}}">43–61</text><g class="dl-spark" data-spark="{{value}}" data-unit-of="{{unit}}" data-x0="36" data-demo="0"><path data-c="area" d="" fill="url(#dl-fade)"></path><path data-c="line" class="sac" d="" stroke-width="1.2" fill="none" stroke-linejoin="round"></path><circle data-c="dot" class="ac" r="2.6"></circle></g></svg></div>
+</template>
+<template data-rg-widget="bar" data-rg-label="Line bar" data-rg-size="medium" data-rg-width="140" data-rg-height="54">
+  <div class="dl-w" data-need="{{value}}"><svg class="dl-art" viewBox="28 776 140 54" preserveAspectRatio="xMidYMid meet" role="img"><text class="dl-jb lb" x="32.0" y="788.4" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6" data-cap="{{caption}}" data-maxlen="14" data-upper>CPU LOAD</text><text class="dl-jb tx" x="32.0" y="813.0" text-anchor="start" font-size="19" font-weight="400"><tspan data-stat="{{value}}" data-kind="auto" data-unit-of="{{unit}}" data-ghz="{{unit}}">34</tspan><tspan dx="6" dy="-0.5" font-size="9" font-weight="500" letter-spacing="1.6" class="lb" data-unitw="{{unit}}" data-kind2="auto" data-ghz="{{unit}}">%</tspan></text><path class="s2a" d="M32 822.5 h128" stroke-width="1" fill="none"></path><path class="sac dl-bar" d="M32 822.5 h64.0" data-x="32" data-w="128" stroke-width="2.4" fill="none" stroke-linecap="round" data-sbar="{{value}}" data-max="{{max}}" data-scale="100" data-ghz="{{unit}}"></path></svg></div>
+</template>
+<template data-rg-widget="fan" data-rg-label="Fan ring" data-rg-size="medium" data-rg-sources="fan" data-rg-width="138" data-rg-height="52">
+  <div class="dl-w" data-need="{{value}}"><svg class="dl-art" viewBox="28 976 138 52" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(53 1004)" fill="none"><circle class="s2a" r="20" stroke-width="1"></circle><g class="dl-spin" data-fan="{{value}}" style="transform: rotate(0deg)"><circle class="sac" r="20" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="18 23.89"></circle><path class="stx" d="M0 0 V-13" stroke-width="1.2" stroke-linecap="round"></path></g><circle class="tx" r="2"></circle></g><text class="dl-jb tx" x="82.0" y="1000.3" text-anchor="start" font-size="17" font-weight="400" data-rpm="{{value}}">1240</text><text class="dl-jb lb" x="82.0" y="1018.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.2" data-cap="{{caption}}" data-maxlen="9" data-upper>CPU</text></svg></div>
+</template>
+<template data-rg-widget="pool" data-rg-label="Segment bar" data-rg-size="large" data-rg-default-for="memory disk" data-rg-width="424" data-rg-height="64">
+  <div class="dl-w" data-need="{{value}}"><svg class="dl-art" viewBox="28 1116 424 64" preserveAspectRatio="xMidYMid meet" role="img"><text class="dl-jb tl" x="32.0" y="1135.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6" data-cap="{{caption}}" data-maxlen="12" data-upper>MEMORY</text><text class="dl-jb lb" x="120.0" y="1135.0" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6" data-of="{{value}}" data-max="{{max}}">18.2 / 32</text><text class="dl-sg tx" x="432.0" y="1140.3" text-anchor="end" font-size="24" font-weight="300"><tspan data-pct="{{value}}" data-max="{{max}}">57</tspan></text><text class="dl-jb lb" x="448.0" y="1139.1" text-anchor="end" font-size="10" font-weight="500" letter-spacing="1.6">%</text><g class="dl-seg" data-seg="{{value}}" data-max="{{max}}" data-y="1150" fill="none"><path data-s="off" class="s2a" d="" stroke-width="2"></path><path data-s="on" class="sac" d="" stroke-width="2"></path></g></svg></div>
+</template>
+<template data-rg-widget="graph" data-rg-label="Line chart" data-rg-size="large" data-rg-default-for="network" data-rg-traces="2" data-rg-width="432" data-rg-height="344">
+  <div class="dl-w" data-need="{{value}}"><svg class="dl-art" viewBox="24 1392 432 344" preserveAspectRatio="xMidYMid meet" role="img"><g data-traces="{{traces}}"><text class="dl-sg ac" x="32.0" y="1420.7" text-anchor="start" font-size="28" font-weight="300"><tspan data-netv="{{value}}" data-unit-of="{{unit}}">12.4</tspan><tspan dx="14" dy="-0.9" font-size="9.5" font-weight="500" letter-spacing="1.6" class="lb" data-cap="{{caption}}" data-maxlen="8" data-netcap="IN">IN</tspan></text><g data-trace2><text class="dl-sg tx" x="448.0" y="1420.7" text-anchor="end" font-size="28" font-weight="300"><tspan dy="-0.9" font-size="9.5" font-weight="500" letter-spacing="1.6" class="lb" data-cap="{{caption@2}}" data-maxlen="8" data-netcap="OUT">OUT</tspan><tspan dx="12" dy="0.9" data-netv="{{value@2}}" data-unit-of="{{unit@2}}">1.1</tspan></text></g><rect x="32" y="1432" width="416" height="250" fill="url(#dl-dots)"></rect><path class="s39" d="M32 1582.5 H448" stroke-width="1"></path><path class="s1c" d="M32 1432.5 H448 M32 1682.5 H448" stroke-width="1"></path><g class="dl-net" data-in="{{value}}" data-in-unit="{{unit}}" data-out="{{value@2}}" data-out-unit="{{unit@2}}"><path data-c="inA" d="" fill="url(#dl-fade)"></path><path data-c="outA" data-trace2 d="" fill="url(#dl-fade2)"></path><path data-c="in" class="sac" d="" stroke-width="1.6" fill="none" stroke-linejoin="round"></path><path data-c="out" data-trace2 class="stx" d="" stroke-width="1.2" fill="none" stroke-linejoin="round" opacity="0.8"></path><path data-c="mark" class="sac" d="" stroke-width="1" stroke-dasharray="2 3" opacity="0.6"></path><circle data-c="dotIn" class="ac" cx="448" r="3.2"></circle><circle data-c="dotOut" data-trace2 class="tx" cx="448" r="2.6"></circle></g><text class="dl-jb lb" x="36.0" y="1446.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6" data-full="1">16</text><text class="dl-jb lb" x="36.0" y="1578.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6">0</text><g data-trace2><text class="dl-jb lb" x="36.0" y="1678.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6" data-fullout="1">4</text></g><text class="dl-jb lb" x="32.0" y="1706.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6">−60 S</text><text class="dl-jb ac" x="448.0" y="1706.9" text-anchor="end" font-size="8.5" font-weight="500" letter-spacing="1.6">NOW</text><text class="dl-jb lb" x="32.0" y="1728.9" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.6" data-peak>PEAK 12.9 · MEAN 7.6</text></g></svg></div>
+</template>
+<template data-rg-widget="reading" data-rg-label="Readout" data-rg-size="small" data-rg-width="120" data-rg-height="50">
+  <div class="dl-w" data-need="{{value}}"><svg class="dl-art" viewBox="28 974 120 50" preserveAspectRatio="xMidYMid meet" role="img"><text class="dl-jb lb" x="32.0" y="990.0" text-anchor="start" font-size="8.5" font-weight="500" letter-spacing="1.2" data-cap="{{caption}}" data-maxlen="14" data-upper>READING</text><text class="dl-jb tx" x="32.0" y="1016.0" text-anchor="start" font-size="22" font-weight="400" data-reading="{{value}}" data-unit-of="{{unit}}">1240</text></svg></div>
+</template>
+<template data-rg-widget="uptime" data-rg-label="Uptime" data-rg-size="large" data-rg-sources="uptime" data-rg-width="432" data-rg-height="90">
+  <div class="dl-w" data-need="{{seconds}}"><svg class="dl-art" viewBox="24 1800 432 90" preserveAspectRatio="xMidYMid meet" role="img"><text class="dl-sg tx" x="32" y="1850.2" font-size="44" font-weight="300" letter-spacing="-1" data-up="{{seconds}}"><tspan data-u="d">4</tspan><tspan class="lb dl-jb" font-size="11" font-weight="500" letter-spacing="1.6" dx="4" dy="-1.7">D</tspan><tspan dx="14" dy="1.7" data-u="h">07</tspan><tspan class="lb dl-jb" font-size="11" font-weight="500" letter-spacing="1.6" dx="4" dy="-1.7">H</tspan><tspan dx="14" dy="1.7" opacity="0.45" data-u="m">12</tspan><tspan class="lb dl-jb" font-size="11" font-weight="500" letter-spacing="1.6" dx="4" dy="-1.7">M</tspan></text><circle class="ac dl-pulse" data-status-dot cx="38" cy="1872" r="4"></circle><text class="dl-jb ac" x="50.0" y="1876.4" text-anchor="start" font-size="9.5" font-weight="500" letter-spacing="1.6" data-status>NOMINAL</text><text class="dl-jb lb" x="448.0" y="1876.4" text-anchor="end" font-size="9.5" font-weight="500" letter-spacing="1.6" data-size>480 × 1920</text></svg></div>
+</template>
+<script type="application/json" id="rg-template-options">
+[
+    {"id": "accent", "label": "Accent", "type": "choice", "var": "--accent-name", "default": "lime", "choices": [{"value": "lime", "label": "Lime"}, {"value": "cyan", "label": "Cyan"}, {"value": "amber", "label": "Amber"}, {"value": "magenta", "label": "Magenta"}]},
+    {"id": "fit", "label": "Fit to panel", "type": "choice", "var": "--rg-fit", "default": "fill", "help": "How the design is fitted to the panel's size", "choices": [{"value": "fill", "label": "Arrange and stretch to fit"}, {"value": "cover", "label": "Fill the panel (crop)"}, {"value": "contain", "label": "Fit inside (bands)"}, {"value": "stretch", "label": "Stretch"}]},
+    {"id": "columns", "label": "Layout", "type": "choice", "var": "--rg-columns", "default": "0", "help": "How many columns the groups are arranged in", "choices": [{"value": "0", "label": "Automatic"}, {"value": "1", "label": "One column (1 x 5)"}, {"value": "2", "label": "Two columns (2 x 3)"}, {"value": "3", "label": "Three columns (3 x 2)"}, {"value": "5", "label": "Five columns (5 x 1)"}]},
+    {"id": "fps", "label": "Motion frames per second", "type": "number", "var": "--motion-fps", "min": 0, "max": 30, "step": 1, "default": 10, "help": "The fan rings and the status dot; the seconds step by the clock; 0 stops them"},
+    {"id": "cpu_clock_max", "label": "CPU clock full scale (GHz)", "type": "number", "var": "--cpu-clock-max", "min": 1, "max": 10, "step": 0.1, "default": 5.5, "help": "Used when the sensor has no maximum of its own"},
+    {"id": "cpu_power_max", "label": "CPU power full scale (W)", "type": "number", "var": "--cpu-power-max", "min": 10, "max": 1000, "step": 5, "default": 125},
+    {"id": "gpu_clock_max", "label": "GPU clock full scale (GHz)", "type": "number", "var": "--gpu-clock-max", "min": 0.5, "max": 10, "step": 0.1, "default": 2.6},
+    {"id": "gpu_power_max", "label": "GPU power full scale (W)", "type": "number", "var": "--gpu-power-max", "min": 10, "max": 1500, "step": 5, "default": 300},
+    {"id": "net_in_max", "label": "Inbound full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-in-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the chart to the minute's peak"},
+    {"id": "net_out_max", "label": "Outbound full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-out-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the chart to the minute's peak"}
+]
+</script>
+
+<script type="application/json" id="rg-placeholder-config">
+{
+    "0": {"hint": "Clock - Time", "source": "clock", "instance": 1, "field": "time"},
+    "1": {"hint": "Clock - Day name", "source": "clock", "instance": 1, "field": "day_name"},
+    "2": {"hint": "Clock - Day of month", "source": "clock", "instance": 1, "field": "day", "format": "{:.0}"},
+    "3": {"hint": "Clock - Month name", "source": "clock", "instance": 1, "field": "month_name"},
+    "4": {"hint": "CPU temperature (gauge) - Caption", "source": "cpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "5": {"hint": "CPU temperature (gauge) - Value", "source": "cpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "6": {"hint": "CPU temperature (gauge) - Unit", "source": "cpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "7": {"hint": "CPU temperature (gauge) - Max", "source": "cpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "8": {"hint": "CPU usage - Caption", "source": "cpu", "metric": "usage", "instance": 0, "field": "caption"},
+    "9": {"hint": "CPU usage - Value", "source": "cpu", "metric": "usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "10": {"hint": "CPU usage - Unit", "source": "cpu", "metric": "usage", "instance": 0, "field": "unit"},
+    "11": {"hint": "CPU usage - Max", "source": "cpu", "metric": "usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "12": {"hint": "CPU frequency - Caption", "source": "cpu", "metric": "frequency", "instance": 0, "field": "caption"},
+    "13": {"hint": "CPU frequency - Value", "source": "cpu", "metric": "frequency", "instance": 0, "field": "value", "format": "{:.2}"},
+    "14": {"hint": "CPU frequency - Unit", "source": "cpu", "metric": "frequency", "instance": 0, "field": "unit"},
+    "15": {"hint": "CPU frequency - Max", "source": "cpu", "metric": "frequency", "instance": 0, "field": "max", "format": "{:.2}"},
+    "16": {"hint": "CPU power (no source; map by hand) - Caption", "source": "", "instance": 0, "field": "caption"},
+    "17": {"hint": "CPU power (no source; map by hand) - Value", "source": "", "instance": 0, "field": "value", "format": "{:.0}"},
+    "18": {"hint": "CPU power (no source; map by hand) - Unit", "source": "", "instance": 0, "field": "unit"},
+    "19": {"hint": "CPU power (no source; map by hand) - Max", "source": "", "instance": 0, "field": "max", "format": "{:.0}"},
+    "20": {"hint": "GPU temperature (gauge) - Caption", "source": "gpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "21": {"hint": "GPU temperature (gauge) - Value", "source": "gpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "22": {"hint": "GPU temperature (gauge) - Unit", "source": "gpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "23": {"hint": "GPU temperature (gauge) - Max", "source": "gpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "24": {"hint": "GPU utilisation - Caption", "source": "gpu", "metric": "utilization", "instance": 0, "field": "caption"},
+    "25": {"hint": "GPU utilisation - Value", "source": "gpu", "metric": "utilization", "instance": 0, "field": "value", "format": "{:.0}"},
+    "26": {"hint": "GPU utilisation - Unit", "source": "gpu", "metric": "utilization", "instance": 0, "field": "unit"},
+    "27": {"hint": "GPU utilisation - Max", "source": "gpu", "metric": "utilization", "instance": 0, "field": "max", "format": "{:.0}"},
+    "28": {"hint": "GPU core clock - Caption", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "caption"},
+    "29": {"hint": "GPU core clock - Value", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "value", "format": "{:.0}"},
+    "30": {"hint": "GPU core clock - Unit", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "unit"},
+    "31": {"hint": "GPU core clock - Max", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "max", "format": "{:.0}"},
+    "32": {"hint": "GPU power - Caption", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "caption"},
+    "33": {"hint": "GPU power - Value", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "34": {"hint": "GPU power - Unit", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "unit"},
+    "35": {"hint": "GPU power - Max", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "36": {"hint": "Fan 1 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "37": {"hint": "Fan 1 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "38": {"hint": "Fan 1 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "39": {"hint": "Fan 1 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "40": {"hint": "Fan 2 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "41": {"hint": "Fan 2 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "42": {"hint": "Fan 2 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "43": {"hint": "Fan 2 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "44": {"hint": "Fan 3 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "45": {"hint": "Fan 3 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "46": {"hint": "Fan 3 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "47": {"hint": "Fan 3 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "48": {"hint": "Fan 4 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "49": {"hint": "Fan 4 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "50": {"hint": "Fan 4 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "51": {"hint": "Fan 4 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "52": {"hint": "Memory used - Caption", "source": "memory", "metric": "used", "instance": 0, "field": "caption"},
+    "53": {"hint": "Memory used - Value", "source": "memory", "metric": "used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "54": {"hint": "Memory used - Unit", "source": "memory", "metric": "used", "instance": 0, "field": "unit"},
+    "55": {"hint": "Memory used - Max", "source": "memory", "metric": "used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "56": {"hint": "GPU memory used - Caption", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "caption"},
+    "57": {"hint": "GPU memory used - Value", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "58": {"hint": "GPU memory used - Unit", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "unit"},
+    "59": {"hint": "GPU memory used - Max", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "60": {"hint": "Disk used - Caption", "source": "disk", "metric": "used", "instance": 0, "field": "caption"},
+    "61": {"hint": "Disk used - Value", "source": "disk", "metric": "used", "instance": 0, "field": "value", "format": "{:.0}"},
+    "62": {"hint": "Disk used - Unit", "source": "disk", "metric": "used", "instance": 0, "field": "unit"},
+    "63": {"hint": "Disk used - Max", "source": "disk", "metric": "used", "instance": 0, "field": "max", "format": "{:.0}"},
+    "64": {"hint": "Network download - Caption", "source": "network", "metric": "download_speed", "instance": 0, "field": "caption"},
+    "65": {"hint": "Network download - Value", "source": "network", "metric": "download_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "66": {"hint": "Network download - Unit", "source": "network", "metric": "download_speed", "instance": 0, "field": "unit"},
+    "67": {"hint": "Network download - Max", "source": "network", "metric": "download_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "68": {"hint": "Network upload - Caption", "source": "network", "metric": "upload_speed", "instance": 0, "field": "caption"},
+    "69": {"hint": "Network upload - Value", "source": "network", "metric": "upload_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "70": {"hint": "Network upload - Unit", "source": "network", "metric": "upload_speed", "instance": 0, "field": "unit"},
+    "71": {"hint": "Network upload - Max", "source": "network", "metric": "upload_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "72": {"hint": "Clock - Hour (for morning / afternoon / evening / night)", "source": "clock", "instance": 1, "field": "hour", "format": "{:.0}"},
+    "73": {"hint": "Uptime - Seconds", "source": "uptime", "instance": 1, "field": "seconds", "format": "{:.0}"}
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var T_MIN = 20, T_MAX = 100, HOT = 85, FULL_HOT = 0.9;
+  var SAMPLES = 31, SAMPLE_MS = 2000;   // one minute of chart
+  var SPARK_N = 24, SPARK_MS = 25000;  // ten minutes of sparkline
+  var root = document.documentElement;
+  var css = getComputedStyle(root);
+  function cssNum(name, fallback) { var n = parseFloat(css.getPropertyValue(name)); return isFinite(n) ? n : fallback; }
+
+  // The accent: one colour does all the highlighting; the stylesheet sets
+  // it from the root's name.
+  var acc = (css.getPropertyValue('--accent-name') || 'lime').trim() || 'lime';
+  if (!/^(lime|cyan|amber|magenta)$/.test(acc)) acc = 'lime';
+  root.setAttribute('data-accent', acc);
+
+  function num(v) {
+    if (v === undefined || v === null) return NaN;
+    var n = parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? n : NaN;
+  }
+  function fmt(n, places) {
+    if (!isFinite(n)) return '--';
+    var p = Math.abs(n) >= 100 ? 0 : places;
+    return n.toLocaleString('en-US', { maximumFractionDigits: p, useGrouping: false });
+  }
+  function plain(n) { return n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) >= 100 ? 0 : 1, useGrouping: false }); }
+  function known(s) { return s !== undefined && s !== null && s !== '' && s !== '--'; }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function attr(el, name, value) { if (el.getAttribute(name) !== value) el.setAttribute(name, value); }
+  function text(el, value) { if (el.textContent !== value) el.textContent = value; }
+  function each(sel, fn, scope) { Array.prototype.forEach.call((scope || document).querySelectorAll(sel), fn); }
+  function hide(el, on) { if (el.hasAttribute('hidden') !== on) el.toggleAttribute('hidden', on); }
+  function isMhz(u) { return /^mhz$/i.test(String(u || '').trim()); }
+  function unitWord(u) { u = String(u || '').trim(); return /^°?[CFK]$/i.test(u.replace(/\s/g, '')) ? '' : u; }
+  function isTemp(u) { return /^°?[CFK]$|CELSIUS|FAHRENHEIT|KELVIN/.test(String(u || '').replace(/\s/g, '').toUpperCase()); }
+  function degC(t, u) {
+    u = String(u || '').replace(/\s/g, '').toUpperCase();
+    return /F/.test(u) ? (t - 32) * 5 / 9 : /^K$|KELVIN/.test(u) ? t - 273.15 : t;
+  }
+  function setTurn(el, deg) { var t = 'rotate(' + deg.toFixed(1) + 'deg)'; if (el.style.transform !== t) el.style.transform = t; }
+  function hot(el, on) { var c = on ? '#FF6A6A' : ''; if (el.style.fill !== c) el.style.fill = c; }
+  function fit(s, n) {
+    s = String(s).replace(/_/g, ' ').trim();
+    if (n > 0 && s.length > n) {
+      var fan = /\b(?:fan|pump)\s*\d*$/i.exec(s);
+      if (fan && fan[0].length <= n && fan.index > 0) s = fan[0];
+      else {
+        var first = s.split(/[\s·-]+/)[0];
+        s = first && first.length <= n ? first : s.slice(0, n - 1).replace(/[\s·-]+$/, '') + '…';
+      }
+    }
+    return s;
+  }
+  function title(s) { return s.toLowerCase().replace(/(^|[\s·-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function speedFactor(unit) {
+    var u = String(unit == null ? '' : unit).replace(/\s/g, '').toUpperCase();
+    return u === 'B/S' ? 1 / 1048576 : u === 'KB/S' ? 1 / 1024 : u === 'MB/S' ? 1 : u === 'GB/S' ? 1024 : NaN;
+  }
+  function nice(peak) {
+    var want = Math.max(peak * 1.05, 0.01), p = Math.pow(10, Math.floor(Math.log(want) / Math.LN10));
+    var steps = [1, 2, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= want) return steps[i] * p;
+    return 10 * p;
+  }
+
+  // ------------------------------------------------------- the ring, arcs, bars
+  // The tick ring lights from 12 o'clock up to the current second; a gauge
+  // lights round((T - 20) / 80 x 48) of its segments (red from segment 39,
+  // 85 degrees); a storage bar round(share x 70) of its strokes.
+  function tickPath(upto, major) {
+    var d = '';
+    for (var k = 0; k <= upto && k < 60; k++) {
+      if ((k % 5 === 0) !== major) continue;
+      var a = k * 6 * Math.PI / 180, r0 = major ? 138 : 142, r1 = major ? 154 : 152;
+      d += 'M' + (r0 * Math.sin(a)).toFixed(1) + ' ' + (-r0 * Math.cos(a)).toFixed(1) + ' L' + (r1 * Math.sin(a)).toFixed(1) + ' ' + (-r1 * Math.cos(a)).toFixed(1) + ' ';
+    }
+    return d;
+  }
+  function litTicks(s) {
+    each('[data-lit="minor"]', function (p) { attr(p, 'd', tickPath(s, false)); });
+    each('[data-lit="major"]', function (p) { attr(p, 'd', tickPath(s, true)); });
+  }
+  function drawArc(g, n) {
+    var d = { off: '', offhot: '', on: '', onhot: '' };
+    for (var k = 0; k < 48; k++) {
+      var a = (150 + 5.1 * k) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+      d[(k < n ? 'on' : 'off') + (k >= 39 ? 'hot' : '')] += 'M' + (62 * c).toFixed(1) + ' ' + (62 * s).toFixed(1) + ' L' + (76 * c).toFixed(1) + ' ' + (76 * s).toFixed(1) + ' ';
+    }
+    Object.keys(d).forEach(function (k) { each('[data-s="' + k + '"]', function (p) { attr(p, 'd', d[k]); }, g); });
+  }
+  function drawSeg(g, n, isHot) {
+    var y = +g.getAttribute('data-y'), on = '', off = '';
+    for (var k = 0; k < 70; k++) { var x = (33 + 5.94 * k).toFixed(1); if (k < n) on += 'M' + x + ' ' + y + ' v18 '; else off += 'M' + x + ' ' + y + ' v18 '; }
+    each('[data-s="on"]', function (p) { attr(p, 'd', on); attr(p, 'class', isHot ? 'sff' : 'sac'); }, g);
+    each('[data-s="off"]', function (p) { attr(p, 'd', off); }, g);
+  }
+  function drawBar(p, f) {
+    var y = p.getAttribute('d').split(' ')[1];
+    attr(p, 'd', 'M' + p.getAttribute('data-x') + ' ' + y + ' h' + (+p.getAttribute('data-w') * clamp01(f)).toFixed(1));
+  }
+  each('.dl-arc', function (g, i) { drawArc(g, [23, 26][i % 2]); });
+  each('.dl-seg', function (g, i) { drawSeg(g, [40, 27, 29][i % 3], false); });
+
+  // ------------------------------------------------------- sparklines
+  // Each temperature keeps its last ten minutes (24 readings, 25 s apart);
+  // its sparkline is scaled to its own lowest and highest reading.
+  var SPARKS = [[0.554, 0.708, 0.588, 0.465, 0.527, 0.608, 0.462, 0.15, 0.0, 0.162, 0.412, 0.477, 0.423, 0.523, 0.812, 1.0, 0.869, 0.581, 0.458, 0.535, 0.554, 0.381, 0.231, 0.835], [0.604, 0.438, 0.469, 0.538, 0.4, 0.112, 0.0, 0.204, 0.488, 0.573, 0.519, 0.6, 0.854, 1.0, 0.831, 0.519, 0.388, 0.481, 0.531, 0.4, 0.292, 0.465, 0.827, 0.881]], temps = {}, tlatest = {};
+  function drawSpark(g, fs) {
+    var x0 = +g.getAttribute('data-x0'), n = fs.length, pts = fs.map(function (f, i) {
+      return [x0 + 179 * (SPARK_N - n + i) / (SPARK_N - 1), 706 - 26 * f];
+    });
+    if (!n) return;
+    var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    each('[data-c="line"]', function (p) { attr(p, 'd', line); }, g);
+    each('[data-c="area"]', function (p) { attr(p, 'd', line + ' L' + pts[n - 1][0].toFixed(1) + ' 712 L' + pts[0][0].toFixed(1) + ' 712 Z'); }, g);
+    each('[data-c="dot"]', function (c) { attr(c, 'cx', pts[n - 1][0].toFixed(1)); attr(c, 'cy', pts[n - 1][1].toFixed(1)); }, g);
+  }
+  function drawSparks() {
+    each('.dl-spark', function (g) {
+      var id = g.getAttribute('data-spark'), list = temps[id] || [];
+      if (list.length < 2) { drawSpark(g, SPARKS[+g.getAttribute('data-demo')] || SPARKS[0]); return; }
+      var lo = Math.min.apply(null, list), hi = Math.max.apply(null, list), span = hi - lo || 1;
+      drawSpark(g, list.map(function (t) { return hi === lo ? 0.5 : (t - lo) / span; }));
+      each('[data-range="' + id + '"]', function (el) { text(el, Math.round(lo) + '–' + Math.round(hi)); });
+    });
+  }
+  setInterval(function () {
+    Object.keys(tlatest).forEach(function (id) {
+      if (!isFinite(tlatest[id])) return;
+      var l = temps[id] || (temps[id] = []);
+      l.push(tlatest[id]); if (l.length > SPARK_N) l.shift();
+    });
+    drawSparks();
+  }, SPARK_MS);
+  drawSparks();
+
+  // ------------------------------------------------------- the chart
+  // Each traced sensor keeps its last minute, in MB/s (rg-Sens network
+  // sensors default to KB/s; 1 MB = 1024 KB as the source counts). In: a
+  // line rising from y 1582, 140 px for the full scale; out: falling, 92 px
+  // for its own; 31 readings 13.87 px apart; a dashed marker on the newest.
+  var hist = {}, latest = {}, everMapped = false, STORE = 'rg-darkline-history';
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+    if (saved && Date.now() - saved.at < 90000 && saved.hist) {
+      Object.keys(saved.hist).forEach(function (id) {
+        if (Array.isArray(saved.hist[id])) hist[id] = saved.hist[id].filter(isFinite).slice(-SAMPLES);
+      });
+    }
+  } catch (e) { /* no storage: the chart starts empty */ }
+  var DEMO_IN = [11.54, 12.78, 8.9, 9.26, 9.14, 8.99, 10.9, 6.63, 3.12, 3.29, 2.52, 6.36, 8.26, 5.78, 7.17, 7.62, 9.6, 14.07, 11.82, 9.26,
+    7.86, 4.94, 7.31, 7.75, 4.3, 3.99, 2.23, 3.82, 9.39, 9.58, 12.4];
+  var DEMO_OUT = [1.94, 2.08, 1.22, 0.59, 0.88, 0.92, 0.44, 0.76, 1.72, 1.89, 1.56, 1.92, 2.2, 1.45, 0.72, 0.93, 0.96, 0.4, 0.56, 1.52,
+    1.8, 1.51, 1.88, 2.31, 1.66, 0.86, 0.99, 1.04, 0.42, 0.42, 1.1];
+  var X0 = 32, DX = 416 / 30, BASE = 1582;
+  function scaleText(n) { return n >= 10 ? String(Math.round(n)) : n >= 1 ? fmt(n, 1) : fmt(n, 2); }
+  function poly(list, full, h, dir) {
+    if (!list.length) return ['', null];
+    var x0 = X0 + DX * (SAMPLES - list.length), ys = list.map(function (v) { return BASE - dir * h * clamp01(v / full); });
+    var d = ys.map(function (y, i) { return (i ? 'L' : 'M') + (x0 + DX * i).toFixed(1) + ' ' + y.toFixed(1); }).join(' ');
+    return [d, ys[ys.length - 1], d + ' L448 ' + BASE + ' L' + x0.toFixed(1) + ' ' + BASE + ' Z'];
+  }
+  function drawNet(g, inL, outL, full, fullOut) {
+    var pi = poly(inL, full, 140, 1), po = poly(outL, fullOut, 92, -1);
+    each('[data-c="in"]', function (p) { attr(p, 'd', pi[0]); }, g);
+    each('[data-c="inA"]', function (p) { attr(p, 'd', pi[2] || ''); }, g);
+    each('[data-c="out"]', function (p) { attr(p, 'd', po[0]); }, g);
+    each('[data-c="outA"]', function (p) { attr(p, 'd', po[2] || ''); }, g);
+    each('[data-c="dotIn"]', function (c) { hide(c, pi[1] === null); if (pi[1] !== null) attr(c, 'cy', pi[1].toFixed(1)); }, g);
+    each('[data-c="dotOut"]', function (c) { hide(c, po[1] === null); if (po[1] !== null) attr(c, 'cy', po[1].toFixed(1)); }, g);
+    each('[data-c="mark"]', function (p) { attr(p, 'd', pi[1] === null ? '' : 'M448 ' + pi[1].toFixed(1) + ' V' + (po[1] === null ? BASE : po[1]).toFixed(1)); }, g);
+    var svg = g.ownerSVGElement;
+    each('[data-full]', function (el) { text(el, scaleText(full)); }, svg);
+    each('[data-fullout]', function (el) { text(el, scaleText(fullOut)); }, svg);
+    if (inL.length) {
+      var peak = Math.max.apply(null, inL), mean = inL.reduce(function (a, b) { return a + b; }, 0) / inL.length;
+      each('[data-peak]', function (el) { text(el, 'PEAK ' + fmt(peak, 1) + ' · MEAN ' + fmt(mean, 1)); }, svg);
+    }
+  }
+  function drawNets() {
+    each('.dl-net', function (g) {
+      var outId = g.getAttribute('data-out');
+      if (!everMapped) { drawNet(g, DEMO_IN, outId ? DEMO_OUT : [], 16, 4); return; }
+      var inL = hist[g.getAttribute('data-in')] || [], outL = outId ? hist[outId] || [] : [];
+      var fi = cssNum('--net-in-max', 0), fo = cssNum('--net-out-max', 0);
+      drawNet(g, inL, outL, fi > 0 ? fi : nice(Math.max.apply(null, inL.concat([0]))), fo > 0 ? fo : nice(Math.max.apply(null, outL.concat([0]))));
+    });
+  }
+  function sample() {
+    var any = false;
+    Object.keys(latest).forEach(function (id) {
+      var n = latest[id];
+      if (!isFinite(n)) return;
+      var list = hist[id] || (hist[id] = []);
+      list.push(Math.round(n * 1000) / 1000);
+      if (list.length > SAMPLES) list.shift();
+      any = true;
+    });
+    if (!any) return;
+    drawNets();
+    try { sessionStorage.setItem(STORE, JSON.stringify({ at: Date.now(), hist: hist })); } catch (e) { /* ignore */ }
+  }
+  setInterval(sample, SAMPLE_MS);
+  drawNets();
+
+  // ------------------------------------------------------- values
+  var MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function share(v, id, maxId, fallback) {
+    var val = num(v[id]), max = num(v[maxId]);
+    return isFinite(val) ? clamp01(val / (max > 0 ? max : fallback)) : NaN;
+  }
+  function tempShare(v, id, unitId) {
+    var t = num(v[id]), u = v[unitId], other = known(u) && !isTemp(u);
+    if (!isFinite(t)) return { f: NaN };
+    var c = other ? t : degC(t, u);
+    return { f: clamp01(other ? t / 100 : (c - T_MIN) / (T_MAX - T_MIN)), c: c, hot: (other ? t : c) >= HOT, other: other, t: t, u: u };
+  }
+  window.updateValues = function (v) {
+    if (!v || typeof v !== 'object') return;
+    var anyMapped = Object.keys(v).some(function (k) { return known(v[k]); });
+    if (!anyMapped) return;                      // nothing bound: the design's own readings stay
+    var anyHot = false;
+
+    // The hands, the time, the date.
+    function time(el) {
+      var raw = v[el.getAttribute('data-time') || el.getAttribute('data-hm') || '0'], m = /(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(known(raw) ? String(raw) : '');
+      if (!m) return null;
+      var h = +m[1];
+      if (/pm/i.test(raw) && h < 12) h += 12;
+      if (/am/i.test(raw) && h === 12) h = 0;
+      return { h: h, m: +m[2] };
+    }
+    each('[data-hm]', function (el) { var t = time(el); if (t) text(el, two(t.h) + ':' + two(t.m)); });
+    each('[data-hand][data-time]', function (g) {
+      var t = time(g), k = g.getAttribute('data-hand');
+      if (t && k !== 's') setTurn(g, k === 'h' ? ((t.h % 12) + t.m / 60) * 30 : t.m * 6);
+    });
+    each('[data-date]', function (el) {
+      var dn = v[el.getAttribute('data-day-name')], d = num(v[el.getAttribute('data-day')]), mo = v[el.getAttribute('data-month')];
+      var s = [known(dn) ? String(dn).slice(0, 3) : '', isFinite(d) ? String(Math.round(d)) : '', known(mo) ? String(mo).slice(0, 3) : ''].filter(Boolean).join(' ').toUpperCase();
+      if (s) text(el, s);
+    });
+
+    // Gauges and sparklines: 20 to 100 °C (another sensor: 0 to 100); the
+    // figure red from 85.
+    each('.dl-arc', function (g) {
+      var s = tempShare(v, g.getAttribute('data-arc'), g.getAttribute('data-unit-of'));
+      drawArc(g, isFinite(s.f) ? Math.round(s.f * 48) : 0);
+    });
+    each('[data-temp]', function (el) {
+      var s = tempShare(v, el.getAttribute('data-temp'), el.getAttribute('data-unit-of'));
+      text(el, !isFinite(s.f) ? '--' : String(Math.round(s.t)));
+      hot(el.closest('text'), !!s.hot); anyHot = anyHot || !!s.hot;
+      if (isFinite(s.f)) tlatest[el.getAttribute('data-temp')] = s.other ? s.t : s.c;
+    });
+    each('[data-tick]', function (el) {
+      var u = v[el.getAttribute('data-unit-of')], k = +el.getAttribute('data-tick');
+      text(el, known(u) && !isTemp(u) ? String(k * 100) : String(20 + k * 80));
+    });
+    each('[data-deg-of]', function (el) {
+      var u = v[el.getAttribute('data-deg-of')], s = String(u || '').replace(/\s/g, '').toUpperCase();
+      text(el, !known(u) ? '°C' : isTemp(u) ? (/F/.test(s) ? '°F' : /^K$|KELVIN/.test(s) ? 'K' : '°C') : unitWord(u).slice(0, 5).toUpperCase());
+    });
+
+    // Load, clock, power: the value in mono with its unit after it; a line
+    // bar on the sensor's maximum, else the full scales.
+    each('[data-stat]', function (el) {
+      var val = num(v[el.getAttribute('data-stat')]), kind = el.getAttribute('data-kind'), s;
+      var ghz = el.getAttribute('data-ghz'), mhz = ghz && isMhz(v[ghz]);
+      if (mhz) val /= 1000;
+      s = !isFinite(val) ? '--' : kind === 'pct' || kind === 'w' ? String(Math.round(val)) : kind === 'ghz' ? fmt(val, 2) : fmt(val, 1);
+      text(el, s);
+    });
+    each('[data-unitw]', function (el) {
+      var kind = el.getAttribute('data-kind2'), ghz = el.getAttribute('data-ghz'), u = v[el.getAttribute('data-unitw')];
+      text(el, kind === 'pct' ? '%' : kind === 'ghz' ? 'GHZ' : kind === 'w' ? 'W' : isMhz(u) ? 'GHZ' : unitWord(u).toUpperCase());
+    });
+    each('.dl-bar[data-sbar]', function (p) {
+      var val = num(v[p.getAttribute('data-sbar')]), max = num(v[p.getAttribute('data-max')]), ghz = p.getAttribute('data-ghz');
+      if (ghz && isMhz(v[ghz])) { val /= 1000; max /= 1000; }
+      var scale = p.getAttribute('data-scale') || '100', fb = scale.charAt(0) === '-' ? cssNum(scale, 100) : +scale;
+      drawBar(p, isFinite(val) ? val / (max > 0 ? max : fb) : 0);
+    });
+    each('[data-cap]', function (el) {
+      if (el.hasAttribute('data-netcap')) return;
+      var c = v[el.getAttribute('data-cap')], n = +el.getAttribute('data-maxlen');
+      if (!el.hasAttribute('data-default')) el.setAttribute('data-default', el.textContent);
+      var s = known(c) ? fit(c, n) : el.getAttribute('data-default');
+      text(el, el.hasAttribute('data-upper') ? s.toUpperCase() : s);
+    });
+    each('[data-reading]', function (el) {
+      var r = num(v[el.getAttribute('data-reading')]), u = v[el.getAttribute('data-unit-of')];
+      if (isMhz(u)) { r /= 1000; u = 'GHz'; }
+      var w = isTemp(u) ? '°' : unitWord(u);
+      text(el, !isFinite(r) ? '--' : fmt(r, 1) + (w === '°' || w === '%' ? w : w ? ' ' + w : ''));
+    });
+
+    // Fans: the rpm, the speed of the ring.
+    each('[data-rpm]', function (el) { var r = num(v[el.getAttribute('data-rpm')]); text(el, isFinite(r) ? String(Math.round(r)) : '--'); });
+    each('.dl-spin[data-fan]', function (g) { var r = num(v[g.getAttribute('data-fan')]); g.rpm = isFinite(r) ? Math.max(0, r) : 0; });
+
+    // Storage: the share, used / total, the strokes lit (red from 90 %).
+    each('.dl-seg', function (g) {
+      var f = share(v, g.getAttribute('data-seg'), g.getAttribute('data-max'), 100);
+      drawSeg(g, isFinite(f) ? Math.round(f * 70) : 0, f >= FULL_HOT); anyHot = anyHot || f >= FULL_HOT;
+    });
+    each('[data-pct]', function (el) {
+      var f = share(v, el.getAttribute('data-pct'), el.getAttribute('data-max'), 100);
+      text(el, isFinite(f) ? String(Math.round(f * 100)) : '--');
+      hot(el.closest('text'), f >= FULL_HOT);
+    });
+    each('[data-of]', function (el) {
+      var val = num(v[el.getAttribute('data-of')]), max = num(v[el.getAttribute('data-max')]);
+      text(el, isFinite(val) ? plain(val) + (max > 0 ? ' / ' + plain(max) : '') : '--');
+    });
+
+    // Network: the latest rate of each traced sensor, for the chart.
+    each('.dl-net', function (g) {
+      [['data-in', 'data-in-unit'], ['data-out', 'data-out-unit']].forEach(function (a) {
+        var id = g.getAttribute(a[0]);
+        if (!id) return;
+        var f = speedFactor(v[g.getAttribute(a[1])]);
+        latest[id] = num(v[id]) * (isFinite(f) ? f : 1);
+      });
+    });
+    each('[data-netv]', function (el) {
+      var f = speedFactor(v[el.getAttribute('data-unit-of')]), n = num(v[el.getAttribute('data-netv')]) * (isFinite(f) ? f : 1);
+      text(el, isFinite(n) ? fmt(n, Math.abs(n) < 1 ? 2 : 1) : '--');
+    });
+    each('[data-netcap]', function (el) {
+      var c = el.getAttribute('data-cap');
+      text(el, c && known(v[c]) ? fit(v[c], +el.getAttribute('data-maxlen') || 8).toUpperCase() : el.getAttribute('data-netcap'));
+    });
+    if (!everMapped) { everMapped = true; drawNets(); }
+
+    // Uptime: days, hours and minutes (the hours and minutes two digits).
+    each('[data-up]', function (el) {
+      var sec = num(v[el.getAttribute('data-up')]);
+      if (!isFinite(sec)) return;
+      var parts = { d: String(Math.floor(sec / 86400)), h: two(Math.floor(sec / 3600) % 24), m: two(Math.floor(sec / 60) % 60) };
+      each('[data-u]', function (t) { text(t, parts[t.getAttribute('data-u')]); }, el);
+    });
+    each('[data-status]', function (el) { text(el, anyHot ? 'HOT' : 'NOMINAL'); hot(el, anyHot); });
+    each('[data-status-dot]', function (c) { attr(c, 'class', (anyHot ? 'hotf' : 'ac') + ' dl-pulse'); });
+
+    // Hide what has no data.
+    each('[data-need]', function (el) {
+      var raw = v[el.getAttribute('data-need')];
+      hide(el, !isFinite(num(raw)) && !known(raw));
+    });
+    each('[data-section]', function (el) {
+      hide(el, el.querySelector('[data-need]') !== null && el.querySelector('[data-need]:not([hidden])') === null);
+    });
+  };
+  // the panel's own size, where the design wrote 480 x 1920
+  function size() {
+    var p = document.querySelector('.panel');
+    if (p) each('[data-size]', function (el) { var r = p.getBoundingClientRect(); text(el, Math.round(r.width) + ' × ' + Math.round(r.height)); });
+  }
+  window.addEventListener('resize', size);
+  size();
+
+  // ------------------------------------------------------- motion
+  // The seconds hand steps once a second and the ticks light up to it;
+  // each fan ring turns once every 4800 / rpm seconds (one at 0 rpm stands
+  // still); the status dot pulses between full and a quarter every 2 s.
+  // Still: everything holds, the ticks showing the second it stopped at.
+  var fps = cssNum('--motion-fps', 0);
+  var reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduced = !!(reducedQuery && reducedQuery.matches);
+  var enabled = true, speed = 1, timer = null, last = 0, lastSec = -1;
+  function seconds(s) {
+    if (s === lastSec) return;
+    lastSec = s;
+    each('[data-hand="s"]', function (g) { setTurn(g, s * 6); });
+    litTicks(s);
+  }
+  function frame() {
+    var now = Date.now(), dt = Math.min((now - last) / 1000, 1);
+    last = now;
+    seconds(new Date(now).getSeconds());
+    var p = (now % 2000) / 2000, o = (0.625 + 0.375 * Math.cos(p * 2 * Math.PI)).toFixed(2);
+    each('.dl-pulse', function (c) { attr(c, 'opacity', o); });
+    each('.dl-spin[data-fan]', function (g) {
+      if (!(g.rpm > 0) || g.closest('[hidden]')) return;
+      g.turn = ((g.turn || 0) + dt * speed * g.rpm * 0.075) % 360;
+      setTurn(g, g.turn);
+    });
+  }
+  function applyMotion() {
+    var on = enabled && !reduced && fps > 0;
+    root.classList.toggle('still', !on);
+    if (timer) { clearInterval(timer); timer = null; }
+    if (!on) { seconds(new Date().getSeconds()); each('.dl-pulse', function (c) { attr(c, 'opacity', '1'); }); return; }
+    last = Date.now();
+    timer = setInterval(frame, 1000 / Math.min(fps, 30));
+    frame();
+  }
+  window.addEventListener('rg-motion', function (e) {
+    enabled = !!e.detail.enabled;
+    speed = e.detail.speed > 0 ? e.detail.speed : 1;
+    applyMotion();
+  });
+  if (reducedQuery && reducedQuery.addEventListener) {
+    reducedQuery.addEventListener('change', function (e) { reduced = e.matches; applyMotion(); });
+  }
+  if (root.getAttribute('data-rg-motion') === 'off') enabled = false;
+  applyMotion();
+})();
+</script>
+
+</body>
+</html>

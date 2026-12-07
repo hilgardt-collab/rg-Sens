@@ -1,0 +1,99 @@
+/* Neo-Brutalist Sensor Panel: stylesheet for neobrutalist_panel.html (rg-Sens
+   CSS Template displayer). The fonts, the paints, the dot ground and the
+   layout. Every part is coloured from eight variables, so a paint is a few
+   lines here. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, both SIL Open Font License (OFL.txt in each folder):
+   JetBrains Mono (the digits) and Space Grotesk (the capitals). Keep the
+   fonts folder next to this file. */
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-style: normal;
+  src: local("JetBrains Mono"), url("fonts/jetbrains-mono/JetBrainsMono%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-style: normal;
+  src: local("Space Grotesk"), url("fonts/space-grotesk/SpaceGrotesk%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Paint: candy (Candy), acid (Acid) or mono (Mono). */
+  --paint-name: candy;
+  /* Frames a second for the fan crosses and the starburst; 0 stops all motion. */
+  --motion-fps: 10;
+  /* Stat meters' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The chart's full scale in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Candy: ground, ink, paper, four colours, hot */
+  --ground: #FFF3D6;
+  --ink: #111111;
+  --paper: #FFFFFF;
+  --c1: #FFD23F;
+  --c2: #FF5C8A;
+  --c3: #3A86FF;
+  --c4: #3DDC97;
+  --hot: #FF3B30;
+}
+:root[data-paint="acid"] { --ground: #F2F2F2; --ink: #0A0A0A; --paper: #FFFFFF; --c1: #C6FF3F; --c2: #FF2E93; --c3: #2EE6FF; --c4: #FF9F1C; --hot: #FF2A2A; }
+:root[data-paint="mono"] { --ground: #EDEDED; --ink: #000000; --paper: #FFFFFF; --c1: #FFE600; --c2: #FFFFFF; --c3: #D6D6D6; --c4: #FFE600; --hot: #FF3B30; }
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- type and paint */
+.nb-jb { font-family: "JetBrains Mono", monospace; font-weight: 800; }
+.nb-sg { font-family: "Space Grotesk", system-ui, sans-serif; font-weight: 700; }
+.k { fill: var(--ink); } .p { fill: var(--paper); }
+.c1 { fill: var(--c1); } .c2 { fill: var(--c2); } .c3 { fill: var(--c3); } .c4 { fill: var(--c4); } .hot { fill: var(--hot); }
+.sk { stroke: var(--ink); }
+.nb-spin { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the ground: a dot of ink at 16 % every 14 px */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; --foot-h: 172px;
+  background: radial-gradient(circle at 2px 2px, color-mix(in srgb, var(--ink) 16%, transparent) 1.3px, transparent 1.7px) 0 0 / 14px 14px, var(--ground); }
+.nb-head, .nb-foot { flex: none; position: relative; display: flex; justify-content: center; }
+.nb-head { height: 86px; }
+.nb-foot { height: var(--foot-h); margin-bottom: 14px; }
+:root[data-rg-columns="3"] .panel, :root[data-rg-columns="4"] .panel, :root[data-rg-columns="5"] .panel, :root[data-rg-columns="6"] .panel, :root[data-rg-columns="7"] .panel, :root[data-rg-columns="8"] .panel { --foot-h: 120px; }
+.nb-headart, .nb-footart { flex: none; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.nb-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.nb-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.nb-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 290px; }
+.groups > [data-section="temps"] { min-height: 390px; }
+.groups > [data-section="fans"] { min-height: 210px; }
+.groups > [data-section="storage"] { min-height: 316px; }
+.groups > [data-section="network"] { min-height: 316px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a tilted ink sticker */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.panel:has(.rg-widget-uptime) .nb-foot [data-need="73"] { visibility: hidden; }
+.nb-shell { padding: 12px 18px 16px; }
+.nb-title { margin: 0 0 12px; flex: none; align-self: flex-start; max-width: 90%; transform: rotate(-2deg);
+  background: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 3px 9px; }
+.nb-title > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 700 15px/1.2 "Space Grotesk", system-ui, sans-serif; letter-spacing: 0.6px; text-transform: uppercase; color: var(--paper); }
+.nb-shell > .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .nb-w { width: 100%; height: 100%; }
+.nb-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

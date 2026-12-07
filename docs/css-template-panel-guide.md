@@ -801,8 +801,12 @@ CSS Template panels are enabled by default; start rg-Sens with
   [Wine Cellar](../examples/cellar_panel.html),
   [Clockmaker](../examples/clockmaker_panel.html),
   [Letterpress](../examples/letterpress_panel.html),
-  [Chart Table](../examples/chart_panel.html) and
-  [Jeweller](../examples/jeweller_panel.html) panel examples - full 480x1920
+  [Chart Table](../examples/chart_panel.html),
+  [Jeweller](../examples/jeweller_panel.html),
+  [Swiss Grid](../examples/swiss_panel.html),
+  [Soft Glass](../examples/softglass_panel.html),
+  [Neo-Brutalist](../examples/neobrutalist_panel.html) and
+  [Dark Line](../examples/darkline_panel.html) panel examples - full 480x1920
   panels sharing one placeholder mapping: gauges, fan meters, bars, sections
   that hide when unmapped; setup steps are in the comment at the top of each.
   They load their fonts from `examples/fonts/` (SIL Open Font License; Special

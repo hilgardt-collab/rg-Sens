@@ -1,0 +1,94 @@
+/* Dark Line Sensor Panel: stylesheet for darkline_panel.html (rg-Sens CSS
+   Template displayer). The fonts, the accents and the layout. Everything is
+   a stroke or text in fixed greys and one accent variable. Setup notes are
+   at the top of the HTML file. */
+
+/* Bundled fonts, both SIL Open Font License (OFL.txt in each folder):
+   JetBrains Mono (labels and small readouts) and Space Grotesk (the large
+   light numerals). Keep the fonts folder next to this file. */
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-style: normal;
+  src: local("JetBrains Mono"), url("fonts/jetbrains-mono/JetBrainsMono%5Bwght%5D.ttf") format("truetype"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-style: normal;
+  src: local("Space Grotesk"), url("fonts/space-grotesk/SpaceGrotesk%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Accent: lime (Lime), cyan (Cyan), amber (Amber) or magenta (Magenta). */
+  --accent-name: lime;
+  /* Frames a second for the fan rings and the status dot; 0 stops all motion. */
+  --motion-fps: 10;
+  /* Line bars' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The chart's full scale in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Lime: the one accent */
+  --acc: #C6FF3F;
+}
+:root[data-accent="cyan"] { --acc: #3FE0FF; }
+:root[data-accent="amber"] { --acc: #FFB23F; }
+:root[data-accent="magenta"] { --acc: #FF4FD8; }
+
+html, body { margin: 0; background: #08090B; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- type and lines: tabular figures everywhere */
+.dl-jb { font-family: "JetBrains Mono", monospace; font-feature-settings: "tnum" 1; }
+.dl-sg { font-family: "Space Grotesk", system-ui, sans-serif; font-feature-settings: "tnum" 1; }
+.tx { fill: #E8ECF0; } .lb { fill: #6A737D; } .tl { fill: #A0A8B2; } .ac { fill: var(--acc); } .gnd { fill: #08090B; } .hotf { fill: #FF4A4A; }
+.sac { stroke: var(--acc); } .stx { stroke: #E8ECF0; } .s1c { stroke: #1C2026; } .s2a { stroke: #2A3038; } .s39 { stroke: #39404A; }
+.s7a { stroke: #7A848F; } .sff { stroke: #FF4A4A; } .s4a { stroke: #4A2020; }
+.dl-st { stop-color: var(--acc); }
+.tile { fill: #0F1114; stroke: #22262C; stroke-width: 1; }
+.dl-hand, .dl-spin { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the page */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; --foot-h: 162px; background: #08090B; }
+.dl-foot { flex: none; position: relative; height: var(--foot-h); margin-bottom: 4px; display: flex; justify-content: center; }
+:root[data-rg-columns="3"] .panel, :root[data-rg-columns="4"] .panel, :root[data-rg-columns="5"] .panel, :root[data-rg-columns="6"] .panel, :root[data-rg-columns="7"] .panel, :root[data-rg-columns="8"] .panel { --foot-h: 120px; }
+.dl-footart { flex: none; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.dl-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.dl-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.dl-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 420px; }
+.groups > [data-section="temps"] { min-height: 400px; }
+.groups > [data-section="fans"] { min-height: 150px; }
+.groups > [data-section="storage"] { min-height: 250px; }
+.groups > [data-section="network"] { min-height: 380px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each a tile with an accent dash and its title */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.panel:has(.rg-widget-uptime) .dl-foot [data-need="73"] { visibility: hidden; }
+.dl-shell { padding: 5px 16px; }
+.dl-tile { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 18px 14px 12px; box-sizing: border-box;
+  background: #0F1114; border: 1px solid #22262C; border-radius: 16px; }
+.dl-title { margin: 0 0 8px; flex: none; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden;
+  font: 500 9.5px/1.2 "JetBrains Mono", monospace; letter-spacing: 1.6px; text-transform: uppercase; color: #A0A8B2; }
+.dl-title::before { content: ""; flex: none; width: 10px; height: 1px; background: var(--acc); opacity: 0.7; }
+.dl-title > span { overflow: hidden; text-overflow: ellipsis; }
+.dl-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .dl-w { width: 100%; height: 100%; }
+.dl-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

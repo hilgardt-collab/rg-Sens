@@ -1,0 +1,102 @@
+/* Swiss Grid Sensor Panel: stylesheet for swiss_panel.html (rg-Sens CSS
+   Template displayer). The font, the palettes and the layout. Every part
+   of the panel is coloured from four variables, so a palette is a few
+   lines here. Setup notes are at the top of the HTML file. */
+
+/* Bundled font, SIL Open Font License (OFL.txt in its folder): Inter, one
+   variable file for every weight. Keep the fonts folder next to this file. */
+@font-face { font-family: "Inter"; font-weight: 100 900; font-style: normal;
+  src: local("Inter"), url("fonts/inter/Inter%5Bopsz,wght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Palette: red-paper (Red on Paper), blue-white (Blue on White) or red-black (Red on Black). */
+  --palette-name: red-paper;
+  /* Frames a second for the fan spinners; 0 stops all motion. */
+  --motion-fps: 10;
+  /* Stat bars' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The fan bars' full scale in rpm. */
+  --fan-max: 2000;
+  /* The chart's full scale in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Red on Paper: ground, ink, grey, accent, text on the accent */
+  --ground: #F2EFE8;
+  --ink: #111111;
+  --grey: #77746C;
+  --accent: #E3120B;
+  --on-accent: #FFFFFF;
+}
+:root[data-palette="blue-white"] { --ground: #FFFFFF; --ink: #0B0B0C; --grey: #70747C; --accent: #0A4BD8; --on-accent: #FFFFFF; }
+:root[data-palette="red-black"] { --ground: #0E0E0F; --ink: #F2EFE8; --grey: #8E8B84; --accent: #FF3B2F; --on-accent: #0E0E0F; }
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- type: Inter only, tabular figures throughout */
+.sw { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; font-feature-settings: "tnum" 1, "zero" 0; }
+.i { fill: var(--ink); }
+.g { fill: var(--grey); }
+.a { fill: var(--accent); }
+.on { fill: var(--on-accent); }
+.gr { fill: var(--ground); }
+.si { stroke: var(--ink); }
+.sa { stroke: var(--accent); }
+.grid { opacity: 0.14; }
+text.hot, rect.hot { fill: var(--accent); }
+.sw-hand, .sw-spin { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the page: ground, groups in a grid, the head and the closing
+   uptime outside it */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; --foot-h: 194px; background: var(--ground); }
+.sw-head, .sw-foot { flex: none; position: relative; display: flex; justify-content: center; overflow: hidden; }
+.sw-head { height: 64px; }
+.sw-foot { height: var(--foot-h); margin-bottom: 20px; }
+:root[data-rg-columns="3"] .panel, :root[data-rg-columns="4"] .panel, :root[data-rg-columns="5"] .panel, :root[data-rg-columns="6"] .panel, :root[data-rg-columns="7"] .panel, :root[data-rg-columns="8"] .panel { --foot-h: 140px; }
+.sw-headart, .sw-footart { flex: none; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns; each group carries its own
+   piece of the column grid, cut off at its edges. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.sw-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.sw-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.sw-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 400px; }
+.groups > [data-section="temps"] { min-height: 320px; }
+.groups > [data-section="fans"] { min-height: 180px; }
+.groups > [data-section="storage"] { min-height: 306px; }
+.groups > [data-section="network"] { min-height: 300px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each opened by a heavy rule with its number and title */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+.panel:has(.rg-widget-uptime) .sw-foot [data-need="73"] { visibility: hidden; }
+.sw-shell { padding: 10px 28px 14px; }
+.sw-title { margin: 0 0 10px; flex: none; display: flex; gap: 0; align-items: baseline; border-top: 3px solid var(--ink);
+  border-bottom: 1px solid var(--ink); padding: 8px 0 8px; font: 700 10.5px/1 "Inter", "Helvetica Neue", Arial, sans-serif; letter-spacing: 1.4px;
+  text-transform: uppercase; color: var(--ink); white-space: nowrap; overflow: hidden; }
+.sw-n { color: var(--accent); width: 25.7%; flex: none; }
+.sw-t { overflow: hidden; text-overflow: ellipsis; }
+.sw-shell > .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .sw-w { width: 100%; height: 100%; }
+.sw-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
