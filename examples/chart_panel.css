@@ -25,6 +25,8 @@
   --rg-columns: 0;
   /* Chart: admiralty (Admiralty), sepia (Sepia) or night (Night). */
   --chart-name: admiralty;
+  /* Lettering size: 1 (As designed), 1.2 (Larger) or 1.35 (Largest). */
+  --text-scale: 1.2;
   /* Frames a second for the propellers and the needle; 0 stops them. */
   --motion-fps: 10;
   /* Log lines' full scale when a sensor has no maximum of its own. Clocks
@@ -136,7 +138,7 @@ html, body { margin: 0; background: #0E0806; }
   outline: 0.6px solid rgba(58,36,6,0.55); outline-offset: -3px;
   box-shadow: inset 1px 1px 0 rgba(255,248,220,0.6), inset -1px -1px 0 rgba(60,36,6,0.5), 2.4px 3.6px 4px rgba(0,0,0,0.6); }
 .ct-title > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
-  font-family: "Playfair Display", serif; font-weight: 700; font-size: 12.5px; letter-spacing: 2.6px; text-transform: uppercase;
+  font-family: "Playfair Display", serif; font-weight: 700; font-size: calc(12.5px * var(--text-scale, 1)); letter-spacing: 2.6px; text-transform: uppercase;
   color: #33210A; text-shadow: 0 1px 0 rgba(255,240,190,0.6); }
 .ct-shell > .rg-items { position: relative; flex: 1; min-height: 0; }
 .rg-fit > .ct-w { width: 100%; height: 100%; }

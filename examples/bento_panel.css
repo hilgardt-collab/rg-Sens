@@ -17,8 +17,9 @@
   --rg-columns: 0;
   /* Palette: pastel (Pastel), citrus (Citrus) or dusk (Dusk). */
   --palette: pastel;
-  /* Frames a second for the minute bar, the fan blades and the status
-     badge; 0 stops them. */
+  /* Widget tiles in a custom layout: drawn (As drawn) or fill (Fill their cells). */
+  --tile-fit: drawn;
+  /* Frames a second for the minute bar and the fan blades; 0 stops them. */
   --motion-fps: 10;
   /* Pill bars' full scale when a sensor has no maximum of its own. Clocks
      are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
@@ -91,7 +92,7 @@ text.hot, .hot > tspan, .bn-pill.hot { fill: var(--hot); }
 /* ---- the page */
 .panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
   display: flex; flex-direction: column; padding: 10px 0; --foot-h: 258px; background: var(--ground); }
-/* Six side by side: the uptime and status tiles are drawn smaller. */
+/* Six side by side: the uptime tile is drawn smaller. */
 :root[data-rg-columns="4"] .panel, :root[data-rg-columns="5"] .panel, :root[data-rg-columns="6"] .panel,
 :root[data-rg-columns="7"] .panel, :root[data-rg-columns="8"] .panel { --foot-h: 180px; }
 .bn-foot { flex: none; position: relative; height: var(--foot-h); display: flex; justify-content: center; }
@@ -117,13 +118,29 @@ text.hot, .hot > tspan, .bn-pill.hot { fill: var(--hot); }
    page; each widget is a tile of its own, in the colour chosen for it */
 .groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
 .groups:has(.rg-items) > * { min-height: 0 !important; }
-.panel:has(.rg-widget-uptime) .bn-foot [data-need="73"] { visibility: hidden; }
+/* The footer holds only the uptime tile: it takes no room when a custom
+   layout shows the uptime as a widget, or when no uptime is bound. */
+.panel:has(.rg-widget-uptime) .bn-foot, .bn-foot:has([data-need="73"][hidden]) { display: none; }
 .bn-shell { padding: 4px 12px; }
 .bn-title { margin: 8px 6px 2px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   font: 800 15px/1.2 "Nunito", system-ui, sans-serif; color: var(--ink); }
 .bn-shell .rg-items { position: relative; flex: 1; min-height: 0; }
 .rg-fit > .bn-w { width: 100%; height: 100%; }
 .bn-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* Widget tiles that fill their cells: the tile drawn with the widget (its
+   rect with rx 28) is hidden and the cell paints one in the same colour
+   over its whole area, inside the cell's 4 px padding; the widget's content
+   stays centred at its own scale. */
+:root[data-tile-fit="fill"] .rg-item::before { content: ""; position: absolute; inset: 4px; border-radius: 24px; background: var(--cell, transparent); }
+:root[data-tile-fit="fill"] .bn-w rect[rx="28"] { display: none; }
+:root[data-tile-fit="fill"] .rg-item:has(> .rg-fit:not([data-rg-off]) rect[rx="28"].f-lavender) { --cell: var(--lavender); }
+:root[data-tile-fit="fill"] .rg-item:has(> .rg-fit:not([data-rg-off]) rect[rx="28"].f-peach) { --cell: var(--peach); }
+:root[data-tile-fit="fill"] .rg-item:has(> .rg-fit:not([data-rg-off]) rect[rx="28"].f-mint) { --cell: var(--mint); }
+:root[data-tile-fit="fill"] .rg-item:has(> .rg-fit:not([data-rg-off]) rect[rx="28"].f-butter) { --cell: var(--butter); }
+:root[data-tile-fit="fill"] .rg-item:has(> .rg-fit:not([data-rg-off]) rect[rx="28"].f-sky) { --cell: var(--sky); }
+:root[data-tile-fit="fill"] .rg-item:has(> .rg-fit:not([data-rg-off]) rect[rx="28"].f-rose) { --cell: var(--rose); }
+:root[data-tile-fit="fill"] .rg-item:has(> .rg-fit:not([data-rg-off]) rect[rx="28"].f-white) { --cell: var(--white); }
 
 /* A graph widget with one trace hides the second one's parts. */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

@@ -1053,7 +1053,7 @@
         });
         var cap = everMapped ? values[t.caption] : 'trace ' + t.k, unit = (latest[t.id] || {}).unit || '';
         entries.push({ colour: colour, dash: DASH[t.k],
-                       text: (known(cap) ? String(cap) + '  ' : '') + reading(everMapped ? values[t.id] : t.list[t.list.length - 1]) + (unit ? ' ' + unit : '') });
+                       text: (known(cap) ? String(cap) + '  ' : '') + reading(everMapped ? num(values[t.id]) : t.list[t.list.length - 1]) + (unit ? ' ' + unit : '') });
       });
       // traces no longer given
       each('[data-rg-trace]', function (el) {
@@ -1083,9 +1083,20 @@
     values = {};
     Object.keys(v).forEach(function (k) { values[k] = v[k]; });
     // The reading beside the caption: whole numbers from 100, one decimal
-    // below, two under 1 (a raw value can carry a dozen digits).
+    // below, two under 1 (a raw value can carry a dozen digits). A graph
+    // given more sensors lists their readings after the first, "14.6 / 3.5",
+    // each with its own unit when it differs from the first one's.
     each('[data-rg-graph-num]', function (el) {
-      var t = reading(num(v[el.getAttribute('data-rg-graph-num')]));
+      var id = el.getAttribute('data-rg-graph-num'), t = reading(num(v[id]));
+      var svg = document.querySelector('[data-rg-graph="' + id + '"]');
+      if (svg) {
+        var u0 = String(v[svg.getAttribute('data-rg-graph-unit')] || '').trim(), units = list3(svg, 'data-rg-graph-more-unit');
+        list3(svg, 'data-rg-graph-more').forEach(function (m, i) {
+          if (!m || !known(v[m])) return;
+          var u = String(v[units[i]] || '').trim();
+          t += ' / ' + reading(num(v[m])) + (u && u !== u0 ? ' ' + u : '');
+        });
+      }
       if (el.textContent !== t) el.textContent = t;
     });
     if (!everMapped && Object.keys(v).some(function (k) { return known(v[k]); })) { everMapped = true; }

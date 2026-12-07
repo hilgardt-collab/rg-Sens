@@ -560,7 +560,7 @@
       </g><text class="wb-hand" x="240.0" y="491.5" text-anchor="middle" font-size="18" font-weight="400" fill="#1E2A5A" transform="rotate(-1.2 240.0 486.1)" data-date data-time="{{time}}" data-day-name="{{day_name}}" data-day="{{day}}" data-month="{{month_name}}">Fri 13 Nov · 17:14</text></svg></div>
 </template>
 <template data-rg-widget="gauge" data-rg-label="Thermometer and card" data-rg-size="large" data-rg-width="206" data-rg-height="280">
-  <div class="wb-w" data-need="{{value}}"><svg class="wb-art" viewBox="24 580 206 280" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(30 586)">
+  <div class="wb-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="wb-art" viewBox="24 580 206 280" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(30 586)">
         <use href="#wb-hook" x="28" y="-2"></use>
         <path d="M0 28 Q0 0 28 0 Q56 0 56 28 V262 Q56 270 48 270 H8 Q0 270 0 262 Z" fill="#D8B078"></path>
         <path d="M0 28 Q0 0 28 0 Q56 0 56 28 V262 Q56 270 48 270 H8 Q0 270 0 262 Z" fill="url(#wb-grainVP)"></path>
@@ -583,7 +583,7 @@
       </g><text class="wb-stencil" x="116.0" y="610.5" text-anchor="start" font-size="15" font-weight="700" fill="#2A2420" data-cap="{{caption}}" data-maxlen="8">CPU</text><text class="wb-stencil" x="216.0" y="647.4" text-anchor="end" font-size="46" font-weight="700" fill="#2A2420" data-temp="{{value}}" data-unit-of="{{unit}}">58°</text></svg></div>
 </template>
 <template data-rg-widget="bar" data-rg-label="Tape measure" data-rg-size="small" data-rg-stretch data-rg-colors="#C8201A #1E5AA8 #2A2E32 #2E8A4A #E0A020" data-rg-width="132" data-rg-height="52">
-  <div class="wb-w" data-need="{{value}}"><svg class="wb-art" viewBox="98 672 132 52" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(102 676)">
+  <div class="wb-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="wb-art" viewBox="98 672 132 52" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(102 676)">
         <rect width="124" height="17" rx="1.5" fill="{{color}}"></rect>
         <rect width="124" height="17" rx="1.5" fill="url(#wb-gloss)" opacity="0.7"></rect>
         <rect x="0.4" y="0.4" width="123.2" height="16.2" rx="1.5" fill="none" stroke="#000" stroke-width="0.8" opacity="0.5"></rect>
@@ -600,7 +600,7 @@
       </g><text class="wb-label" x="109.0" y="689.4" text-anchor="start" font-size="12.5" font-weight="600" fill="#F6F6F2" letter-spacing="1.6" data-cap="{{caption}}" data-maxlen="8">LOAD</text><text class="wb-label" x="220.0" y="689.4" text-anchor="end" font-size="12.5" font-weight="600" fill="#F6F6F2" letter-spacing="1.6" data-stat="{{value}}" data-kind="auto" data-unit-of="{{unit}}" data-ghz="{{unit}}">34%</text></svg></div>
 </template>
 <template data-rg-widget="fan" data-rg-label="Saw blade" data-rg-size="medium" data-rg-sources="fan" data-rg-colors="#C8201A #1E5AA8 #E0A020 #2E8A4A" data-rg-width="104" data-rg-height="160">
-  <div class="wb-w" data-need="{{value}}"><svg class="wb-art" viewBox="26 924 104 160" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(78 976)">
+  <div class="wb-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="wb-art" viewBox="26 924 104 160" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(78 976)">
         <g class="wb-blade" data-fan="{{value}}" style="transform: rotate(0deg)" >
           <path d="M47.0 0.0 L40.6 5.7 L39.3 7.3 L45.8 10.5 L38.3 14.6 L36.7 15.9 L42.3 20.4 L34.1 22.8 L32.3 23.6 L36.7 29.3 L28.2 29.8 L26.2 30.2 L29.3 36.7 L20.9 35.3 L18.8 35.3 L20.4 42.3 L12.5 39.1 L10.5 38.6 L10.5 45.8 L3.5 40.9 L1.6 40.0 L0.0 47.0 L-5.7 40.6 L-7.3 39.3 L-10.5 45.8 L-14.6 38.3 L-15.9 36.7 L-20.4 42.3 L-22.8 34.1 L-23.6 32.3 L-29.3 36.7 L-29.8 28.2 L-30.2 26.2 L-36.7 29.3 L-35.3 20.9 L-35.3 18.8 L-42.3 20.4 L-39.1 12.5 L-38.6 10.5 L-45.8 10.5 L-40.9 3.5 L-40.0 1.6 L-47.0 0.0 L-40.6 -5.7 L-39.3 -7.3 L-45.8 -10.5 L-38.3 -14.6 L-36.7 -15.9 L-42.3 -20.4 L-34.1 -22.8 L-32.3 -23.6 L-36.7 -29.3 L-28.2 -29.8 L-26.2 -30.2 L-29.3 -36.7 L-20.9 -35.3 L-18.8 -35.3 L-20.4 -42.3 L-12.5 -39.1 L-10.5 -38.6 L-10.5 -45.8 L-3.5 -40.9 L-1.6 -40.0 L-0.0 -47.0 L5.7 -40.6 L7.3 -39.3 L10.5 -45.8 L14.6 -38.3 L15.9 -36.7 L20.4 -42.3 L22.8 -34.1 L23.6 -32.3 L29.3 -36.7 L29.8 -28.2 L30.2 -26.2 L36.7 -29.3 L35.3 -20.9 L35.3 -18.8 L42.3 -20.4 L39.1 -12.5 L38.6 -10.5 L45.8 -10.5 L40.9 -3.5 L40.0 -1.6 Z M6 0 A6 6 0 1 0 -6 0 A6 6 0 1 0 6 0 Z" fill="url(#wb-blade)"></path>
           <path d="M47.0 0.0 L40.6 5.7 L39.3 7.3 L45.8 10.5 L38.3 14.6 L36.7 15.9 L42.3 20.4 L34.1 22.8 L32.3 23.6 L36.7 29.3 L28.2 29.8 L26.2 30.2 L29.3 36.7 L20.9 35.3 L18.8 35.3 L20.4 42.3 L12.5 39.1 L10.5 38.6 L10.5 45.8 L3.5 40.9 L1.6 40.0 L0.0 47.0 L-5.7 40.6 L-7.3 39.3 L-10.5 45.8 L-14.6 38.3 L-15.9 36.7 L-20.4 42.3 L-22.8 34.1 L-23.6 32.3 L-29.3 36.7 L-29.8 28.2 L-30.2 26.2 L-36.7 29.3 L-35.3 20.9 L-35.3 18.8 L-42.3 20.4 L-39.1 12.5 L-38.6 10.5 L-45.8 10.5 L-40.9 3.5 L-40.0 1.6 L-47.0 0.0 L-40.6 -5.7 L-39.3 -7.3 L-45.8 -10.5 L-38.3 -14.6 L-36.7 -15.9 L-42.3 -20.4 L-34.1 -22.8 L-32.3 -23.6 L-36.7 -29.3 L-28.2 -29.8 L-26.2 -30.2 L-29.3 -36.7 L-20.9 -35.3 L-18.8 -35.3 L-20.4 -42.3 L-12.5 -39.1 L-10.5 -38.6 L-10.5 -45.8 L-3.5 -40.9 L-1.6 -40.0 L-0.0 -47.0 L5.7 -40.6 L7.3 -39.3 L10.5 -45.8 L14.6 -38.3 L15.9 -36.7 L20.4 -42.3 L22.8 -34.1 L23.6 -32.3 L29.3 -36.7 L29.8 -28.2 L30.2 -26.2 L36.7 -29.3 L35.3 -20.9 L35.3 -18.8 L42.3 -20.4 L39.1 -12.5 L38.6 -10.5 L45.8 -10.5 L40.9 -3.5 L40.0 -1.6 Z M6 0 A6 6 0 1 0 -6 0 A6 6 0 1 0 6 0 Z" fill="none" stroke="#3A4048" stroke-width="0.7"></path>
@@ -626,7 +626,7 @@
       </g><text class="wb-label" x="79.0" y="1048.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#F6F6F2" letter-spacing="1.6" data-cap="{{caption}}" data-maxlen="10">CPU FAN</text><text class="wb-label" x="79.0" y="1074.6" text-anchor="middle" font-size="17" font-weight="600" fill="#F6F6F2" letter-spacing="3" data-rpm="{{value}}">1,240</text></svg></div>
 </template>
 <template data-rg-widget="pool" data-rg-label="Jar" data-rg-size="medium" data-rg-default-for="memory disk" data-rg-colors="screws nails washers" data-rg-width="132" data-rg-height="268">
-  <div class="wb-w" data-need="{{value}}"><svg class="wb-art" viewBox="30 1190 132 268" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(96 1208)">
+  <div class="wb-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="wb-art" viewBox="30 1190 132 268" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(96 1208)">
         <rect x="-36" y="-14" width="72" height="16" rx="2" fill="url(#wb-steelV)"></rect>
         <path d="M-30 -13 V1 M-24 -13 V1 M-18 -13 V1 M-12 -13 V1 M-6 -13 V1 M0 -13 V1 M6 -13 V1 M12 -13 V1 M18 -13 V1 M24 -13 V1 M30 -13 V1" stroke="#000" stroke-width="0.8" opacity="0.25"></path>
         <rect x="-35.6" y="-13.6" width="71.2" height="15.2" rx="2" fill="none" stroke="#2A3036" stroke-width="0.8"></rect>
@@ -650,7 +650,7 @@
       </g><text class="wb-hand" x="96.0" y="1432.5" text-anchor="middle" font-size="16" font-weight="400" fill="#1E2A5A" data-pct="{{value}}" data-max="{{max}}" data-cap="{{caption}}" data-maxlen="9">memory 57%</text><text class="wb-hand" x="96.0" y="1450.4" text-anchor="middle" font-size="12.5" font-weight="400" fill="#3A3A3A" data-of="{{value}}" data-max="{{max}}" data-unit-of="{{unit}}">18.2 / 32 GB</text></svg></div>
 </template>
 <template data-rg-widget="graph" data-rg-label="Graph paper" data-rg-size="large" data-rg-default-for="network" data-rg-traces="2" data-rg-width="420" data-rg-height="280">
-  <div class="wb-w" data-need="{{value}}"><svg class="wb-art" viewBox="30 1490 420 280" preserveAspectRatio="xMidYMid meet" role="img"><g data-traces="{{traces}}"><g transform="rotate(-0.6 240 1630)" data-graph data-in="{{value}}" data-in-unit="{{unit}}" data-out="{{value@2}}" data-out-unit="{{unit@2}}">
+  <div class="wb-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="wb-art" viewBox="30 1490 420 280" preserveAspectRatio="xMidYMid meet" role="img"><g data-traces="{{traces}}"><g transform="rotate(-0.6 240 1630)" data-graph data-in="{{value}}" data-in-unit="{{unit}}" data-out="{{value@2}}" data-out-unit="{{unit@2}}">
       <rect x="36" y="1496" width="408" height="270" fill="#FBF8EC"></rect>
       <rect x="36" y="1496" width="408" height="270" fill="url(#wb-paperP)"></rect>
       <rect x="36" y="1496" width="408" height="270" fill="url(#wb-gridS)"></rect>
@@ -667,7 +667,7 @@
     <text class="wb-hand" x="68.0" y="1541.4" text-anchor="end" font-size="13" font-weight="400" fill="#2E2E2E" transform="rotate(-0.6 -82.0 1537.5)" data-scale="top">16</text><text class="wb-hand" x="68.0" y="1641.4" text-anchor="end" font-size="13" font-weight="400" fill="#2E2E2E" transform="rotate(-0.6 -82.0 1637.5)" data-scale="mid">8</text><text class="wb-hand" x="68.0" y="1741.4" text-anchor="end" font-size="13" font-weight="400" fill="#2E2E2E" transform="rotate(-0.6 -82.0 1737.5)">0</text><text class="wb-hand" x="92.0" y="1526.5" text-anchor="start" font-size="15" font-weight="400" fill="#2A2A2E" transform="rotate(-0.6 92.0 1522.0)" data-netv="{{value}}" data-unit-of="{{unit}}" data-prefix="in" data-cap="{{caption}}" data-maxlen="10">in 12.4 MB/s</text><text class="wb-hand" x="424.0" y="1716.4" text-anchor="end" font-size="14" font-weight="400" fill="#C8302A" transform="rotate(-0.6 274.0 1712.2)" data-netv="{{value@2}}" data-unit-of="{{unit@2}}" data-prefix="out" data-cap="{{caption@2}}" data-maxlen="10" data-trace2>out 1.1 MB/s</text><text class="wb-hand" x="80.0" y="1756.4" text-anchor="start" font-size="12" font-weight="400" fill="#2E2E2E" transform="rotate(-0.6 80.0 1752.8)">60 s ago</text><text class="wb-hand" x="426.0" y="1756.4" text-anchor="end" font-size="12" font-weight="400" fill="#2E2E2E" transform="rotate(-0.6 276.0 1752.8)">now</text></g></g></svg></div>
 </template>
 <template data-rg-widget="reading" data-rg-label="Label tapes" data-rg-size="small" data-rg-width="96" data-rg-height="52">
-  <div class="wb-w" data-need="{{value}}"><svg class="wb-art" viewBox="30 1032 96 52" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(34 1036)">
+  <div class="wb-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="wb-art" viewBox="30 1032 96 52" preserveAspectRatio="xMidYMid meet" role="img"><g transform="translate(34 1036)">
         <rect width="88" height="16" rx="1.5" fill="#2A2E32"></rect>
         <rect width="88" height="16" rx="1.5" fill="url(#wb-gloss)" opacity="0.7"></rect>
         <rect x="0.4" y="0.4" width="87.2" height="15.2" rx="1.5" fill="none" stroke="#000" stroke-width="0.8" opacity="0.5"></rect>
@@ -805,6 +805,17 @@
     return n.toLocaleString('en-US', { maximumFractionDigits: p });
   }
   function known(s) { return s !== undefined && s !== null && s !== '' && s !== '--'; }
+  // A reading that is not a temperature (watts, %, ...) runs between its
+  // sensor's min and max: from a widget's limits marker, else the max two
+  // placeholders after the value (the shared 0-73 layout), else 0 to 100;
+  // it is hot from 85 % of that range.
+  function oShare(v, id, t) {
+    var m = document.querySelector('[data-limits-for="' + id + '"]'), mx = NaN, mn = NaN;
+    if (m) { mx = num(v[m.getAttribute('data-max')]); mn = num(v[m.getAttribute('data-min')]); }
+    else if (/^\d+$/.test(String(id)) && +id < 1000) mx = num(v[String(+id + 2)]);
+    var lo = isFinite(mn) && mx > mn ? mn : 0, hi = mx > lo ? mx : 100;
+    return Math.max(0, Math.min(1, (t - lo) / (hi - lo)));
+  }
   function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   function attr(el, name, value) { if (el.getAttribute(name) !== value) el.setAttribute(name, value); }
   // (a hard sign-painter's shadow is the lettering again, just before it: it follows)
@@ -1006,7 +1017,7 @@
     var temps = {};
     each('[data-spirit]', function (r) {
       var id = r.getAttribute('data-spirit'), t = num(v[id]), u = v[r.getAttribute('data-unit-of')], other = known(u) && !isTemp(u);
-      var c = isFinite(t) && !other ? degC(t, u) : NaN, f = isFinite(t) ? clamp01(other ? t / 100 : (c - T_MIN) / (T_MAX - T_MIN)) : 0;
+      var c = isFinite(t) && !other ? degC(t, u) : NaN, f = isFinite(t) ? clamp01(other ? oShare(v, id, t) : (c - T_MIN) / (T_MAX - T_MIN)) : 0;
       var top = 228 - f * 184;
       temps[id] = c;
       r.style.transition = 'y 0.3s, height 0.3s';

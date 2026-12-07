@@ -98,13 +98,13 @@
   <div class="iso-w" data-need="{{time}}"><svg class="iso-art" viewBox="0 0 440 340" preserveAspectRatio="xMidYMid meet" role="img" data-iso="clock" data-autofit><g class="iso-cfg"><g data-c data-time="{{time}}" data-dn="{{day_name}}" data-day="{{day}}" data-month="{{month_name}}"></g></g><g class="iso-out"></g></svg></div>
 </template>
 <template data-rg-widget="gauge" data-rg-label="Tower" data-rg-size="medium" data-rg-colors="coral mint violet yellow" data-rg-width="170" data-rg-height="270">
-  <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 170 270" preserveAspectRatio="xMidYMid meet" role="img" data-iso="towers" data-autofit><g class="iso-cfg"><g data-t data-need="{{value}}" data-kind="auto" data-val="{{value}}" data-unit="{{unit}}" data-max="{{max}}" data-name="Sensor" data-u="" data-scale="100" data-demo="58" data-grp="0" data-cap="{{caption}}" data-role="{{color}}"></g></g><g class="iso-out"></g></svg></div>
+  <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 170 270" preserveAspectRatio="xMidYMid meet" role="img" data-iso="towers" data-autofit><g class="iso-cfg"><g data-t data-need="{{value}}" data-kind="auto" data-val="{{value}}" data-unit="{{unit}}" data-max="{{max}}" data-min="{{min}}" data-name="Sensor" data-u="" data-scale="100" data-demo="58" data-grp="0" data-cap="{{caption}}" data-role="{{color}}"></g></g><g class="iso-out"></g></svg></div>
 </template>
 <template data-rg-widget="bar" data-rg-label="Small tower" data-rg-size="small" data-rg-colors="mint coral violet yellow" data-rg-width="130" data-rg-height="200">
-  <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 130 200" preserveAspectRatio="xMidYMid meet" role="img" data-iso="towers" data-autofit><g class="iso-cfg"><g data-t data-need="{{value}}" data-kind="auto-small" data-val="{{value}}" data-unit="{{unit}}" data-max="{{max}}" data-name="Sensor" data-u="" data-scale="100" data-demo="50" data-grp="1" data-cap="{{caption}}" data-role="{{color}}"></g></g><g class="iso-out"></g></svg></div>
+  <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 130 200" preserveAspectRatio="xMidYMid meet" role="img" data-iso="towers" data-autofit><g class="iso-cfg"><g data-t data-need="{{value}}" data-kind="auto-small" data-val="{{value}}" data-unit="{{unit}}" data-max="{{max}}" data-min="{{min}}" data-name="Sensor" data-u="" data-scale="100" data-demo="50" data-grp="1" data-cap="{{caption}}" data-role="{{color}}"></g></g><g class="iso-out"></g></svg></div>
 </template>
 <template data-rg-widget="pool" data-rg-label="Slab stack" data-rg-size="medium" data-rg-default-for="memory disk" data-rg-colors="yellow violet coral mint" data-rg-width="190" data-rg-height="230">
-  <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 190 230" preserveAspectRatio="xMidYMid meet" role="img" data-iso="storage" data-autofit><g class="iso-cfg"><g data-st data-need="{{value}}" data-val="{{value}}" data-unit="{{unit}}" data-max="{{max}}" data-name="Sensor" data-demo="57" data-demomax="100" data-cap="{{caption}}" data-role="{{color}}"></g></g><g class="iso-out"></g></svg></div>
+  <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 190 230" preserveAspectRatio="xMidYMid meet" role="img" data-iso="storage" data-autofit><g class="iso-cfg"><g data-st data-need="{{value}}" data-val="{{value}}" data-unit="{{unit}}" data-max="{{max}}" data-min="{{min}}" data-name="Sensor" data-demo="57" data-demomax="100" data-cap="{{caption}}" data-role="{{color}}"></g></g><g class="iso-out"></g></svg></div>
 </template>
 <template data-rg-widget="fan" data-rg-label="Fan block" data-rg-size="medium" data-rg-sources="fan" data-rg-colors="violet coral mint yellow" data-rg-width="150" data-rg-height="150">
   <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 150 150" preserveAspectRatio="xMidYMid meet" role="img" data-iso="fans" data-autofit><g class="iso-cfg"><g data-f data-need="{{value}}" data-val="{{value}}" data-cap="{{caption}}" data-name="Fan" data-demo="1240" data-role="{{color}}"></g></g><g class="iso-out"></g></svg></div>
@@ -391,10 +391,14 @@
       var v = val(id, +g.getAttribute('data-demo')), f, txt, unit;
       if (temp) {
         var c = isTemp(u) || !known(u) ? degC(v, u) : v;
-        f = isFinite(v) ? clamp01(known(u) && !isTemp(u) ? v / 100 : (c - T_MIN) / (T_MAX - T_MIN)) : 0;
+        // a sensor that is not a temperature runs between its own min and
+        // max (else 0 to 100) and is hot from 85 % of that range
+        var lmx = everMapped ? num(vals[g.getAttribute('data-max')]) : NaN, lmn = everMapped ? num(vals[g.getAttribute('data-min')]) : NaN;
+        var llo = isFinite(lmn) && lmx > lmn ? lmn : 0, lhi = lmx > llo ? lmx : 100;
+        f = isFinite(v) ? clamp01(known(u) && !isTemp(u) ? (v - llo) / (lhi - llo) : (c - T_MIN) / (T_MAX - T_MIN)) : 0;
         txt = isFinite(v) ? String(Math.round(v)) : '--';
         unit = !known(u) || isTemp(u) ? (/F/i.test(String(u)) ? '°F' : /^K$|KELVIN/i.test(String(u).trim()) ? 'K' : '°C') : unitWord(u);
-        var isHot = isFinite(c) && (known(u) && !isTemp(u) ? v : c) >= HOT;
+        var isHot = isFinite(c) && (known(u) && !isTemp(u) ? f * 100 : c) >= HOT;
       } else {
         var max = everMapped ? num(vals[g.getAttribute('data-max')]) : NaN, mhz = isMhz(u);
         if (mhz) { v /= 1000; max /= 1000; }
