@@ -67,6 +67,16 @@
   side by side, the header above and the uptime beneath. The grid covers any
   shape.
 
+  Custom layouts: each group is one plate, with every widget standing on
+  the cells the layout gives it, scaled to them; the plate runs under all
+  of them, cells no widget stands on left off it. A group's Style (its
+  Group page) points it right or left. Pointing right, the layout's columns
+  run down to the right and its rows down to the left, so its top left cell
+  is at the back; pointing left, the group is turned a quarter: the columns
+  run up to the right and the rows down to the right, so its top left cell
+  is at the left. Either way every block and every label in the group lies
+  along the plate's edges, and rows of blocks start at the left.
+
   Font: Jost, bundled under examples/fonts (SIL Open Font License). Nothing
   is fetched from the network.
 -->
@@ -88,11 +98,17 @@
   </div>
   <footer class="iso-foot"><div class="iso-uprow" data-need="73"><span class="iso-cap iso-l">Uptime</span><span class="iso-up iso-l" data-up="73">4 d 7 h</span></div></footer>
 </div>
-<template data-rg-group="plain" data-rg-label="Bare field">
+<template data-rg-group="plain" data-rg-label="Pointing right">
   <section class="iso-bay iso-shell" data-section><h2 class="iso-title"><span>{{title}}</span></h2><!--rg-items--></section>
 </template>
-<template data-rg-group="untitled" data-rg-label="No title">
+<template data-rg-group="plain-left" data-rg-label="Pointing left">
+  <section class="iso-bay iso-shell" data-section data-iso-dir="left"><h2 class="iso-title"><span>{{title}}</span></h2><!--rg-items--></section>
+</template>
+<template data-rg-group="untitled" data-rg-label="Pointing right, no title">
   <section class="iso-bay iso-shell" data-section><!--rg-items--></section>
+</template>
+<template data-rg-group="untitled-left" data-rg-label="Pointing left, no title">
+  <section class="iso-bay iso-shell" data-section data-iso-dir="left"><!--rg-items--></section>
 </template>
 <template data-rg-widget="clock" data-rg-label="Cube clock" data-rg-size="large" data-rg-sources="clock" data-rg-width="440" data-rg-height="340">
   <div class="iso-w" data-need="{{time}}"><svg class="iso-art" viewBox="0 0 440 340" preserveAspectRatio="xMidYMid meet" role="img" data-iso="clock" data-autofit><g class="iso-cfg"><g data-c data-time="{{time}}" data-dn="{{day_name}}" data-day="{{day}}" data-month="{{month_name}}"></g></g><g class="iso-out"></g></svg></div>
@@ -291,16 +307,32 @@
   // A box shows its top, its left face (the y + d plane) and its right face
   // (the x + w plane), in the three tones of its colour; boxes are drawn
   // back to front by layer, then x + w + y + d, then z.
-  function P(s, x, y, z) { return [s.ox + (x - y) * SQ * s.u, s.oy + (x + y) * 0.5 * s.u - z * s.u]; }
+  // On a board a widget's own units go through s.m first: its place, scale
+  // and turn on the board ([a b c d e f k]: x' = a x + b y + e,
+  // y' = c x + d y + f, z' = k z).
+  function P(s, x, y, z) {
+    var m = s.m;
+    if (m) { var X = m[0] * x + m[1] * y + m[4]; y = m[2] * x + m[3] * y + m[5]; x = X; z *= m[6]; }
+    return [s.ox + (x - y) * SQ * s.u, s.oy + (x + y) * 0.5 * s.u - z * s.u];
+  }
   function face(s, pts) {
     return 'M' + pts.map(function (p) { var r = P(s, p[0], p[1], p[2]); return r[0].toFixed(1) + ' ' + r[1].toFixed(1); }).join(' L') + ' Z';
   }
+  // a block of a widget's, as the board has it (turned a quarter, a block
+  // stays a block)
+  function onBoard(s, b) {
+    var a = P0(s, b.x, b.y), c = P0(s, b.x + b.w, b.y + b.d), k = s.m[6];
+    return { x: Math.min(a[0], c[0]), y: Math.min(a[1], c[1]), w: Math.abs(c[0] - a[0]), d: Math.abs(c[1] - a[1]), z: b.z * k, h: b.h * k,
+      r: b.r, attr: b.attr, layer: b.layer, after: b.after && function () { return b.after(s); } };
+  }
+  function P0(s, x, y) { var m = s.m; return [m[0] * x + m[1] * y + m[4], m[2] * x + m[3] * y + m[5]]; }
   function boxSvg(s, b) {
-    var x = b.x, y = b.y, z = b.z, w = b.w, d = b.d, h = b.h;
+    if (s.m) { b = onBoard(s, b); s = FLAT; }
+    var x = b.x, y = b.y, z = b.z, w = b.w, d = b.d, h = b.h, fl = 'f1', fr = 'f2';
     return '<g class="r' + b.r + '"' + (b.attr || '') + '>'
       + '<path class="f0" d="' + face(s, [[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]]) + '"></path>'
-      + '<path class="f1" d="' + face(s, [[x, y + d, z + h], [x + w, y + d, z + h], [x + w, y + d, z], [x, y + d, z]]) + '"></path>'
-      + '<path class="f2" d="' + face(s, [[x + w, y, z + h], [x + w, y + d, z + h], [x + w, y + d, z], [x + w, y, z]]) + '"></path></g>'
+      + '<path class="' + fl + '" d="' + face(s, [[x, y + d, z + h], [x + w, y + d, z + h], [x + w, y + d, z], [x, y + d, z]]) + '"></path>'
+      + '<path class="' + fr + '" d="' + face(s, [[x + w, y, z + h], [x + w, y + d, z + h], [x + w, y + d, z], [x + w, y, z]]) + '"></path></g>'
       + (b.after ? b.after(s) : '');
   }
   function corners(b) {
@@ -315,11 +347,17 @@
     v22: ['ij', 22, 700], v20: ['ij', 20, 700], v17: ['ij', 17, 700], v15: ['ij', 15, 700], v14: ['ij', 14, 700], v13: ['ij', 13, 700],
     c11: ['ic', 11, 500, 1.4], c10: ['ic', 10, 500, 1.4], c95: ['ic', 9.5, 500, 0.8], c95s: ['ic', 9.5, 500, 0.6]
   };
+  var FLAT = { u: 1, ox: 0, oy: 0 };
+  // On a board (custom layouts) a widget is drawn at its own scale: s.f
+  // sizes its lettering and the lift of a floating label with it.
   function labelSvg(s, l) {
-    var p = P(s, l.pt[0], l.pt[1], l.pt[2]), st = ST[l.st], ay = p[1] - (l.lift || 0);
-    return '<text class="' + st[0] + (l.lift ? ' iso-float' : '') + '" font-size="' + st[1] + '" font-weight="' + st[2] + '"' + (st[3] ? ' letter-spacing="' + st[3] + '"' : '')
-      + ' text-anchor="' + (l.anchor || 'start') + '" y="' + (0.0275 * st[1]).toFixed(2) + '" transform="matrix(0.866 ' + (0.5 * l.dir) + ' 0 1 '
-      + p[0].toFixed(1) + ' ' + ay.toFixed(1) + ')">' + esc(l.txt) + (l.tail || '') + '</text>';
+    var f = s.f || 1, p = P(s, l.pt[0], l.pt[1], l.pt[2]), st = ST[l.st], ay = p[1] - (l.lift || 0) * f, fs = st[1] * f;
+    // turned a quarter, a label lies along the other axis, still reading
+    // from its point the way it did
+    var dir = s.turn ? -l.dir : l.dir, anchor = l.anchor || 'start';
+    return '<text class="' + st[0] + (l.lift ? ' iso-float' : '') + '" font-size="' + fs.toFixed(2) + '" font-weight="' + st[2] + '"' + (st[3] ? ' letter-spacing="' + (st[3] * f).toFixed(2) + '"' : '')
+      + ' text-anchor="' + anchor + '" y="' + (0.0275 * fs).toFixed(2) + '" transform="matrix(0.866 ' + (0.5 * dir) + ' 0 1 '
+      + p[0].toFixed(1) + ' ' + ay.toFixed(1) + ')">' + esc(l.txt) + (typeof l.tail === 'function' ? l.tail(f) : l.tail || '') + '</text>';
   }
 
   // ------------------------------------------------------- readings
@@ -441,10 +479,10 @@
       var x = 66 * k, r = val(g.getAttribute('data-val'), +g.getAttribute('data-demo'));
       boxes.push({
         x: x, y: 0, z: 0, w: 36, d: 36, h: 14, r: roleOf(g, 'A'), layer: 0, after: function (s) {
-          var c = P(s, x + 18, 18, 14), a = (SQ * s.u).toFixed(4), b = (0.5 * s.u).toFixed(4);
+          var c = P(s, x + 18, 18, 14), uu = s.m ? s.m[6] : s.u, a = (SQ * uu).toFixed(4), b = (0.5 * uu).toFixed(4);
           var bl = '<ellipse cx="0" cy="-8" rx="4.4" ry="7"';
           return '<g transform="matrix(' + a + ' ' + b + ' -' + a + ' ' + b + ' ' + c[0].toFixed(1) + ' ' + c[1].toFixed(1) + ')"><circle class="iso-ink" r="15.5"></circle>'
-            + '<g class="f' + roleOf(g, 'A') + '0 iso-rot" data-rpm="' + (isFinite(r) ? Math.max(0, r) : 0) + '" data-key="' + k + '">'
+            + '<g class="f' + roleOf(g, 'A') + '0 iso-rot" data-rpm="' + (isFinite(r) ? Math.max(0, r) : 0) + '" data-key="' + (s.key || '') + k + '">'
             + bl + '></ellipse>' + bl + ' transform="rotate(120)"></ellipse>' + bl + ' transform="rotate(240)"></ellipse></g>'
             + '<circle class="f' + roleOf(g, 'A') + '0" r="2.6"></circle></g>';
         }
@@ -510,7 +548,9 @@
     row(inL, 0, 90, 3, full, 'A', 0);
     if (go) row(outL, 18, 30, 2, fullOut, 'B', 1);
     var rIn = everMapped ? rate(inId, gi.getAttribute('data-in-unit')) : 12.4, rOut = !go ? NaN : everMapped ? rate(outId, go.getAttribute('data-out-unit')) : 1.1;
-    var unit = function (t, dx) { return '<tspan class="ic" font-size="10" font-weight="500" letter-spacing="1.4" dx="' + dx + '">' + t + '</tspan>'; };
+    var unit = function (t, dx) {
+      return function (f) { return '<tspan class="ic" font-size="' + (10 * f).toFixed(2) + '" font-weight="500" letter-spacing="' + (1.4 * f).toFixed(2) + '" dx="' + (dx * f).toFixed(2) + '">' + t + '</tspan>'; };
+    };
     var labels = [{ pt: [118, 0, 108], txt: isFinite(rIn) ? fmt(rIn, Math.abs(rIn) < 1 ? 2 : 1) : '--', tail: unit('MB/S DOWN', 6), st: 'v22', dir: 1 }];
     if (go) labels.push({ pt: [2, 46, 0], txt: isFinite(rOut) ? fmt(rOut, Math.abs(rOut) < 1 ? 2 : 1) : '--', tail: unit('MB/S UP', 6), st: 'v17', dir: 1 });
     labels.push({ pt: [150, go ? 46 : 28, 0], txt: 'LAST 60 SECONDS', st: 'c10', dir: 1 });
@@ -546,6 +586,17 @@
     };
   }
 
+  // Uptime on a board: the reading lying flat, its caption above.
+  function uptimeScene(el) {
+    var up = el.querySelector('[data-up]'), t = up ? up.textContent.trim() : '';
+    var plate = { x: 0, y: 0, z: -5, w: Math.max(56, 12 + 6.2 * (t.length || 2)), d: 42, h: 5, r: 'P', layer: -1 };
+    return {
+      u: 1.6, boxes: [plate], plate: plate, labels: [
+        { pt: [6, 16, 0], txt: 'UPTIME', st: 'c11', dir: 1 },
+        { pt: [6, 34, 0], txt: t || '--', st: 'v22', dir: 1 }]
+    };
+  }
+
   var BUILD = { clock: clockScene, towers: towerScene, fans: fanScene, storage: storeScene, network: netScene, figure: figureScene };
   var angles = {};
 
@@ -570,7 +621,98 @@
     s.oy = +svg.getAttribute('data-by') - maxY;
     return s;
   }
+  // ------------------------------------------------------- the boards
+  // A custom layout's group is one plate: its grid of cells laid on the
+  // ground, columns running down to the right and rows down to the left, so
+  // the top left cell is at the back and the bottom right one in front. Each
+  // widget's scene is built as on its own and stood on the cells the layout
+  // gives it, without its own plate, scaled to fit them; the widgets' own
+  // drawings stay in the page, unseen, to carry their settings.
+  var CELL = 100, CELL_PAD = 8, EDGE = 6;
+  function spanOf(v) { var m = /(\d+)\s*\/\s*span\s+(\d+)/.exec(v || ''); return m ? [+m[1], +m[2]] : [1, 1]; }
+  function boardItems(board) {
+    var items = [];
+    each('.rg-item', function (cell) {
+      var w = cell.querySelector('.rg-fit:not([data-rg-off]) > .iso-w');
+      if (!w || w.hasAttribute('hidden')) return;
+      var st = cell.getAttribute('style') || '', c = spanOf((/grid-column:\s*([^;]+)/.exec(st) || [])[1]), r = spanOf((/grid-row:\s*([^;]+)/.exec(st) || [])[1]);
+      var svg = w.querySelector('svg[data-iso]'), kind = svg ? svg.getAttribute('data-iso') : '', build = svg ? BUILD[kind] : w.classList.contains('iso-upw') ? uptimeScene : null;
+      if (!build) return;
+      items.push({ el: svg || w, build: build, rows1: kind === 'towers' || kind === 'storage', key: cell.getAttribute('data-rg-slot') || String(items.length), col: c[0] - 1, cols: c[1], row: r[0] - 1, rows: r[1] });
+    }, board.parentNode);
+    return items;
+  }
+  // Where a widget's scene goes: its plate's footprint centred in its cells,
+  // in the layout's terms (c along the columns, r along the rows), then on
+  // the ground. Pointing right, the columns run down to the right (x) and the
+  // rows down to the left (y). Pointing left, the group turns a quarter: the
+  // columns run up to the right (-y) and the rows down to the right (x), so
+  // the layout still reads left to right and top to bottom. A widget turns
+  // with it; one whose blocks stand in a row along its own y (towers,
+  // stacks) also turns half round in its cells, so its row still starts at
+  // the left and its names stay in front.
+  function standOn(it, sc, left) {
+    var p = sc.plate, bw = it.cols * CELL - 2 * CELL_PAD, bd = it.rows * CELL - 2 * CELL_PAD;
+    var k = Math.min(bw / p.w, bd / p.d), fc = it.col * CELL + CELL_PAD + (bw - k * p.w) / 2, fr = it.row * CELL + CELL_PAD + (bd - k * p.d) / 2;
+    var foot = [fc, fr, fc + k * p.w, fr + k * p.d], m;
+    if (!left) m = [k, 0, 0, k, fc - k * p.x, fr - k * p.y, k];
+    else if (!it.rows1) m = [0, k, -k, 0, fr - k * p.y, k * p.x - fc, k];
+    else m = [0, -k, k, 0, fr + k * (p.y + p.d), -fc - k * (p.x + p.w), k];
+    return { u: 1, ox: 0, oy: 0, m: m, f: k / sc.u, turn: left, key: it.key + ':', foot: left ? [foot[1], -foot[2], foot[3], -foot[0]] : foot };
+  }
+  // The plate runs under every widget's footprint, an edge beyond the
+  // outermost: cells no widget stands on are left off it, so a lone wide
+  // widget is not shrunk to fit a square of empty plate.
+  function boardPlate(feet) {
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    feet.forEach(function (f) { x0 = Math.min(x0, f[0]); y0 = Math.min(y0, f[1]); x1 = Math.max(x1, f[2]); y1 = Math.max(y1, f[3]); });
+    return { x: x0 - EDGE, y: y0 - EDGE, z: -7, w: x1 - x0 + 2 * EDGE, d: y1 - y0 + 2 * EDGE, h: 7, r: 'P' };
+  }
+  function renderBoard(svg, i) {
+    var left = !!svg.closest('[data-iso-dir="left"]'), items = boardItems(svg), out = svg.querySelector('.iso-out');
+    var scenes = items.map(function (it) { var sc = it.build(it.el, false); return { it: it, sc: sc, s: standOn(it, sc, left) }; })
+      .filter(function (w) { return !w.sc.empty; });
+    if (!scenes.length) { if (out.innerHTML) out.innerHTML = ''; svg.isoHtml = ''; return; }
+    var plate = boardPlate(scenes.map(function (w) { return w.s.foot; }));
+    // the view box: the plate and every widget at its tallest, kept until
+    // the widgets shown change
+    var sig = (left ? 'L|' : 'R|') + scenes.map(function (w) { var it = w.it; return it.key + '@' + it.col + ',' + it.row + ',' + it.cols + ',' + it.rows; }).join(' ');
+    if (svg.isoSig !== sig) {
+      svg.isoSig = sig;
+      var xs = [], ys = [];
+      corners(plate).forEach(function (c) { var p = P(FLAT, c[0], c[1], c[2]); xs.push(p[0]); ys.push(p[1]); });
+      scenes.forEach(function (w) {
+        var big = w.it.build(w.it.el, true), s = standOn(w.it, big, left);
+        big.boxes.forEach(function (b) { if (b !== big.plate) corners(b).forEach(function (c) { var p = P(s, c[0], c[1], c[2]); xs.push(p[0]); ys.push(p[1]); }); });
+        big.labels.forEach(function (l) { var p = P(s, l.pt[0], l.pt[1], l.pt[2]); xs.push(p[0] - 10 * s.f, p[0] + 10 * s.f); ys.push(p[1] - ((l.lift || 0) + 22) * s.f, p[1] + 4 * s.f); });
+      });
+      var x0 = Math.min.apply(null, xs) - 6, x1 = Math.max.apply(null, xs) + 6, y0 = Math.min.apply(null, ys) - 6, y1 = Math.max.apply(null, ys) + 6;
+      attr(svg, 'viewBox', [x0, y0, x1 - x0, y1 - y0].map(function (n) { return n.toFixed(1); }).join(' '));
+    }
+    // back to front by the middle of each footprint, each widget's blocks
+    // (as the board has them) back to front and its lettering over them
+    var mid = function (w) { var f = w.s.foot; return f[0] + f[1] + f[2] + f[3]; };
+    scenes.sort(function (a, b) { return mid(a) - mid(b); });
+    var html = boxSvg(FLAT, plate);
+    scenes.forEach(function (w) {
+      var sc = w.sc, s = w.s, boxes = sc.boxes.filter(function (b) { return b !== sc.plate; }).map(function (b) { return onBoard(s, b); });
+      boxes.sort(function (a, b) { return (a.layer - b.layer) || ((a.x + a.w + a.y + a.d) - (b.x + b.w + b.y + b.d)) || (a.z - b.z); });
+      html += boxes.map(function (b) { return boxSvg(FLAT, b); }).join('') + sc.labels.map(function (l) { return labelSvg(s, l); }).join('');
+    });
+    if (svg.isoHtml === html) return;
+    svg.isoHtml = html;
+    out.innerHTML = html;
+    each('.iso-rot', function (r) { var a = angles[i + ':' + r.getAttribute('data-key')]; if (a) r.setAttribute('transform', 'rotate(' + a.toFixed(1) + ')'); r.rpm = +r.getAttribute('data-rpm'); }, out);
+  }
+  // one board in each group of a custom layout, behind its cells
+  each('.rg-items', function (el) {
+    if (!el.querySelector('.rg-item')) return;
+    el.insertAdjacentHTML('afterbegin', '<svg class="iso-board" preserveAspectRatio="xMidYMid meet" role="img" data-iso="board" aria-hidden="true"><g class="iso-out"></g></svg>');
+  });
+
   function render(svg, i) {
+    if (svg.getAttribute('data-iso') === 'board') { renderBoard(svg, i); return; }
+    if (svg.closest('.rg-items')) return;          // drawn on its group's board
     var build = BUILD[svg.getAttribute('data-iso')];
     if (!build) return;
     var sc = build(svg, false), out = svg.querySelector('.iso-out');
@@ -639,7 +781,7 @@
     nowSec = s;
     each('[data-sec]', function (g) { var c = +g.getAttribute('data-sec') <= s ? 'rC' : 'rE'; if (g.getAttribute('class') !== c) g.setAttribute('class', c); });
     // keep the cached markup in step, so the next rebuild compares like with like
-    each('svg[data-iso="clock"]', function (svg) { svg.isoHtml = null; });
+    each('svg[data-iso="clock"], svg[data-iso="board"]', function (svg) { svg.isoHtml = null; });
   }
   setInterval(seconds, 250);
   var fps = cssNum('--motion-fps', 0);
@@ -649,7 +791,7 @@
   function frame() {
     var now = Date.now(), dt = Math.min((now - last) / 1000, 1);
     last = now;
-    each('svg[data-iso="fans"]', function (svg) {
+    each('svg[data-iso="fans"], svg[data-iso="board"]', function (svg) {
       var i = Array.prototype.indexOf.call(document.querySelectorAll('svg[data-iso]'), svg);
       if (svg.closest('[hidden]')) return;
       each('.iso-rot', function (g) {
