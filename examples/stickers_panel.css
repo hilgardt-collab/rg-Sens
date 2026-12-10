@@ -1,0 +1,103 @@
+/* Sticker Sheet Sensor Panel: stylesheet for stickers_panel.html (rg-Sens
+   CSS Template displayer). The fonts, the grounds and the layout. The
+   sticker colours are the same on every ground and live in the page; a
+   ground setting is only a set of variables. Setup notes are at the top of
+   the HTML file. */
+
+/* Bundled fonts, SIL Open Font License (OFL.txt in each folder): Righteous
+   (numbers) and Nunito, the variable font, at 900 (labels). Keep the fonts
+   folder next to this file. */
+@font-face { font-family: "Righteous"; font-weight: 400; font-style: normal;
+  src: local("Righteous"), url("fonts/righteous/Righteous-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Nunito"; font-weight: 200 1000; font-style: normal;
+  src: local("Nunito"), url("fonts/nunito/Nunito%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Ground: slate (Slate), sky (Sky) or kraft (Kraft). */
+  --ground-name: slate;
+  /* Frames a second for the fan blades; 0 stops them. */
+  --motion-fps: 10;
+  /* Bubbles' full scale when a sensor has no maximum of its own. Clocks are
+     in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The bars' full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Slate */
+  --ground: #23252B; --dots: rgba(255, 255, 255, 0.08); --shadow-a: 0.5;
+  --ink: #1E1B2E;
+}
+:root[data-ground="sky"] { --ground: #BFD6FF; --dots: rgba(30, 27, 46, 0.10); --shadow-a: 0.28; }
+:root[data-ground="kraft"] { --ground: #C7A57A; --dots: rgba(60, 35, 10, 0.12); --shadow-a: 0.32; }
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- stickers */
+.sk-src { display: none; }
+.line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.edge { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.bar-backs { fill: #FFFFFF; stroke: #FFFFFF; stroke-width: 6; stroke-linejoin: round; }
+.bar-in, .bar-out, .bar-now { stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.bar-in { fill: #5AA9FF; } .bar-out { fill: #FF5A4E; } .bar-now { fill: #FFD23F; }
+.num { font-family: "Righteous", "Arial Rounded MT Bold", sans-serif; font-weight: 400; fill: var(--ink); font-feature-settings: "tnum" 1; }
+.cap { font-family: "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 900; fill: var(--ink); letter-spacing: 1px; }
+.num.w, .cap.w { fill: #FFFFFF; }
+.num.shade { fill: var(--ink); }
+.sk-spin { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the page: a flat ground with a dot every 24 px */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background-color: var(--ground);
+  background-image: radial-gradient(circle at 2px 2px, var(--dots) 1.3px, transparent 1.8px); background-size: 24px 24px; }
+/* The tape and the date above, the uptime ticket beneath. */
+.sk-head { flex: none; height: 80px; display: flex; }
+.sk-hd { display: block; flex: none; height: 100%; overflow: visible; }
+.sk-left { width: 240px; } .sk-mid { width: 160px; margin-left: -20px; }
+.sk-foot { flex: none; height: 220px; display: flex; }
+.sk-up { flex: 1; display: flex; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.sk-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.sk-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.sk-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 190px; }
+.groups > [data-section="temps"] { min-height: 200px; }
+.groups > [data-section="bars"] { min-height: 240px; }
+.groups > [data-section="fans"] { min-height: 150px; }
+.groups > [data-section="storage"] { min-height: 150px; }
+.groups > [data-section="network"] { min-height: 380px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a caps title */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The footer's ticket takes no room when a custom layout shows the uptime
+   as a widget. */
+.panel:has(.rg-widget-uptime) .sk-up { visibility: hidden; }
+.sk-shell { padding: 4px 18px; }
+.sk-title { margin: 14px 6px 4px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 900 12px/1.3 "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--dots-strong, rgba(255, 255, 255, 0.55)); }
+:root[data-ground="sky"] .sk-title, :root[data-ground="kraft"] .sk-title { color: rgba(30, 27, 46, 0.6); }
+.sk-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .sk-w { width: 100%; height: 100%; }
+.sk-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }

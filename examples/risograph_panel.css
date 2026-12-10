@@ -1,0 +1,113 @@
+/* Risograph Sensor Panel: stylesheet for risograph_panel.html (rg-Sens CSS
+   Template displayer). The fonts, the inks and the layout. Every shape and
+   label is printed in ink A or ink B by a class here, so an ink pair is
+   only two variables. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, SIL Open Font License (OFL.txt in each folder): Archivo
+   Black (figures) and Space Grotesk (variable; labels at 700). Keep the
+   fonts folder next to this file. */
+@font-face { font-family: "Archivo Black"; font-weight: 400; font-style: normal;
+  src: local("Archivo Black"), url("fonts/archivo-black/ArchivoBlack-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-style: normal;
+  src: local("Space Grotesk"), url("fonts/space-grotesk/SpaceGrotesk%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Inks: pink (Pink & Blue), orange (Orange & Teal) or coral (Coral & Green). */
+  --inks: pink;
+  /* The paper specks and grain over the print: 1 shows them, 0 leaves them out. */
+  --texture: 1;
+  /* Frames a second for the fan blades; 0 stops them. */
+  --motion-fps: 10;
+  /* Bars' full scale when a sensor has no maximum of its own. Clocks are in
+     GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The chart's full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Pink & Blue on cream paper */
+  --paper: #F3EDDD; --ink-a: #FF4FA8; --ink-b: #2B4BD0;
+}
+:root[data-inks="orange"] { --ink-a: #FF7A1F; --ink-b: #008C8C; }
+:root[data-inks="coral"] { --ink-a: #FF6A5E; --ink-b: #1F8A4C; }
+
+html, body { margin: 0; background: var(--paper); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- the print: two inks, each multiplied over the paper and the other;
+   ink B is shifted and turned a hair (on the group in the markup) */
+.ink-a, .ink-b { mix-blend-mode: multiply; }
+.rs-paper { fill: var(--paper); }
+.a { fill: var(--ink-a); } .b { fill: var(--ink-b); }
+.sa { stroke: var(--ink-a); } .sb { stroke: var(--ink-b); }
+.ha { fill: url(#rs-halfA); } .hb { fill: url(#rs-halfB); }
+/* A storage square from 90 %: the tint prints solid. */
+.ha.full { fill: var(--ink-a); }
+.sg { font-family: "Space Grotesk", system-ui, sans-serif; font-weight: 700; letter-spacing: 1.4px; font-feature-settings: "tnum" 1; }
+.ab { font-family: "Archivo Black", "Arial Black", sans-serif; font-weight: 400; font-feature-settings: "tnum" 1; }
+.rs-spin { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- paper texture: specks of paper over the inks, then a warm grain
+   multiplied at half strength. Nothing between them and the print may start
+   a stacking context. */
+.rs-specks, .rs-grain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rs-specks { opacity: 0.55; }
+.rs-grain { mix-blend-mode: multiply; opacity: 0.5; }
+:root[data-texture="off"] .rs-specks, :root[data-texture="off"] .rs-grain { display: none; }
+
+/* ---- the page */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--paper); }
+/* The heading and the uptime run the panel's whole width: the left part at
+   the left, the date and the registration mark at the right. */
+.rs-head, .rs-foot { flex: none; position: relative; display: flex; justify-content: space-between; align-items: stretch; }
+.rs-head { height: 64px; }
+.rs-foot { height: 96px; }
+.rs-strip { display: block; height: 100%; width: auto; overflow: visible; flex: none; }
+.rs-head .rs-strip { height: 40px; margin-top: 22px; }
+.rs-up { height: 82px; margin-top: 4px; }
+.rs-reg { height: 64px; margin-top: 16px; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.rs-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.rs-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.rs-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 280px; }
+.groups > [data-section="temps"] { min-height: 200px; }
+.groups > [data-section="bars"] { min-height: 250px; }
+.groups > [data-section="fans"] { min-height: 150px; }
+.groups > [data-section="storage"] { min-height: 210px; }
+.groups > [data-section="network"] { min-height: 280px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a caps title in ink B over an ink A rule */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The footer's uptime takes no room when a custom layout shows the uptime
+   as a widget, or when no uptime is bound; the registration mark stays. */
+.panel:has(.rg-widget-uptime) .rs-up { visibility: hidden; }
+.rs-shell { padding: 4px 24px; }
+.rs-title { margin: 10px 0 4px; flex: none; position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding-bottom: 6px; mix-blend-mode: multiply;
+  font: 700 11px/1.2 "Space Grotesk", system-ui, sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: var(--ink-b); }
+.rs-title::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ink-a); mix-blend-mode: multiply; }
+.rs-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .rs-w { width: 100%; height: 100%; }
+.rs-w > svg { width: 100%; height: 100%; display: block; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

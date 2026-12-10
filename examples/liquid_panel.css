@@ -1,0 +1,117 @@
+/* Liquid Sensor Panel: stylesheet for liquid_panel.html (rg-Sens CSS
+   Template displayer). The font, the grounds and the layout. The liquid
+   colours are the same on every ground and live in the page; a ground
+   setting is only a set of variables. Setup notes are at the top of the
+   HTML file. */
+
+/* Bundled font, SIL Open Font License (OFL.txt in its folder): Manrope, the
+   variable font, at 300, 500 and 700. Keep the fonts folder next to this
+   file. */
+@font-face { font-family: "Manrope"; font-weight: 200 800; font-style: normal;
+  src: local("Manrope"), url("fonts/manrope/Manrope%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Ground: deep (Deep), mist (Mist) or plum (Plum). */
+  --ground-name: deep;
+  /* Frames a second for the waves, bubbles, stirrers and seconds tube; 0
+     freezes them. */
+  --motion-fps: 10;
+  /* Test tubes' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The tank's full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Deep */
+  --ground: #0D1A2A; --inner: #12233A; --glass: rgba(214, 236, 255, 0.8); --tint: rgba(170, 215, 255, 0.07);
+  --text: #EAF4FF; --label: rgba(214, 236, 255, 0.6);
+  --hot: #FF5A4A;
+}
+:root[data-ground="mist"] { --ground: #E8F0F4; --inner: #F4F9FB; --glass: rgba(39, 64, 90, 0.85); --tint: rgba(255, 255, 255, 0.6);
+  --text: #1E3247; --label: rgba(30, 50, 71, 0.62); }
+:root[data-ground="plum"] { --ground: #1E1426; --inner: #2A1C36; --glass: rgba(240, 222, 255, 0.8); --tint: rgba(230, 200, 255, 0.07);
+  --text: #F6ECFF; --label: rgba(240, 222, 255, 0.6); }
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- glass and liquid */
+.tint { fill: var(--tint); }
+.glass { fill: none; stroke: var(--glass); stroke-width: 2; stroke-linejoin: round; }
+.rim { fill: none; stroke: var(--glass); stroke-width: 2; stroke-linecap: round; }
+.glint { fill: none; stroke: #FFFFFF; stroke-width: 2.5; stroke-linecap: round; opacity: 0.3; }
+.bub { fill: #FFFFFF; }
+.back { opacity: 0.45; }
+/* The clock's digits: glass 30 wide, the interior 25 (the design's 24 and
+   20 at its scale of 1.25), the liquid masked to the interior. */
+.dglass, .dinner, .dmask { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dglass { stroke: var(--glass); stroke-width: 30; }
+.dinner { stroke: var(--inner); stroke-width: 25; }
+.dmask { stroke: #FFFFFF; stroke-width: 25; }
+.colon { fill: none; stroke: var(--glass); stroke-width: 2; }
+.colon.full { fill: #35D0C8; }
+.lq-spin { fill: #FFFFFF; opacity: 0.9; transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- type: one sans, bold values, light large numerals, caps labels */
+.val { font-family: "Manrope", system-ui, sans-serif; font-weight: 700; fill: var(--text); font-feature-settings: "tnum" 1; }
+.val.light { font-weight: 300; letter-spacing: -1px; }
+.cap { font-family: "Manrope", system-ui, sans-serif; font-weight: 500; fill: var(--label); letter-spacing: 1.2px; }
+.val.hot, .cap.hot { fill: var(--hot); }
+.lq-caps { font: 500 11.5px/1 "Manrope", system-ui, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: var(--label); }
+.lq-big { font: 300 60px/1 "Manrope", system-ui, sans-serif; letter-spacing: -1px; color: var(--text); }
+
+/* ---- the page */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--ground); }
+/* The header above, the uptime beneath. */
+.lq-head { flex: none; height: 64px; box-sizing: border-box; padding: 39px 28px 0; display: flex; justify-content: space-between; }
+.lq-foot { flex: none; height: 164px; box-sizing: border-box; padding: 46px 28px 0; }
+.lq-up { display: flex; flex-direction: column; gap: 22px; }
+.lq-uprow { display: flex; align-items: baseline; justify-content: space-between; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.lq-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.lq-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.lq-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 200px; }
+.groups > [data-section="temps"] { min-height: 220px; }
+.groups > [data-section="bars"] { min-height: 240px; }
+.groups > [data-section="fans"] { min-height: 160px; }
+.groups > [data-section="storage"] { min-height: 230px; }
+.groups > [data-section="network"] { min-height: 340px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a caps title */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The footer takes no room when a custom layout shows the uptime as a
+   widget. */
+.panel:has(.rg-widget-uptime) .lq-up { visibility: hidden; }
+.lq-shell { padding: 4px 18px; }
+.lq-title { margin: 14px 10px 4px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 500 11.5px/1.3 "Manrope", system-ui, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: var(--label); }
+.lq-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .lq-w { width: 100%; height: 100%; }
+.lq-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }
+
+/* The wide test tube is drawn at half size; its glass keeps the 2 px line. */
+.lq-half .glass, .lq-half .rim { stroke-width: 4; }
+.lq-half .glint { stroke-width: 5; }

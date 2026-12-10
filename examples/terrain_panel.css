@@ -1,0 +1,107 @@
+/* Wireframe Terrain Sensor Panel: stylesheet for terrain_panel.html (rg-Sens
+   CSS Template displayer). The fonts, the glows and the layout. Every line
+   is stroked with the panel-wide gradient or one of a few colours named
+   here, so a glow setting is only a set of variables. Setup notes are at
+   the top of the HTML file. */
+
+/* Bundled fonts, SIL Open Font License (OFL.txt in each folder): Saira
+   Condensed Light and SemiBold (numerals), Share Tech Mono (labels). Keep
+   the fonts folder next to this file. */
+@font-face { font-family: "Saira Condensed"; font-weight: 300; font-style: normal;
+  src: local("Saira Condensed Light"), url("fonts/saira-condensed/SairaCondensed-Light.ttf") format("truetype"); }
+@font-face { font-family: "Saira Condensed"; font-weight: 600; font-style: normal;
+  src: local("Saira Condensed SemiBold"), url("fonts/saira-condensed/SairaCondensed-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Share Tech Mono"; font-weight: 400; font-style: normal;
+  src: local("Share Tech Mono"), url("fonts/share-tech-mono/ShareTechMono-Regular.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Glow: aurora (Aurora), ember (Ember) or ice (Ice). */
+  --glow: aurora;
+  /* Frames a second for the fan sweeps; 0 stops them. */
+  --motion-fps: 10;
+  /* Ridges' full scale when a sensor has no maximum of its own. Clocks are
+     in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The waterfalls' full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Aurora */
+  --ground: #070B1A; --g0: #3DF0FF; --g1: #8C7BFF; --g2: #FF4FD8;
+  --hi: #EAF6FF; --dim: #2A3A63; --label: #8296C2; --hot: #FF5A4A;
+}
+:root[data-glow="ember"] { --ground: #120908; --g0: #FFD23F; --g1: #FF8A2A; --g2: #FF3B5C;
+  --hi: #FFF4E4; --dim: #4A2B22; --label: #C29A82; --hot: #FFFFFF; }
+:root[data-glow="ice"] { --ground: #06101A; --g0: #DDF3FF; --g1: #8FD0FF; --g2: #4F9DFF;
+  --hi: #FFFFFF; --dim: #22384F; --label: #7F9BB8; --hot: #FF5A4A; }
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- lines and type */
+.g0 { stop-color: var(--g0); } .g1 { stop-color: var(--g1); } .g2 { stop-color: var(--g2); }
+.grad { stroke: url(#tr-g); } .grad2 { stroke: url(#tr-g2); }
+.dim { stroke: var(--dim); } .ground { fill: var(--ground); }
+.hi { stroke: var(--hi); fill: var(--hi); } .hi.fill { stroke: none; }
+path.hot, .tr-line.hot { stroke: var(--hot); }
+.mono { font-family: "Share Tech Mono", ui-monospace, monospace; letter-spacing: 1.4px; }
+.lab { fill: var(--label); }
+.num, .thin { font-family: "Saira Condensed", "Arial Narrow", sans-serif; fill: var(--hi); font-feature-settings: "tnum" 1; }
+.num { font-weight: 600; } .thin { font-weight: 300; }
+text.num.hot { fill: var(--hot); }
+.outline { font-family: "Saira Condensed", "Arial Narrow", sans-serif; font-weight: 600; fill: none; stroke: var(--hi); stroke-width: 1.4px; }
+.tr-spin { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---- the page */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--ground); }
+/* The heading and the uptime run the panel's whole width, 28 px in. */
+.tr-head, .tr-foot { flex: none; position: relative; margin: 0 28px; display: flex; justify-content: space-between; }
+.tr-head { height: 59px; box-sizing: border-box; padding-top: 37px; border-bottom: 1px solid var(--dim); margin-bottom: 7px; }
+.tr-foot { height: 68px; box-sizing: border-box; border-top: 1px solid var(--dim); margin-top: 6px; }
+.tr-caps { font: 400 10.5px/1 "Share Tech Mono", ui-monospace, monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--label); white-space: nowrap; }
+.tr-up { flex: 1; display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 22px; }
+.tr-up .tr-caps { padding-bottom: 4px; }
+.tr-thin { font: 300 34px/1 "Saira Condensed", "Arial Narrow", sans-serif; letter-spacing: 1px; color: var(--hi); white-space: nowrap; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.tr-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.tr-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.tr-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 300px; }
+.groups > [data-section="ridges"] { min-height: 380px; }
+.groups > [data-section="fans"] { min-height: 150px; }
+.groups > [data-section="storage"] { min-height: 210px; }
+.groups > [data-section="network"] { min-height: 300px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a mono caps title over a dim rule */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The footer's uptime takes no room when a custom layout shows the uptime
+   as a widget. */
+.panel:has(.rg-widget-uptime) .tr-up { visibility: hidden; }
+.tr-shell { padding: 4px 28px; }
+.tr-title { margin: 12px 0 6px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 8px;
+  border-bottom: 1px solid var(--dim);
+  font: 400 10.5px/1.2 "Share Tech Mono", ui-monospace, monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--label); }
+.tr-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .tr-w { width: 100%; height: 100%; }
+.tr-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }

@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=480">
+<meta name="rg-design-size" content="480x1920">
+<meta name="rg-layouts" content="480x1920 960x1128 1440x900 2880x628">
+<meta name="rg-group-size" content="480x284+20">
+<title>Clay Sensor Panel</title>
+<!--
+  Clay sensor panel for the rg-Sens CSS Template displayer, 480x1920
+  portrait: soft, puffy shapes like modelling clay on a flat pastel ground.
+  The clock digits, the temperature doughnuts, the fan buttons, the network
+  pegs and the uptime pill are sculpted: lit from the top left, shaded round
+  their edges and casting a soft coloured shadow, with a matte finish (only a
+  faint, broad sheen; no shine on purpose). Gauges are grooves pressed into
+  the ground with a coloured tube lying in each. One rounded typeface. A
+  sibling of the other example panels: the same placeholders 0-73 and the
+  same setup.
+
+  Setup: give the panel a Combination source, choose this file as the template
+  under Display, and press Scan Placeholders. That adds the sensors below under
+  Content (ones you already have are kept and reused) and binds every
+  placeholder to the sensor with the matching source and metric:
+
+    Clock      time, day name, day, month
+    CPU        three sensors: temperature, usage, frequency
+    GPU        four sensors: temperature, utilization, core clock, power usage
+    Fan Speed  up to four fans (the sensor's caption names the fan)
+    Memory     used
+    GPU        memory used (the Video tube)
+    Disk       used
+    Network    two sensors: download speed, upload speed
+    Uptime     one sensor
+
+  Anything left unbound is hidden: a tube, a fan, a doughnut, a whole group.
+  The processor's power tube has no rg-Sens source and stays hidden unless
+  you bind a sensor to it by hand.
+
+  A doughnut's arc runs from 12 o'clock through (T - 20) / 80 of the circle;
+  from 85 degrees it turns hot red and its caption reads "running hot". A
+  tube is scaled to its sensor's maximum, else the full scales below; a
+  storage tube turns hot from 90 % used. The pegs show the last minute (31
+  readings, 2 s apart), the newest in butter yellow; download and upload are
+  each scaled to the minute's peak or a fixed full scale, in MB/s whatever
+  unit the sensor reports.
+
+  How the clay is drawn: each sculpted shape is a flat shape passed through
+  one SVG lighting filter (a blurred height map lit from azimuth 235,
+  elevation 50, mixed with 38 % ambient light, a weak sheen and the shadow),
+  drawn once into a bitmap and again only when what it shows changes, so the
+  filter is never worked out on a repaint. The tubes are plain gradients so
+  they can move cheaply.
+
+  Motion: the seconds tube fills its groove over each minute from the real
+  seconds (in whole-second steps when still); the fan blades turn once every
+  4800 / rpm seconds (a fan at 0 rpm stands still) at --motion-fps frames a
+  second. 0 stops them, as do the panel's Animation switch and the system's
+  reduced-motion setting.
+
+  Options (the panel's Display tab, or the top of clay_panel.css): the
+  ground (Lilac, Peach, Mint), how the design fits the panel, the frame rate
+  and the full scales.
+
+  Size: the design is drawn for 480x1920, but its six groups re-arrange to
+  suit the panel: one column of six, two or three columns, or six side by
+  side, the heading above and the uptime beneath.
+
+  Font: Fredoka (500 and 700, from the variable font), bundled under
+  examples/fonts (SIL Open Font License). Nothing is fetched from the
+  network.
+-->
+<link rel="stylesheet" href="clay_panel.css">
+</head>
+<body>
+<div class="panel">
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute"><defs><linearGradient id="cl-coral-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9f90"></stop><stop offset="0.3" stop-color="#FF8B7A"></stop><stop offset="1" stop-color="#f47c6a"></stop></linearGradient><linearGradient id="cl-coral-h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9f90"></stop><stop offset="0.3" stop-color="#FF8B7A"></stop><stop offset="1" stop-color="#f47c6a"></stop></linearGradient><linearGradient id="cl-sky-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#90c3ff"></stop><stop offset="0.3" stop-color="#78B4FF"></stop><stop offset="1" stop-color="#68a4f2"></stop></linearGradient><linearGradient id="cl-sky-h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#90c3ff"></stop><stop offset="0.3" stop-color="#78B4FF"></stop><stop offset="1" stop-color="#68a4f2"></stop></linearGradient><linearGradient id="cl-mint-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ee3c4"></stop><stop offset="0.3" stop-color="#74D9B4"></stop><stop offset="1" stop-color="#63cba6"></stop></linearGradient><linearGradient id="cl-mint-h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8ee3c4"></stop><stop offset="0.3" stop-color="#74D9B4"></stop><stop offset="1" stop-color="#63cba6"></stop></linearGradient><linearGradient id="cl-butter-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdb80"></stop><stop offset="0.3" stop-color="#FFD060"></stop><stop offset="1" stop-color="#f4c150"></stop></linearGradient><linearGradient id="cl-butter-h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffdb80"></stop><stop offset="0.3" stop-color="#FFD060"></stop><stop offset="1" stop-color="#f4c150"></stop></linearGradient><linearGradient id="cl-lilac-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2adff"></stop><stop offset="0.3" stop-color="#B198FF"></stop><stop offset="1" stop-color="#a088f2"></stop></linearGradient><linearGradient id="cl-lilac-h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c2adff"></stop><stop offset="0.3" stop-color="#B198FF"></stop><stop offset="1" stop-color="#a088f2"></stop></linearGradient><linearGradient id="cl-pink-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffaece"></stop><stop offset="0.3" stop-color="#FF98C2"></stop><stop offset="1" stop-color="#f488b4"></stop></linearGradient><linearGradient id="cl-pink-h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffaece"></stop><stop offset="0.3" stop-color="#FF98C2"></stop><stop offset="1" stop-color="#f488b4"></stop></linearGradient><linearGradient id="cl-hot-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8777a"></stop><stop offset="0.3" stop-color="#F2545B"></stop><stop offset="1" stop-color="#e04750"></stop></linearGradient><linearGradient id="cl-hot-h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f8777a"></stop><stop offset="0.3" stop-color="#F2545B"></stop><stop offset="1" stop-color="#e04750"></stop></linearGradient><clipPath id="cl-secC"><rect x="40" y="270" width="400" height="24" rx="12"></rect></clipPath></defs></svg>
+  <header class="cl-head"><span class="cl-caps">System sensors</span><span class="cl-caps" data-date data-day-name="1" data-day="2" data-month="3">Fri 13 Nov</span></header>
+  <div class="groups">
+<!--rg-groups 0-71-->
+<section class="cl-bay cl-group" data-section="clock"><div class="cl-fill" data-need="0"><svg class="cl-art" viewBox="0 64 480 272" preserveAspectRatio="xMidYMid meet" role="img"><g class="cl-sculpt" data-sculpt="clock" data-box="18 74 462 240" data-time="17:14" data-hm-of="0"><image x="18" y="74" width="462" height="240" preserveAspectRatio="none"></image></g><rect class="lip" x="41.5" y="272" width="400" height="24" rx="12"></rect><rect class="grv" x="40" y="270" width="400" height="24" rx="12"></rect><rect class="grs" x="44" y="270" width="392" height="7" rx="3.5"></rect><g clip-path="url(#cl-secC)"><rect class="cl-sec" x="40" y="270" width="400" height="24" rx="12" fill="url(#cl-mint-v)" style="transform: translateX(-253.3px)"></rect></g><text class="n" hidden data-hm="0">17:14</text><text class="c" x="40" y="318" font-size="12">Seconds</text><text class="c" x="440" y="318" font-size="12" text-anchor="end">60</text></svg></div></section>
+<section class="cl-bay cl-group" data-section="temps"><div class="cl-fill"><svg class="cl-art" viewBox="0 336 480 248" preserveAspectRatio="xMidYMid meet" role="img"><g data-need="5"><g class="cl-sculpt" data-sculpt="donut" data-box="40 354 200 192" data-cx="132" data-cy="440" data-colour="coral" data-f="0.475" data-arc="5" data-unit-of="6"><image x="40" y="354" width="200" height="192" preserveAspectRatio="none"></image></g><text class="n" x="132" y="452" font-size="38" text-anchor="middle" data-temp="5" data-unit-of="6" data-fitw="76">58</text><text class="c" x="132" y="468" font-size="12" text-anchor="middle" data-deg-of="6">°C</text><text class="n" x="132" y="548" font-size="15" text-anchor="middle">CPU</text><text class="c" x="132" y="565" font-size="12" text-anchor="middle" data-hotcap="5" data-unit-of="6">temperature</text></g><g data-need="21"><g class="cl-sculpt" data-sculpt="donut" data-box="256 354 200 192" data-cx="348" data-cy="440" data-colour="mint" data-f="0.550" data-arc="21" data-unit-of="22"><image x="256" y="354" width="200" height="192" preserveAspectRatio="none"></image></g><text class="n" x="348" y="452" font-size="38" text-anchor="middle" data-temp="21" data-unit-of="22" data-fitw="76">64</text><text class="c" x="348" y="468" font-size="12" text-anchor="middle" data-deg-of="22">°C</text><text class="n" x="348" y="548" font-size="15" text-anchor="middle">GPU</text><text class="c" x="348" y="565" font-size="12" text-anchor="middle" data-hotcap="21" data-unit-of="22">temperature</text></g></svg></div></section>
+<section class="cl-bay cl-group" data-section="bars"><div class="cl-fill"><svg class="cl-art" viewBox="0 584 480 228" preserveAspectRatio="xMidYMid meet" role="img"><g data-need="9"><text class="c" x="30" y="620" font-size="12.5">CPU load</text><text class="n" x="226" y="620" font-size="15" text-anchor="end" data-stat="9" data-kind="pct" data-unit-of="10">34 %</text><rect class="lip" x="29.5" y="632" width="200" height="22" rx="11"></rect><rect class="grv" x="28" y="630" width="200" height="22" rx="11"></rect><rect class="grs" x="32" y="630" width="192" height="7" rx="3.5"></rect><g class="cl-tubeg" data-x="28" data-y="630" data-w="200" data-h="22" data-dir="h" data-colour="coral" data-val="9" data-max="11" data-unit-of="10" data-scale="100" data-kind="pct"><rect class="cl-tube" x="28" y="630" width="68" height="22" rx="11" fill="url(#cl-coral-v)"></rect><path class="streak" d="M39 636 H85"></path></g></g><g data-need="13"><text class="c" x="30" y="692" font-size="12.5">CPU clock</text><text class="n" x="226" y="692" font-size="15" text-anchor="end" data-stat="13" data-kind="ghz" data-unit-of="14">4.21 GHz</text><rect class="lip" x="29.5" y="704" width="200" height="22" rx="11"></rect><rect class="grv" x="28" y="702" width="200" height="22" rx="11"></rect><rect class="grs" x="32" y="702" width="192" height="7" rx="3.5"></rect><g class="cl-tubeg" data-x="28" data-y="702" data-w="200" data-h="22" data-dir="h" data-colour="coral" data-val="13" data-max="15" data-unit-of="14" data-scale="--cpu-clock-max" data-kind="ghz"><rect class="cl-tube" x="28" y="702" width="153.1" height="22" rx="11" fill="url(#cl-coral-v)"></rect><path class="streak" d="M39 708 H170.1"></path></g></g><g data-need="17"><text class="c" x="30" y="764" font-size="12.5">CPU power</text><text class="n" x="226" y="764" font-size="15" text-anchor="end" data-stat="17" data-kind="w" data-unit-of="18">65 W</text><rect class="lip" x="29.5" y="776" width="200" height="22" rx="11"></rect><rect class="grv" x="28" y="774" width="200" height="22" rx="11"></rect><rect class="grs" x="32" y="774" width="192" height="7" rx="3.5"></rect><g class="cl-tubeg" data-x="28" data-y="774" data-w="200" data-h="22" data-dir="h" data-colour="coral" data-val="17" data-max="19" data-unit-of="18" data-scale="--cpu-power-max" data-kind="w"><rect class="cl-tube" x="28" y="774" width="104" height="22" rx="11" fill="url(#cl-coral-v)"></rect><path class="streak" d="M39 780 H121"></path></g></g><g data-need="25"><text class="c" x="254" y="620" font-size="12.5">GPU load</text><text class="n" x="450" y="620" font-size="15" text-anchor="end" data-stat="25" data-kind="pct" data-unit-of="26">71 %</text><rect class="lip" x="253.5" y="632" width="200" height="22" rx="11"></rect><rect class="grv" x="252" y="630" width="200" height="22" rx="11"></rect><rect class="grs" x="256" y="630" width="192" height="7" rx="3.5"></rect><g class="cl-tubeg" data-x="252" data-y="630" data-w="200" data-h="22" data-dir="h" data-colour="mint" data-val="25" data-max="27" data-unit-of="26" data-scale="100" data-kind="pct"><rect class="cl-tube" x="252" y="630" width="142" height="22" rx="11" fill="url(#cl-mint-v)"></rect><path class="streak" d="M263 636 H383"></path></g></g><g data-need="29"><text class="c" x="254" y="692" font-size="12.5">GPU clock</text><text class="n" x="450" y="692" font-size="15" text-anchor="end" data-stat="29" data-kind="ghz" data-unit-of="30">1.92 GHz</text><rect class="lip" x="253.5" y="704" width="200" height="22" rx="11"></rect><rect class="grv" x="252" y="702" width="200" height="22" rx="11"></rect><rect class="grs" x="256" y="702" width="192" height="7" rx="3.5"></rect><g class="cl-tubeg" data-x="252" data-y="702" data-w="200" data-h="22" data-dir="h" data-colour="mint" data-val="29" data-max="31" data-unit-of="30" data-scale="--gpu-clock-max" data-kind="ghz"><rect class="cl-tube" x="252" y="702" width="147.7" height="22" rx="11" fill="url(#cl-mint-v)"></rect><path class="streak" d="M263 708 H388.7"></path></g></g><g data-need="33"><text class="c" x="254" y="764" font-size="12.5">GPU power</text><text class="n" x="450" y="764" font-size="15" text-anchor="end" data-stat="33" data-kind="w" data-unit-of="34">182 W</text><rect class="lip" x="253.5" y="776" width="200" height="22" rx="11"></rect><rect class="grv" x="252" y="774" width="200" height="22" rx="11"></rect><rect class="grs" x="256" y="774" width="192" height="7" rx="3.5"></rect><g class="cl-tubeg" data-x="252" data-y="774" data-w="200" data-h="22" data-dir="h" data-colour="mint" data-val="33" data-max="35" data-unit-of="34" data-scale="--gpu-power-max" data-kind="w"><rect class="cl-tube" x="252" y="774" width="121.3" height="22" rx="11" fill="url(#cl-mint-v)"></rect><path class="streak" d="M263 780 H362.3"></path></g></g></svg></div></section>
+<section class="cl-bay cl-group" data-section="fans"><div class="cl-fill"><svg class="cl-art" viewBox="0 812 480 208" preserveAspectRatio="xMidYMid meet" role="img"><text class="c" x="28" y="852" font-size="13">Fans</text><text class="c" x="452" y="852" font-size="13" text-anchor="end">rpm</text><g data-need="37"><g class="cl-sculpt" data-sculpt="button" data-box="27 858 112 120" data-cx="81" data-cy="912"><image x="27" y="858" width="112" height="120" preserveAspectRatio="none"></image></g><g transform="translate(81 912)"><g class="cl-spin card" data-fan="37" style="transform: rotate(0deg)"><ellipse cx="0" cy="-17" rx="9" ry="14"></ellipse><ellipse cx="0" cy="-17" rx="9" ry="14" transform="rotate(120)"></ellipse><ellipse cx="0" cy="-17" rx="9" ry="14" transform="rotate(240)"></ellipse><circle r="7"></circle></g></g><text class="n" x="81" y="986" font-size="21" text-anchor="middle" data-rpm="37">1240</text><text class="c" x="81" y="1003" font-size="12" text-anchor="middle" data-cap="36" data-maxlen="9">CPU</text></g><g data-need="41"><g class="cl-sculpt" data-sculpt="button" data-box="133 858 112 120" data-cx="187" data-cy="912"><image x="133" y="858" width="112" height="120" preserveAspectRatio="none"></image></g><g transform="translate(187 912)"><g class="cl-spin card" data-fan="41" style="transform: rotate(0deg)"><ellipse cx="0" cy="-17" rx="9" ry="14"></ellipse><ellipse cx="0" cy="-17" rx="9" ry="14" transform="rotate(120)"></ellipse><ellipse cx="0" cy="-17" rx="9" ry="14" transform="rotate(240)"></ellipse><circle r="7"></circle></g></g><text class="n" x="187" y="986" font-size="21" text-anchor="middle" data-rpm="41">1680</text><text class="c" x="187" y="1003" font-size="12" text-anchor="middle" data-cap="40" data-maxlen="9">GPU</text></g><g data-need="45"><g class="cl-sculpt" data-sculpt="button" data-box="239 858 112 120" data-cx="293" data-cy="912"><image x="239" y="858" width="112" height="120" preserveAspectRatio="none"></image></g><g transform="translate(293 912)"><g class="cl-spin card" data-fan="45" style="transform: rotate(0deg)"><ellipse cx="0" cy="-17" rx="9" ry="14"></ellipse><ellipse cx="0" cy="-17" rx="9" ry="14" transform="rotate(120)"></ellipse><ellipse cx="0" cy="-17" rx="9" ry="14" transform="rotate(240)"></ellipse><circle r="7"></circle></g></g><text class="n" x="293" y="986" font-size="21" text-anchor="middle" data-rpm="45">860</text><text class="c" x="293" y="1003" font-size="12" text-anchor="middle" data-cap="44" data-maxlen="9">Intake</text></g><g data-need="49"><g class="cl-sculpt" data-sculpt="button" data-box="345 858 112 120" data-cx="399" data-cy="912"><image x="345" y="858" width="112" height="120" preserveAspectRatio="none"></image></g><g transform="translate(399 912)"><g class="cl-spin card" data-fan="49" style="transform: rotate(0deg)"><ellipse cx="0" cy="-17" rx="9" ry="14"></ellipse><ellipse cx="0" cy="-17" rx="9" ry="14" transform="rotate(120)"></ellipse><ellipse cx="0" cy="-17" rx="9" ry="14" transform="rotate(240)"></ellipse><circle r="7"></circle></g></g><text class="n" x="399" y="986" font-size="21" text-anchor="middle" data-rpm="49">920</text><text class="c" x="399" y="1003" font-size="12" text-anchor="middle" data-cap="48" data-maxlen="9">Exhaust</text></g></svg></div></section>
+<section class="cl-bay cl-group" data-section="storage"><div class="cl-fill"><svg class="cl-art" viewBox="0 1020 480 336" preserveAspectRatio="xMidYMid meet" role="img"><text class="c" x="28" y="1052" font-size="13">Storage</text><text class="c" x="452" y="1052" font-size="13" text-anchor="end">in use</text><g data-need="53"><rect class="lip" x="68" y="1076" width="64" height="190" rx="32"></rect><rect class="grv" x="66.5" y="1074" width="64" height="190" rx="32"></rect><g class="cl-tubeg" data-x="66.5" data-y="1074" data-w="64" data-h="190" data-dir="v" data-colour="butter" data-pool="53" data-max="55"><rect class="cl-tube" x="66.5" y="1155.9" width="64" height="108.1" rx="32" fill="url(#cl-butter-h)"></rect><path class="streak" d="M72.5 1187.9 V1232"></path></g><text class="n" x="98.5" y="1304" font-size="28" text-anchor="middle" data-pct="53" data-max="55">57 %</text><text class="n" x="98.5" y="1324" font-size="14" text-anchor="middle">Memory</text><text class="c" x="98.5" y="1341" font-size="12" text-anchor="middle" data-of="53" data-max="55" data-unit-of="54">18.2 of 32 GB</text></g><g data-need="57"><rect class="lip" x="209.5" y="1076" width="64" height="190" rx="32"></rect><rect class="grv" x="208" y="1074" width="64" height="190" rx="32"></rect><g class="cl-tubeg" data-x="208" data-y="1074" data-w="64" data-h="190" data-dir="v" data-colour="pink" data-pool="57" data-max="59"><rect class="cl-tube" x="208" y="1191.6" width="64" height="72.4" rx="32" fill="url(#cl-pink-h)"></rect><path class="streak" d="M214 1223.6 V1232"></path></g><text class="n" x="240" y="1304" font-size="28" text-anchor="middle" data-pct="57" data-max="59">38 %</text><text class="n" x="240" y="1324" font-size="14" text-anchor="middle">Video</text><text class="c" x="240" y="1341" font-size="12" text-anchor="middle" data-of="57" data-max="59" data-unit-of="58">6.1 of 16 GB</text></g><g data-need="61"><rect class="lip" x="351" y="1076" width="64" height="190" rx="32"></rect><rect class="grv" x="349.5" y="1074" width="64" height="190" rx="32"></rect><g class="cl-tubeg" data-x="349.5" data-y="1074" data-w="64" data-h="190" data-dir="v" data-colour="sky" data-pool="61" data-max="63"><rect class="cl-tube" x="349.5" y="1185.7" width="64" height="78.3" rx="32" fill="url(#cl-sky-h)"></rect><path class="streak" d="M355.5 1217.7 V1232"></path></g><text class="n" x="381.5" y="1304" font-size="28" text-anchor="middle" data-pct="61" data-max="63">41 %</text><text class="n" x="381.5" y="1324" font-size="14" text-anchor="middle">Disk</text><text class="c" x="381.5" y="1341" font-size="12" text-anchor="middle" data-of="61" data-max="63" data-unit-of="62">412 of 1000 GB</text></g></svg></div></section>
+<section class="cl-bay cl-group" data-section="network"><div class="cl-fill" data-need="65"><svg class="cl-art" viewBox="0 1356 480 414" preserveAspectRatio="xMidYMid meet" role="img"><text class="c" x="28" y="1392" font-size="13">Network, last 60 s</text><g class="cl-sculpt" data-sculpt="pegs" data-box="24 1440 450 320" data-in="65" data-in-unit="66" data-out="69" data-out-unit="70"><image x="24" y="1440" width="450" height="320" preserveAspectRatio="none"></image></g><text class="n" x="28" y="1440" font-size="40"><tspan data-netv="65" data-unit-of="66">12.4</tspan><tspan class="c" font-size="12" dx="14" data-netunit="66" data-dir="down">MB/s down</tspan></text><g data-need="69"><text class="n" x="452" y="1440" font-size="40" text-anchor="end"><tspan class="c" font-size="12" data-netunit="70" data-dir="up">MB/s up</tspan><tspan dx="14" data-netv="69" data-unit-of="70">1.1</tspan></text></g><text class="c" x="34" y="1758" font-size="12">60 s ago</text><text class="c" x="446" y="1758" font-size="12" text-anchor="end">now</text></svg></div></section>
+<!--/rg-groups-->
+  </div>
+  <footer class="cl-foot"><div class="cl-pill" data-need="73"><div class="cl-pcap"><span>Uptime</span><span>since boot</span></div><span class="cl-big" data-up="73">4 d 7 h</span></div></footer>
+</div>
+<template data-rg-group="titled" data-rg-label="Titled">
+  <section class="cl-bay cl-shell" data-section><h2 class="cl-title"><span>{{title}}</span></h2><!--rg-items--></section>
+</template>
+<template data-rg-group="plain" data-rg-label="Untitled">
+  <section class="cl-bay cl-shell" data-section><!--rg-items--></section>
+</template>
+<template data-rg-widget="clock" data-rg-label="Clay clock" data-rg-size="large" data-rg-sources="clock" data-rg-width="465" data-rg-height="260">
+  <div class="cl-w" data-need="{{time}}"><svg class="cl-art" viewBox="15 70 465 260" preserveAspectRatio="xMidYMid meet" role="img"><g class="cl-sculpt" data-sculpt="clock" data-box="18 74 462 240" data-time="17:14" data-hm-of="{{time}}"><image x="18" y="74" width="462" height="240" preserveAspectRatio="none"></image></g><rect class="lip" x="41.5" y="272" width="400" height="24" rx="12"></rect><rect class="grv" x="40" y="270" width="400" height="24" rx="12"></rect><rect class="grs" x="44" y="270" width="392" height="7" rx="3.5"></rect><g clip-path="url(#cl-secC)"><rect class="cl-sec" x="40" y="270" width="400" height="24" rx="12" fill="url(#cl-mint-v)" style="transform: translateX(-253.3px)"></rect></g><text class="n" hidden data-hm="{{time}}">17:14</text><text class="c" x="40" y="318" font-size="12" data-date data-day-name="{{day_name}}" data-day="{{day}}" data-month="{{month_name}}">Fri 13 Nov</text><text class="c" x="440" y="318" font-size="12" text-anchor="end">24 h</text></svg></div>
+</template>
+<template data-rg-widget="gauge" data-rg-label="Doughnut" data-rg-size="medium" data-rg-colors="coral sky mint butter lilac pink" data-rg-width="210" data-rg-height="215">
+  <div class="cl-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="cl-art" viewBox="27 360 210 215" preserveAspectRatio="xMidYMid meet" role="img"><g data-need="{{value}}"><g class="cl-sculpt" data-sculpt="donut" data-box="40 354 200 192" data-cx="132" data-cy="440" data-colour="{{color}}" data-f="0.600" data-arc="{{value}}" data-unit-of="{{unit}}"><image x="40" y="354" width="200" height="192" preserveAspectRatio="none"></image></g><text class="n" x="132" y="452" font-size="38" text-anchor="middle" data-temp="{{value}}" data-unit-of="{{unit}}" data-fitw="76">68</text><text class="c" x="132" y="468" font-size="12" text-anchor="middle" data-deg-of="{{unit}}">°C</text><text class="n" x="132" y="548" font-size="15" text-anchor="middle" data-cap="{{caption}}" data-maxlen="12">Sensor</text><text class="c" x="132" y="565" font-size="12" text-anchor="middle" data-hotcap="{{value}}" data-unit-of="{{unit}}">temperature</text></g></svg></div>
+</template>
+<template data-rg-widget="bar" data-rg-label="Tube" data-rg-size="medium" data-rg-colors="coral sky mint butter lilac pink" data-rg-width="220" data-rg-height="60">
+  <div class="cl-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="cl-art" viewBox="0 -4 220 60" preserveAspectRatio="xMidYMid meet" role="img"><g data-need="{{value}}"><text class="c" x="12" y="14" font-size="12.5" data-cap="{{caption}}" data-maxlen="14">Sensor</text><text class="n" x="208" y="14" font-size="15" text-anchor="end" data-stat="{{value}}" data-kind="auto" data-unit-of="{{unit}}">58</text><rect class="lip" x="11.5" y="26" width="200" height="22" rx="11"></rect><rect class="grv" x="10" y="24" width="200" height="22" rx="11"></rect><rect class="grs" x="14" y="24" width="192" height="7" rx="3.5"></rect><g class="cl-tubeg" data-x="10" data-y="24" data-w="200" data-h="22" data-dir="h" data-colour="{{color}}" data-val="{{value}}" data-max="{{max}}" data-unit-of="{{unit}}" data-scale="100" data-kind="auto" data-limits><rect class="cl-tube" x="10" y="24" width="120" height="22" rx="11" fill="url(#cl-{{color}}-v)"></rect><path class="streak" d="M21 30 H119"></path></g></g></svg></div>
+</template>
+<template data-rg-widget="pool" data-rg-label="Upright tube" data-rg-size="medium" data-rg-colors="coral sky mint butter lilac pink" data-rg-default-for="memory disk" data-rg-width="130" data-rg-height="290">
+  <div class="cl-w" data-need="{{value}}"><svg class="cl-art" viewBox="175 1062 130 290" preserveAspectRatio="xMidYMid meet" role="img"><g data-need="{{value}}"><rect class="lip" x="209.5" y="1076" width="64" height="190" rx="32"></rect><rect class="grv" x="208" y="1074" width="64" height="190" rx="32"></rect><g class="cl-tubeg" data-x="208" data-y="1074" data-w="64" data-h="190" data-dir="v" data-colour="{{color}}" data-pool="{{value}}" data-max="{{max}}"><rect class="cl-tube" x="208" y="1155.9" width="64" height="108.1" rx="32" fill="url(#cl-{{color}}-h)"></rect><path class="streak" d="M214 1187.9 V1232"></path></g><text class="n" x="240" y="1304" font-size="28" text-anchor="middle" data-pct="{{value}}" data-max="{{max}}">57 %</text><text class="n" x="240" y="1324" font-size="14" text-anchor="middle" data-cap="{{caption}}" data-maxlen="10">Storage</text><text class="c" x="240" y="1341" font-size="12" text-anchor="middle" data-of="{{value}}" data-max="{{max}}" data-unit-of="{{unit}}">18.2 of 32 GB</text></g></svg></div>
+</template>
+<template data-rg-widget="fan" data-rg-label="Clay button" data-rg-size="small" data-rg-sources="fan" data-rg-width="116" data-rg-height="156">
+  <div class="cl-w" data-need="{{value}}"><svg class="cl-art" viewBox="182 856 116 156" preserveAspectRatio="xMidYMid meet" role="img"><g data-need="{{value}}"><g class="cl-sculpt" data-sculpt="button" data-box="186 858 112 120" data-cx="240" data-cy="912"><image x="186" y="858" width="112" height="120" preserveAspectRatio="none"></image></g><g transform="translate(240 912)"><g class="cl-spin card" data-fan="{{value}}" style="transform: rotate(0deg)"><ellipse cx="0" cy="-17" rx="9" ry="14"></ellipse><ellipse cx="0" cy="-17" rx="9" ry="14" transform="rotate(120)"></ellipse><ellipse cx="0" cy="-17" rx="9" ry="14" transform="rotate(240)"></ellipse><circle r="7"></circle></g></g><text class="n" x="240" y="986" font-size="21" text-anchor="middle" data-rpm="{{value}}">1240</text><text class="c" x="240" y="1003" font-size="12" text-anchor="middle" data-cap="{{caption}}" data-maxlen="9">Fan</text></g></svg></div>
+</template>
+<template data-rg-widget="graph" data-rg-label="Clay pegs" data-rg-size="large" data-rg-default-for="network" data-rg-traces="2" data-rg-width="456" data-rg-height="370">
+  <div class="cl-w" data-need="{{value}}" data-traces="{{traces}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="cl-art" viewBox="12 1396 456 370" preserveAspectRatio="xMidYMid meet" role="img"><g class="cl-sculpt" data-sculpt="pegs" data-box="24 1440 450 320" data-in="{{value}}" data-in-unit="{{unit}}" data-out="{{value@2}}" data-out-unit="{{unit@2}}"><image x="24" y="1440" width="450" height="320" preserveAspectRatio="none"></image></g><text class="n" x="28" y="1440" font-size="40"><tspan data-netv="{{value}}" data-unit-of="{{unit}}">12.4</tspan><tspan class="c" font-size="12" dx="14" data-netunit="{{unit}}" data-dir="down" data-cap="{{caption}}">MB/s down</tspan></text><g data-need="{{value@2}}" data-trace2><text class="n" x="452" y="1440" font-size="40" text-anchor="end"><tspan class="c" font-size="12" data-netunit="{{unit@2}}" data-dir="up" data-cap="{{caption@2}}">MB/s up</tspan><tspan dx="14" data-netv="{{value@2}}" data-unit-of="{{unit@2}}">1.1</tspan></text></g><text class="c" x="34" y="1758" font-size="12">60 s ago</text><text class="c" x="446" y="1758" font-size="12" text-anchor="end">now</text></svg></div>
+</template>
+<template data-rg-widget="reading" data-rg-label="Clay tag" data-rg-size="small" data-rg-colors="coral sky mint butter lilac pink" data-rg-width="160" data-rg-height="120">
+  <div class="cl-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="cl-art" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid meet" role="img"><g class="cl-sculpt" data-sculpt="pill" data-box="0 0 160 120" data-x="8" data-y="6" data-w="136" data-h="88" data-colour="{{color}}"><image x="0" y="0" width="160" height="120" preserveAspectRatio="none"></image></g><text class="c" x="26" y="36" font-size="12" data-cap="{{caption}}" data-maxlen="12">Sensor</text><text class="n" x="26" y="74" font-size="30" data-reading="{{value}}" data-unit-of="{{unit}}" data-fitw="104">58</text></svg></div>
+</template>
+<template data-rg-widget="uptime" data-rg-label="Clay pill" data-rg-size="large" data-rg-sources="uptime" data-rg-width="458" data-rg-height="142">
+  <div class="cl-w" data-need="{{seconds}}"><svg class="cl-art" viewBox="18 1772 458 142" preserveAspectRatio="xMidYMid meet" role="img"><g class="cl-sculpt" data-sculpt="pill" data-box="18 1772 458 142" data-x="28" data-y="1784" data-w="424" data-h="104"><image x="18" y="1772" width="458" height="142" preserveAspectRatio="none"></image></g><text class="c" x="64" y="1832" font-size="13">Uptime</text><text class="c" x="64" y="1852" font-size="13">since boot</text><text class="n" x="420" y="1852" font-size="44" text-anchor="end" data-up="{{seconds}}" data-fitw="230">4 d 7 h</text></svg></div>
+</template>
+<script type="application/json" id="rg-template-options">
+[
+    {"id": "ground", "label": "Ground", "type": "choice", "var": "--ground-name", "default": "lilac", "choices": [{"value": "lilac", "label": "Lilac"}, {"value": "peach", "label": "Peach"}, {"value": "mint", "label": "Mint"}]},
+    {"id": "fit", "label": "Fit to panel", "type": "choice", "var": "--rg-fit", "default": "fill", "help": "How the design is fitted to the panel's size", "choices": [{"value": "fill", "label": "Arrange and stretch to fit"}, {"value": "cover", "label": "Fill the panel (crop)"}, {"value": "contain", "label": "Fit inside (bands)"}, {"value": "stretch", "label": "Stretch"}]},
+    {"id": "columns", "label": "Layout", "type": "choice", "var": "--rg-columns", "default": "0", "help": "How many columns the groups are arranged in", "choices": [{"value": "0", "label": "Automatic"}, {"value": "1", "label": "One column (1 x 6)"}, {"value": "2", "label": "Two columns (2 x 3)"}, {"value": "3", "label": "Three columns (3 x 2)"}, {"value": "6", "label": "Six columns (6 x 1)"}]},
+    {"id": "fps", "label": "Motion frames per second", "type": "number", "var": "--motion-fps", "min": 0, "max": 30, "step": 1, "default": 10, "help": "The seconds tube and the fan blades; 0 stops them"},
+    {"id": "cpu_clock_max", "label": "CPU clock full scale (GHz)", "type": "number", "var": "--cpu-clock-max", "min": 1, "max": 10, "step": 0.1, "default": 5.5, "help": "Used when the sensor has no maximum of its own"},
+    {"id": "cpu_power_max", "label": "CPU power full scale (W)", "type": "number", "var": "--cpu-power-max", "min": 10, "max": 1000, "step": 5, "default": 125},
+    {"id": "gpu_clock_max", "label": "GPU clock full scale (GHz)", "type": "number", "var": "--gpu-clock-max", "min": 0.5, "max": 10, "step": 0.1, "default": 2.6},
+    {"id": "gpu_power_max", "label": "GPU power full scale (W)", "type": "number", "var": "--gpu-power-max", "min": 10, "max": 1500, "step": 5, "default": 300},
+    {"id": "net_in_max", "label": "Download full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-in-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the pegs to the minute's peak"},
+    {"id": "net_out_max", "label": "Upload full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-out-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the pegs to the minute's peak"}
+]
+</script>
+
+<script type="application/json" id="rg-placeholder-config">
+{
+    "0": {"hint": "Clock - Time", "source": "clock", "instance": 1, "field": "time"},
+    "1": {"hint": "Clock - Day name", "source": "clock", "instance": 1, "field": "day_name"},
+    "2": {"hint": "Clock - Day of month", "source": "clock", "instance": 1, "field": "day", "format": "{:.0}"},
+    "3": {"hint": "Clock - Month name", "source": "clock", "instance": 1, "field": "month_name"},
+    "4": {"hint": "CPU temperature (gauge) - Caption", "source": "cpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "5": {"hint": "CPU temperature (gauge) - Value", "source": "cpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "6": {"hint": "CPU temperature (gauge) - Unit", "source": "cpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "7": {"hint": "CPU temperature (gauge) - Max", "source": "cpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "8": {"hint": "CPU usage - Caption", "source": "cpu", "metric": "usage", "instance": 0, "field": "caption"},
+    "9": {"hint": "CPU usage - Value", "source": "cpu", "metric": "usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "10": {"hint": "CPU usage - Unit", "source": "cpu", "metric": "usage", "instance": 0, "field": "unit"},
+    "11": {"hint": "CPU usage - Max", "source": "cpu", "metric": "usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "12": {"hint": "CPU frequency - Caption", "source": "cpu", "metric": "frequency", "instance": 0, "field": "caption"},
+    "13": {"hint": "CPU frequency - Value", "source": "cpu", "metric": "frequency", "instance": 0, "field": "value", "format": "{:.2}"},
+    "14": {"hint": "CPU frequency - Unit", "source": "cpu", "metric": "frequency", "instance": 0, "field": "unit"},
+    "15": {"hint": "CPU frequency - Max", "source": "cpu", "metric": "frequency", "instance": 0, "field": "max", "format": "{:.2}"},
+    "16": {"hint": "CPU power (no source; map by hand) - Caption", "source": "", "instance": 0, "field": "caption"},
+    "17": {"hint": "CPU power (no source; map by hand) - Value", "source": "", "instance": 0, "field": "value", "format": "{:.0}"},
+    "18": {"hint": "CPU power (no source; map by hand) - Unit", "source": "", "instance": 0, "field": "unit"},
+    "19": {"hint": "CPU power (no source; map by hand) - Max", "source": "", "instance": 0, "field": "max", "format": "{:.0}"},
+    "20": {"hint": "GPU temperature (gauge) - Caption", "source": "gpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "21": {"hint": "GPU temperature (gauge) - Value", "source": "gpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "22": {"hint": "GPU temperature (gauge) - Unit", "source": "gpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "23": {"hint": "GPU temperature (gauge) - Max", "source": "gpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "24": {"hint": "GPU utilisation - Caption", "source": "gpu", "metric": "utilization", "instance": 0, "field": "caption"},
+    "25": {"hint": "GPU utilisation - Value", "source": "gpu", "metric": "utilization", "instance": 0, "field": "value", "format": "{:.0}"},
+    "26": {"hint": "GPU utilisation - Unit", "source": "gpu", "metric": "utilization", "instance": 0, "field": "unit"},
+    "27": {"hint": "GPU utilisation - Max", "source": "gpu", "metric": "utilization", "instance": 0, "field": "max", "format": "{:.0}"},
+    "28": {"hint": "GPU core clock - Caption", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "caption"},
+    "29": {"hint": "GPU core clock - Value", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "value", "format": "{:.0}"},
+    "30": {"hint": "GPU core clock - Unit", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "unit"},
+    "31": {"hint": "GPU core clock - Max", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "max", "format": "{:.0}"},
+    "32": {"hint": "GPU power - Caption", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "caption"},
+    "33": {"hint": "GPU power - Value", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "34": {"hint": "GPU power - Unit", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "unit"},
+    "35": {"hint": "GPU power - Max", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "36": {"hint": "Fan 1 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "37": {"hint": "Fan 1 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "38": {"hint": "Fan 1 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "39": {"hint": "Fan 1 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "40": {"hint": "Fan 2 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "41": {"hint": "Fan 2 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "42": {"hint": "Fan 2 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "43": {"hint": "Fan 2 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "44": {"hint": "Fan 3 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "45": {"hint": "Fan 3 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "46": {"hint": "Fan 3 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "47": {"hint": "Fan 3 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "48": {"hint": "Fan 4 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "49": {"hint": "Fan 4 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "50": {"hint": "Fan 4 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "51": {"hint": "Fan 4 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "52": {"hint": "Memory used - Caption", "source": "memory", "metric": "used", "instance": 0, "field": "caption"},
+    "53": {"hint": "Memory used - Value", "source": "memory", "metric": "used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "54": {"hint": "Memory used - Unit", "source": "memory", "metric": "used", "instance": 0, "field": "unit"},
+    "55": {"hint": "Memory used - Max", "source": "memory", "metric": "used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "56": {"hint": "GPU memory used - Caption", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "caption"},
+    "57": {"hint": "GPU memory used - Value", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "58": {"hint": "GPU memory used - Unit", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "unit"},
+    "59": {"hint": "GPU memory used - Max", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "60": {"hint": "Disk used - Caption", "source": "disk", "metric": "used", "instance": 0, "field": "caption"},
+    "61": {"hint": "Disk used - Value", "source": "disk", "metric": "used", "instance": 0, "field": "value", "format": "{:.0}"},
+    "62": {"hint": "Disk used - Unit", "source": "disk", "metric": "used", "instance": 0, "field": "unit"},
+    "63": {"hint": "Disk used - Max", "source": "disk", "metric": "used", "instance": 0, "field": "max", "format": "{:.0}"},
+    "64": {"hint": "Network download - Caption", "source": "network", "metric": "download_speed", "instance": 0, "field": "caption"},
+    "65": {"hint": "Network download - Value", "source": "network", "metric": "download_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "66": {"hint": "Network download - Unit", "source": "network", "metric": "download_speed", "instance": 0, "field": "unit"},
+    "67": {"hint": "Network download - Max", "source": "network", "metric": "download_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "68": {"hint": "Network upload - Caption", "source": "network", "metric": "upload_speed", "instance": 0, "field": "caption"},
+    "69": {"hint": "Network upload - Value", "source": "network", "metric": "upload_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "70": {"hint": "Network upload - Unit", "source": "network", "metric": "upload_speed", "instance": 0, "field": "unit"},
+    "71": {"hint": "Network upload - Max", "source": "network", "metric": "upload_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "72": {"hint": "Clock - Hour (for morning / afternoon / evening / night)", "source": "clock", "instance": 1, "field": "hour", "format": "{:.0}"},
+    "73": {"hint": "Uptime - Seconds", "source": "uptime", "instance": 1, "field": "seconds", "format": "{:.0}"}
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var T_MIN = 20, T_MAX = 100, HOT = 85, FULL = 0.9;
+  var SAMPLES = 31, SAMPLE_MS = 2000;            // one minute of pegs
+  var root = document.documentElement;
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var CLAY = {"coral": "#FF8B7A", "sky": "#78B4FF", "mint": "#74D9B4", "butter": "#FFD060", "lilac": "#B198FF", "pink": "#FF98C2", "hot": "#F2545B"};
+
+  // The ground: the stylesheet keys every colour off the root's name.
+  var groundName = (getComputedStyle(root).getPropertyValue('--ground-name') || 'lilac').trim();
+  if (!/^(lilac|peach|mint)$/.test(groundName)) groundName = 'lilac';
+  root.setAttribute('data-ground', groundName);
+  var css = getComputedStyle(root);
+  function cssNum(name, fallback) { var n = parseFloat(css.getPropertyValue(name)); return isFinite(n) ? n : fallback; }
+  function cssColour(name, fallback) { var c = css.getPropertyValue(name).trim(); return c || fallback; }
+  var CARD = cssColour('--card', '#FAF6FF'), SHADOW = cssColour('--shadow', '#6B4F8F');
+
+  function num(v) {
+    if (v === undefined || v === null) return NaN;
+    var n = parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? n : NaN;
+  }
+  function fmt(n, places) {
+    if (!isFinite(n)) return '--';
+    var p = Math.abs(n) >= 100 ? 0 : places;
+    return n.toLocaleString('en-US', { maximumFractionDigits: p, useGrouping: false });
+  }
+  function plain(n) { return n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) >= 100 ? 0 : 1, useGrouping: false }); }
+  function known(s) { return s !== undefined && s !== null && s !== '' && s !== '--'; }
+  // A reading that is not a temperature (watts, %, ...) runs between its
+  // sensor's min and max: from a widget's limits marker, else the max two
+  // placeholders after the value (the shared 0-73 layout), else 0 to 100;
+  // it is hot from 85 % of that range.
+  function oShare(v, id, t) {
+    var m = document.querySelector('[data-limits-for="' + id + '"]'), mx = NaN, mn = NaN;
+    if (m) { mx = num(v[m.getAttribute('data-max')]); mn = num(v[m.getAttribute('data-min')]); }
+    else if (/^\d+$/.test(String(id)) && +id < 1000) mx = num(v[String(+id + 2)]);
+    var lo = isFinite(mn) && mx > mn ? mn : 0, hi = mx > lo ? mx : 100;
+    return Math.max(0, Math.min(1, (t - lo) / (hi - lo)));
+  }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function attr(el, name, value) { if (el.getAttribute(name) !== value) el.setAttribute(name, value); }
+  function text(el, value) { if (el.textContent !== value) el.textContent = value; }
+  function each(sel, fn, scope) { Array.prototype.forEach.call((scope || document).querySelectorAll(sel), fn); }
+  function hide(el, on) { if (el.hasAttribute('hidden') !== on) el.toggleAttribute('hidden', on); }
+  function flag(el, cls, on) { if (el && el.classList.contains(cls) !== on) el.classList.toggle(cls, on); }
+  function isMhz(u) { return /^mhz$/i.test(String(u || '').trim()); }
+  function unitWord(u) { u = String(u || '').trim(); return /^°?[CFK]$/i.test(u.replace(/\s/g, '')) ? '' : u; }
+  function isTemp(u) { return /^°?[CFK]$|CELSIUS|FAHRENHEIT|KELVIN/.test(String(u || '').replace(/\s/g, '').toUpperCase()); }
+  function degC(t, u) {
+    u = String(u || '').replace(/\s/g, '').toUpperCase();
+    return /F/.test(u) ? (t - 32) * 5 / 9 : /^K$|KELVIN/.test(u) ? t - 273.15 : t;
+  }
+  function degSign(u) {
+    var s = String(u || '').replace(/\s/g, '').toUpperCase();
+    return /F/.test(s) ? '°F' : /^K$|KELVIN/.test(s) ? 'K' : '°C';
+  }
+  function fit(s, n) {
+    s = String(s).replace(/_/g, ' ').trim();
+    if (n > 0 && s.length > n) {
+      var fan = /\b(?:fan|pump)\s*\d*$/i.exec(s);
+      if (fan && fan[0].length <= n && fan.index > 0) s = fan[0];
+      else {
+        var first = s.split(/[\s·-]+/)[0];
+        s = first && first.length <= n ? first : s.slice(0, n - 1).replace(/[\s·-]+$/, '') + '…';
+      }
+    }
+    return s;
+  }
+  function squeeze(el) {
+    // A text that has room for so many px (data-fitw) is narrowed to fit.
+    var w = +el.getAttribute('data-fitw');
+    if (!(w > 0)) return;
+    el.removeAttribute('textLength');
+    try { if (el.getComputedTextLength() > w) { el.setAttribute('textLength', w); el.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } } catch (e) { /* not laid out */ }
+  }
+  function speedFactor(unit) {
+    var u = String(unit == null ? '' : unit).replace(/\s/g, '').toUpperCase();
+    return u === 'B/S' ? 1 / 1048576 : u === 'KB/S' ? 1 / 1024 : u === 'MB/S' ? 1 : u === 'GB/S' ? 1024 : NaN;
+  }
+  function nice(peak) {
+    var want = Math.max(peak * 1.05, 0.1), p = Math.pow(10, Math.floor(Math.log(want) / Math.LN10));
+    var steps = [1, 2, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= want) return steps[i] * p;
+    return 10 * p;
+  }
+  function f1(n) { return (Math.round(n * 10) / 10).toString(); }
+
+  // ------------------------------------------------------- the clay
+  // The handoff's recipe as one SVG filter over a region in user space: a
+  // height map (the alpha blurred by 5) lit from the top left, mixed with
+  // 38 % ambient light, a weak sheen, clipped to the shape, over a soft
+  // shadow in the ground's colour. Each sculpted group is written into a
+  // standalone SVG and drawn once into a bitmap (K px per unit, the light's
+  // surface scale raised to match, since the lighting works per pixel);
+  // only a change in what it shows draws it again.
+  var K = 2;
+  function clayFilter(id, b, part) {
+    var light = '<feDistantLight azimuth="235" elevation="50"/>', ss = 7 * K;
+    return '<filter id="' + id + '" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] +
+      '" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">' +
+      '<feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b"/>' +
+      '<feDiffuseLighting in="b" surfaceScale="' + ss + '" diffuseConstant="1.3" lighting-color="#FFFFFF" result="d">' + light + '</feDiffuseLighting>' +
+      '<feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="0.62" k2="0.38" k3="0" k4="0" result="shaded"/>' +
+      '<feSpecularLighting in="b" surfaceScale="' + ss + '" specularConstant="0.16" specularExponent="5" lighting-color="#FFFFFF" result="s">' + light + '</feSpecularLighting>' +
+      '<feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>' +
+      '<feComposite in="shaded" in2="s2" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="lit"/>' +
+      '<feComposite in="lit" in2="SourceAlpha" operator="in" result="body"/>' +
+      '<feGaussianBlur in="SourceAlpha" stdDeviation="7" result="sb"/>' +
+      '<feOffset in="sb" dx="6" dy="9" result="so"/>' +
+      '<feFlood flood-color="' + SHADOW + '" flood-opacity="0.38"/>' +
+      '<feComposite in2="so" operator="in" result="sh"/>' +
+      (part === 'shadow' ? '<feMerge><feMergeNode in="sh"/></feMerge>' : part === 'body' ? '<feMerge><feMergeNode in="body"/></feMerge>' :
+        '<feMerge><feMergeNode in="sh"/><feMergeNode in="body"/></feMerge>') + '</filter>';
+  }
+  // layers: an array of SVG markup strings, each sculpted as one lump
+  // (shapes in one layer merge where they touch), later ones on top.
+  function bake(g, key, layers) {
+    if (g.baked === key) return;
+    g.baked = key;
+    var b = g.getAttribute('data-box').split(/\s+/).map(Number), pw = Math.round(b[2] * K), ph = Math.round(b[3] * K);
+    var defs = '', body = '';
+    layers.forEach(function (l, i) {
+      if (!l) return;
+      defs += clayFilter('c' + i, b);
+      body += '<g filter="url(#c' + i + ')">' + l + '</g>';
+    });
+    var src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + pw + '" height="' + ph +
+      '" viewBox="' + b.join(' ') + '"><defs>' + defs + '</defs>' + body + '</svg>');
+    var pic = g.querySelector('image'), img = new Image(), token = (g.token || 0) + 1;
+    g.token = token;
+    img.onload = function () {
+      if (g.token !== token) return;               // a newer picture is on its way
+      var url = src, c = document.createElement('canvas');
+      c.width = pw; c.height = ph;
+      try { c.getContext('2d').drawImage(img, 0, 0, pw, ph); url = c.toDataURL('image/png'); } catch (e) { /* the SVG itself */ }
+      pic.setAttribute('href', url);
+    };
+    img.src = src;
+  }
+  function pill(x, y, w, h, fill, r) {
+    r = r === undefined ? Math.min(w, h) / 2 : r;
+    return '<rect x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(w) + '" height="' + f1(h) + '" rx="' + f1(r) + '" fill="' + fill + '"/>';
+  }
+  function stroke(d, colour, w, t) {
+    return '<path d="' + d + '"' + (t ? ' transform="' + t + '"' : '') + ' stroke="' + colour + '" stroke-width="' + w +
+      '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+
+  // The clock: centre-line digits in a 60 x 100 box, stroked 22 units wide,
+  // scaled 1.3; hours coral, minutes sky, a butter colon.
+  var DIGITS = [
+    'M30 0 C55 0 60 22 60 50 C60 78 55 100 30 100 C5 100 0 78 0 50 C0 22 5 0 30 0 Z',
+    'M12 24 L36 2 V100',
+    'M4 24 C4 -6 58 -6 56 26 C55 48 20 70 4 100 H58',
+    'M4 12 C20 -6 58 0 54 26 C52 42 38 48 24 48 C42 48 60 56 58 76 C56 104 14 106 2 86',
+    'M46 100 V2 L2 70 H60',
+    'M54 2 H12 L6 44 C24 34 58 40 58 68 C58 102 16 106 2 86',
+    'M50 6 C20 2 2 30 2 64 C2 108 58 108 58 68 C58 36 14 34 4 60',
+    'M2 2 H58 L24 100',
+    'M30 46 C6 46 6 2 30 2 C54 2 54 46 30 46 C0 46 0 100 30 100 C60 100 60 46 30 46 Z',
+    'M10 96 C40 100 58 72 58 38 C58 -6 2 -6 2 34 C2 66 46 68 56 42'
+  ];
+  // Each digit's ink across its box (the centre line), for spacing a pair.
+  var DIGIT_SPAN = [[0, 60], [12, 36], [4, 58], [2, 60], [2, 60], [2, 58], [2, 58], [2, 58], [3, 57], [2, 58]];
+  var DIGIT_X = [40, 134, 268, 362];
+  // A pair of wide digits (05, 28) would touch at the design's 1.3; such a
+  // pair is narrowed about each digit's centre just enough to keep a 6 px
+  // gap, the stroke staying 22 x 1.3 = 28.6 wide.
+  // The digit's path in panel units: x scaled by k about the box's left,
+  // y by 1.3, so the stroke keeps its width whatever k is (the paths use
+  // only absolute M L H V C Z).
+  function placeDigit(d, x0, k) {
+    var cmd = 'M', n = 0;                        // n: the number's place after its command
+    return d.replace(/([MLHVCZ])|(-?[\d.]+)/g, function (m, c, v) {
+      if (c) { cmd = c; n = 0; return c; }
+      var isY = cmd === 'V' || (cmd !== 'H' && n % 2 === 1);
+      n++;
+      return f1(isY ? 96 + v * 1.3 : x0 + v * k);
+    });
+  }
+  function pairScale(l, r) {
+    return Math.min(1.3, (94 - 28.6 - 6) / (DIGIT_SPAN[l][1] - DIGIT_SPAN[r][0]));
+  }
+  function drawClock(g, hm) {
+    var m = /^(\d)(\d):(\d)(\d)$/.exec(hm);
+    if (!m) return;
+    var d = [+m[1], +m[2], +m[3], +m[4]], sc = [pairScale(d[0], d[1]), pairScale(d[2], d[3])], s = '';
+    for (var i = 0; i < 4; i++) {
+      var k = sc[i >> 1];
+      // the digits beside the colon keep 3 px clear of its balls (x 227-253)
+      if (i === 1) k = Math.min(k, 36.7 / Math.max(1, DIGIT_SPAN[d[i]][1] - 30));
+      if (i === 2) k = Math.min(k, 36.7 / Math.max(1, 30 - DIGIT_SPAN[d[i]][0]));
+      s += stroke(placeDigit(DIGITS[d[i]], DIGIT_X[i] + 39 - 30 * k, k), i < 2 ? CLAY.coral : CLAY.sky, 28.6);
+    }
+    s += '<circle cx="240" cy="134" r="13" fill="' + CLAY.butter + '"/><circle cx="240" cy="192" r="13" fill="' + CLAY.butter + '"/>';
+    bake(g, hm, [s]);
+  }
+
+  // A doughnut: a white clay ring of radius 60, 30 thick, and on it (its own
+  // lump) a coloured arc from 12 o'clock clockwise through f of the circle,
+  // kept between 2 % and 99.5 % so its round caps never vanish or overlap.
+  function drawDonut(g, f, isHot) {
+    var cx = +g.getAttribute('data-cx'), cy = +g.getAttribute('data-cy');
+    var colour = isHot ? CLAY.hot : CLAY[g.getAttribute('data-colour')] || CLAY.coral;
+    f = Math.max(0.02, Math.min(0.995, isFinite(f) ? f : 0));
+    f = Math.round(f * 400) / 400;
+    var a = f * 2 * Math.PI, ex = cx + 60 * Math.sin(a), ey = cy - 60 * Math.cos(a);
+    var ring = stroke('M' + cx + ' ' + (cy - 60) + ' a60 60 0 1 1 -0.1 0 Z', CARD, 30);
+    var arc = stroke('M' + cx + ' ' + (cy - 60) + ' A60 60 0 ' + (f > 0.5 ? 1 : 0) + ' 1 ' + f1(ex) + ' ' + f1(ey), colour, 30);
+    bake(g, colour + f, [ring, arc]);
+  }
+
+  // The network pegs: 31 a row, 11 wide, 13.4 apart, never shorter than
+  // 11; download (sky) up to 180 tall standing on 1650, upload (coral) up
+  // to 56 on 1730; the newest in each row is butter, to mark "now".
+  function pegHeights(list, full) {
+    var out = [], len = list.length;
+    for (var q = 0; q < SAMPLES; q++) {
+      var i = len - SAMPLES + q;                   // a minute not yet seen: stubs
+      out.push(Math.max(11, Math.round(clamp01(i < 0 ? 0 : list[i]) * full)));
+    }
+    return out;
+  }
+  // The pegs change every two seconds, too often for the filter, and a peg
+  // is only a pill: a tall pill of each colour is sculpted once, as its
+  // shadow and its body apart, and a peg is put together from its top, its
+  // bottom and the middle stretched between them. A short pill is flatter
+  // than the ends of a tall one, so pegs up to SHORT tall come from a sheet
+  // of pills sculpted at each height. All the shadows go first, so they lie
+  // behind every peg as in one lump. Should a canvas refuse, the whole row
+  // goes through the filter instead.
+  var SPRITE_H = 200, PAD = 40, CUT = 32, SHORT = 36, sprites = null, spritesWanted = false;
+  function loadSprites() {
+    if (spritesWanted) return;
+    spritesWanted = true;
+    var todo = 0, out = {};
+    function sculptOnce(key, box, shapes, part) {
+      todo++;
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas');
+        c.width = box[2] * K; c.height = box[3] * K;
+        var ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        try { ctx.getImageData(0, 0, 1, 1); out[key] = c; } catch (e) { out.failed = true; }
+        if (--todo === 0) { sprites = out; drawAllPegs(); }
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + box[2] * K +
+        '" height="' + box[3] * K + '" viewBox="' + box.join(' ') + '"><defs>' + clayFilter('c', box, part) + '</defs><g filter="url(#c)">' + shapes + '</g></svg>');
+    }
+    ['sky', 'coral', 'butter'].forEach(function (name) {
+      var sheet = '';
+      for (var h = 11; h <= SHORT; h++) sheet += pill(20 + 60 * (h - 11), PAD, 11, h, CLAY[name]);
+      ['shadow', 'body'].forEach(function (part) {
+        sculptOnce(name + part, [0, 0, 60, SPRITE_H + 2 * PAD], pill(20, PAD, 11, SPRITE_H, CLAY[name]), part);
+        sculptOnce(name + part + 'short', [0, 0, 60 * (SHORT - 10), SHORT + 2 * PAD], sheet, part);
+      });
+    });
+  }
+  // One peg's part (shadow or body). The shadow reaches PAD beyond the pill.
+  function putPeg(ctx, key, b, x, top, h, part) {
+    var pad = part === 'shadow' ? PAD : 0, dx = (x - 20 - b[0]) * K;
+    if (h <= SHORT) {
+      ctx.drawImage(sprites[key + 'short'], 60 * (h - 11) * K, (PAD - pad) * K, 60 * K, (h + 2 * pad) * K, dx, (top - pad - b[1]) * K, 60 * K, (h + 2 * pad) * K);
+      return;
+    }
+    var sp = sprites[key];
+    function put(sy, sh, dy, dh) {
+      if (sh > 0 && dh > 0) ctx.drawImage(sp, 0, sy * K, 60 * K, sh * K, dx, (dy - b[1]) * K, 60 * K, dh * K);
+    }
+    put(PAD - pad, pad + CUT, top - pad, pad + CUT);                                       // the top
+    put(PAD + CUT, 1, top + CUT, h - 2 * CUT);                                             // the middle
+    put(PAD + SPRITE_H - CUT, CUT + pad, top + h - CUT, CUT + pad);                        // the bottom
+  }
+  function drawPegs(g, down, up) {
+    var x0 = +g.getAttribute('data-x0') || 34, rows = [[pegHeights(down, 180), 1650, 'sky']];
+    if (up) rows.push([pegHeights(up, 56), 1730, 'coral']);
+    var key = rows.map(function (r) { return r[0].join(','); }).join('|');
+    if (!sprites || sprites.failed) {
+      if (!sprites) { loadSprites(); return; }
+      var s = '';
+      rows.forEach(function (r) {
+        r[0].forEach(function (h, q) { s += pill(x0 + 13.4 * q, r[1] - h, 11, h, CLAY[q === SAMPLES - 1 ? 'butter' : r[2]]); });
+      });
+      bake(g, key, [s]);
+      return;
+    }
+    if (g.baked === key) return;
+    g.baked = key;
+    var b = g.getAttribute('data-box').split(/\s+/).map(Number), c = document.createElement('canvas');
+    c.width = Math.round(b[2] * K); c.height = Math.round(b[3] * K);
+    var ctx = c.getContext('2d');
+    ['shadow', 'body'].forEach(function (part) {
+      rows.forEach(function (r) {
+        r[0].forEach(function (h, q) {
+          putPeg(ctx, (q === SAMPLES - 1 ? 'butter' : r[2]) + part, b, x0 + 13.4 * q, r[1] - h, h, part);
+        });
+      });
+    });
+    var pic = g.querySelector('image'), token = (g.token || 0) + 1;
+    g.token = token;
+    if (!c.toBlob || !window.URL) { pic.setAttribute('href', c.toDataURL('image/png')); return; }
+    c.toBlob(function (blob) {                     // encoded off the page's own work
+      if (g.token !== token || !blob) return;
+      if (g.url) URL.revokeObjectURL(g.url);
+      g.url = URL.createObjectURL(blob);
+      pic.setAttribute('href', g.url);
+    });
+  }
+  function drawPill(g) {
+    var x = +g.getAttribute('data-x'), y = +g.getAttribute('data-y'), w = +g.getAttribute('data-w'), h = +g.getAttribute('data-h');
+    var c = CLAY[g.getAttribute('data-colour')] || CARD;
+    bake(g, c, [pill(x, y, w, h, c, Math.min(44, h / 2 - 8))]);
+  }
+  function drawButton(g) {
+    bake(g, 'b', ['<circle cx="' + g.getAttribute('data-cx') + '" cy="' + g.getAttribute('data-cy') + '" r="40" fill="' + CLAY.lilac + '"/>']);
+  }
+
+  // ------------------------------------------------------- tubes
+  // A tube lies in its groove, never shorter than it is thick, its streak
+  // 6 px in from the lit side (top, or left on an upright tube).
+  function drawTube(g, f, isHot) {
+    var x = +g.getAttribute('data-x'), y = +g.getAttribute('data-y'), w = +g.getAttribute('data-w'), h = +g.getAttribute('data-h');
+    var up = g.getAttribute('data-dir') === 'v', r = Math.min(w, h) / 2;
+    var colour = isHot ? 'hot' : g.getAttribute('data-colour');
+    var rect = g.querySelector('.cl-tube'), streak = g.querySelector('.streak');
+    f = clamp01(isFinite(f) ? f : 0);
+    attr(rect, 'fill', 'url(#cl-' + colour + (up ? '-h' : '-v') + ')');
+    if (up) {
+      var th = Math.max(w, h * f), top = y + h - th;
+      attr(rect, 'y', f1(top)); attr(rect, 'height', f1(th));
+      attr(streak, 'd', 'M' + f1(x + 6) + ' ' + f1(top + r) + ' V' + f1(y + h - r));
+    } else {
+      var tw = Math.max(h, w * f);
+      attr(rect, 'width', f1(tw));
+      attr(streak, 'd', 'M' + f1(x + r) + ' ' + f1(y + 6) + ' H' + f1(x + tw - r));
+    }
+  }
+
+  // ------------------------------------------------------- history
+  // Each traced sensor keeps its last minute in MB/s (rg-Sens network
+  // sensors default to KB/s; 1 MB = 1024 KB as the source counts).
+  var hist = {}, latest = {}, everMapped = false, STORE = 'rg-clay-history';
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+    if (saved && Date.now() - saved.at < 90000 && saved.hist) {
+      Object.keys(saved.hist).forEach(function (id) {
+        if (Array.isArray(saved.hist[id])) hist[id] = saved.hist[id].filter(isFinite).slice(-SAMPLES);
+      });
+    }
+  } catch (e) { /* no storage: the pegs start empty */ }
+  var DEMO_IN = [0.721, 0.799, 0.557, 0.579, 0.571, 0.562, 0.682, 0.414, 0.195, 0.206, 0.157, 0.397, 0.517, 0.362, 0.448, 0.477, 0.6, 0.879, 0.738, 0.578, 0.491, 0.308, 0.457, 0.484, 0.268, 0.249, 0.139, 0.238, 0.587, 0.598, 0.775], DEMO_OUT = [0.484, 0.521, 0.307, 0.196, 0.221, 0.23, 0.196, 0.196, 0.432, 0.473, 0.393, 0.482, 0.554, 0.362, 0.196, 0.232, 0.241, 0.196, 0.196, 0.382, 0.452, 0.38, 0.47, 0.577, 0.414, 0.218, 0.248, 0.261, 0.196, 0.196, 0.275];
+  function scaled(list, fixed, isSpeed) {
+    var full = fixed > 0 && isSpeed ? fixed : nice(Math.max.apply(null, list.concat([0])));
+    return list.map(function (n) { return n / full; });
+  }
+  function drawAllPegs() {
+    each('[data-sculpt="pegs"]', function (g) {
+      if (!everMapped) { drawPegs(g, DEMO_IN, DEMO_OUT); return; }
+      var din = g.getAttribute('data-in'), dout = g.getAttribute('data-out');
+      var down = scaled(hist[din] || [], cssNum('--net-in-max', 0), g.inSpeed);
+      var up = g.hasOut ? scaled(hist[dout] || [], cssNum('--net-out-max', 0), g.outSpeed) : null;
+      drawPegs(g, down, up);
+    });
+  }
+  function sample() {
+    var any = false;
+    Object.keys(latest).forEach(function (id) {
+      var n = latest[id];
+      if (!isFinite(n)) return;
+      var list = hist[id] || (hist[id] = []);
+      list.push(Math.round(n * 1000) / 1000);
+      if (list.length > SAMPLES) list.shift();
+      any = true;
+    });
+    if (!any) return;
+    drawAllPegs();
+    try { sessionStorage.setItem(STORE, JSON.stringify({ at: Date.now(), hist: hist })); } catch (e) { /* ignore */ }
+  }
+  setInterval(sample, SAMPLE_MS);
+
+  // The design's readings until a sensor is bound.
+  each('[data-sculpt="clock"]', function (g) { drawClock(g, g.getAttribute('data-time')); });
+  each('[data-sculpt="donut"]', function (g) { drawDonut(g, +g.getAttribute('data-f'), false); });
+  each('[data-sculpt="button"]', drawButton);
+  each('[data-sculpt="pill"]', drawPill);
+  drawAllPegs();
+
+  // ------------------------------------------------------- values
+  var MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function share(v, id, maxId, fallback) {
+    var val = num(v[id]), max = num(v[maxId]);
+    return isFinite(val) ? clamp01(val / (max > 0 ? max : fallback)) : NaN;
+  }
+  function tempShare(v, id, unitId) {
+    var t = num(v[id]), u = v[unitId], other = known(u) && !isTemp(u);
+    if (!isFinite(t)) return { f: NaN };
+    var c = other ? t : degC(t, u), o = other ? oShare(v, id, t) : 0;
+    return { f: clamp01(other ? o : (c - T_MIN) / (T_MAX - T_MIN)), hot: (other ? o * 100 : c) >= HOT, other: other, t: t, u: u };
+  }
+  function scaleOf(el) {
+    var s = el.getAttribute('data-scale') || '100';
+    return s.charAt(0) === '-' ? cssNum(s, 100) : +s;
+  }
+  function withUnit(n, u) {
+    if (isMhz(u)) { n /= 1000; u = 'GHz'; }
+    var w = isTemp(u) ? degSign(u) : unitWord(u);
+    return !isFinite(n) ? '--' : fmt(n, 1) + (w ? ' ' + w : '');
+  }
+  // A tube's fraction and its text, by kind; 'auto' (a widget) is a
+  // temperature when its unit says so, else its sensor's min to max.
+  function reading(v, el, id, kind) {
+    var u = v[el.getAttribute('data-unit-of')], val = num(v[id]);
+    if (!isFinite(val)) return { f: 0, t: '--', hot: false };
+    if (kind === 'auto' && isTemp(u)) {
+      var s = tempShare(v, id, el.getAttribute('data-unit-of'));
+      return { f: s.f, hot: s.hot, t: Math.round(val) + ' ' + degSign(u) };
+    }
+    if (kind === 'auto') { var o = oShare(v, id, val); return { f: o, hot: o >= HOT / 100, t: withUnit(val, u) }; }
+    var max = num(v[el.getAttribute('data-max')]);
+    if (kind === 'ghz' && isMhz(u)) { val /= 1000; max /= 1000; }
+    var f = clamp01(val / (max > 0 ? max : scaleOf(el)));
+    return { f: f, hot: false, t: kind === 'pct' ? Math.round(val) + ' %' : kind === 'w' ? Math.round(val) + ' W' : kind === 'ghz' ? fmt(val, 2) + ' GHz' : withUnit(val, u) };
+  }
+  window.updateValues = function (v) {
+    if (!v || typeof v !== 'object') return;
+    var anyMapped = Object.keys(v).some(function (k) { return known(v[k]); });
+    if (!anyMapped) return;                      // nothing bound: the design's own readings stay
+
+    // The time (24-hour) and the date.
+    each('[data-hm]', function (el) {
+      var raw = v[el.getAttribute('data-hm')], m = /(\d{1,2}):(\d{2})/.exec(known(raw) ? String(raw) : '');
+      if (!m) return;
+      var h = +m[1];
+      if (/pm/i.test(raw) && h < 12) h += 12;
+      if (/am/i.test(raw) && h === 12) h = 0;
+      var hm = two(h) + ':' + m[2];
+      text(el, hm);
+      each('[data-sculpt="clock"]', function (g) { drawClock(g, hm); }, el.closest('svg'));
+    });
+    each('[data-date]', function (el) {
+      var dn = v[el.getAttribute('data-day-name')], d = num(v[el.getAttribute('data-day')]), mo = v[el.getAttribute('data-month')];
+      var mi = MONTHS.indexOf(String(mo || '').trim().toLowerCase());
+      var s = [known(dn) ? String(dn).trim().slice(0, 3) : '', isFinite(d) ? String(Math.round(d)) : '',
+        mi >= 0 ? MONTHS[mi].charAt(0).toUpperCase() + MONTHS[mi].slice(1, 3) : known(mo) ? String(mo).trim().slice(0, 3) : ''].filter(Boolean).join(' ');
+      if (s) text(el, s);
+    });
+
+    // Doughnuts: 20 to 100 degrees round the circle, hot from 85.
+    each('[data-sculpt="donut"]', function (g) {
+      var id = g.getAttribute('data-arc'), uid = g.getAttribute('data-unit-of'), s = tempShare(v, id, uid), svg = g.closest('svg');
+      drawDonut(g, s.f, !!s.hot);
+      each('[data-temp="' + id + '"]', function (el) {
+        text(el, !isFinite(s.t) ? '--' : s.other ? fmt(s.t, 1) : String(Math.round(s.t)));
+        flag(el, 'hot', !!s.hot);
+        squeeze(el);
+      }, svg);
+      each('[data-deg-of="' + uid + '"]', function (el) { text(el, s.other ? unitWord(s.u) : degSign(s.u)); }, svg);
+      each('[data-hotcap="' + id + '"]', function (el) { text(el, s.hot ? 'running hot' : s.other ? 'reading' : 'temperature'); flag(el, 'hot', !!s.hot); }, svg);
+    });
+
+    // Tubes: load, clock and power, and widgets.
+    each('.cl-tubeg[data-val]', function (g) {
+      var id = g.getAttribute('data-val'), r = reading(v, g, id, g.getAttribute('data-kind'));
+      drawTube(g, r.f, r.hot);
+      each('[data-stat="' + id + '"]', function (el) { text(el, r.t); flag(el, 'hot', r.hot); squeeze(el); }, g.closest('svg'));
+    });
+    each('[data-cap]', function (el) {
+      if (el.hasAttribute('data-netunit')) return;
+      var c = v[el.getAttribute('data-cap')], n = +el.getAttribute('data-maxlen');
+      if (!el.hasAttribute('data-default')) el.setAttribute('data-default', el.textContent);
+      text(el, known(c) ? fit(c, n) : el.getAttribute('data-default'));
+    });
+    each('[data-reading]', function (el) {
+      text(el, withUnit(num(v[el.getAttribute('data-reading')]), v[el.getAttribute('data-unit-of')]));
+      squeeze(el);
+    });
+
+    // Fans: the rpm and the speed of the blades.
+    each('[data-rpm]', function (el) { var r = num(v[el.getAttribute('data-rpm')]); text(el, isFinite(r) ? String(Math.round(r)) : '--'); });
+    each('.cl-spin[data-fan]', function (g) { var r = num(v[g.getAttribute('data-fan')]); g.rpm = isFinite(r) ? Math.max(0, r) : 0; });
+
+    // Storage: upright tubes filling from the bottom, hot from 90 %.
+    each('.cl-tubeg[data-pool]', function (g) {
+      var f = share(v, g.getAttribute('data-pool'), g.getAttribute('data-max'), 100);
+      drawTube(g, f, f >= FULL);
+    });
+    each('[data-pct]', function (el) {
+      var f = share(v, el.getAttribute('data-pct'), el.getAttribute('data-max'), 100);
+      text(el, isFinite(f) ? Math.round(f * 100) + ' %' : '--');
+      flag(el, 'hot', f >= FULL);
+    });
+    each('[data-of]', function (el) {
+      var val = num(v[el.getAttribute('data-of')]), max = num(v[el.getAttribute('data-max')]), u = unitWord(v[el.getAttribute('data-unit-of')]);
+      text(el, isFinite(val) ? plain(val) + (max > 0 ? ' of ' + plain(max) : '') + (u ? ' ' + u : '') : '--');
+    });
+
+    // Network: the latest rate of each traced sensor, for the pegs.
+    each('[data-sculpt="pegs"]', function (g) {
+      var din = g.getAttribute('data-in'), dout = g.getAttribute('data-out');
+      var fi = speedFactor(v[g.getAttribute('data-in-unit')]), fo = speedFactor(v[g.getAttribute('data-out-unit')]);
+      latest[din] = num(v[din]) * (isFinite(fi) ? fi : 1);
+      g.inSpeed = isFinite(fi);
+      g.hasOut = isFinite(num(v[dout])) && !g.closest('[data-traces="1"]');
+      if (g.hasOut) { latest[dout] = num(v[dout]) * (isFinite(fo) ? fo : 1); g.outSpeed = isFinite(fo); }
+    });
+    each('[data-netv]', function (el) {
+      var f = speedFactor(v[el.getAttribute('data-unit-of')]), n = num(v[el.getAttribute('data-netv')]) * (isFinite(f) ? f : 1);
+      text(el, isFinite(n) ? fmt(n, Math.abs(n) < 1 ? 2 : 1) : '--');
+    });
+    each('[data-netunit]', function (el) {
+      var u = v[el.getAttribute('data-netunit')], f = speedFactor(u), c = el.getAttribute('data-cap');
+      var word = c && known(v[c]) ? fit(v[c], 12) : el.getAttribute('data-dir');
+      text(el, (isFinite(f) || !known(u) ? 'MB/s' : unitWord(u)) + ' ' + word);
+    });
+    if (!everMapped) { everMapped = true; drawAllPegs(); }
+
+    // Uptime: "4 d 7 h", or hours and minutes on the first day.
+    each('[data-up]', function (el) {
+      var sec = num(v[el.getAttribute('data-up')]);
+      if (!isFinite(sec)) return;
+      var d = Math.floor(sec / 86400), h = Math.floor(sec / 3600) % 24;
+      text(el, d ? d + ' d ' + h + ' h' : h + ' h ' + Math.floor(sec / 60) % 60 + ' m');
+      squeeze(el);
+    });
+
+    // Hide what has no data.
+    each('[data-need]', function (el) {
+      var raw = v[el.getAttribute('data-need')];
+      hide(el, !isFinite(num(raw)) && !known(raw));
+    });
+    each('[data-section]', function (el) {
+      hide(el, el.querySelector('[data-need]') !== null && el.querySelector('[data-need]:not([hidden])') === null);
+    });
+  };
+
+  // ------------------------------------------------------- motion
+  // The seconds tube fills its groove over each minute from the real
+  // seconds (in whole-second steps when still); each fan's blades turn once
+  // every 4800 / rpm s. The buttons beneath stay put.
+  var fps = cssNum('--motion-fps', 0);
+  var reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduced = !!(reducedQuery && reducedQuery.matches);
+  var enabled = true, speed = 1, timer = null, last = 0, smooth = false;
+  function setTransform(el, t) { if (el.style.transform !== t) el.style.transform = t; }
+  function seconds() {
+    var now = new Date(), s = now.getSeconds() + (smooth ? now.getMilliseconds() / 1000 : 0);
+    var t = 'translateX(-' + (400 * (1 - s / 60)).toFixed(smooth ? 1 : 0) + 'px)';
+    each('.cl-sec', function (el) { setTransform(el, t); });
+  }
+  function frame() {
+    var now = Date.now(), dt = Math.min((now - last) / 1000, 1);
+    last = now;
+    seconds();
+    each('.cl-spin[data-fan]', function (g) {
+      if (!(g.rpm > 0) || g.closest('[hidden]')) return;
+      g.turn = ((g.turn || 0) + dt * speed * g.rpm * 0.075) % 360;
+      setTransform(g, 'rotate(' + g.turn.toFixed(1) + 'deg)');
+    });
+  }
+  each('.cl-spin[data-fan]', function (g) {          // the design's speeds until bound
+    var r = num((g.closest('g[data-need]') || g).querySelector('[data-rpm]').textContent);
+    g.rpm = isFinite(r) ? r : 0;
+  });
+  function applyMotion() {
+    var on = enabled && !reduced && fps > 0;
+    root.classList.toggle('still', !on);
+    smooth = on;
+    if (timer) { clearInterval(timer); timer = null; }
+    if (!on) {
+      seconds();
+      timer = setInterval(seconds, 250);
+      return;
+    }
+    last = Date.now();
+    timer = setInterval(frame, 1000 / Math.min(fps, 30));
+    frame();
+  }
+  window.addEventListener('rg-motion', function (e) {
+    enabled = !!e.detail.enabled;
+    speed = e.detail.speed > 0 ? e.detail.speed : 1;
+    applyMotion();
+  });
+  if (reducedQuery && reducedQuery.addEventListener) {
+    reducedQuery.addEventListener('change', function (e) { reduced = e.matches; applyMotion(); });
+  }
+  if (root.getAttribute('data-rg-motion') === 'off') enabled = false;
+  applyMotion();
+})();
+</script>
+</body>
+</html>

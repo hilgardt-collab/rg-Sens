@@ -1,0 +1,121 @@
+/* Terminal Sensor Panel: stylesheet for terminal_panel.html (rg-Sens CSS
+   Template displayer). The font, the phosphors and the layout. A phosphor
+   setting is only a set of variables. Setup notes are at the top of the
+   HTML file. */
+
+/* Bundled font, SIL Open Font License (OFL.txt in its folder): JetBrains
+   Mono, the variable font, at 400 and 700. At 18.667 px its advance is
+   exactly one 11.2 px cell. Keep the fonts folder next to this file. */
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-style: normal;
+  src: local("JetBrains Mono"), url("fonts/jetbrains-mono/JetBrainsMono%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Phosphor: green (Green), amber (Amber) or white (White). */
+  --phosphor-name: green;
+  /* 1 turns the fan spinners and blinks the cursor; 0 holds them. */
+  --motion: 1;
+  /* 1 draws the halo round every lit thing; 0 is crisper and cheaper. */
+  --glow: 1;
+  /* 1 draws the scanlines over the screen. */
+  --scanlines: 1;
+  /* Bars' full scale when a sensor has no maximum of its own. Clocks are in
+     GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  --fan-max: 2000;
+  /* The graphs' full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Green */
+  --screen: #040805; --ph: #3DFF7A; --hot: #FF5A3D;
+  --wash: rgba(61, 255, 122, 0.08); --glow-t: rgba(61, 255, 122, 0.53); --glow-s: rgba(61, 255, 122, 0.47);
+}
+:root[data-phosphor="amber"] { --screen: #080502; --ph: #FFB000; --hot: #FF4A2A;
+  --wash: rgba(255, 176, 0, 0.08); --glow-t: rgba(255, 176, 0, 0.53); --glow-s: rgba(255, 176, 0, 0.47); }
+:root[data-phosphor="white"] { --screen: #060606; --ph: #E8E8E8; --hot: #FF5A4A;
+  --wash: rgba(232, 232, 232, 0.08); --glow-t: rgba(232, 232, 232, 0.53); --glow-s: rgba(232, 232, 232, 0.47); }
+
+html, body { margin: 0; background: var(--screen); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- the screen's contents: text, and shapes on the same grid */
+text { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 18.667px; font-weight: 400;
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; fill: var(--ph); white-space: pre; }
+text.b { font-weight: 700; }
+text.dim { opacity: 0.6; }
+.edge, .axis { fill: none; stroke: var(--ph); stroke-width: 1.5; opacity: 0.7; }
+.bar .off { fill: var(--ph); opacity: 0.2; }
+.bar .on, .big, .colon, .col, .cursor { fill: var(--ph); }
+.bar.hot .on, .big.hot { fill: var(--hot); }
+/* Inverse video: the hot colour as a background, the screen as text. */
+.inv, .hotbg { fill: var(--hot); }
+text.invt { fill: var(--screen); }
+.spin { stroke: var(--ph); stroke-width: 2; }
+.cursor.off { opacity: 0; }
+
+/* The halo round every lit thing. */
+/* Each lit shape carries its own small halo (the filter in the page), not
+   the whole drawing: a spinner's step then redraws only its own halo. */
+:root[data-glow="on"] :is(.edge, .axis, .bar, .big, .colon, .col, .cursor, .inv, .tag, .spin) { filter: url(#tm-glow); }
+:root[data-glow="on"] text { text-shadow: 0 0 6px var(--glow-t); }
+#tm-glow feDropShadow { flood-color: var(--glow-s); }
+
+/* ---- the page: a faint centre-bright wash, scanlines over everything */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: radial-gradient(ellipse at 50% 45%, var(--wash) 0%, var(--screen) 70%), var(--screen); }
+.tm-scan { position: absolute; inset: 0; pointer-events: none; opacity: var(--scanlines, 1);
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, rgba(0, 0, 0, 0) 1px, rgba(0, 0, 0, 0) 3px); }
+/* The prompt above, the uptime and the cursor beneath, at the design's size. */
+.tm-head { flex: none; height: 48px; }
+.tm-foot { flex: none; height: 288px; }
+.tm-hd { display: block; width: 480px; height: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.tm-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.tm-fill { position: relative; flex: 1; min-height: 0; display: flex; }
+.tm-art { display: block; flex: 1 1 0; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 210px; }
+.groups > [data-section="cpu"] { min-height: 140px; }
+.groups > [data-section="gpu"] { min-height: 140px; }
+.groups > [data-section="fans"] { min-height: 140px; }
+.groups > [data-section="storage"] { min-height: 120px; }
+.groups > [data-section="network"] { min-height: 400px; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a dim caps title */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The uptime box takes no room when a custom layout shows it as a widget. */
+.panel:has(.rg-widget-uptime) .tm-foot .tm-box { visibility: hidden; }
+.tm-shell { padding: 4px 10px; }
+.tm-title { margin: 8px 6px 2px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 400 15px/1.3 "JetBrains Mono", ui-monospace, monospace; font-variant-ligatures: none; color: var(--ph); opacity: 0.6; }
+.tm-title::before { content: "# "; }
+:root[data-glow="on"] .tm-title { text-shadow: 0 0 6px var(--glow-t); }
+.tm-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .tm-w { width: 100%; height: 100%; }
+.tm-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }
+
+/* The script gives each group's drawing the same character size; it sits
+   in the middle of its cell. */
+.tm-fill { align-items: center; justify-content: center; }
+.tm-fill > .tm-art { flex: none; }
+.tm-defs { position: absolute; width: 0; height: 0; }

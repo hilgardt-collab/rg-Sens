@@ -809,8 +809,14 @@ CSS Template panels are enabled by default; start rg-Sens with
   [Dark Line](../examples/darkline_panel.html),
   [Bento](../examples/bento_panel.html),
   [Duotone](../examples/duotone_panel.html),
-  [Isometric](../examples/isometric_panel.html) and
-  [Editorial](../examples/editorial_panel.html) panel examples - full 480x1920
+  [Isometric](../examples/isometric_panel.html),
+  [Editorial](../examples/editorial_panel.html),
+  [Risograph](../examples/risograph_panel.html),
+  [Wireframe Terrain](../examples/terrain_panel.html),
+  [Clay](../examples/clay_panel.html),
+  [Sticker Sheet](../examples/stickers_panel.html),
+  [Liquid](../examples/liquid_panel.html) and
+  [Terminal](../examples/terminal_panel.html) panel examples - full 480x1920
   panels sharing one placeholder mapping: gauges, fan meters, bars, sections
   that hide when unmapped; setup steps are in the comment at the top of each.
   They load their fonts from `examples/fonts/` (SIL Open Font License; Special
