@@ -92,6 +92,14 @@ static ITEMS_MARK: Lazy<Regex> =
 static TOKEN: Lazy<Regex> = Lazy::new(|| {
     Regex::new(r"\{\{([a-z_][a-z0-9_]*)(?:@([1-9]))?(?::(\.\d))?\}\}").expect("Invalid token regex")
 });
+/// A per-core region of a widget prototype: `<!--rg-cores-->` markup
+/// `<!--/rg-cores-->` is repeated once for each CPU core.
+static CORES_REGION: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r"(?s)<!--\s*rg-cores\s*-->(.*?)<!--\s*/rg-cores\s*-->")
+        .expect("Invalid cores regex")
+});
+static CORE_TOKEN: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"\{\{core(:\.\d)?\}\}").expect("Invalid core token regex"));
 static GROUP_SIZE_META: Lazy<Regex> = Lazy::new(|| {
     Regex::new(r#"<meta\s+name="rg-group-size"\s+content="(\d+)x(\d+)(?:\+(\d+))?"\s*/?>"#)
         .expect("Invalid group size regex")
@@ -129,6 +137,10 @@ pub struct WidgetProto {
     /// wide block (a bar whose track takes the extra width) rather than only
     /// being scaled whole.
     pub stretch: bool,
+    /// `data-rg-optional`: offered to its sources, after the general kinds,
+    /// but never chosen for a fresh layout (the core bars: a CPU item is a
+    /// dial or a bar unless the user picks them).
+    pub optional: bool,
     /// The most slots it draws (`data-rg-traces`), 1 for most widgets.
     pub traces: usize,
     html: String,
@@ -174,7 +186,8 @@ impl LayoutSpec {
     }
 
     fn made_for(widget: &WidgetProto, source: &str) -> bool {
-        widget
+        !widget.optional
+            && widget
             .sources
             .iter()
             .any(|s| crate::ui::css_template_display::source_matches(source, s))
@@ -196,10 +209,25 @@ impl LayoutSpec {
             .cloned()
             .collect();
         if source != "clock" || out.is_empty() {
-            for (kind, label) in kinds {
-                if has(&kind, &|w| w.sources.is_empty()) && !out.iter().any(|(k, _)| *k == kind) {
-                    out.push((kind, label));
+            for (kind, label) in &kinds {
+                if has(kind, &|w| w.sources.is_empty() && !w.optional)
+                    && !out.iter().any(|(k, _)| k == kind)
+                {
+                    out.push((kind.clone(), label.clone()));
                 }
+            }
+        }
+        // The optional ones last, for the sources they name.
+        for (kind, label) in kinds {
+            let extra = |w: &WidgetProto| {
+                w.optional
+                    && (w.sources.is_empty()
+                        || w.sources
+                            .iter()
+                            .any(|s| crate::ui::css_template_display::source_matches(source, s)))
+            };
+            if has(&kind, &extra) && !out.iter().any(|(k, _)| *k == kind) {
+                out.push((kind, label));
             }
         }
         out.push((HIDDEN.to_string(), "Not shown".to_string()));
@@ -296,7 +324,9 @@ impl LayoutSpec {
     /// be empty) and `position` the slot's place in its group (0 first).
     pub fn default_widget(&self, source: &str, metric: &str, position: usize) -> CssWidgetChoice {
         let mut offered = self.kinds_for(source);
-        offered.retain(|(kind, _)| kind != HIDDEN);
+        offered.retain(|(kind, _)| {
+            kind != HIDDEN && !self.widgets.iter().any(|w| w.kind == *kind && w.optional)
+        });
         let own = self.widgets.iter().any(|w| Self::made_for(w, source));
         // TODO(human): this is the policy that decides what a fresh custom
         // layout looks like; change it to taste. As written: a source the
@@ -666,6 +696,9 @@ pub fn layout_spec(html: &str) -> LayoutSpec {
                 stretch: cap[1]
                     .split_whitespace()
                     .any(|t| t == "data-rg-stretch" || t.starts_with("data-rg-stretch=")),
+                optional: cap[1]
+                    .split_whitespace()
+                    .any(|t| t == "data-rg-optional" || t.starts_with("data-rg-optional=")),
                 traces: get("traces").parse().unwrap_or(1).clamp(1, MAX_TRACES),
                 html: body,
             });
@@ -827,6 +860,73 @@ pub struct Expanded {
 /// Build `layout` into `html`. `None` when the layout is off or the
 /// template cannot be re-arranged; the caller then uses `html` as it is.
 pub fn expand_layout(html: &str, layout: &CssLayoutConfig) -> Option<Expanded> {
+    // Only a layout that shows a per-core widget asks for the core count,
+    // which starts the CPU source's one-time hardware discovery.
+    expand(html, layout, &|| {
+        match CORE_COUNT_OVERRIDE.load(std::sync::atomic::Ordering::Relaxed) {
+            0 => rg_sens_sources::CpuSource::get_cached_core_count(),
+            n => n,
+        }
+    })
+}
+
+/// Repeat each per-core region (`<!--rg-cores-->`) of a widget's markup once
+/// per core: inside it `{{core}}` (`{{core:.1}}`) becomes that core's level
+/// (`core3_level`: its usage, or its frequency when the slot's CPU source
+/// shows frequency), `{{core_index}}` its number from 0 and
+/// `{{core_number}}` from 1; `{{core_count}}` anywhere is the count, and
+/// `{{core_rows}}` / `{{core_columns}}` the grid the bars wrap into.
+fn expand_cores(html: &str, cores: usize) -> String {
+    let html = CORES_REGION.replace_all(html, |caps: &regex::Captures| {
+        let mut out = String::new();
+        for i in 0..cores {
+            let one = CORE_TOKEN.replace_all(&caps[1], |c: &regex::Captures| {
+                format!("{{{{core{i}_level{}}}}}", c.get(1).map_or("", |m| m.as_str()))
+            });
+            out.push_str(
+                &one.replace("{{core_index}}", &i.to_string())
+                    .replace("{{core_number}}", &(i + 1).to_string()),
+            );
+        }
+        out
+    });
+    // At most 16 bars a row, the rows evenly filled: 20 cores are 2 x 10.
+    let rows = cores.div_ceil(CORES_PER_ROW).max(1);
+    let columns = cores.div_ceil(rows).max(1);
+    html.replace("{{core_count}}", &cores.to_string())
+        .replace("{{core_rows}}", &rows.to_string())
+        .replace("{{core_columns}}", &columns.to_string())
+}
+
+/// The most core bars a row of a per-core widget holds.
+const CORES_PER_ROW: usize = 16;
+
+/// A core count that replaces the machine's (0: none), for the render
+/// harness (`webkit_leak cores=N`).
+static CORE_COUNT_OVERRIDE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Build per-core widgets for `cores` cores instead of this machine's.
+pub fn override_core_count(cores: usize) {
+    CORE_COUNT_OVERRIDE.store(cores, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// `expand_layout` for a machine with `cores` CPU cores.
+pub fn expand_layout_with_cores(
+    html: &str,
+    layout: &CssLayoutConfig,
+    cores: usize,
+) -> Option<Expanded> {
+    expand(html, layout, &|| cores)
+}
+
+/// `expand_layout`, the core count asked of `core_count` once, when a shown
+/// widget repeats per core.
+fn expand(
+    html: &str,
+    layout: &CssLayoutConfig,
+    core_count: &dyn Fn() -> usize,
+) -> Option<Expanded> {
+    let cores = std::cell::OnceCell::new();
     if !layout.custom {
         return None;
     }
@@ -919,7 +1019,12 @@ pub fn expand_layout(html: &str, layout: &CssLayoutConfig) -> Option<Expanded> {
                         (!alt.colors.is_empty()).then(|| alt.colors[at % alt.colors.len()].as_str())
                     })
                     .unwrap_or("");
-                let body = TOKEN.replace_all(&alt.html, |caps: &regex::Captures| {
+                let markup = if CORES_REGION.is_match(&alt.html) {
+                    std::borrow::Cow::Owned(expand_cores(&alt.html, *cores.get_or_init(core_count)))
+                } else {
+                    std::borrow::Cow::Borrowed(alt.html.as_str())
+                };
+                let body = TOKEN.replace_all(&markup, |caps: &regex::Captures| {
                     let field = &caps[1];
                     if field == "color" {
                         return color.to_string();
@@ -1604,6 +1709,68 @@ mod tests {
         assert!(out.html.contains(r#"<section class="g2 even">"#));
     }
 
+    /// The core bars: offered to CPU items only, after the general kinds,
+    /// never picked for a fresh layout; built with a bar per core, each bound
+    /// to that core's level and scaled by the slot's `core_max`.
+    #[test]
+    fn core_bars_repeat_per_core_and_are_never_a_default() {
+        let page = PAGE.replace(
+            "</body>",
+            r#"<template data-rg-widget="cores" data-rg-optional data-rg-sources="cpu" data-rg-size="medium" data-rg-label="Cores"><div style="--cols:{{core_columns}};--rows:{{core_rows}}"><b data-placeholder="{{caption}}"></b><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}" title="{{core_number}}"></i><!--/rg-cores--><span>{{core_count}}</span></div></template>
+</body>"#,
+        );
+        let spec = layout_spec(&page);
+        let kinds = |source: &str| -> Vec<String> {
+            spec.kinds_for(source).into_iter().map(|(k, _)| k).collect()
+        };
+        // after the general kinds, before "Not shown"; only for the CPU
+        assert_eq!(kinds("cpu"), ["dial", "bar", "cores", HIDDEN]);
+        assert!(!kinds("memory").contains(&"cores".to_string()));
+        // never a default, whatever the position or metric
+        for (metric, position) in [("usage", 0), ("usage", 1), ("frequency", 2), ("temperature", 3)] {
+            assert_ne!(spec.default_widget("cpu", metric, position).kind, "cores");
+        }
+
+        let mut layout = layout();
+        layout
+            .widgets
+            .insert("group2_2".to_string(), choice("cores", "medium"));
+        for (cores, rows, columns) in [(0usize, 1usize, 1usize), (1, 1, 1), (16, 1, 16), (20, 2, 10), (64, 4, 16)] {
+            let out = expand_layout_with_cores(&page, &layout, cores).expect("expands");
+            // the page as built, without the prototypes it keeps
+            let built = &out.html[..out.html.find("<template").unwrap()];
+            assert!(!TOKEN.is_match(built), "{cores}: a token was left");
+            assert!(!built.contains("rg-cores"), "{cores}: the region marker was left");
+            assert!(built.contains(&format!("--cols:{columns};--rows:{rows}")), "{cores}");
+            assert!(built.contains(&format!("<span>{cores}</span>")), "{cores}");
+            assert_eq!(built.matches("data-rg-level=").count(), cores, "{cores}");
+            let mut levels: Vec<&str> = out
+                .mappings
+                .iter()
+                .filter(|m| m.slot_prefix == "group2_2" && m.field.ends_with("_level"))
+                .map(|m| m.field.as_str())
+                .collect();
+            levels.sort_unstable();
+            let mut want: Vec<String> = (0..cores).map(|i| format!("core{i}_level")).collect();
+            want.sort_unstable();
+            assert_eq!(levels, want, "{cores}");
+            // every bar is scaled by the one core_max placeholder
+            let max = out
+                .mappings
+                .iter()
+                .filter(|m| m.slot_prefix == "group2_2" && m.field == "core_max")
+                .map(|m| m.index)
+                .collect::<Vec<_>>();
+            assert_eq!(max.len(), usize::from(cores > 0), "{cores}");
+            if let Some(max) = max.first() {
+                assert_eq!(built.matches(&format!(r#"data-rg-max="{max}""#)).count(), cores);
+            }
+            if cores > 0 {
+                assert!(built.contains(&format!(r#"title="{cores}""#)), "numbered from 1");
+            }
+        }
+    }
+
     #[test]
     fn a_widget_follows_its_source() {
         let spec = layout_spec(PAGE);
@@ -1783,6 +1950,25 @@ mod tests {
                 "{name}: no history graph for the network"
             );
 
+            // core bars for a CPU item (asked for by the user, Dec 2026), in
+            // every size, never a default, every drawing a per-core region
+            let cores: Vec<&WidgetProto> =
+                spec.widgets.iter().filter(|w| w.kind == "cores").collect();
+            for size in ["small", "medium", "large"] {
+                assert!(
+                    cores.iter().any(|w| w.size == size),
+                    "{name}: no {size} core bars"
+                );
+            }
+            for w in &cores {
+                assert!(w.optional, "{name}: core bars must be data-rg-optional");
+                assert_eq!(w.sources, ["cpu"], "{name}: core bars are for the CPU");
+                assert!(CORES_REGION.is_match(&w.html), "{name}: core bars without <!--rg-cores-->");
+                // drawn through the bridge (`data-rg-level`), or by the
+                // panel's own script from the level (Isometric's blocks)
+                assert!(w.html.contains("{{core}}"), "{name}: core bars bind no level");
+            }
+
             let scanned = scan_template(&html);
             let mut layout = scanned.layout;
             assert!(layout.custom, "{name}");
@@ -1808,6 +1994,23 @@ mod tests {
                 !TOKEN.is_match(built),
                 "{name}: a token was left in the page"
             );
+            // every CPU item as core bars, each size, on 12 cores
+            for size in ["small", "medium", "large"] {
+                let mut bars = layout.clone();
+                for slot in scanned.slots.iter().filter(|s| s.source == "cpu") {
+                    bars.widgets.insert(slot.prefix.clone(), choice("cores", size));
+                }
+                let out = expand_layout_with_cores(&html, &bars, 12)
+                    .unwrap_or_else(|| panic!("{name}: expands"));
+                let built = &out.html[..out.html.find("<template").unwrap()];
+                assert!(!TOKEN.is_match(built), "{name}: a token was left in the {size} core bars");
+                if scanned.slots.iter().any(|s| s.source == "cpu") {
+                    assert!(
+                        out.mappings.iter().any(|m| m.field == "core11_level"),
+                        "{name}: no {size} core bars drawn"
+                    );
+                }
+            }
             assert!(
                 !GROUPS_REGION.is_match(&out.html),
                 "{name}: the region is still there"

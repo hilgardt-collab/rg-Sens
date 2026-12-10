@@ -89,3 +89,39 @@ svg text { font-variant-numeric: lining-nums; }
 
 /* the graph widget given one sensor or two (download, upload) */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* core bars: a column a core, wrapped into rows of at most 16 (--cols x --rows);
+   rg-Sens sets each column's --rg-v (0 to 1) and fills the caption */
+.kn-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.kn-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.kn-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kn-n { white-space: nowrap; line-height: 1; }
+.kn-grid { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.kn-grid i { position: relative; display: block; min-width: 0; }
+.kn-grid i b { position: absolute; left: 0; right: 0; bottom: 0; display: block; height: calc(var(--rg-v, 0) * 100%); }
+.kn-cores { --kn-ink: #3A2E22; --kn-g2: #D8CCB2; --kn-w: #FAF6EA; --kn-red: #B42A2A; }
+:root[data-yarn="heather"] .kn-cores { --kn-ink: #2A2430; --kn-g2: #9E9AA0; --kn-w: #F4F0F2; --kn-red: #C8508A; }
+:root[data-yarn="midnight"] .kn-cores { --kn-ink: #1E2A48; --kn-g2: #2E3C60; --kn-w: #F6F0DC; --kn-red: #D8483A; }
+/* the header is a label sewn on, like the panel's other labels */
+.kn-hd { background: var(--kn-w); padding: 3px 8px 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.3); }
+.kn-cap { font: 600 12px "Josefin Sans", sans-serif; letter-spacing: 2px; text-transform: uppercase; color: var(--kn-ink); }
+.kn-n { font: 700 26px "Josefin Sans", sans-serif; color: var(--kn-ink); }
+.kn-n small { font-size: 10px; color: var(--kn-red); letter-spacing: 2px; text-transform: uppercase; }
+.kn-cores.short .kn-cap { font-size: 9px; letter-spacing: 1px; }
+.kn-cores.short .kn-n { font-size: 18px; }
+.kn-grid { --c: #B42A2A; gap: 5px 4px; }
+.kn-grid[data-c="#2E6E4A"] { --c: #2E6E4A; } .kn-grid[data-c="#D8A02A"] { --c: #D8A02A; } .kn-grid[data-c="#1E3A5E"] { --c: #1E3A5E; }
+:root[data-yarn="heather"] .kn-grid { --c: #C8508A; }
+:root[data-yarn="heather"] .kn-grid[data-c="#2E6E4A"] { --c: #2E8A8A; }
+:root[data-yarn="heather"] .kn-grid[data-c="#D8A02A"] { --c: #E8C050; }
+:root[data-yarn="heather"] .kn-grid[data-c="#1E3A5E"] { --c: #3A2E5A; }
+:root[data-yarn="midnight"] .kn-grid { --c: #D8483A; }
+:root[data-yarn="midnight"] .kn-grid[data-c="#2E6E4A"] { --c: #4AA88A; }
+:root[data-yarn="midnight"] .kn-grid[data-c="#D8A02A"] { --c: #E8B43A; }
+:root[data-yarn="midnight"] .kn-grid[data-c="#1E3A5E"] { --c: #F0E6CC; }
+.kn-grid i { background-color: var(--kn-g2); border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 6px); }
+.kn-grid i b { background-color: var(--c); background-size: 8px 6px; background-position: center bottom;
+  background-image: linear-gradient(60deg, transparent 42%, rgba(255, 255, 255, 0.22) 50%, transparent 58%),
+    linear-gradient(-60deg, transparent 42%, rgba(0, 0, 0, 0.2) 50%, transparent 58%); }

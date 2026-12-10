@@ -2256,6 +2256,15 @@
         <rect x="0.6" y="0.6" width="78.8" height="58.8" rx="1.6" fill="none" stroke="url(#bk-edge)" stroke-width="1.2"></rect>
       </g><text class="bk-t bk-pw" x="100.0" y="1863.6" text-anchor="middle" font-size="20" font-weight="700">UP</text><text class="bk-t bk-pb" x="160.0" y="1870.2" text-anchor="middle" font-size="40" font-weight="700" data-up="a" data-uptime="{{seconds}}">4</text><text class="bk-t bk-pw" x="230.0" y="1862.9" text-anchor="middle" font-size="18" font-weight="700" data-up="a-unit" data-uptime="{{seconds}}">DAYS</text><text class="bk-t bk-pb" x="300.0" y="1870.2" text-anchor="middle" font-size="40" font-weight="700" data-up="b" data-uptime="{{seconds}}">7</text><text class="bk-t bk-pw" x="370.0" y="1863.6" text-anchor="middle" font-size="20" font-weight="700" data-up="b-unit" data-uptime="{{seconds}}">HRS</text></svg></div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Brick stacks" data-rg-size="large" data-rg-sources="cpu" data-rg-colors="azure lime orange yellow red blue" data-rg-width="340" data-rg-height="210">
+  <div class="bk-cores" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid c-{{color}}" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Brick stacks" data-rg-size="medium" data-rg-sources="cpu" data-rg-colors="azure lime orange yellow red blue" data-rg-width="220" data-rg-height="140">
+  <div class="bk-cores" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid c-{{color}}" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Brick stacks" data-rg-size="small" data-rg-sources="cpu" data-rg-colors="azure lime orange yellow red blue" data-rg-width="140" data-rg-height="100">
+  <div class="bk-cores short" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid c-{{color}}" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <script type="application/json" id="rg-template-options">
 [
     {"id": "plate", "label": "Baseplate", "type": "choice", "var": "--plate", "default": "green", "choices": [{"value": "green", "label": "Green"}, {"value": "grey", "label": "Grey"}, {"value": "blue", "label": "Blue"}]},

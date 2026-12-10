@@ -435,6 +435,15 @@
 <template data-rg-widget="bar" data-rg-label="Glazed slip" data-rg-size="large" data-rg-width="394" data-rg-height="40">
   <svg viewBox="0 0 394 40" role="img" aria-label="Bar"><g data-pc="slip" data-need="{{value}}" data-w="390" data-h="36" data-row data-v="{{value}}" data-max="{{max}}" data-unit-of="{{unit}}" data-cap="{{caption}}" data-scale="100"></g></svg>
 </template>
+<template data-rg-widget="cores" data-rg-label="Glazed columns" data-rg-size="large" data-rg-optional data-rg-sources="cpu" data-rg-width="394" data-rg-height="210">
+  <div class="pcc-cores"><div class="hd"><span class="cap" data-placeholder="{{caption}}">Cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="cg" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Glazed columns" data-rg-size="medium" data-rg-optional data-rg-sources="cpu" data-rg-width="212" data-rg-height="140">
+  <div class="pcc-cores"><div class="hd"><span class="cap" data-placeholder="{{caption}}">Cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="cg" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Glazed columns" data-rg-size="small" data-rg-optional data-rg-sources="cpu" data-rg-width="130" data-rg-height="100">
+  <div class="pcc-cores short"><div class="hd"><span class="cap" data-placeholder="{{caption}}">Cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="cg" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <template data-rg-widget="fan" data-rg-label="Saucer" data-rg-size="small" data-rg-sources="fan" data-rg-width="112" data-rg-height="154">
   <svg viewBox="-56 -54 112 154" role="img" aria-label="Fan"><g data-pc="saucer" data-need="{{value}}" data-v="{{value}}" data-cap="{{caption}}" data-default="FAN"></g></svg>
 </template>

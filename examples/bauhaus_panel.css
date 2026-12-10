@@ -172,3 +172,17 @@ html, body { margin: 0; background: var(--paper); }
 .reading .v { font-size: 26px; font-weight: 700; line-height: 1; }
 .reading .v > span:last-child { font-size: 13px; font-weight: 500; }
 .reading .name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* core bars: one bar a core, wrapped into rows (--cols x --rows); rg-Sens
+   sets each bar's --rg-v (0 to 1) */
+.cores { display: flex; flex-direction: column; gap: 6px; height: 100%; min-width: 0; }
+.cores .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 20px; }
+.cores .head > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cores .head b { font-size: 26px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.cores .head b small { font-size: 14px; font-weight: 500; }
+.cores.short .head { font-size: 13px; }
+.cores.short .head b { font-size: 18px; }
+.core-grid { flex: 1; min-height: 0; display: grid; gap: 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.core-grid i { position: relative; border: 2px solid var(--ink); background: var(--paper2); min-width: 0; }
+.core-grid i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }

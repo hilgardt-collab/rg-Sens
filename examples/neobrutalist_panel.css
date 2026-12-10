@@ -97,3 +97,23 @@ html, body { margin: 0; background: var(--ground); }
 
 /* A graph widget with one trace hides the second one's parts. */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1) */
+.nb-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.nb-cores .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.nb-cores .cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.nb-cores .n { white-space: nowrap; line-height: 1; }
+.nb-cores .grid { flex: 1; min-height: 0; display: grid; gap: 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.nb-cores i { position: relative; display: block; min-width: 0; overflow: hidden; box-sizing: border-box; font-style: normal; }
+.nb-cores i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.nb-cores { --c: var(--c2); }
+.nb-cores.c1 { --c: var(--c1); } .nb-cores.c3 { --c: var(--c3); } .nb-cores.c4 { --c: var(--c4); }
+.nb-cores .cap { font: 700 15px/1.1 "Space Grotesk", system-ui, sans-serif; text-transform: uppercase; color: var(--ink); }
+.nb-cores .n { font: 700 26px/1 "Space Grotesk", system-ui, sans-serif; color: var(--ink); }
+.nb-cores .n small { font: 600 11px/1 "JetBrains Mono", monospace; text-transform: uppercase; }
+.nb-cores.short .cap { font-size: 10px; } .nb-cores.short .n { font-size: 18px; }
+.nb-cores .grid { gap: 6px 5px; padding: 0 3px 3px 0; }
+.nb-cores i { overflow: visible; border: 2px solid var(--ink); background: var(--paper); box-shadow: 3px 3px 0 var(--ink); }
+.nb-cores i b { background: var(--c); }

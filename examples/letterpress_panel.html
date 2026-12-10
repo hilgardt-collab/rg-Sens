@@ -342,6 +342,15 @@
         <rect width="116" height="36" rx="1.5" filter="url(#lp-brush)" opacity="0.7"></rect>
       </g></g><text class="lp-pf" fill="rgb(255,255,255)" fill-opacity="0.45" x="92.0" y="1356.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-shadow-of>READING</text><text class="lp-pf" fill="#1A1C20" x="92.0" y="1355.4" text-anchor="middle" font-size="8.5" letter-spacing="1.2" data-cap="{{caption}}" data-maxlen="14" data-upper>READING</text><text class="lp-pf" fill="rgb(255,255,255)" fill-opacity="0.45" x="92.0" y="1373.6" text-anchor="middle" font-size="12.5" data-shadow-of>18.2 / 32 GB</text><text class="lp-pf" fill="#1A1C20" x="92.0" y="1372.6" text-anchor="middle" font-size="12.5" data-reading="{{value}}" data-unit-of="{{unit}}">18.2 / 32 GB</text></svg></div>
 </template>
+<template data-rg-widget="cores" data-rg-label="Type slugs" data-rg-size="large" data-rg-optional data-rg-sources="cpu" data-rg-colors="magenta cyan yellow" data-rg-width="330" data-rg-height="200">
+  <div class="lpr-cores {{color}}" data-need="{{core_max}}"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Type slugs" data-rg-size="medium" data-rg-optional data-rg-sources="cpu" data-rg-colors="magenta cyan yellow" data-rg-width="250" data-rg-height="140">
+  <div class="lpr-cores {{color}}" data-need="{{core_max}}"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Type slugs" data-rg-size="small" data-rg-optional data-rg-sources="cpu" data-rg-colors="magenta cyan yellow" data-rg-width="128" data-rg-height="96">
+  <div class="lpr-cores short {{color}}" data-need="{{core_max}}"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <template data-rg-widget="uptime" data-rg-label="Wood type uptime" data-rg-size="large" data-rg-sources="uptime" data-rg-width="440" data-rg-height="156">
   <div class="lp-w" data-need="{{seconds}}"><svg class="lp-art" viewBox="20 1712 440 156" preserveAspectRatio="xMidYMid meet" role="img"><g data-lp-pic="157 1713 170 40"><g transform="translate(160 1716)">
         <rect x="2.4" y="3.6" width="160" height="28" rx="1.5" fill="#000" opacity="0.6" filter="url(#lp-soft)"></rect>

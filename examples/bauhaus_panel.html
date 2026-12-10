@@ -342,6 +342,15 @@
     <span class="name" data-cap="{{caption}}" data-default=""></span>
   </div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Core bars" data-rg-size="large" data-rg-sources="cpu" data-rg-colors="red yellow blue black" data-rg-width="390" data-rg-height="220">
+  <div class="cores"><div class="head"><span data-placeholder="{{caption}}">cores</span><b>{{core_count}}<small> cores</small></b></div><div class="core-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b class="{{color}}"></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Core bars" data-rg-size="medium" data-rg-sources="cpu" data-rg-colors="red yellow blue black" data-rg-width="260" data-rg-height="150">
+  <div class="cores"><div class="head"><span data-placeholder="{{caption}}">cores</span><b>{{core_count}}<small> cores</small></b></div><div class="core-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b class="{{color}}"></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Core bars" data-rg-size="small" data-rg-sources="cpu" data-rg-colors="red yellow blue black" data-rg-width="125" data-rg-height="90">
+  <div class="cores short"><div class="head"><span data-placeholder="{{caption}}">cores</span><b>{{core_count}}<small> cores</small></b></div><div class="core-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b class="{{color}}"></b></i><!--/rg-cores--></div></div>
+</template>
 <template data-rg-widget="reading" data-rg-label="Reading" data-rg-size="small" data-rg-width="125" data-rg-height="62">
   <div class="reading" data-need="{{value}}"><span class="v"><span data-num="{{value}}" data-places="1" data-unit-of="{{unit}}" style="font: inherit">--</span><span> <span data-unit="{{unit}}" data-default=""></span></span></span><span class="name" data-cap="{{caption}}" data-default=""></span></div>
 </template>

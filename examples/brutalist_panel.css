@@ -185,3 +185,22 @@ html, body { margin: 0; background: var(--wall); }
 .rg-fit > * { box-sizing: border-box; width: 100%; }
 .br-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .br-cap.br-cap2 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1). */
+.br-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; }
+.br-cores .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.br-cores .head .cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.br-cores .head .n { flex: none; white-space: nowrap; line-height: 1; }
+.br-cores .grid { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.br-cores i { position: relative; min-width: 0; display: block; }
+.br-cores i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.br-cores .head .cap { font-weight: 600; font-size: 11px; letter-spacing: 0.18em; color: var(--sub); text-transform: uppercase; }
+.br-cores .head .n { font-family: "Archivo Black", sans-serif; font-size: 22px; color: var(--ink); }
+.br-cores .head .n small { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 11px; color: var(--sub); }
+.br-cores.short .head .n { font-size: 17px; }
+.br-cores .grid { gap: 6px 5px; }
+.br-cores i { background: linear-gradient(135deg, var(--recess-2) 0%, var(--recess-1) 60%);
+  box-shadow: inset 4px 4px 6px rgba(0,0,0,0.5), inset -1px -1px 0 rgba(255,255,255,0.35); }
+.br-cores i b { right: 3px; background: var(--accent); box-shadow: 3px 3px 0 var(--accent-side), inset 1px 1px 0 rgba(255,255,255,0.35); }

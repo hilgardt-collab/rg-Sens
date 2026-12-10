@@ -111,3 +111,26 @@ svg text { font-variant-numeric: lining-nums; }
 
 /* A graph widget with one trace hides the second one's parts. */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* ---- core bars: a bar a core, in rows of at most 16 (--cols x --rows).
+   rg-Sens sets each bar's --rg-v (0 to 1); the caption is filled by it too. */
+.sb-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0; }
+.sb-cores .cb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.sb-cores .cb-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-cores .cb-n { white-space: nowrap; }
+.sb-cores .cb-grid { flex: 1; min-height: 0; display: grid; gap: 5px 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.sb-cores .cb-grid > i { position: relative; min-width: 0; overflow: hidden; }
+.sb-cores .cb-grid > i > b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.sb-cores .cb-cap { font: 600 12px/1.2 "Josefin Sans", sans-serif; letter-spacing: 2.4px; text-transform: uppercase; color: #E9DCBC; }
+.sb-cores .cb-n { font: 400 24px/1 "Special Elite", monospace; color: #E9DCBC; }
+.sb-cores .cb-n small { font-size: 12px; }
+.sb-cores.short .cb-cap { font-size: 10px; letter-spacing: 1px; }
+.sb-cores.short .cb-n { font-size: 18px; }
+/* a brass-edged strip of lamp caps a core: dark glass, lit ones rising */
+.sb-cores .cb-grid > i { border-radius: 2px; background: repeating-linear-gradient(to top, #2A2A2E 0 6px, #0A0A0C 6px 8px);
+  box-shadow: inset 0 0 0 1px #8A7448, inset 0 2px 3px rgba(0, 0, 0, 0.7); }
+.sb-cores .cb-grid > i > b { height: 100%; clip-path: inset(calc((1 - var(--rg-v, 0)) * 100%) 0 0 0);
+  background: repeating-linear-gradient(to top, var(--c, #FFC040) 0 6px, #0A0A0C 6px 8px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.35) 45%, rgba(0, 0, 0, 0.3));
+  background-blend-mode: normal; box-shadow: inset 0 0 0 1px #8A7448; }

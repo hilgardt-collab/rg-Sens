@@ -200,3 +200,24 @@ svg text.red { fill: var(--pencil); stroke: none; }
 .reading .v { font-size: 26px; line-height: 1; white-space: nowrap; border-bottom: 1px solid var(--ink); padding: 0 2px 2px 12px; align-self: flex-start; }
 .reading .v small { font-family: "IBM Plex Mono", monospace; font-size: 9px; }
 .reading .n { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 9px; letter-spacing: 0.12em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* core bars: a column a core, wrapped into rows of at most 16 (--cols x --rows);
+   rg-Sens sets each column's --rg-v (0 to 1) and fills the caption */
+.bp-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.bp-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.bp-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bp-n { white-space: nowrap; line-height: 1; }
+.bp-grid { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.bp-grid i { position: relative; display: block; min-width: 0; }
+.bp-grid i b { position: absolute; left: 0; right: 0; bottom: 0; display: block; height: calc(var(--rg-v, 0) * 100%); }
+.bp-cap { font: 500 11px "IBM Plex Mono", monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--ink); opacity: 0.8; }
+.bp-n { font: 500 22px "IBM Plex Mono", monospace; color: var(--ink); }
+.bp-n small { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--pencil); }
+.bp-cores.short .bp-cap { font-size: 9px; }
+.bp-cores.short .bp-n { font-size: 16px; }
+.bp-grid { border-bottom: 1px solid var(--ink); padding-bottom: 3px; }
+.bp-grid i { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent); }
+.bp-grid i b { border-top: 2px solid var(--ink); box-sizing: border-box;
+  background: repeating-linear-gradient(45deg, var(--ink) 0 1px, transparent 1px 4px); }
+.bp-grid.hatch-left i b { background: repeating-linear-gradient(-45deg, var(--ink) 0 1px, transparent 1px 4px); }

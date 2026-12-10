@@ -306,6 +306,15 @@
 <template data-rg-widget="pool" data-rg-label="Slat meter" data-rg-size="large" data-rg-stretch data-rg-default-for="memory disk" data-rg-width="390" data-rg-height="76">
   <div class="lc-slat wide" style="--p: var(--c4)" data-need="{{value}}"><div class="txt"><span class="nm" data-cap="{{caption}}" data-default=""></span><span class="amt"><span data-num="{{value}}" data-places="1">--</span><span class="of"> / <span data-num="{{max}}" data-places="0">--</span> <span data-unit="{{unit}}"></span></span></span></div><div class="slats h" data-slats="{{value}}" data-max="{{max}}"></div></div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Core columns" data-rg-size="large" data-rg-sources="cpu" data-rg-width="340" data-rg-height="200">
+  <div class="lc-cores" style="--p: var(--c4)" data-need="{{core_max}}"><div class="top"><div class="pill" data-placeholder="{{caption}}">cores</div><div class="v">{{core_count}}<span class="u"> cores</span></div></div><div class="cols" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Core columns" data-rg-size="medium" data-rg-sources="cpu" data-rg-width="230" data-rg-height="130">
+  <div class="lc-cores" style="--p: var(--c4)" data-need="{{core_max}}"><div class="top"><div class="pill" data-placeholder="{{caption}}">cores</div><div class="v">{{core_count}}<span class="u"> cores</span></div></div><div class="cols" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Core columns" data-rg-size="small" data-rg-sources="cpu" data-rg-width="150" data-rg-height="104">
+  <div class="lc-cores short" style="--p: var(--c4)" data-need="{{core_max}}"><div class="top"><div class="pill" data-placeholder="{{caption}}">cores</div><div class="v">{{core_count}}<span class="u"> cores</span></div></div><div class="cols" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <template data-rg-widget="uptime" data-rg-label="Uptime" data-rg-size="large" data-rg-sources="uptime" data-rg-width="340" data-rg-height="28">
   <div class="row" style="--p: var(--c5)" data-need="{{value}}"><div class="pill">UPTIME</div><div class="v"><span data-uptime="{{seconds}}">--</span></div><div class="end"></div></div>
 </template>

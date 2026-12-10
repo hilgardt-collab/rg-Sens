@@ -184,3 +184,24 @@ html, body { margin: 0; background: var(--wall); }
 .rg-fit > .vc-item { justify-content: center; }
 .vc-cut { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .frame:has(.rg-items) .heading h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- core bars (cores widget) ---- */
+/* One bar a core, in rows of at most 16 (--cols x --rows); rg-Sens sets
+   each bar's --rg-v from 0 to 1. */
+.vc-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.vc-coreh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; line-height: 1; }
+.vc-corec { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.vc-coren { white-space: nowrap; }
+.vc-coreg { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.vc-coreg i { position: relative; display: block; min-width: 0; overflow: hidden; }
+.vc-coreg i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.vc-corec { font: italic 400 15px/1 "IM Fell English", serif; color: var(--ink); }
+.vc-coren { font: 400 26px/1 "Abril Fatface", serif; color: var(--ink); }
+.vc-coren small { font: 400 12px "IM Fell English SC", serif; letter-spacing: 1px; }
+.vc-cores.short .vc-coren { font-size: 20px; }
+.vc-coreg { border-top: 1px solid var(--ink); border-bottom: 3px double var(--ink); padding: 4px 0 2px; gap: 5px 4px; }
+/* a ruled frame on the card, hatched in red ink up to the level */
+.vc-coreg i { border: 1px solid var(--sepia); border-bottom: 0; }
+.vc-coreg i b { background: repeating-linear-gradient(135deg, var(--red) 0 1.3px, transparent 1.3px 3.2px); border-top: 1.5px solid var(--red); }
+/* ---- end core bars ---- */

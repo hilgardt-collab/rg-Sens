@@ -110,3 +110,31 @@ html, body { margin: 0; background: #080604; }
 
 /* A graph widget with one trace hides the second one's parts. */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1) and fills the caption. */
+.wcc-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0; }
+.wcc-cores .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.wcc-cores .cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.wcc-cores .n { white-space: nowrap; line-height: 1; }
+.wcc-cores .cg { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.wcc-cores .cg i { position: relative; min-width: 0; overflow: hidden; }
+.wcc-cores .cg b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.wcc-cores { padding: 8px 10px 9px; border-radius: 3px; color: #FFF6DC;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 23px, rgba(40, 20, 6, 0.18) 23px 24px, rgba(0, 0, 0, 0) 24px 61px, rgba(255, 230, 180, 0.08) 61px 63px),
+    linear-gradient(180deg, #A87A48, #94683A 45%, #7A5228);
+  box-shadow: 3px 5px 10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 235, 200, 0.35), inset 0 -2px 0 rgba(40, 20, 6, 0.4); }
+.wcc-cores .cap { font: 700 15px/1.1 "Stardos Stencil", serif; letter-spacing: 1.5px; text-transform: uppercase; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); }
+.wcc-cores .n { font: 700 26px/1 "Caveat", cursive; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); }
+.wcc-cores .n small { font-size: 16px; }
+.wcc-cores.short { padding: 6px 7px; }
+.wcc-cores.short .cap { font-size: 11px; letter-spacing: 1px; }
+.wcc-cores.short .n { font-size: 19px; }
+.wcc-cores .cg { --f: #7A0C20; --l: #E8506A; gap: 5px 4px; }
+.wcc-cores .cg.c-green { --f: #1E4A22; --l: #78C07A; }
+.wcc-cores .cg.c-gold { --f: #9A7A18; --l: #F0E08A; }
+/* bottles in the rack: dark glass with a shoulder, the wine rising inside */
+.wcc-cores .cg i { border-radius: 38% 38% 3px 3px / 14% 14% 3px 3px; background: #1A0E06;
+  box-shadow: inset 0 0 0 1px rgba(255, 230, 190, 0.18), inset 2px 0 0 rgba(255, 255, 255, 0.12); }
+.wcc-cores .cg b { background: linear-gradient(90deg, var(--l) 0 18%, var(--f) 18%); border-top: 2px solid var(--l); box-sizing: border-box; }

@@ -105,6 +105,15 @@
 <template data-rg-widget="reading" data-rg-label="Figure" data-rg-size="small" data-rg-width="160" data-rg-height="80">
   <div class="lp-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="lp-art" viewBox="0 0 160 80" preserveAspectRatio="xMidYMid meet"><g class="lp-read" data-kind="auto" data-v="{{value}}" data-u="{{unit}}" data-max="{{max}}"><text class="caps" x="10" y="22" font-size="10.5" data-lab="Sensor" data-cap="{{caption}}" data-maxlen="16">Sensor</text><text class="bold val" x="10" y="66" font-size="34">58</text></g></svg></div>
 </template>
+<template data-rg-widget="cores" data-rg-label="Crystal row" data-rg-size="large" data-rg-optional data-rg-sources="cpu" data-rg-colors="stone cpu gpu gold rose ember" data-rg-width="340" data-rg-height="220">
+  <div class="lp-cores" data-need="{{core_max}}"><div class="head"><span class="lp-caps" data-placeholder="{{caption}}">Cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid {{color}}" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Crystal row" data-rg-size="medium" data-rg-optional data-rg-sources="cpu" data-rg-colors="stone cpu gpu gold rose ember" data-rg-width="220" data-rg-height="150">
+  <div class="lp-cores" data-need="{{core_max}}"><div class="head"><span class="lp-caps" data-placeholder="{{caption}}">Cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid {{color}}" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Crystal row" data-rg-size="small" data-rg-optional data-rg-sources="cpu" data-rg-colors="stone cpu gpu gold rose ember" data-rg-width="120" data-rg-height="96">
+  <div class="lp-cores short" data-need="{{core_max}}"><div class="head"><span class="lp-caps" data-placeholder="{{caption}}">Cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid {{color}}" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <template data-rg-widget="uptime" data-rg-label="Thin figure" data-rg-size="medium" data-rg-sources="uptime" data-rg-width="300" data-rg-height="96">
   <div class="lp-w" data-need="{{seconds}}"><svg class="lp-art" viewBox="0 0 300 96" preserveAspectRatio="xMidYMid meet"><text class="caps" x="10" y="22" font-size="11">Uptime</text><text class="thin up" x="10" y="80" font-size="52" data-up="{{seconds}}">4 d 7 h</text></svg></div>
 </template>
@@ -226,6 +235,8 @@
   // A widget's colour names a hue.
   var HUES = { stone: S.key, cpu: S.a, gpu: S.b, gold: 44, rose: 322, ember: 32 };
   function hueOf(name) { return HUES[name] !== undefined ? HUES[name] : S.key; }
+  // The hues for what CSS draws (the core bars).
+  Object.keys(HUES).forEach(function (name) { root.style.setProperty('--hue-' + name, HUES[name]); });
 
   function rnd(n) { var x = Math.sin(12.9898 * n + 4.1) * 43758.5453; return x - Math.floor(x); }
   function hsl(h, s, l) {

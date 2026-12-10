@@ -102,3 +102,25 @@ svg text { font-variant-numeric: tabular-nums; }
 
 /* the graph widget given one sensor or two (download, upload) */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1) */
+.wb-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.wb-cores .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.wb-cores .cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.wb-cores .n { white-space: nowrap; line-height: 1; }
+.wb-cores .grid { flex: 1; min-height: 0; display: grid; gap: 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.wb-cores i { position: relative; display: block; min-width: 0; overflow: hidden; box-sizing: border-box; font-style: normal; }
+.wb-cores i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.wb-cores { --c: #C8201A; }
+.wb-cores .cap { font: 600 15px/1.1 "Barlow Condensed", sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #2A2E32; }
+.wb-cores .n { font: 400 26px/1 "Stardos Stencil", serif; color: #2A2E32; }
+.wb-cores .n small { font: 600 12px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.wb-cores.short .cap { font-size: 11px; } .wb-cores.short .n { font-size: 18px; }
+.wb-cores .head { padding: 3px 7px 4px; background: #F4EBD0; border-radius: 2px; box-shadow: 1px 2px 0 rgba(0, 0, 0, 0.3); }
+.wb-cores.short .head { padding: 2px 4px; }
+.wb-cores .grid { gap: 4px 3px; }
+.wb-cores i { background: #F4EBD0; border: 1px solid rgba(0, 0, 0, 0.45); border-radius: 1px; box-shadow: 1px 2px 0 rgba(0, 0, 0, 0.25); }
+.wb-cores i::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to top, rgba(0, 0, 0, 0.55) 0 1px, transparent 1px 8px) left / 40% 100% no-repeat; }
+.wb-cores i b { background: var(--c); }

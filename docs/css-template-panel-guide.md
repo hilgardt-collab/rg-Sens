@@ -387,6 +387,7 @@ prototypes, nothing changes: the page is loaded exactly as written.
 | `data-rg-sources="fan clock"` | The sources the widget is made for: offered first for those, not at all for others. A clock is offered only widgets made for it. |
 | `data-rg-default-for="memory disk"` | The sources the widget is the first choice for in a fresh layout, while it stays on offer for every source. |
 | `data-rg-stretch` | The widget may grow wider than drawn: it is scaled to fit its cells' height and then takes their whole width (a bar whose track fills a wide block). Its markup must let its width grow. |
+| `data-rg-optional` | Offered to its sources after the general kinds, but never chosen for a fresh layout (the core bars). |
 | `data-rg-group="poster"` | The group shell a group gets when this is its first widget (and the group's style is Automatic). |
 | `data-rg-colors="red yellow blue black"` | The colours the widget can be drawn in. `{{color}}` in its markup becomes the chosen one (usually a class name of the template). Left on Automatic, the colours take turns through the group, in the order listed. |
 | `rg-group-size` | `WxH+E`: the room one group gets and the extra height outside the groups. `rg-layouts` is recomputed from it for the number of groups. |
@@ -437,6 +438,45 @@ something outside the groups (a footer's uptime) is drawn in no group, which
 is also its default; a group with nothing to draw is left out.
 `examples/bauhaus_panel.html` is the worked example; every example panel
 declares prototypes.
+
+Every panel also offers core bars for a CPU item (`data-rg-widget="cores"`,
+`data-rg-sources="cpu"`, `data-rg-optional`): a bar for each core of the
+machine, the count found at run time. Between `<!--rg-cores-->` and
+`<!--/rg-cores-->` goes one core's markup; rg-Sens repeats it for every
+core, `{{core}}` becoming that core's level (its usage, or its frequency
+when the item's CPU source shows Frequency; Temperature has no per-core
+reading and shows usage), `{{core_index}}` its number from 0 and
+`{{core_number}}` from 1. Anywhere in the widget `{{core_count}}` is the
+count and `{{core_rows}}` / `{{core_columns}}` the grid the bars wrap into
+(at most 16 a row, the rows evenly filled), `{{core_max}}` the scale (100,
+or the highest rated core frequency). The bridge script sets `--rg-v`, from
+0 to 1, on every element with `data-rg-level`, scaled by the placeholder
+(or number) in its `data-rg-max`, so the bars are drawn in CSS without the
+template's script; bind the caption with `data-placeholder="{{caption}}"`
+for the same reason:
+
+```html
+<template data-rg-widget="cores" data-rg-optional data-rg-sources="cpu" data-rg-size="medium" data-rg-width="260" data-rg-height="150">
+  <div class="cores"><span data-placeholder="{{caption}}">cores</span> {{core_count}}
+    <div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+```
+
+```css
+.cores .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.cores .grid i { position: relative; }
+.cores .grid b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+```
+
+Don't give the bars a transition. The levels change every second, and a
+half-second glide of 64 bars kept WebKit repainting: LCARS measured about 25%
+of a core in the app and 25% in the web process with one, 4% and 3% without
+it. A `transform` transition was worse. Isometric, whose groups are one
+drawing, builds its blocks in its own script (`data-iso="cores"`) instead of
+using `--rg-v`.
+
+The fixed core placeholders of a scanned panel (74 to 89) are unchanged;
+the core bars are a widget of a custom layout.
 
 Every panel also offers a history graph (`data-rg-widget="graph"`,
 `data-rg-default-for="network"`, `data-rg-stretch`; Atomic's television is

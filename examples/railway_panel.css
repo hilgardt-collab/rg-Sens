@@ -102,3 +102,24 @@ svg text { font-variant-numeric: lining-nums; }
 
 /* the graph widget given one sensor or two (download, upload) */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* ---- core bars (cores widget) ---- */
+/* One bar a core, in rows of at most 16 (--cols x --rows); rg-Sens sets
+   each bar's --rg-v from 0 to 1. */
+.rw-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.rw-coreh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; line-height: 1; }
+.rw-corec { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.rw-coren { white-space: nowrap; }
+.rw-coreg { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.rw-coreg i { position: relative; display: block; min-width: 0; overflow: hidden; }
+.rw-coreg i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.rw-corec { font: 600 10px/1 Oswald, sans-serif; letter-spacing: 2px; text-transform: uppercase; color: var(--letter); }
+.rw-coren { font: 600 17px/1 Oswald, sans-serif; color: var(--letter); }
+.rw-coren small { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; }
+.rw-cores.short .rw-coren { font-size: 14px; }
+.rw-coreg { gap: 4px 3px; }
+/* a stack of split flaps: dark tiles, turned white up to the level */
+.rw-coreg i { border-radius: 2px; background: repeating-linear-gradient(to top, #1E1E1E 0 9px, #0C0C0C 9px 10px); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.5); }
+.rw-coreg i b { background: repeating-linear-gradient(to top, var(--flap) 0 4px, #C8C4B8 4px 4.6px, var(--flap) 4.6px 9px, #0C0C0C 9px 10px); }
+/* ---- end core bars ---- */

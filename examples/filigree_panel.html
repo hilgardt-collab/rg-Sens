@@ -659,6 +659,15 @@
           </div>
         </div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Bead strings" data-rg-size="large" data-rg-sources="cpu" data-rg-width="360" data-rg-height="210">
+  <div class="fg-cores"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Bead strings" data-rg-size="medium" data-rg-sources="cpu" data-rg-width="230" data-rg-height="140">
+  <div class="fg-cores"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Bead strings" data-rg-size="small" data-rg-sources="cpu" data-rg-width="170" data-rg-height="100">
+  <div class="fg-cores short"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <template data-rg-widget="fan" data-rg-label="Rosette" data-rg-size="small" data-rg-sources="fan" data-rg-width="90" data-rg-height="130">
       <div data-need="{{value}}" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px">
         <svg aria-hidden="true" width="86" height="86" viewBox="-43 -43 86 86">

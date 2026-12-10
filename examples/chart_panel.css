@@ -146,3 +146,25 @@ html, body { margin: 0; background: #0E0806; }
 
 /* A graph widget with one trace hides the second one's parts. */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* ---- core bars (cores widget) ---- */
+/* One bar a core, in rows of at most 16 (--cols x --rows); rg-Sens sets
+   each bar's --rg-v from 0 to 1. */
+.ct-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.ct-coreh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; line-height: 1; }
+.ct-corec { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ct-coren { white-space: nowrap; }
+.ct-coreg { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.ct-coreg i { position: relative; display: block; min-width: 0; overflow: hidden; }
+.ct-coreg i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.ct-corec { font: 400 10px/1 "IM Fell English SC", serif; letter-spacing: 1px; color: var(--ink); }
+.ct-coren { font: 600 16px/1 "Playfair Display", serif; color: var(--ink); }
+.ct-coren small { font: 400 9px "IM Fell English SC", serif; letter-spacing: 1px; }
+.ct-cores.short .ct-coren { font-size: 13px; }
+.ct-coreg { border-bottom: 1.5px solid var(--ink); padding-bottom: 1px; }
+/* an inked outline on the chart, hatched in the contour blue to the depth */
+.ct-coreg i { border: 1px solid color-mix(in srgb, var(--ink), transparent 55%); border-bottom: 0; background: color-mix(in srgb, var(--paper), white 30%); }
+.ct-coreg i b { background: repeating-linear-gradient(135deg, var(--contour) 0 1.4px, transparent 1.4px 3.6px), color-mix(in srgb, var(--contour), transparent 78%);
+  border-top: 1.5px solid var(--ink); }
+/* ---- end core bars ---- */

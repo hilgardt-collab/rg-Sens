@@ -451,6 +451,15 @@
     </div>
   </div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="LED columns" data-rg-size="large" data-rg-sources="cpu" data-rg-colors="amber blue" data-rg-width="340" data-rg-height="200">
+  <div class="hf-cores" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap {{color}}" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="LED columns" data-rg-size="medium" data-rg-sources="cpu" data-rg-colors="amber blue" data-rg-width="220" data-rg-height="136">
+  <div class="hf-cores" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap {{color}}" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="LED columns" data-rg-size="small" data-rg-sources="cpu" data-rg-colors="amber blue" data-rg-width="140" data-rg-height="100">
+  <div class="hf-cores short" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap {{color}}" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <!--/rg-graph-widget-->
 
 <script type="application/json" id="rg-template-options">

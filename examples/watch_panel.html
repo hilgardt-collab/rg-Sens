@@ -432,6 +432,15 @@
         <rect x="220" y="1774" width="44" height="64" fill="none" stroke="#000" stroke-width="2.4" opacity="0.35" transform="translate(0 1.2)" filter="url(#wt-soft)"></rect>
       </g><rect x="220" y="1774" width="44" height="64" fill="none" stroke="#6A4812" stroke-width="0.9"></rect><g font-family="Cinzel, Georgia, serif" font-weight="700" font-size="9" letter-spacing="2.6" fill="url(#wt-engr)" text-anchor="middle" style="filter: var(--engr-sh)"><text x="93" y="1862">DAYS</text></g><g font-family="Cinzel, Georgia, serif" font-weight="700" font-size="9" letter-spacing="2.6" fill="url(#wt-engr)" text-anchor="middle" style="filter: var(--engr-sh)"><text x="215" y="1862">HOURS</text></g></svg></div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Steel columns" data-rg-size="large" data-rg-sources="cpu" data-rg-width="340" data-rg-height="200">
+  <div class="wt-cores" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Steel columns" data-rg-size="medium" data-rg-sources="cpu" data-rg-width="220" data-rg-height="136">
+  <div class="wt-cores" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Steel columns" data-rg-size="small" data-rg-sources="cpu" data-rg-width="140" data-rg-height="100">
+  <div class="wt-cores short" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <script type="application/json" id="rg-template-options">
 [
     {"id": "finish", "label": "Finish", "type": "choice", "var": "--finish", "default": "rhodium", "choices": [{"value": "rhodium", "label": "Rhodium & Gold"}, {"value": "rose", "label": "Rose Gold"}, {"value": "dlc", "label": "Black DLC"}]},

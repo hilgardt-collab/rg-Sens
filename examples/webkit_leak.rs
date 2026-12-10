@@ -31,6 +31,10 @@
 //!                           tens of ms imitates dragging a panel's edge)
 //!   animation=on|off        the panel's Animation switch (default on)
 //!   options=ID=VALUE,...    values for the template's own options
+//!   jitter=on               with scan=on|custom: every core level changes at
+//!                           each feed (to measure the core bars)
+//!   cores=N                 build per-core widgets (core bars) for N cores
+//!                           instead of this machine's count
 //!   layout=FILE             JSON of a custom layout (`CssLayoutConfig`)
 //!   scan=on                 set the panel up as Scan Placeholders does for a
 //!                           new one: the template's sensors as slots, its
@@ -184,6 +188,15 @@ fn made_up_values(slots: &[rg_sens::ui::css_template_display::SlotKind]) -> Hash
         } else {
             (json!(24.0 + step * 1.3), "%", 100.0)
         };
+        if slot.source == "cpu" {
+            // the core bars: a spread of loads, some idle, one flat out
+            for core in 0..128usize {
+                let load = [3.0, 12.0, 41.0, 78.0, 25.0, 96.0, 7.0, 55.0, 64.0, 18.0, 100.0, 33.0];
+                put(&format!("core{core}_level"), json!(load[(core * 5 + i) % load.len()]));
+            }
+            put("core_max", json!(100.0));
+            put("core_unit", json!("%"));
+        }
         put("caption", json!(slot.label.clone()));
         put("numerical_value", value.clone());
         put("value", value);
@@ -220,6 +233,10 @@ fn main() {
     let mut feed: Option<HashMap<String, Value>> =
         read_json("feed").map(|v| serde_json::from_value(v).expect("feed is an object"));
     let scan = arg("scan", "off");
+    let cores: usize = arg("cores", "0").parse().unwrap_or(0);
+    if cores > 0 {
+        rg_sens::ui::css_template_layout::override_core_count(cores);
+    }
     let mut scanned_mappings: Option<Value> = None;
     if scan != "off" {
         let html = std::fs::read_to_string(&template).expect("template file");
@@ -403,9 +420,25 @@ fn main() {
         }
 
         // Feed the fixed values, or changing ones.
-        if let Some(feed) = feed.clone() {
+        if let Some(mut feed) = feed.clone() {
             let displayer = displayer.clone();
+            let jitter = arg("jitter", "off") == "on";
+            let mut tick = 0u64;
             glib::timeout_add_local(Duration::from_millis(feed_ms), move || {
+                if jitter {
+                    // every core level moves, as a busy machine's do
+                    tick += 1;
+                    for (key, value) in feed.iter_mut() {
+                        if let Some(core) = key
+                            .rsplit_once("_core")
+                            .and_then(|(_, rest)| rest.strip_suffix("_level"))
+                            .and_then(|n| n.parse::<u64>().ok())
+                        {
+                            let x = ((core * 7919 + tick * 104_729) % 1000) as f64 / 10.0;
+                            *value = json!(x);
+                        }
+                    }
+                }
                 displayer.borrow_mut().update_data(&feed);
                 glib::ControlFlow::Continue
             });

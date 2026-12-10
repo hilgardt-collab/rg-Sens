@@ -483,6 +483,15 @@
     <span class="cap9" data-cap="{{caption}}" data-default="" data-upper></span>
   </div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Neon columns" data-rg-size="large" data-rg-sources="cpu" data-rg-width="340" data-rg-height="200">
+  <div class="nx-cores"><div class="nx-coreh"><span class="nx-corec" data-placeholder="{{caption}}">cores</span><span class="nx-coren">{{core_count}}<small> cores</small></span></div><div class="nx-coreg" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Neon columns" data-rg-size="medium" data-rg-sources="cpu" data-rg-width="220" data-rg-height="130">
+  <div class="nx-cores"><div class="nx-coreh"><span class="nx-corec" data-placeholder="{{caption}}">cores</span><span class="nx-coren">{{core_count}}<small> cores</small></span></div><div class="nx-coreg" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Neon columns" data-rg-size="small" data-rg-sources="cpu" data-rg-width="130" data-rg-height="96">
+  <div class="nx-cores short"><div class="nx-coreh"><span class="nx-corec" data-placeholder="{{caption}}">cores</span><span class="nx-coren">{{core_count}}<small> cores</small></span></div><div class="nx-coreg" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <template data-rg-widget="reading" data-rg-label="Small readout" data-rg-size="small" data-rg-width="125" data-rg-height="72">
   <div class="w" style="gap: 5px" data-need="{{value}}">
     <div class="win" style="align-items: flex-end; padding: 4px 8px">

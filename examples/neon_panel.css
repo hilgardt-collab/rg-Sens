@@ -262,3 +262,24 @@ footer .label { letter-spacing: .32em; padding-left: .32em; }
 .nn-clock { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .rg-fit > .stat, .rg-fit > .pool, .rg-fit > .fan, .rg-fit > .net { width: 100%; height: 100%; box-sizing: border-box; }
 .nn-cut { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1) and fills the caption. */
+.nnc-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0; }
+.nnc-cores .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.nnc-cores .cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.nnc-cores .n { white-space: nowrap; line-height: 1; }
+.nnc-cores .cg { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.nnc-cores .cg i { position: relative; min-width: 0; overflow: hidden; }
+.nnc-cores .cg b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.nnc-cores { color: var(--text); gap: 8px; }
+.nnc-cores .cap { font: 500 12px/1.1 "Space Grotesk", system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--card-title); }
+.nnc-cores .n { font: 600 26px/1 "Unbounded", system-ui, sans-serif; color: var(--text); text-shadow: 0 0 10px var(--a-60); }
+.nnc-cores .n small { font: 500 11px "Space Grotesk", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-shadow: none; }
+.nnc-cores.short .cap { font-size: 10px; }
+.nnc-cores.short .n { font-size: 18px; }
+.nnc-cores .cg { gap: 5px 4px; }
+/* tubes: dark track, the fill lit from cyan to magenta with a soft halo */
+.nnc-cores .cg i { overflow: visible; border-radius: 3px; background: var(--track); }
+.nnc-cores .cg b { border-radius: 3px; background: linear-gradient(0deg, var(--a), var(--b)); box-shadow: 0 0 6px var(--a-60); }

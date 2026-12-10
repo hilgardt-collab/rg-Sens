@@ -94,3 +94,28 @@ text[data-of] { text-transform: none; letter-spacing: 1px; }
 
 /* A graph widget with one trace hides the second one's parts. */
 [data-traces="1"] [data-trace2] { display: none; }
+
+/* ---- core bars: a crystal a core, rows of at most 16 (--cols x --rows).
+   rg-Sens sets each one's --rg-v (0 to 1); the hue is the widget's colour,
+   published by the page script as --hue-*. */
+.lp-cores { display: flex; flex-direction: column; gap: 8px; height: 100%; min-width: 0; }
+.lp-cores .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.lp-cores .head .lp-caps { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.lp-cores .head .n { font: 600 24px/1 "Josefin Sans", system-ui, sans-serif; color: var(--white); white-space: nowrap; }
+.lp-cores .head .n small { font-size: 11px; font-weight: 400; color: var(--label); letter-spacing: 1px; text-transform: uppercase; }
+.lp-cores.short .head .lp-caps { font-size: 10px; letter-spacing: 1px; }
+.lp-cores.short .head .n { font-size: 17px; }
+.lp-cores .grid { --h: var(--hue-stone, 190); flex: 1; min-height: 0; display: grid; gap: 5px 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.lp-cores .grid.cpu { --h: var(--hue-cpu, 268); }
+.lp-cores .grid.gpu { --h: var(--hue-gpu, 162); }
+.lp-cores .grid.gold { --h: var(--hue-gold, 44); }
+.lp-cores .grid.rose { --h: var(--hue-rose, 322); }
+.lp-cores .grid.ember { --h: var(--hue-ember, 32); }
+/* the empty crystal: a faint facet in the backdrop's light */
+.lp-cores i { position: relative; min-width: 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0.10) 50%, rgba(255, 255, 255, 0.05) 50%);
+  clip-path: polygon(0 6%, 50% 0, 100% 6%, 100% 100%, 0 100%); }
+/* the fill: a lit and a shaded face, and a pointed cap */
+.lp-cores i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); min-height: 3px;
+  background: linear-gradient(90deg, hsl(var(--h), 58%, 66%) 50%, hsl(var(--h), 52%, 46%) 50%);
+  clip-path: polygon(0 5px, 50% 0, 100% 5px, 100% 100%, 0 100%); }

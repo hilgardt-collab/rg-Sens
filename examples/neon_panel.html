@@ -444,6 +444,15 @@
     <div class="bar"><i data-bar="{{value}}" data-max="{{max}}" data-unit-of="{{unit}}" data-scale="100"></i></div>
   </div>
 </template>
+<template data-rg-widget="cores" data-rg-label="Neon columns" data-rg-size="large" data-rg-optional data-rg-sources="cpu" data-rg-width="380" data-rg-height="210">
+  <div class="nnc-cores"><div class="hd"><span class="cap" data-placeholder="{{caption}}">Cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="cg" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Neon columns" data-rg-size="medium" data-rg-optional data-rg-sources="cpu" data-rg-width="240" data-rg-height="140">
+  <div class="nnc-cores"><div class="hd"><span class="cap" data-placeholder="{{caption}}">Cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="cg" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Neon columns" data-rg-size="small" data-rg-optional data-rg-sources="cpu" data-rg-width="170" data-rg-height="100">
+  <div class="nnc-cores short"><div class="hd"><span class="cap" data-placeholder="{{caption}}">Cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="cg" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <template data-rg-widget="fan" data-rg-label="Fan ring" data-rg-size="small" data-rg-sources="fan" data-rg-width="180" data-rg-height="76">
   <div class="fan" data-need="{{value}}">
     <svg aria-hidden="true" width="70" height="70" viewBox="0 0 76 76">

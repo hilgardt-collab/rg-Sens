@@ -38,6 +38,15 @@ struct CpuHardwareInfo {
     core_count: usize,
     /// Pre-computed per-core usage key names (avoids format! allocation in hot path)
     core_usage_keys: Vec<String>,
+    /// Per-core frequency key names (`core3_freq`), in the configured unit
+    core_freq_keys: Vec<String>,
+    /// Per-core level key names (`core3_level`): usage, or frequency when the
+    /// source's field is Frequency. The CSS core bars widget reads these,
+    /// scaled by `core_max`.
+    core_level_keys: Vec<String>,
+    /// The highest frequency any core is rated for (cpufreq
+    /// `cpuinfo_max_freq`), in MHz; `None` where cpufreq is absent
+    max_freq_mhz: Option<f64>,
     /// Pre-computed per-core field metadata (avoids format! allocation in fields())
     core_field_metadata: Vec<FieldMetadata>,
     /// The processor's brand string, tidied ("AMD Ryzen 9 7950X"); empty if unknown
@@ -79,6 +88,24 @@ fn cpu_vendor(vendor_id: &str, brand: &str) -> String {
     }
 }
 
+/// The highest rated frequency of any core in MHz, from cpufreq's
+/// `cpuinfo_max_freq` (kHz). Read once, at discovery.
+fn read_max_freq_mhz(core_count: usize) -> Option<f64> {
+    (0..core_count.max(1))
+        .filter_map(|i| {
+            std::fs::read_to_string(format!(
+                "/sys/devices/system/cpu/cpu{i}/cpufreq/cpuinfo_max_freq"
+            ))
+            .ok()?
+            .trim()
+            .parse::<f64>()
+            .ok()
+        })
+        .filter(|khz| *khz > 0.0)
+        .reduce(f64::max)
+        .map(|khz| khz / 1000.0)
+}
+
 /// Global cache for CPU hardware info (discovered once at startup)
 static CPU_HARDWARE_INFO: Lazy<CpuHardwareInfo> = Lazy::new(|| {
     log::warn!("=== Discovering CPU hardware (one-time initialization) ===");
@@ -107,8 +134,15 @@ static CPU_HARDWARE_INFO: Lazy<CpuHardwareInfo> = Lazy::new(|| {
         .map(|i| format!("core{}_usage", i))
         .collect();
 
+    let core_freq_keys: Vec<String> = (0..core_count)
+        .map(|i| format!("core{}_freq", i))
+        .collect();
+    let core_level_keys: Vec<String> = (0..core_count)
+        .map(|i| format!("core{}_level", i))
+        .collect();
+
     // Pre-compute per-core field metadata to avoid format! allocation in fields()
-    let core_field_metadata: Vec<FieldMetadata> = (0..core_count)
+    let mut core_field_metadata: Vec<FieldMetadata> = (0..core_count)
         .map(|i| {
             FieldMetadata::new(
                 format!("core{}_usage", i),
@@ -119,6 +153,16 @@ static CPU_HARDWARE_INFO: Lazy<CpuHardwareInfo> = Lazy::new(|| {
             )
         })
         .collect();
+    core_field_metadata.extend((0..core_count).map(|i| {
+        FieldMetadata::new(
+            format!("core{}_freq", i),
+            format!("Core {} Frequency", i),
+            format!("CPU core {} frequency", i),
+            FieldType::Numerical,
+            FieldPurpose::Value,
+        )
+    }));
+    let max_freq_mhz = read_max_freq_mhz(core_count);
 
     log::warn!(
         "CPU hardware discovery complete: {} sensors, {} cores",
@@ -130,6 +174,9 @@ static CPU_HARDWARE_INFO: Lazy<CpuHardwareInfo> = Lazy::new(|| {
         sensors,
         core_count,
         core_usage_keys,
+        core_freq_keys,
+        core_level_keys,
+        max_freq_mhz,
         core_field_metadata,
         model,
         vendor,
@@ -190,6 +237,11 @@ pub struct CpuSource {
     // This saves ~50-100MB per instance when multiple CPU sources exist
     global_usage: f32,
     per_core_usage: Vec<f32>,
+    /// Each core's frequency in MHz
+    per_core_freq: Vec<f64>,
+    /// The highest core frequency seen, the bars' scale where cpufreq gives
+    /// no rated maximum
+    seen_freq_max: f64,
     cpu_sensors: Vec<CpuSensor>,
     cpu_temperature: Option<f32>,
     cpu_frequency: f64,
@@ -230,6 +282,8 @@ impl CpuSource {
             metadata,
             global_usage: 0.0,
             per_core_usage: Vec::new(),
+            per_core_freq: Vec::new(),
+            seen_freq_max: 0.0,
             cpu_sensors,
             cpu_temperature: None,
             cpu_frequency: 0.0,
@@ -471,8 +525,12 @@ impl DataSource for CpuSource {
 
         // Update per-core usage
         self.per_core_usage.clear();
+        self.per_core_freq.clear();
         for cpu in system.cpus() {
             self.per_core_usage.push(cpu.cpu_usage());
+            let mhz = cpu.frequency() as f64;
+            self.per_core_freq.push(mhz);
+            self.seen_freq_max = self.seen_freq_max.max(mhz);
         }
 
         // Get CPU frequency (from first CPU)
@@ -625,6 +683,44 @@ impl DataSource for CpuSource {
                 self.values.insert(key.clone(), Value::from(*usage));
             }
         }
+        let by_freq = self.config.field == CpuField::Frequency;
+        for (i, mhz) in self.per_core_freq.iter().enumerate() {
+            let freq = self.convert_frequency(*mhz);
+            if let Some(key) = CPU_HARDWARE_INFO.core_freq_keys.get(i) {
+                self.values.insert(key.clone(), Value::from(freq));
+            }
+            if let Some(key) = CPU_HARDWARE_INFO.core_level_keys.get(i) {
+                let level = if by_freq {
+                    freq
+                } else {
+                    self.per_core_usage.get(i).copied().unwrap_or(0.0) as f64
+                };
+                self.values.insert(key.clone(), Value::from(level));
+            }
+        }
+        // The core bars' scale: usage is a percentage (also for Temperature,
+        // which has no per-core reading); frequency runs up to the rated
+        // maximum, else the highest seen.
+        let (core_max, core_unit) = if by_freq {
+            let mhz = CPU_HARDWARE_INFO
+                .max_freq_mhz
+                .unwrap_or(self.seen_freq_max)
+                .max(1.0);
+            (
+                self.convert_frequency(mhz),
+                self.get_frequency_unit_string().to_string(),
+            )
+        } else {
+            (100.0, "%".to_string())
+        };
+        self.values
+            .insert("core_max".to_string(), Value::from(core_max));
+        self.values
+            .insert("core_unit".to_string(), Value::from(core_unit));
+        self.values.insert(
+            "core_count".to_string(),
+            Value::from(self.per_core_usage.len()),
+        );
 
         // Add limits (either manual or auto-detected)
         // Note: Both manual and auto-detected limits are already in the display unit

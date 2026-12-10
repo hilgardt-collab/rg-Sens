@@ -802,10 +802,14 @@ pub fn generate_update_script() -> &'static str {
     // Save any existing updateValues function from the template
     var templateUpdateValues = window.updateValues;
 
+    // Every value seen, since only the changed ones are sent.
+    var rgSeen = {};
+
     // Value update function - called from Rust via evaluate_javascript
     window.updateValues = function(values) {
         // First, update all data-placeholder elements (fallback/default behavior)
         for (const [idx, value] of Object.entries(values)) {
+            rgSeen[idx] = value;
             const elements = document.querySelectorAll(`[data-placeholder="${idx}"]`);
             elements.forEach(el => {
                 // Preserve any CSS transitions by just updating content
@@ -814,6 +818,20 @@ pub fn generate_update_script() -> &'static str {
                 }
             });
         }
+
+        // Levels (the core bars): data-rg-level names a value's placeholder,
+        // data-rg-max the placeholder of its scale (or a number); the element
+        // gets --rg-v from 0 to 1 for its CSS to draw with.
+        document.querySelectorAll('[data-rg-level]').forEach(el => {
+            const v = parseFloat(rgSeen[el.getAttribute('data-rg-level')]);
+            const m = el.getAttribute('data-rg-max');
+            const max = parseFloat(m in rgSeen ? rgSeen[m] : m);
+            const level = isFinite(v) && max > 0 ? Math.min(1, Math.max(0, v / max)) : 0;
+            const text = level.toFixed(3);
+            if (el.style.getPropertyValue('--rg-v') !== text) {
+                el.style.setProperty('--rg-v', text);
+            }
+        });
 
         // Then call the template's custom updateValues if it exists
         // This allows templates to have their own animation/update logic

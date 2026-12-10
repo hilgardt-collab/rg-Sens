@@ -472,6 +472,15 @@
         <rect x="0.8" y="0.8" width="338.4" height="90.4" rx="1" fill="none" stroke="url(#mo-bevel)" stroke-width="1.6"></rect>
       </g><text class="mo-t mo-lab" x="240.0" y="1805.9" text-anchor="middle" font-size="13" letter-spacing="6">UPTIME</text><text class="mo-t mo-val" x="240.0" y="1845.7" text-anchor="middle" font-size="32" font-weight="900" letter-spacing="2" data-uptime="{{seconds}}">4 DAYS · 7 HRS</text><text class="mo-t mo-lab" x="240.0" y="1861.9" text-anchor="middle" font-size="9.5" letter-spacing="3" data-latin="{{seconds}}">DIES IV · HORAE VII</text></svg></div></div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Tile columns" data-rg-size="large" data-rg-sources="cpu" data-rg-colors="#B4472A #4E9A8E #D69A2E #2E6E8E" data-rg-width="340" data-rg-height="210">
+  <div class="mo-cores" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}};--c:{{color}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Tile columns" data-rg-size="medium" data-rg-sources="cpu" data-rg-colors="#B4472A #4E9A8E #D69A2E #2E6E8E" data-rg-width="220" data-rg-height="140">
+  <div class="mo-cores" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}};--c:{{color}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Tile columns" data-rg-size="small" data-rg-sources="cpu" data-rg-colors="#B4472A #4E9A8E #D69A2E #2E6E8E" data-rg-width="140" data-rg-height="100">
+  <div class="mo-cores short" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}};--c:{{color}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <script type="application/json" id="rg-template-options">
 [
     {"id": "stone", "label": "Stone", "type": "choice", "var": "--stone", "default": "pompeii", "choices": [{"value": "pompeii", "label": "Pompeii"}, {"value": "sea", "label": "Sea Villa"}, {"value": "basalt", "label": "Basalt"}]},

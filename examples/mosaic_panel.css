@@ -88,3 +88,29 @@ svg text { font-variant-numeric: lining-nums; }
 
 /* the graph widget given one sensor or two (download, upload) */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* ---- core bars: a bar a core, in rows of at most 16 (--cols x --rows).
+   rg-Sens sets each bar's --rg-v (0 to 1); the caption is filled by it too. */
+.mo-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0; }
+.mo-cores .cb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.mo-cores .cb-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mo-cores .cb-n { white-space: nowrap; }
+.mo-cores .cb-grid { flex: 1; min-height: 0; display: grid; gap: 5px 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.mo-cores .cb-grid > i { position: relative; min-width: 0; overflow: hidden; }
+.mo-cores .cb-grid > i > b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.mo-cores .cb-cap { font: 700 13px/1.2 Cinzel, Georgia, serif; letter-spacing: 2px; text-transform: uppercase; color: #3A2E26; }
+.mo-cores .cb-n { font: 700 26px/1 Cinzel, Georgia, serif; color: #8A2A1A; }
+.mo-cores .cb-n small { font-size: 12px; color: #3A2E26; letter-spacing: 1px; }
+.mo-cores.short .cb-cap { font-size: 10px; letter-spacing: 1px; }
+.mo-cores.short .cb-n { font-size: 19px; }
+/* on basalt the lettering is in the floor's light line colour */
+:root[data-stone="basalt"] .mo-cores .cb-cap, :root[data-stone="basalt"] .mo-cores .cb-n small { color: #E8E0CC; }
+:root[data-stone="basalt"] .mo-cores .cb-n { color: #E0A83A; }
+/* a column of tesserae a core, set in grout: pale stone, the colour rising */
+.mo-cores .cb-grid > i { background-color: rgba(70, 52, 40, 0.30); box-shadow: 0 0 0 1px rgba(58, 46, 38, 0.45);
+  background-image: repeating-linear-gradient(to top, var(--ground) 0 1.5px, transparent 1.5px 9px),
+    repeating-linear-gradient(90deg, var(--ground) 0 1.5px, transparent 1.5px 9px); }
+.mo-cores .cb-grid > i > b { height: 100%; clip-path: inset(calc((1 - var(--rg-v, 0)) * 100%) 0 0 0); background-color: var(--c, #B4472A);
+  background-image: repeating-linear-gradient(to top, var(--ground) 0 1.5px, transparent 1.5px 9px),
+    repeating-linear-gradient(90deg, var(--ground) 0 1.5px, transparent 1.5px 9px); }

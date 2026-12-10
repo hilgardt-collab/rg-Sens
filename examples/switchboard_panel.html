@@ -314,6 +314,15 @@
         <circle cx="5" cy="38" r="1.5" fill="#6A4612" opacity="0.9"></circle><circle cx="215" cy="38" r="1.5" fill="#6A4612" opacity="0.9"></circle>
       </g></g><text class="sb-jos" fill="#1E1A14" x="240.0" y="1798.5" text-anchor="middle" font-size="10" letter-spacing="3">LINE OPEN FOR</text><text class="sb-type" fill="#1E1A14" x="240.0" y="1833.2" text-anchor="middle" font-size="23" data-uptime="{{seconds}}">4 days 7 hrs</text></svg></div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Lamp strips" data-rg-size="large" data-rg-sources="cpu" data-rg-colors="FF5A3A 5AE06A FFC040 7A9AE8" data-rg-width="340" data-rg-height="210">
+  <div class="sb-cores" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}};--c:#{{color}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Lamp strips" data-rg-size="medium" data-rg-sources="cpu" data-rg-colors="FF5A3A 5AE06A FFC040 7A9AE8" data-rg-width="220" data-rg-height="140">
+  <div class="sb-cores" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}};--c:#{{color}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Lamp strips" data-rg-size="small" data-rg-sources="cpu" data-rg-colors="FF5A3A 5AE06A FFC040 7A9AE8" data-rg-width="140" data-rg-height="100">
+  <div class="sb-cores short" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}};--c:#{{color}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <script type="application/json" id="rg-template-options">
 [
     {"id": "cabinet", "label": "Cabinet", "type": "choice", "var": "--cabinet", "default": "oak", "choices": [{"value": "oak", "label": "Oak"}, {"value": "mahogany", "label": "Mahogany"}, {"value": "grey", "label": "Grey enamel"}]},

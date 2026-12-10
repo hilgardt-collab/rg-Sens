@@ -100,3 +100,23 @@ text.hot, rect.hot { fill: var(--accent); }
 
 /* A graph widget with one trace hides the second one's parts. */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* core bars: a column a core, wrapped into rows of at most 16 (--cols x --rows);
+   rg-Sens sets each column's --rg-v (0 to 1) and fills the caption */
+.sw-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.sw-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sw-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-n { white-space: nowrap; line-height: 1; }
+.sw-grid { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.sw-grid i { position: relative; display: block; min-width: 0; }
+.sw-grid i b { position: absolute; left: 0; right: 0; bottom: 0; display: block; height: calc(var(--rg-v, 0) * 100%); }
+.sw-cores { border-top: 3px solid var(--accent); padding-top: 6px; }
+.sw-cap { font: 500 13px "Inter", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+.sw-n { font: 700 28px "Inter", "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.5px; color: var(--ink); }
+.sw-n small { font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--grey); }
+.sw-cores.short .sw-cap { font-size: 10px; }
+.sw-cores.short .sw-n { font-size: 19px; }
+.sw-grid { gap: 4px 2px; }
+.sw-grid i { background: color-mix(in srgb, var(--grey) 22%, transparent); }
+.sw-grid i b { background: var(--ink); }

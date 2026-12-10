@@ -169,3 +169,23 @@ svg text { font-variant-numeric: lining-nums tabular-nums; }
 
 /* the graph widget given one sensor or two (download, upload) */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1) */
+.gl-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.gl-cores .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.gl-cores .cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.gl-cores .n { white-space: nowrap; line-height: 1; }
+.gl-cores .grid { flex: 1; min-height: 0; display: grid; gap: 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.gl-cores i { position: relative; display: block; min-width: 0; overflow: hidden; box-sizing: border-box; font-style: normal; }
+.gl-cores i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.gl-cores { --c: var(--ruby); }
+.gl-cores.blue { --c: var(--blue); } .gl-cores.green { --c: var(--green); } .gl-cores.violet { --c: var(--violet); }
+.gl-cores .cap { font: 700 13px/1.1 Cinzel, Georgia, serif; letter-spacing: 1.5px; color: var(--lead); }
+.gl-cores .n { font: 700 22px/1 Cinzel, Georgia, serif; color: var(--lead); }
+.gl-cores .n small { font-size: 11px; letter-spacing: 1px; }
+.gl-cores.short .cap { font-size: 9px; letter-spacing: 1px; } .gl-cores.short .n { font-size: 15px; }
+.gl-cores .grid { gap: 3px; padding: 3px; background: var(--lead); border-radius: 3px; }
+.gl-cores i { background: var(--unlit); border-radius: 40% 40% 0 0 / 12px 12px 0 0; }
+.gl-cores i b { background: linear-gradient(100deg, rgba(255, 255, 255, 0.35) 0 18%, transparent 18% 60%, rgba(0, 0, 0, 0.18) 60%), var(--c); }

@@ -191,3 +191,23 @@ html, body { margin: 0; background: var(--wall-1); }
 .jp-g-umber { fill: var(--glaze-3); }
 .jp-reading { display: flex; flex-direction: column; justify-content: center; gap: 5px; min-width: 0; padding: 0 5px; }
 .jp-reading .jp-val { font-weight: 300; font-size: 26px; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1) */
+.jp-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.jp-cores .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.jp-cores .cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.jp-cores .n { white-space: nowrap; line-height: 1; }
+.jp-cores .grid { flex: 1; min-height: 0; display: grid; gap: 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.jp-cores i { position: relative; display: block; min-width: 0; overflow: hidden; box-sizing: border-box; font-style: normal; }
+.jp-cores i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.jp-cores { --c: var(--glaze-1); }
+.jp-cores.honey { --c: var(--glaze-2); } .jp-cores.umber { --c: var(--glaze-3); }
+.jp-cores .cap { font: 500 11px/1.2 "Manrope", sans-serif; letter-spacing: 1.5px; color: var(--sub); }
+.jp-cores .n { font: 400 24px/1 "Shippori Mincho", serif; color: var(--ink); }
+.jp-cores .n small { font: 500 10px/1 "Manrope", sans-serif; letter-spacing: 1px; color: var(--sub); }
+.jp-cores.short .cap { font-size: 9px; letter-spacing: 1px; } .jp-cores.short .n { font-size: 17px; }
+.jp-cores .grid { gap: 8px 2px; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+.jp-cores i { width: 46%; justify-self: center; background: var(--faint); }
+.jp-cores i b { background: var(--c); }

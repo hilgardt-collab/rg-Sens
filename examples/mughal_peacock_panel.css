@@ -166,3 +166,25 @@ html, body { margin: 0; background: var(--bg-3); }
 .pf-card > .rg-items { flex: 1; min-height: 0; }
 .rg-fit > div { box-sizing: border-box; width: 100%; height: 100%; }
 .rg-fit .pf-stat, .rg-fit .pf-fan { justify-content: center; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1). */
+.pf-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; }
+.pf-cores .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.pf-cores .head .cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-cores .head .n { flex: none; white-space: nowrap; line-height: 1; }
+.pf-cores .grid { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.pf-cores i { position: relative; min-width: 0; display: block; }
+.pf-cores i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.pf-cores .head .cap { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: var(--sub); text-transform: uppercase; }
+.pf-cores .head .n { font-family: "Rozha One", serif; font-size: 24px; color: var(--ink); }
+.pf-cores .head .n small { font-family: Mukta, sans-serif; font-size: 12px; font-weight: 600; color: var(--unit); }
+.pf-cores.short .head .n { font-size: 18px; }
+.pf-cores .grid { gap: 8px 4px; padding-top: 4px; }
+/* a quill with dim barbs; the lit feather runs teal into gold, an eye at its tip */
+.pf-cores i { background: linear-gradient(90deg, transparent calc(50% - 0.5px), var(--quill) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+  repeating-linear-gradient(0deg, var(--barb-dim) 0 1px, transparent 1px 4px); border-radius: 40% 40% 0 0 / 8px 8px 0 0; }
+.pf-cores i b { border-radius: 50% 50% 2px 2px / 8px 8px 2px 2px; background: linear-gradient(0deg, #0E5A5E 0%, var(--unit) 55%, var(--gold) 100%); }
+.pf-cores i b::after { content: ""; position: absolute; left: 50%; top: 2px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%;
+  background: radial-gradient(circle, #10284A 0 40%, var(--unit) 45% 70%, var(--gold) 75%); }

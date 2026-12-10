@@ -113,3 +113,26 @@ svg text { font-variant-numeric: lining-nums; }
 
 /* A graph widget with one trace hides the second one's parts. */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* ---- core bars (cores widget) ---- */
+/* One bar a core, in rows of at most 16 (--cols x --rows); rg-Sens sets
+   each bar's --rg-v from 0 to 1. */
+.su-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.su-coreh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; line-height: 1; }
+.su-corec { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.su-coren { white-space: nowrap; }
+.su-coreg { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.su-coreg i { position: relative; display: block; min-width: 0; overflow: hidden; }
+.su-coreg i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.su-corec { font: 600 10px/1 "Shippori Mincho", serif; letter-spacing: 1px; color: var(--ink); }
+.su-coren { font: 800 17px/1 "Shippori Mincho", serif; color: var(--ink); }
+.su-coren small { font-size: 9px; font-weight: 600; }
+.su-cores.short .su-coren { font-size: 14px; }
+/* the colours arrive as classes (c-C22A3A), as the colour names carry no # */
+.su-coreg.c-C22A3A { --c: #C22A3A; } .su-coreg.c-5AA83E { --c: #5AA83E; } .su-coreg.c-F0C23C { --c: #F0C23C; } .su-coreg.c-7A9AE8 { --c: #7A9AE8; }
+/* a slate plate; a stack of maki, nori-wrapped, rice-white with the filling showing */
+.su-coreg i { border-radius: 3px; background: linear-gradient(#3A3E42, #2C3034); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.45); }
+.su-coreg i b { border-radius: 3px 3px 0 0; border: 2px solid #1E2A1E; border-bottom: 0; box-sizing: border-box;
+  background: radial-gradient(circle at 50% 50%, var(--c, #C22A3A) 0 28%, transparent 30%) center / 100% 12px repeat-y, #F4EFE2; }
+/* ---- end core bars ---- */

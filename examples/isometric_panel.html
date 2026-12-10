@@ -119,6 +119,15 @@
 <template data-rg-widget="bar" data-rg-label="Small tower" data-rg-size="small" data-rg-colors="mint coral violet yellow" data-rg-width="130" data-rg-height="200">
   <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 130 200" preserveAspectRatio="xMidYMid meet" role="img" data-iso="towers" data-autofit><g class="iso-cfg"><g data-t data-need="{{value}}" data-kind="auto-small" data-val="{{value}}" data-unit="{{unit}}" data-max="{{max}}" data-min="{{min}}" data-name="Sensor" data-u="" data-scale="100" data-demo="50" data-grp="1" data-cap="{{caption}}" data-role="{{color}}"></g></g><g class="iso-out"></g></svg></div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Block rows" data-rg-size="large" data-rg-sources="cpu" data-rg-colors="mint coral violet yellow" data-rg-width="400" data-rg-height="260">
+  <div class="iso-w" data-need="{{core_max}}"><svg class="iso-art" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet" role="img" data-iso="cores" data-autofit><g class="iso-cfg"><g data-cores data-max="{{core_max}}" data-cols="{{core_columns}}" data-cap="{{caption}}" data-role="{{color}}"><!--rg-cores--><g data-core data-val="{{core}}"></g><!--/rg-cores--></g></g><g class="iso-out"></g></svg></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Block rows" data-rg-size="medium" data-rg-sources="cpu" data-rg-colors="mint coral violet yellow" data-rg-width="250" data-rg-height="170">
+  <div class="iso-w" data-need="{{core_max}}"><svg class="iso-art" viewBox="0 0 250 170" preserveAspectRatio="xMidYMid meet" role="img" data-iso="cores" data-autofit><g class="iso-cfg"><g data-cores data-max="{{core_max}}" data-cols="{{core_columns}}" data-cap="{{caption}}" data-role="{{color}}"><!--rg-cores--><g data-core data-val="{{core}}"></g><!--/rg-cores--></g></g><g class="iso-out"></g></svg></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Block rows" data-rg-size="small" data-rg-sources="cpu" data-rg-colors="mint coral violet yellow" data-rg-width="130" data-rg-height="100">
+  <div class="iso-w" data-need="{{core_max}}"><svg class="iso-art" viewBox="0 0 130 100" preserveAspectRatio="xMidYMid meet" role="img" data-iso="cores" data-autofit><g class="iso-cfg"><g data-cores data-max="{{core_max}}" data-cols="{{core_columns}}" data-cap="{{caption}}" data-role="{{color}}"><!--rg-cores--><g data-core data-val="{{core}}"></g><!--/rg-cores--></g></g><g class="iso-out"></g></svg></div>
+</template>
 <template data-rg-widget="pool" data-rg-label="Slab stack" data-rg-size="medium" data-rg-default-for="memory disk" data-rg-colors="yellow violet coral mint" data-rg-width="190" data-rg-height="230">
   <div class="iso-w" data-need="{{value}}"><svg class="iso-art" viewBox="0 0 190 230" preserveAspectRatio="xMidYMid meet" role="img" data-iso="storage" data-autofit><g class="iso-cfg"><g data-st data-need="{{value}}" data-val="{{value}}" data-unit="{{unit}}" data-max="{{max}}" data-min="{{min}}" data-name="Sensor" data-demo="57" data-demomax="100" data-cap="{{caption}}" data-role="{{color}}"></g></g><g class="iso-out"></g></svg></div>
 </template>
@@ -597,7 +606,29 @@
     };
   }
 
-  var BUILD = { clock: clockScene, towers: towerScene, fans: fanScene, storage: storeScene, network: netScene, figure: figureScene };
+  // Core bars: a block a core on one plate, rows of at most 16 (the
+  // columns along x, the rows back along y), each 10 x 10 and 3 + 56 x its
+  // level tall in the widget's colour; the name and the count on the plate
+  // in front.
+  function coreScene(svg, tallest) {
+    var root = svg.querySelector('[data-cores]'), cores = cfgs(svg, '[data-core]');
+    if (!root || !cores.length) return { u: 1, boxes: [], plate: null, labels: [], empty: true };
+    var cols = Math.max(1, Math.min(cores.length, +root.getAttribute('data-cols') || 16)), rows = Math.ceil(cores.length / cols);
+    var max = everMapped ? num(vals[root.getAttribute('data-max')]) : NaN, role = roleOf(root, 'C');
+    var S = 10, G = 4, W = cols * S + (cols - 1) * G, D = rows * S + (rows - 1) * G;
+    var plate = { x: -8, y: -8, z: -5, w: Math.max(W, 110) + 16, d: D + 16 + 24, h: 5, r: 'P', layer: -1 };
+    var boxes = [plate], labels = [];
+    cores.forEach(function (g, i) {
+      var v = val(g.getAttribute('data-val'), 20 + 6 * ((i * 37) % 11));
+      var f = tallest ? 1 : isFinite(v) ? clamp01(v / (max > 0 ? max : 100)) : 0;
+      boxes.push({ x: (i % cols) * (S + G), y: Math.floor(i / cols) * (S + G), z: 0, w: S, d: S, h: 3 + 56 * f, r: role, layer: 0 });
+    });
+    labels.push({ pt: [0, D + 20, 0], txt: capOf(root, 'CORES', 16).toUpperCase(), st: 'c95', dir: 1 });
+    labels.push({ pt: [0, D + 34, 0], txt: cores.length + ' CORES', st: 'c11', dir: 1 });
+    return { u: 1.15, boxes: boxes, plate: plate, labels: labels };
+  }
+
+  var BUILD = { clock: clockScene, towers: towerScene, fans: fanScene, storage: storeScene, network: netScene, figure: figureScene, cores: coreScene };
   var angles = {};
 
   // Place a scene: centred on its data-cx with its plate's lowest corner on

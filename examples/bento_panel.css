@@ -144,3 +144,30 @@ text.hot, .hot > tspan, .bn-pill.hot { fill: var(--hot); }
 
 /* A graph widget with one trace hides the second one's parts. */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1) and fills the caption. */
+.bnc-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0; }
+.bnc-cores .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.bnc-cores .cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.bnc-cores .n { white-space: nowrap; line-height: 1; }
+.bnc-cores .cg { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.bnc-cores .cg i { position: relative; min-width: 0; overflow: hidden; }
+.bnc-cores .cg b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.bnc-cores { --t: var(--lavender); --d: var(--lavender-d); padding: 14px 16px 16px; border-radius: 26px; background: var(--t); color: var(--ink);
+  font-family: "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif; font-feature-settings: "tnum" 1; gap: 10px; }
+.bnc-cores:has(.c-peach) { --t: var(--peach); --d: var(--peach-d); }
+.bnc-cores:has(.c-mint) { --t: var(--mint); --d: var(--mint-d); }
+.bnc-cores:has(.c-butter) { --t: var(--butter); --d: var(--butter-d); }
+.bnc-cores:has(.c-sky) { --t: var(--sky); --d: var(--sky-d); }
+.bnc-cores:has(.c-rose) { --t: var(--rose); --d: var(--rose-d); }
+.bnc-cores .cap { font-size: 15px; font-weight: 800; }
+.bnc-cores .n { font-size: 26px; font-weight: 900; }
+.bnc-cores .n small { font-size: 12px; font-weight: 700; opacity: 0.6; }
+.bnc-cores.short { padding: 9px 10px 10px; border-radius: 18px; gap: 6px; }
+.bnc-cores.short .cap { font-size: 12px; }
+.bnc-cores.short .n { font-size: 18px; }
+.bnc-cores .cg { gap: 5px 4px; }
+.bnc-cores .cg i { border-radius: 99px; background: var(--track); }
+.bnc-cores .cg b { min-height: 4px; border-radius: 99px; background: var(--d); }

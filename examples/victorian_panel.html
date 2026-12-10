@@ -437,6 +437,15 @@
     <div class="bar red"><i data-bar="{{value}}" data-max="{{max}}" data-scale="100"></i></div>
   </div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Ruled columns" data-rg-size="large" data-rg-sources="cpu" data-rg-width="340" data-rg-height="200">
+  <div class="vc-cores"><div class="vc-coreh"><span class="vc-corec" data-placeholder="{{caption}}">cores</span><span class="vc-coren">{{core_count}}<small> cores</small></span></div><div class="vc-coreg" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Ruled columns" data-rg-size="medium" data-rg-sources="cpu" data-rg-width="220" data-rg-height="130">
+  <div class="vc-cores"><div class="vc-coreh"><span class="vc-corec" data-placeholder="{{caption}}">cores</span><span class="vc-coren">{{core_count}}<small> cores</small></span></div><div class="vc-coreg" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Ruled columns" data-rg-size="small" data-rg-sources="cpu" data-rg-width="130" data-rg-height="96">
+  <div class="vc-cores short"><div class="vc-coreh"><span class="vc-corec" data-placeholder="{{caption}}">cores</span><span class="vc-coren">{{core_count}}<small> cores</small></span></div><div class="vc-coreg" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <template data-rg-widget="reading" data-rg-label="Ruled line" data-rg-size="small" data-rg-width="220" data-rg-height="28">
   <div class="row vc-item" data-need="{{value}}"><span data-cap="{{caption}}" data-default=""></span><i></i><b data-num="{{value}}" data-unit-of="{{unit}}" data-ghz data-places="1">--</b><em data-unit="{{unit}}" data-ghz data-default=""></em></div>
 </template>

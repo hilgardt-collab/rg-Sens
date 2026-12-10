@@ -119,3 +119,23 @@ svg text { font-variant-numeric: lining-nums; }
 
 /* the graph widget given one sensor or two (download, upload) */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1) */
+.cm-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.cm-cores .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cm-cores .cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cm-cores .n { white-space: nowrap; line-height: 1; }
+.cm-cores .grid { flex: 1; min-height: 0; display: grid; gap: 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.cm-cores i { position: relative; display: block; min-width: 0; overflow: hidden; box-sizing: border-box; font-style: normal; }
+.cm-cores i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.cm-cores { padding: 8px 9px 9px; border-radius: 5px; background: linear-gradient(180deg, var(--plate-1), var(--plate-2) 60%, var(--plate-3));
+  box-shadow: inset 0 1px 0 var(--plate-edge), 0 3px 6px rgba(0, 0, 0, 0.5); }
+.cm-cores .cap { font: 600 11px/1 "Josefin Sans", sans-serif; letter-spacing: 2px; text-transform: uppercase; color: var(--engrave); text-shadow: 0 1px 0 var(--engrave-hi); }
+.cm-cores .n { font: 700 20px/1 "Josefin Sans", sans-serif; color: var(--engrave); text-shadow: 0 1px 0 var(--engrave-hi); }
+.cm-cores .n small { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+.cm-cores.short { padding: 6px; } .cm-cores.short .cap { font-size: 8px; letter-spacing: 1px; } .cm-cores.short .n { font-size: 14px; }
+.cm-cores .grid { gap: 3px; padding: 4px; border-radius: 2px; background: #0C0C0D; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.9); }
+.cm-cores i { background: repeating-linear-gradient(to top, rgba(255, 138, 42, 0.14) 0 3px, transparent 3px 4px); }
+.cm-cores i b { background: repeating-linear-gradient(to top, var(--accent) 0 3px, transparent 3px 4px); }

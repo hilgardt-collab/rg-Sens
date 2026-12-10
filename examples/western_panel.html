@@ -715,6 +715,15 @@
     <div data-belt="{{value}}" data-max="{{max}}" data-unit-of="{{unit}}" data-scale="100" data-count="12" style="position: relative; height: 28px; display: flex; justify-content: space-between; padding: 0 4px; background: linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,0) 10px, #7A4A26 10px, #5E3418 19px, #3E2010 28px); border-radius: 3px; box-shadow: inset 0 0 0 1px #2A1408, 0 2px 3px rgba(60,30,10,0.4)"></div>
   </div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Cartridge belt" data-rg-size="large" data-rg-sources="cpu" data-rg-width="392" data-rg-height="210">
+  <div class="wx-cores"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Cartridge belt" data-rg-size="medium" data-rg-sources="cpu" data-rg-width="240" data-rg-height="140">
+  <div class="wx-cores"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Cartridge belt" data-rg-size="small" data-rg-sources="cpu" data-rg-width="132" data-rg-height="100">
+  <div class="wx-cores short"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <template data-rg-widget="windpump" data-rg-label="Windpump" data-rg-size="small" data-rg-sources="fan" data-rg-width="104" data-rg-height="164">
   <div data-need="{{value}}" style="display: flex; flex-direction: column; align-items: center; gap: 1px">
             <svg aria-hidden="true" width="96" height="124" viewBox="0 0 96 124">

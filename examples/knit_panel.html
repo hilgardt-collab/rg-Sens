@@ -563,6 +563,15 @@
         <path d="M3 4.0 h4 M293 4.0 h4 M3 23.0 h4 M293 23.0 h4 M3 42.0 h4 M293 42.0 h4 " fill="none" stroke="#8A2020" stroke-width="1.3" stroke-linecap="round"></path>
       </g><text class="kn-t" x="240.0" y="1854.2" text-anchor="middle" font-size="11" letter-spacing="4">UPTIME · HAND KNITTED</text><text class="kn-t" x="240.0" y="1877.2" text-anchor="middle" font-size="20" letter-spacing="3" data-uptime="{{seconds}}">4 DAYS · 7 HRS</text></svg></div></div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Knitted columns" data-rg-size="large" data-rg-sources="cpu" data-rg-colors="#B42A2A #2E6E4A #D8A02A #1E3A5E" data-rg-width="360" data-rg-height="210">
+  <div class="kn-cores"><div class="kn-hd"><span class="kn-cap" data-placeholder="{{caption}}">cores</span><span class="kn-n">{{core_count}}<small> cores</small></span></div><div class="kn-grid" data-c="{{color}}" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Knitted columns" data-rg-size="medium" data-rg-sources="cpu" data-rg-colors="#B42A2A #2E6E4A #D8A02A #1E3A5E" data-rg-width="240" data-rg-height="140">
+  <div class="kn-cores"><div class="kn-hd"><span class="kn-cap" data-placeholder="{{caption}}">cores</span><span class="kn-n">{{core_count}}<small> cores</small></span></div><div class="kn-grid" data-c="{{color}}" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Knitted columns" data-rg-size="small" data-rg-sources="cpu" data-rg-colors="#B42A2A #2E6E4A #D8A02A #1E3A5E" data-rg-width="132" data-rg-height="96">
+  <div class="kn-cores short"><div class="kn-hd"><span class="kn-cap" data-placeholder="{{caption}}">cores</span><span class="kn-n">{{core_count}}<small> cores</small></span></div><div class="kn-grid" data-c="{{color}}" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <script type="application/json" id="rg-template-options">
 [
     {"id": "yarn", "label": "Yarn", "type": "choice", "var": "--yarn", "default": "nordic", "choices": [{"value": "nordic", "label": "Nordic"}, {"value": "heather", "label": "Heather"}, {"value": "midnight", "label": "Midnight"}]},

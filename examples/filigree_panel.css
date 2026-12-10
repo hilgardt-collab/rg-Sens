@@ -164,3 +164,24 @@ html, body { margin: 0; background: var(--velvet-3); }
 .fg-clock { position: relative; width: 408px; height: 336px; }
 .rg-fit > div { box-sizing: border-box; }
 .fg-cut { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1). */
+.fg-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; }
+.fg-cores .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.fg-cores .head .cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fg-cores .head .n { flex: none; white-space: nowrap; line-height: 1; }
+.fg-cores .grid { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.fg-cores i { position: relative; min-width: 0; display: block; }
+.fg-cores i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.fg-cores .head .cap { font-family: Cinzel, serif; font-size: 11px; letter-spacing: 0.16em; color: var(--sub); text-transform: uppercase; }
+.fg-cores .head .n { font-weight: 600; font-size: 22px; color: var(--ink); }
+.fg-cores .head .n small { font-family: Cinzel, serif; font-size: 10px; color: var(--sub); letter-spacing: 0.1em; text-transform: uppercase; }
+.fg-cores.short .head .n { font-size: 17px; }
+.fg-cores .grid { gap: 6px 2px; }
+/* a gold wire with dark beads; the lit ones are polished gold */
+.fg-cores i { background:
+    radial-gradient(circle at 50% 50%, var(--deep) 0 2.6px, var(--wire-5) 2.7px 3.3px, transparent 3.5px) 50% 100% / 100% 9px repeat-y,
+    linear-gradient(90deg, transparent calc(50% - 1px), var(--wire-3) calc(50% - 1px), var(--wire-1) 50%, var(--wire-5) calc(50% + 1px), transparent calc(50% + 1px)); }
+.fg-cores i b { background: radial-gradient(circle at 42% 38%, var(--hi) 0 0.8px, var(--wire-1) 1.6px, var(--wire-3) 2.6px, var(--wire-5) 3.3px, transparent 3.6px) 50% 100% / 100% 9px repeat-y; }

@@ -576,6 +576,15 @@
     <div style="position: relative; height: 16px; background: linear-gradient(135deg, var(--recess-2) 0%, var(--recess-1) 60%); box-shadow: inset 4px 4px 6px rgba(0,0,0,0.5), inset -1px -1px 0 rgba(255,255,255,0.35)"><div data-bar="{{value}}" data-max="{{max}}" data-unit-of="{{unit}}" data-scale="100" style="position: absolute; left: 0; top: -3px; height: 15px; width: 0%; background: var(--accent); box-shadow: 3px 3px 0 var(--accent-side), inset 1px 1px 0 rgba(255,255,255,0.35)"></div></div>
   </div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Concrete columns" data-rg-size="large" data-rg-sources="cpu" data-rg-width="394" data-rg-height="220">
+  <div class="br-cores"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Concrete columns" data-rg-size="medium" data-rg-sources="cpu" data-rg-width="240" data-rg-height="150">
+  <div class="br-cores"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Concrete columns" data-rg-size="small" data-rg-sources="cpu" data-rg-width="134" data-rg-height="100">
+  <div class="br-cores short"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <template data-rg-widget="fan" data-rg-label="Cast grille" data-rg-size="small" data-rg-sources="fan" data-rg-width="104" data-rg-height="132">
         <div data-need="{{value}}" style="display: flex; flex-direction: column; align-items: center; gap: 4px">
           <svg aria-hidden="true" width="88" height="88" viewBox="-44 -44 88 88">

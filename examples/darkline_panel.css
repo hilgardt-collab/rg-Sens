@@ -117,3 +117,21 @@ html, body { margin: 0; background: var(--bg); }
 
 /* A graph widget with one trace hides the second one's parts. */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1) */
+.dl-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.dl-cores .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.dl-cores .cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.dl-cores .n { white-space: nowrap; line-height: 1; }
+.dl-cores .grid { flex: 1; min-height: 0; display: grid; gap: 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.dl-cores i { position: relative; display: block; min-width: 0; overflow: hidden; box-sizing: border-box; font-style: normal; }
+.dl-cores i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.dl-cores .cap { font: 500 10px/1 "JetBrains Mono", monospace; letter-spacing: 1.6px; text-transform: uppercase; color: var(--label); }
+.dl-cores .n { font: 600 22px/1 "Space Grotesk", system-ui, sans-serif; color: var(--text); }
+.dl-cores .n small { font: 500 9px/1 "JetBrains Mono", monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--label); }
+.dl-cores.short .cap { font-size: 8px; letter-spacing: 1px; } .dl-cores.short .n { font-size: 16px; }
+.dl-cores .grid { gap: 5px 3px; }
+.dl-cores i { background: var(--line1); border-radius: 2px; }
+.dl-cores i b { background: var(--acc); border-radius: 2px; box-shadow: 0 -2px 0 var(--text); }

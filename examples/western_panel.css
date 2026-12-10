@@ -150,3 +150,25 @@ html, body { margin: 0; background: #2A1A10; }
 .wx-poster .wx-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .groups > .wx-vista { align-items: stretch; }
 .wx-vista > .rg-items { align-self: stretch; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1). */
+.wx-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; }
+.wx-cores .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.wx-cores .head .cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wx-cores .head .n { flex: none; white-space: nowrap; line-height: 1; }
+.wx-cores .grid { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.wx-cores i { position: relative; min-width: 0; display: block; }
+.wx-cores i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.wx-cores .head .cap { font-family: "Special Elite", monospace; font-size: 13px; color: #5E4630; }
+.wx-cores .head .n { font-family: "Alfa Slab One", serif; font-size: 22px; color: #2A1A0F; }
+.wx-cores .head .n small { font-family: "Special Elite", monospace; font-size: 12px; color: #8E2B17; }
+.wx-cores.short .head .n { font-size: 17px; }
+.wx-cores .grid { gap: 8px 3px; padding-top: 6px; }
+/* a leather loop; the brass cartridge rises in it, a lead tip on top */
+.wx-cores i { border-radius: 2px; background: linear-gradient(90deg, #3E200E 0%, #7A4A28 40%, #6A3C1E 60%, #3A1C0C 100%);
+  box-shadow: 0 -1px 0 rgba(255,220,170,0.15), 0 1px 2px rgba(0,0,0,0.5); }
+.wx-cores i b { left: 50%; right: auto; width: min(70%, 22px); transform: translateX(-50%); background: linear-gradient(90deg, #6E4E1A 0%, #F0CE78 35%, #B88A34 62%, #5E4014 100%); }
+.wx-cores i b::before { content: ""; position: absolute; left: 8%; right: 8%; top: -5px; height: 6px; border-radius: 4px 4px 1px 1px;
+  background: radial-gradient(circle at 35% 30%, #D8D0C4 0%, #7A7268 55%, #3A3530 100%); }

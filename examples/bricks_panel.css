@@ -107,3 +107,32 @@ svg text { font-variant-numeric: tabular-nums; }
 
 /* the graph widget given one sensor or two (download, upload) */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* ---- core bars: a bar a core, in rows of at most 16 (--cols x --rows).
+   rg-Sens sets each bar's --rg-v (0 to 1); the caption is filled by it too. */
+.bk-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0; }
+.bk-cores .cb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.bk-cores .cb-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-cores .cb-n { white-space: nowrap; }
+.bk-cores .cb-grid { flex: 1; min-height: 0; display: grid; gap: 5px 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.bk-cores .cb-grid > i { position: relative; min-width: 0; overflow: hidden; }
+.bk-cores .cb-grid > i > b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.bk-cores .cb-cap { font: 700 15px/1.2 Fredoka, sans-serif; text-transform: uppercase; color: #1B1D20; background: #F4F4F4;
+  border-radius: 4px; padding: 2px 7px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+.bk-cores .cb-n { font: 700 24px/1 Fredoka, sans-serif; color: #FFFFFF; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+.bk-cores .cb-n small { font-size: 13px; }
+.bk-cores.short .cb-cap { font-size: 11px; padding: 1px 5px; }
+.bk-cores.short .cb-n { font-size: 17px; }
+.bk-cores .c-azure { --c: #3CA8D8; }
+.bk-cores .c-lime { --c: #A5CA18; }
+.bk-cores .c-orange { --c: #FE8A18; }
+.bk-cores .c-yellow { --c: #F2CD37; }
+.bk-cores .c-red { --c: #C91A09; }
+.bk-cores .c-blue { --c: #0055BF; }
+/* a recess in the baseplate a core, filled with a stack of plates */
+.bk-cores .cb-grid { --c: #3CA8D8; }
+.bk-cores .cb-grid > i { border-radius: 3px; background: rgba(0, 0, 0, 0.2); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.3); }
+.bk-cores .cb-grid > i > b { border-radius: 3px 3px 0 0; background-color: var(--c);
+  background-image: repeating-linear-gradient(to top, rgba(0, 0, 0, 0.25) 0 1.5px, transparent 1.5px 10px);
+  box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.28), inset -3px 0 0 rgba(0, 0, 0, 0.2), inset 0 3px 0 rgba(255, 255, 255, 0.35); }

@@ -105,3 +105,21 @@ text.num.hot { fill: var(--hot); }
 
 /* A graph widget with one trace hides the second one's parts. */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1) */
+.tr-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.tr-cores .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tr-cores .cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tr-cores .n { white-space: nowrap; line-height: 1; }
+.tr-cores .grid { flex: 1; min-height: 0; display: grid; gap: 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.tr-cores i { position: relative; display: block; min-width: 0; overflow: hidden; box-sizing: border-box; font-style: normal; }
+.tr-cores i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.tr-cores .cap { font: 500 13px/1.1 "Saira Condensed", "Arial Narrow", sans-serif; letter-spacing: 2px; text-transform: uppercase; color: var(--label); }
+.tr-cores .n { font: 400 22px/1 "Share Tech Mono", ui-monospace, monospace; color: var(--hi); }
+.tr-cores .n small { font: 500 11px/1 "Saira Condensed", sans-serif; letter-spacing: 1.5px; text-transform: uppercase; color: var(--label); }
+.tr-cores.short .cap { font-size: 10px; letter-spacing: 1px; } .tr-cores.short .n { font-size: 16px; }
+.tr-cores .grid { gap: 5px 4px; border-bottom: 1px solid var(--dim); padding-bottom: 2px; }
+.tr-cores i { border: 1px solid var(--dim); border-bottom: 0; background: rgba(255, 255, 255, 0.02); }
+.tr-cores i b { background: linear-gradient(to top, var(--g1), var(--g0)); box-shadow: 0 0 6px var(--g0), inset 0 2px 0 var(--hi); }

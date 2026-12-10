@@ -110,6 +110,15 @@
 <template data-rg-widget="reading" data-rg-label="Figure" data-rg-size="small" data-rg-width="140" data-rg-height="90">
   <div class="tr-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="tr-art" viewBox="0 0 140 90" preserveAspectRatio="xMidYMid meet" role="img"><path class="grad" d="M8 78 H132" stroke-width="1.6" fill="none"></path><text class="mono lab" x="8" y="20" font-size="10.5" data-cap="{{caption}}" data-maxlen="14">SENSOR</text><text class="num" x="8" y="66" font-size="40" data-reading="{{value}}" data-unit-of="{{unit}}" data-fitw="124">58</text></svg></div>
 </template>
+<template data-rg-widget="cores" data-rg-label="Signal pillars" data-rg-size="large" data-rg-optional data-rg-sources="cpu" data-rg-width="330" data-rg-height="200">
+  <div class="tr-cores" data-need="{{core_max}}"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Signal pillars" data-rg-size="medium" data-rg-optional data-rg-sources="cpu" data-rg-width="256" data-rg-height="140">
+  <div class="tr-cores" data-need="{{core_max}}"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Signal pillars" data-rg-size="small" data-rg-optional data-rg-sources="cpu" data-rg-width="130" data-rg-height="96">
+  <div class="tr-cores short" data-need="{{core_max}}"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <template data-rg-widget="uptime" data-rg-label="Thin figure" data-rg-size="medium" data-rg-sources="uptime" data-rg-width="240" data-rg-height="84">
   <div class="tr-w" data-need="{{seconds}}"><svg class="tr-art" viewBox="0 0 240 84" preserveAspectRatio="xMidYMid meet" role="img"><path class="grad" d="M8 70 H232" stroke-width="1.6" fill="none"></path><text class="mono lab" x="8" y="20" font-size="10.5">UPTIME</text><text class="thin" x="232" y="58" font-size="34" text-anchor="end" letter-spacing="1" data-up="{{seconds}}">4 d 07 h</text></svg></div>
 </template>

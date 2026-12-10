@@ -411,6 +411,15 @@
 <template data-rg-widget="bar" data-rg-label="Enamel bar" data-rg-size="large" data-rg-colors="first second third" data-rg-width="390" data-rg-height="26">
   <div class="w-bar long" data-need="{{value}}"><span class="lbl" data-cap="{{caption}}" data-default=""></span><div class="track"><i class="{{color}}" data-bar="{{value}}" data-max="{{max}}" data-unit-of="{{unit}}" data-scale="100"></i></div><span class="val"><span data-num="{{value}}" data-places="1" data-unit-of="{{unit}}">--</span><small> <span data-unit="{{unit}}" data-default=""></span></small></span></div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Enamel columns" data-rg-size="large" data-rg-sources="cpu" data-rg-colors="first second third" data-rg-width="380" data-rg-height="210">
+  <div class="at-cores"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid {{color}}" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Enamel columns" data-rg-size="medium" data-rg-sources="cpu" data-rg-colors="first second third" data-rg-width="240" data-rg-height="140">
+  <div class="at-cores"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid {{color}}" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Enamel columns" data-rg-size="small" data-rg-sources="cpu" data-rg-colors="first second third" data-rg-width="150" data-rg-height="100">
+  <div class="at-cores short"><div class="head"><span class="cap" data-placeholder="{{caption}}">cores</span><span class="n">{{core_count}}<small> cores</small></span></div><div class="grid {{color}}" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <template data-rg-widget="atom" data-rg-label="Atom" data-rg-size="small" data-rg-sources="fan" data-rg-width="104" data-rg-height="130">
   <div class="fan w-fan" data-need="{{value}}"><svg aria-hidden="true" width="92" height="92" viewBox="-46 -46 92 92"><use href="#am-atomShadow"></use><g filter="url(#am-castAtom)"><g data-rotor="{{value}}"><use href="#am-orbits"></use></g></g><use href="#am-nucleus"></use></svg><b data-num="{{value}}" data-places="0" data-unit-of="{{unit}}">--</b><span data-cap="{{caption}}" data-default=""></span></div>
 </template>

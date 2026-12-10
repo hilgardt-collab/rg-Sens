@@ -100,3 +100,22 @@ section > .rg-items { flex: 1; min-height: 0; }
 .rg-fit > div { box-sizing: border-box; }
 .lw-cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 section:has(.rg-items) > h2 { overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
+
+/* core bars: a column a core, rows of at most 16 (--cols x --rows); rg-Sens
+   sets each column's --rg-v (0 to 1). */
+.lw-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; }
+.lw-cores .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.lw-cores .head .cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lw-cores .head .n { flex: none; white-space: nowrap; line-height: 1; }
+.lw-cores .grid { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.lw-cores i { position: relative; min-width: 0; display: block; }
+.lw-cores i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.lw-cores .head .cap { font-size: 11px; font-weight: 700; letter-spacing: 0.22em; color: #CDBB9C; text-transform: uppercase; }
+.lw-cores .head .n { font-family: "Playfair Display", serif; font-weight: 600; font-size: 26px; color: #F6ECD8; }
+.lw-cores .head .n small { font-family: Lato, sans-serif; font-size: 12px; font-weight: 700; color: #D9B36A; }
+.lw-cores.short .head .n { font-size: 19px; }
+.lw-cores .grid { gap: 6px 4px; }
+.lw-cores i { border-radius: 4px; background: rgba(0,0,0,0.45); box-shadow: inset 0 1px 2px rgba(0,0,0,0.7), 0 1px 0 rgba(255,255,255,0.12); }
+.lw-cores i b { left: 1px; right: 1px; bottom: 1px; max-height: calc(100% - 2px); border-radius: 3px;
+  background: linear-gradient(90deg, var(--mt-hi) 0%, var(--mt-lt) 35%, var(--mt-mid) 65%, var(--mt-dk) 100%); }

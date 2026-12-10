@@ -120,6 +120,15 @@
 <template data-rg-widget="uptime" data-rg-label="Uptime" data-rg-size="large" data-rg-sources="uptime" data-rg-width="444" data-rg-height="150">
   <div class="sw-w" data-need="{{seconds}}"><svg class="sw-art" viewBox="16 1740 444 150" preserveAspectRatio="xMidYMid meet" role="img"><text class="sw i" x="22.0" y="1859.4" text-anchor="start" font-size="108" font-weight="900" letter-spacing="-5" data-up="{{seconds}}" data-part="0"><tspan data-n>4</tspan><tspan font-size="34" font-weight="400" letter-spacing="0" dx="3">d</tspan></text><text class="sw i" x="128.0" y="1859.4" text-anchor="start" font-size="108" font-weight="900" letter-spacing="-5" data-up="{{seconds}}" data-part="1"><tspan data-n>7</tspan><tspan font-size="34" font-weight="400" letter-spacing="0" dx="3">h</tspan></text><text class="sw i" x="26" y="1840" font-size="58" font-weight="900" letter-spacing="-2.6" data-up="{{seconds}}" data-part="2" visibility="hidden"></text><text class="sw g" x="28.0" y="1877.3" text-anchor="start" font-size="10.5" font-weight="500" letter-spacing="1.4">SINCE BOOT</text></svg></div>
 </template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Columns" data-rg-size="large" data-rg-sources="cpu" data-rg-width="360" data-rg-height="210">
+  <div class="sw-cores"><div class="sw-hd"><span class="sw-cap" data-placeholder="{{caption}}">cores</span><span class="sw-n">{{core_count}}<small> cores</small></span></div><div class="sw-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Columns" data-rg-size="medium" data-rg-sources="cpu" data-rg-width="240" data-rg-height="140">
+  <div class="sw-cores"><div class="sw-hd"><span class="sw-cap" data-placeholder="{{caption}}">cores</span><span class="sw-n">{{core_count}}<small> cores</small></span></div><div class="sw-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-optional data-rg-label="Columns" data-rg-size="small" data-rg-sources="cpu" data-rg-width="132" data-rg-height="96">
+  <div class="sw-cores short"><div class="sw-hd"><span class="sw-cap" data-placeholder="{{caption}}">cores</span><span class="sw-n">{{core_count}}<small> cores</small></span></div><div class="sw-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
 <script type="application/json" id="rg-template-options">
 [
     {"id": "palette", "label": "Palette", "type": "choice", "var": "--palette-name", "default": "red-paper", "choices": [{"value": "red-paper", "label": "Red on Paper"}, {"value": "blue-white", "label": "Blue on White"}, {"value": "red-black", "label": "Red on Black"}]},

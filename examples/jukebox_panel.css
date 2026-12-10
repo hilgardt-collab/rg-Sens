@@ -110,3 +110,27 @@ svg text { font-variant-numeric: lining-nums; }
 
 /* A graph widget with one trace hides the second one's parts. */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* ---- core bars (cores widget) ---- */
+/* One bar a core, in rows of at most 16 (--cols x --rows); rg-Sens sets
+   each bar's --rg-v from 0 to 1. */
+.jb-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.jb-coreh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; line-height: 1; }
+.jb-corec { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.jb-coren { white-space: nowrap; }
+.jb-coreg { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.jb-coreg i { position: relative; display: block; min-width: 0; overflow: hidden; }
+.jb-coreg i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.jb-corec { font: 700 9px/1 "Space Mono", monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--dark); }
+.jb-coren { font: 400 17px/1 Pacifico, cursive; color: var(--dark); }
+.jb-coren small { font: 700 8px "Space Mono", monospace; letter-spacing: 1px; text-transform: uppercase; }
+.jb-cores.short .jb-coren { font-size: 14px; }
+/* the colours arrive as classes (c-D8201E), as the colour names carry no # */
+.jb-coreg.c-D8201E { --c: #D8201E; } .jb-coreg.c-3AB85A { --c: #3AB85A; } .jb-coreg.c-F0A021 { --c: #F0A021; } .jb-coreg.c-FF9A10 { --c: #FF9A10; }
+/* a chrome-rimmed tube, dark until it lights from the bottom */
+.jb-coreg i { border: 2px solid #C8CCD0; border-radius: 6px; background: #2A1A10; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(0, 0, 0, 0.4); }
+.jb-coreg i b { border-radius: 3px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c, #D8201E), black 30%), color-mix(in srgb, var(--c, #D8201E), white 45%) 45%, var(--c, #D8201E) 60%, color-mix(in srgb, var(--c, #D8201E), black 30%));
+  box-shadow: inset 0 3px 2px -1px rgba(255, 255, 255, 0.7); }
+/* ---- end core bars ---- */

@@ -127,3 +127,24 @@ html, body { margin: 0; background: var(--paper); }
 
 /* A graph widget with one trace hides the second one's parts. */
 [data-traces="1"] [data-trace2], [data-traces]:not([data-traces="1"]) [data-trace1-only] { display: none; }
+
+/* ---- core bars (cores widget) ---- */
+/* One bar a core, in rows of at most 16 (--cols x --rows); rg-Sens sets
+   each bar's --rg-v from 0 to 1. */
+.ed-cores { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; }
+.ed-coreh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; line-height: 1; }
+.ed-corec { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ed-coren { white-space: nowrap; }
+.ed-coreg { flex: 1; min-height: 0; display: grid; gap: 4px 3px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.ed-coreg i { position: relative; display: block; min-width: 0; overflow: hidden; }
+.ed-coreg i b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.ed-corec { font: 700 11px/1 "PT Serif", serif; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink); }
+.ed-coren { font: 900 26px/1 "Playfair Display", "Times New Roman", serif; color: var(--ink); }
+.ed-coren small { font: italic 400 13px "PT Serif", serif; }
+.ed-cores.short .ed-coren { font-size: 20px; }
+.ed-coreg { border-bottom: 2px solid var(--ink); gap: 5px 3px; }
+/* ink columns on newsprint; the marker highlights each column's head */
+.ed-coreg i { background: color-mix(in srgb, var(--ink), transparent 90%); }
+.ed-coreg i b { background: var(--ink); border-top: 4px solid var(--mark); box-sizing: border-box; min-height: 4px; }
+/* ---- end core bars ---- */
