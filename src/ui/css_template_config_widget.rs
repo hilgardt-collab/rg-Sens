@@ -251,7 +251,8 @@ impl CssTemplateConfigWidget {
                                     cb();
                                 }
                                 let html = std::fs::read_to_string(&path).unwrap_or_default();
-                                let ask = after_pick(&path, css_before.as_deref(), &html);
+                                let custom = config.borrow().layout.custom;
+                                let ask = after_pick(&path, css_before.as_deref(), &html, custom);
                                 ask_after_pick(&window_clone, ask, css_before, &css_entry, &scan)
                                     .await;
                             }
@@ -686,12 +687,15 @@ struct AfterPick {
 }
 
 /// `css_before` is the stylesheet that was loaded before the pick, `html`
-/// the picked template's text.
-fn after_pick(html_path: &Path, css_before: Option<&Path>, html: &str) -> AfterPick {
+/// the picked template's text, `custom_layout` whether the panel shows its
+/// own layout ("My layout"): that derives the bindings from the layout, so
+/// there is nothing to scan for.
+fn after_pick(html_path: &Path, css_before: Option<&Path>, html: &str, custom_layout: bool) -> AfterPick {
     AfterPick {
         css: companion_css(html_path).filter(|css| css_before != Some(css.as_path())),
-        scan: !detect_placeholders(html).is_empty()
-            || !extract_placeholder_defaults(html).is_empty(),
+        scan: !custom_layout
+            && (!detect_placeholders(html).is_empty()
+                || !extract_placeholder_defaults(html).is_empty()),
     }
 }
 
@@ -2178,20 +2182,28 @@ mod picker_folder_tests {
             css: Some(css.clone()),
             scan: true,
         };
-        assert_eq!(after_pick(&html, None, &text), both);
+        assert_eq!(after_pick(&html, None, &text, false), both);
         let other = examples.join("lcd_panel.css");
-        assert_eq!(after_pick(&html, Some(&other), &text), both);
+        assert_eq!(after_pick(&html, Some(&other), &text, false), both);
         // its stylesheet is loaded already: only the scan
         assert_eq!(
-            after_pick(&html, Some(&css), &text),
+            after_pick(&html, Some(&css), &text, false),
             AfterPick {
                 css: None,
                 scan: true
             }
         );
+        // a panel on its own layout ("My layout") is never asked to scan
+        assert_eq!(
+            after_pick(&html, None, &text, true),
+            AfterPick {
+                css: Some(css.clone()),
+                scan: false
+            }
+        );
         // no stylesheet beside it and nothing to bind: no question at all
         let lone = examples.join("no_such_template.html");
-        assert_eq!(after_pick(&lone, None, "<p>hello</p>"), AfterPick::default());
+        assert_eq!(after_pick(&lone, None, "<p>hello</p>", false), AfterPick::default());
         // a stylesheet is never its own companion
         assert_eq!(companion_css(&css), None);
     }

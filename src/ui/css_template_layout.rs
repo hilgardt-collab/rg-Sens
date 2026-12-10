@@ -378,6 +378,22 @@ impl LayoutSpec {
                 }
                 kept
             }
+            // A kind the source is not offered: the source's default widget,
+            // in the place and at the size the user gave the old one.
+            Some(c) if c.kind != HIDDEN && !c.kind.is_empty() => {
+                let fresh = self.default_widget(source, metric, position);
+                if fresh.kind == HIDDEN {
+                    return fresh;
+                }
+                CssWidgetChoice {
+                    size: self.size_of(c).to_string(),
+                    pos: c.pos,
+                    span: c
+                        .span
+                        .map(|(w, h)| (w.clamp(1, MAX_SPAN), h.clamp(1, MAX_SPAN))),
+                    ..fresh
+                }
+            }
             _ => self.default_widget(source, metric, position),
         }
     }
@@ -1604,6 +1620,18 @@ mod tests {
         assert_eq!(
             spec.coerce(Some(&choice("bar", "small")), "cpu", "", 1),
             choice("bar", "small")
+        );
+        // a replaced widget keeps the place and size the user gave it
+        let placed = CssWidgetChoice {
+            pos: Some((2, 1)),
+            span: Some((3, 1)),
+            ..choice("dial", "small")
+        };
+        let swapped = spec.coerce(Some(&placed), "clock", "", 0);
+        assert_eq!(swapped.kind, "clock");
+        assert_eq!(
+            (swapped.size.as_str(), swapped.pos, swapped.span),
+            ("small", Some((2, 1)), Some((3, 1)))
         );
     }
 

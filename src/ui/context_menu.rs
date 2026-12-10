@@ -584,6 +584,41 @@ pub fn show_context_menu<F>(
     popover.popup();
 }
 
+/// Toggle the window between fullscreen and windowed, and remember it.
+/// Shared by the app menu and the F11 shortcut.
+pub fn toggle_fullscreen(
+    window: &ApplicationWindow,
+    app_config: &Rc<RefCell<AppConfig>>,
+    config_dirty: &Arc<AtomicBool>,
+) {
+    let is_fullscreen = window.is_fullscreen();
+    if is_fullscreen {
+        window.unfullscreen();
+    } else {
+        window.fullscreen();
+    }
+    app_config.borrow_mut().window.fullscreen_enabled = !is_fullscreen;
+    config_dirty.store(true, Ordering::Relaxed);
+    info!("Toggled fullscreen: {}", !is_fullscreen);
+}
+
+/// Toggle the window's decorations (borderless mode), and remember it.
+/// Shared by the app menu and the Shift+F11 shortcut.
+pub fn toggle_borderless(
+    window: &ApplicationWindow,
+    app_config: &Rc<RefCell<AppConfig>>,
+    config_dirty: &Arc<AtomicBool>,
+) {
+    // Decorated now means the user wants borderless.
+    let new_borderless = window.is_decorated();
+    app_config.borrow_mut().window.borderless = new_borderless;
+    window.set_decorated(!new_borderless);
+    // Force the window to update its decorations.
+    window.queue_resize();
+    config_dirty.store(true, Ordering::Relaxed);
+    info!("Toggled borderless: {}", new_borderless);
+}
+
 /// Create the application menu popover for the header bar menu button.
 ///
 /// This provides a subset of the context menu options suitable for the title bar:
@@ -649,11 +684,11 @@ where
     menu_box.append(&Separator::new(Orientation::Horizontal));
 
     // Toggle Fullscreen button
-    let toggle_fullscreen_btn = create_menu_button("Toggle Fullscreen");
+    let toggle_fullscreen_btn = create_menu_button("Toggle Fullscreen (F11)");
     menu_box.append(&toggle_fullscreen_btn);
 
     // Toggle Borderless button
-    let toggle_borderless_btn = create_menu_button("Toggle Borderless");
+    let toggle_borderless_btn = create_menu_button("Toggle Borderless (Shift+F11)");
     menu_box.append(&toggle_borderless_btn);
 
     menu_box.append(&Separator::new(Orientation::Horizontal));
@@ -910,22 +945,11 @@ where
     let popover_for_fullscreen = popover_ref.clone();
     toggle_fullscreen_btn.connect_clicked(move |_| {
         popover_for_fullscreen.popdown();
-        let is_fullscreen = window_for_fullscreen.is_fullscreen();
-        if is_fullscreen {
-            window_for_fullscreen.unfullscreen();
-            app_config_for_fullscreen
-                .borrow_mut()
-                .window
-                .fullscreen_enabled = false;
-        } else {
-            window_for_fullscreen.fullscreen();
-            app_config_for_fullscreen
-                .borrow_mut()
-                .window
-                .fullscreen_enabled = true;
-        }
-        config_dirty_for_fullscreen.store(true, Ordering::Relaxed);
-        info!("Toggled fullscreen: {}", !is_fullscreen);
+        toggle_fullscreen(
+            &window_for_fullscreen,
+            &app_config_for_fullscreen,
+            &config_dirty_for_fullscreen,
+        );
     });
 
     // Toggle Borderless button handler
@@ -935,20 +959,11 @@ where
     let popover_for_borderless = popover_ref.clone();
     toggle_borderless_btn.connect_clicked(move |_| {
         popover_for_borderless.popdown();
-        let current_decorated = window_for_borderless.is_decorated();
-        let new_borderless = current_decorated; // If decorated, we want borderless (not decorated)
-
-        // Update config
-        app_config_for_borderless.borrow_mut().window.borderless = new_borderless;
-
-        // Toggle decoration
-        window_for_borderless.set_decorated(!new_borderless);
-
-        // Force the window to update its decorations
-        window_for_borderless.queue_resize();
-
-        config_dirty_for_borderless.store(true, Ordering::Relaxed);
-        info!("Toggled borderless: {}", new_borderless);
+        toggle_borderless(
+            &window_for_borderless,
+            &app_config_for_borderless,
+            &config_dirty_for_borderless,
+        );
     });
 
     // Themes & Groups button handler

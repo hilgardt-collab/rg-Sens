@@ -1318,20 +1318,43 @@ impl State {
                 {
                     let weak = Rc::downgrade(self);
                     let (slot, refill) = (slot.clone(), refill.clone());
+                    // A new kind keeps the widget's place and size in its
+                    // group: the size it is shown at (an empty size is the
+                    // kind's own first size, which differs between kinds),
+                    // its cell on the board and a block dragged to another
+                    // shape. The colour stays if the new kind offers it
+                    // (`coerce_layout` drops it otherwise); traces do not.
+                    let hidden = current.kind == crate::ui::css_template_layout::HIDDEN;
+                    let kept = CssWidgetChoice {
+                        size: if hidden {
+                            String::new()
+                        } else {
+                            spec.size_of(&current).to_string()
+                        },
+                        color: current.color.clone(),
+                        pos: current.pos,
+                        span: current.span,
+                        ..Default::default()
+                    };
                     widget.connect_selected_notify(move |d| {
                         let Some(s) = weak.upgrade() else { return };
                         let Some((kind, _)) = kinds.get(d.selected() as usize).cloned() else {
                             return;
                         };
                         let key = slot.clone();
+                        let choice = if kind == crate::ui::css_template_layout::HIDDEN {
+                            CssWidgetChoice {
+                                kind,
+                                ..Default::default()
+                            }
+                        } else {
+                            CssWidgetChoice {
+                                kind,
+                                ..kept.clone()
+                            }
+                        };
                         s.edit_css_layout(move |layout| {
-                            layout.widgets.insert(
-                                key,
-                                CssWidgetChoice {
-                                    kind,
-                                    ..Default::default()
-                                },
-                            );
+                            layout.widgets.insert(key, choice);
                         });
                         refill(&s);
                     });

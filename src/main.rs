@@ -684,7 +684,14 @@ fn build_ui(app: &Application) {
     // Wrap in ScrolledWindow to allow scrolling when panels extend beyond visible area
     let scrolled_window = gtk4::ScrolledWindow::new();
     scrolled_window.set_policy(gtk4::PolicyType::Automatic, gtk4::PolicyType::Automatic);
-    scrolled_window.set_child(Some(&window_overlay));
+    // An explicit viewport, so that it does not scroll to focus: the grid is
+    // focusable (for its keys) and as large as the whole layout, and the
+    // implicit viewport GTK adds scrolled back to its origin whenever focus
+    // returned to it, e.g. when a panel's menu or Panel Properties opened.
+    let viewport = gtk4::Viewport::new(None::<&gtk4::Adjustment>, None::<&gtk4::Adjustment>);
+    viewport.set_scroll_to_focus(false);
+    viewport.set_child(Some(&window_overlay));
+    scrolled_window.set_child(Some(&viewport));
     // Allow the scrolled area to expand
     scrolled_window.set_hexpand(true);
     scrolled_window.set_vexpand(true);
@@ -1399,6 +1406,24 @@ fn build_ui(app: &Application) {
                 &config_dirty_for_settings,
                 &start_auto_scroll_for_settings,
             );
+            return glib::Propagation::Stop;
+        }
+
+        // F11 toggles fullscreen, Shift+F11 toggles borderless
+        if key == gtk4::gdk::Key::F11 {
+            if modifiers.contains(gtk4::gdk::ModifierType::SHIFT_MASK) {
+                context_menu::toggle_borderless(
+                    &window_clone_for_settings,
+                    &app_config_for_settings,
+                    &config_dirty_for_settings,
+                );
+            } else {
+                context_menu::toggle_fullscreen(
+                    &window_clone_for_settings,
+                    &app_config_for_settings,
+                    &config_dirty_for_settings,
+                );
+            }
             return glib::Propagation::Stop;
         }
 
