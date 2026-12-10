@@ -1,0 +1,121 @@
+/* Op Art Sensor Panel: stylesheet for opart_panel.html (rg-Sens CSS
+   Template displayer). The font, the colours and the layout: ground, ink
+   and one accent, swapped by the accent and invert settings.
+   Setup notes are at the top of the HTML file. */
+
+/* Bundled font, SIL Open Font License (OFL.txt in its folder): Space
+   Grotesk, the variable font, at 500 and 700. Keep the fonts folder next
+   to this file. */
+@font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-style: normal;
+  src: local("Space Grotesk"), url("fonts/space-grotesk/SpaceGrotesk%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Accent: red (Red), blue (Blue) or green (Green). */
+  --accent-name: red;
+  /* 1 shows white on black. */
+  --invert: 0;
+  /* Frames a second for the sunbursts; 0 stops them. */
+  --motion-fps: 10;
+  /* Bars' full scale when a sensor has no maximum of its own. Clocks are in
+     GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The network stripes' full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  --ground: #FFFFFF; --ink: #0B0B0B; --accent: #FF3B1F;
+}
+:root[data-invert="on"] { --ground: #0B0B0B; --ink: #FFFFFF; }
+:root[data-accent="blue"] { --accent: #1F5BFF; }
+:root[data-accent="green"] { --accent: #00A862; }
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+.oa-defs { position: absolute; width: 0; height: 0; }
+
+/* ---- fills: the patterns (defined once, in user space) and the plain
+   colours */
+.ink { fill: var(--ink); }
+.acc { fill: var(--accent); }
+.acc-fill { fill: var(--accent); }
+.ground { fill: var(--ground); }
+.p-hz { fill: url(#oa-hz); } .p-vt { fill: url(#oa-vt); } .p-fine { fill: url(#oa-fine); }
+.p-fineV { fill: url(#oa-fineV); } .p-diag { fill: url(#oa-diag); } .p-diagA { fill: url(#oa-diagA); }
+.frame { fill: none; stroke: var(--ink); stroke-width: 2; }
+.rings { fill: none; stroke: var(--ink); }
+.rings.hot { stroke: var(--accent); }
+.wedges { fill: var(--ink); }
+.oa-sun .ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+.oa-sun .hub { fill: var(--accent); }
+.oa-sq .heavy, .oa-sq .light { fill: none; stroke: var(--ink); }
+.oa-sq .heavy { stroke-width: 5; } .oa-sq .light { stroke-width: 1.2; }
+.oa-sq .today { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: square; }
+
+/* ---- type: Space Grotesk, tabular figures */
+text { font-family: "Space Grotesk", system-ui, sans-serif; font-variant-numeric: tabular-nums; fill: var(--ink); }
+text.bold { font-weight: 700; }
+text.caps { font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px; }
+text.text { font-weight: 500; }
+text.big { letter-spacing: -1px; }
+text.hot { fill: var(--accent); }
+.oa-caps { font: 700 13px/1 "Space Grotesk", system-ui, sans-serif; color: var(--ink); text-transform: uppercase; letter-spacing: 1.6px; }
+
+/* ---- the page */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--ground); }
+/* The title above, with its solid bar; the uptime beneath, with its bar
+   and the nested squares at the right. */
+.oa-head { flex: none; height: 80px; box-sizing: border-box; padding: 0 28px; }
+.oa-bar5 { height: 71px; box-sizing: border-box; padding-top: 44px; border-bottom: 5px solid var(--ink); display: flex; justify-content: space-between; align-items: flex-start; }
+.oa-foot { flex: none; height: 186px; box-sizing: border-box; padding: 10px 28px 0; }
+.oa-up { border-top: 5px solid var(--ink); display: flex; justify-content: space-between; align-items: flex-start; }
+.oa-uptext { padding-top: 10px; }
+.oa-uptext .oa-caps { font-size: 11px; }
+.oa-big { font: 700 64px/1 "Space Grotesk", system-ui, sans-serif; color: var(--ink); letter-spacing: -1px; margin-top: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.oa-text { font: 500 11px/1 "Space Grotesk", system-ui, sans-serif; color: var(--ink); margin-top: 4px; }
+.oa-sq { flex: none; width: 124px; height: 124px; margin-top: 7px; margin-right: -4px; display: block; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.oa-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* The script gives every group the same scale; each sits in the middle of
+   its cell. */
+.oa-fill { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.oa-art { display: block; flex: none; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout in one column: each group's least height. */
+.groups > [data-section="clock"] { min-height: 240px; }
+.groups > [data-section="temps"] { min-height: 220px; }
+.groups > [data-section="bars"] { min-height: 190px; }
+.groups > [data-section="fans"] { min-height: 150px; }
+.groups > [data-section="storage"] { min-height: 200px; }
+.groups > [data-section="network"] { min-height: 330px; }
+/* Side by side the groups share rows: no least heights there. */
+[data-rg-columns]:not([data-rg-columns="1"]) .groups > * { min-height: 0; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a caps title */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The uptime takes no room when a custom layout shows it as a widget. */
+.panel:has(.rg-widget-uptime) .oa-foot { visibility: hidden; }
+.oa-shell { padding: 4px 14px; }
+.oa-title { margin: 12px 14px 4px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 700 11px/1.2 "Space Grotesk", system-ui, sans-serif; color: var(--ink); text-transform: uppercase; letter-spacing: 1.6px; }
+.oa-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .oa-w { width: 100%; height: 100%; }
+.oa-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }

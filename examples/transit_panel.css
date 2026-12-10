@@ -1,0 +1,118 @@
+/* Transit Map Sensor Panel: stylesheet for transit_panel.html (rg-Sens CSS
+   Template displayer). The font, the maps and the layout. The line colours
+   are the same on both maps; a map setting is only a set of variables.
+   Setup notes are at the top of the HTML file. */
+
+/* Bundled font, SIL Open Font License (OFL.txt in its folder): Jost, the
+   variable font, at 500 and 700. Keep the fonts folder next to this file. */
+@font-face { font-family: "Jost"; font-weight: 100 900; font-style: normal;
+  src: local("Jost"), url("fonts/jost/Jost%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Map: day (Day) or night (Night). */
+  --map-name: day;
+  /* Frames a second for the fan trains and sliding trains; 0 stops them. */
+  --motion-fps: 10;
+  /* Lines' full scale when a sensor has no maximum of its own. Clocks are
+     in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The network lines' full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* Day */
+  --ground: #F6F4EE; --ink: #1B1D22; --label: rgba(27, 29, 34, 0.62); --grey: #9AA0A6; --sec: #6B7078;
+}
+:root[data-map="night"] { --ground: #14161A; --ink: #F2F1EC; --label: rgba(242, 241, 236, 0.62); --grey: #5A6068; --sec: #5A6068; }
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- line colours: a class on the line (or its group) sets --c */
+.c-red { --c: #E4322B; } .c-blue { --c: #1E66D0; } .c-green { --c: #1F9D55; } .c-orange { --c: #F28C1E; }
+.c-purple { --c: #8E4EC6; } .c-teal { --c: #12A3A3; } .c-pink { --c: #E0478E; } .c-brown { --c: #8A5A3B; }
+/* A full storage line turns red. */
+.tn-pool.full { --c: #E4322B; }
+
+/* ---- the map: lines, stations, interchanges, trains, badges */
+.ln { fill: none; stroke: var(--c, var(--ink)); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.ln.net, .ln.trunk { stroke-width: 6; }
+.ln.fan { stroke-width: 7; }
+.ln.trunk { stroke: var(--grey); }
+.guide { fill: none; stroke: var(--grey); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 6; }
+.rule { fill: none; stroke: var(--ink); stroke-width: 3; }
+.st { fill: var(--ground); stroke: var(--ink); stroke-width: 2.2; }
+.st.on { fill: var(--c); }
+.ix { fill: var(--ground); stroke: var(--ink); stroke-width: 3.4; }
+.tr-o { fill: var(--ground); stroke: var(--ink); stroke-width: 2.6; }
+.tr-d { fill: var(--c); }
+.sh-o { fill: var(--ink); } .sh-d { fill: var(--ground); }
+.badge rect { fill: var(--c); }
+.badge.sec rect { fill: var(--sec); }
+
+/* ---- type: one geometric signage face */
+text { font-family: "Jost", system-ui, sans-serif; font-feature-settings: "tnum" 1; }
+text.b { font-weight: 700; fill: var(--ink); }
+text.big { letter-spacing: -0.5px; }
+text.lab { font-weight: 500; fill: var(--label); }
+text.bdg { font-weight: 700; fill: #FFFFFF; letter-spacing: 0.8px; }
+text.val.hot { fill: #E4322B; }
+.tn-pool.full text.name { fill: #E4322B; }
+
+/* ---- the page */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--ground); }
+/* The title above, the uptime line beneath, at the design's size. */
+.tn-head { flex: none; height: 84px; padding: 0 28px; box-sizing: border-box; }
+.tn-rule { height: 75.5px; box-sizing: border-box; border-bottom: 3px solid var(--ink); display: flex; align-items: baseline;
+  justify-content: space-between; padding-top: 37px; font-family: "Jost", system-ui, sans-serif; font-feature-settings: "tnum" 1; }
+.tn-h1 { font-weight: 700; font-size: 22px; color: var(--ink); }
+.tn-date { font-weight: 500; font-size: 13px; color: var(--label); }
+.tn-foot { flex: none; height: 156px; }
+.tn-hd { display: block; width: 480px; height: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.tn-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* The script gives every group the same size; each sits in the middle of
+   its cell. */
+.tn-fill { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.tn-art { display: block; flex: none; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout: each group's least height; what is left is shared. */
+.groups > [data-section="clock"] { min-height: 280px; }
+.groups > [data-section="cpu"] { min-height: 180px; }
+.groups > [data-section="gpu"] { min-height: 180px; }
+.groups > [data-section="fans"] { min-height: 120px; }
+.groups > [data-section="storage"] { min-height: 150px; }
+.groups > [data-section="network"] { min-height: 330px; }
+
+/* Side by side the groups share one row: no least heights there. */
+[data-rg-columns]:not([data-rg-columns="1"]) .groups > * { min-height: 0; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a bold title */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The uptime line takes no room when a custom layout shows it as a widget. */
+.panel:has(.rg-widget-uptime) .tn-foot { visibility: hidden; }
+.tn-shell { padding: 4px 14px; }
+.tn-title { margin: 10px 14px 4px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 700 18px/1.2 "Jost", system-ui, sans-serif; color: var(--ink); }
+.tn-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .tn-w { width: 100%; height: 100%; }
+.tn-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }

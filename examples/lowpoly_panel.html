@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=480">
+<meta name="rg-design-size" content="480x1920">
+<meta name="rg-layouts" content="480x1920 960x1440 1440x1170 2400x756">
+<meta name="rg-group-size" content="480x330+274">
+<title>Low-Poly Sensor Panel</title>
+<!--
+  Low-Poly sensor panel for the rg-Sens CSS Template displayer, 480x1920
+  portrait: faceted triangles, like folded paper or cut gems. A backdrop of
+  dark flat-shaded triangles, and bright faceted shapes in front: a
+  seven-segment clock, crystals, pinwheels, gems and a mountain range, each
+  a handful of flat polygons lit from the upper left. No gradients, outlines
+  or shadows; thin geometric capitals in white. A sibling of the other
+  example panels: the same placeholders 0-73 and the same setup.
+
+  Setup: give the panel a Combination source, choose this file as the template
+  under Display, and press Scan Placeholders. That adds the sensors below under
+  Content (ones you already have are kept and reused) and binds every
+  placeholder to the sensor with the matching source and metric:
+
+    Clock      time, day name, day, month
+    CPU        three sensors: temperature, usage, frequency
+    GPU        four sensors: temperature, utilization, core clock, power usage
+    Fan Speed  up to four fans (the sensor's caption names the fan)
+    Memory     used
+    GPU        memory used (the Video gem)
+    Disk       used
+    Network    two sensors: download speed, upload speed
+    Uptime     one sensor
+
+  Anything left unbound is hidden: a crystal, a pinwheel, a gem, a whole
+  group. The processor's Power crystal has no rg-Sens source and stays
+  hidden unless you bind a sensor to it by hand.
+
+  A crystal grows with its reading: a temperature from 20 to 100 degrees,
+  its hue warming from blue to green to yellow, red from 85 with "hot"
+  under it; other crystals run to their sensor's maximum, else the full
+  scales below. A gem fills to the share in use and turns red from 90 %.
+  The mountain ranges show the last minute (31 samples, 2 s apart),
+  download behind and upload in front, scaled to the minute's peak or a
+  fixed full scale, in MB/s whatever unit the sensor reports.
+
+  Motion: one more triangle of the seconds strip lights each second; the
+  pinwheels turn once every 4800 / rpm seconds at --motion-fps frames a
+  second. 0 stops them, as do the panel's Animation switch and the
+  system's reduced-motion setting; the strip still steps.
+
+  Options (the panel's Display tab, or the top of lowpoly_panel.css): the
+  stone (Glacier, Amethyst, Moss), how the design fits the panel, the frame
+  rate and the full scales.
+
+  Size: the design is drawn for 480x1920, but its five groups re-arrange to
+  suit the panel: one column of five, two or three columns, or five side by
+  side, the title above and the uptime beneath. The backdrop is drawn for
+  whatever size the panel has.
+
+  Font: Josefin Sans (the variable font, at 300, 400 and 600), bundled under
+  examples/fonts (SIL Open Font License). Nothing is fetched from the
+  network.
+-->
+<link rel="stylesheet" href="lowpoly_panel.css">
+</head>
+<body>
+<div class="panel">
+  <canvas class="lp-back" aria-hidden="true"></canvas>
+  <header class="lp-head"><span class="lp-caps">System sensors</span><span class="lp-caps" data-date data-day-name="1" data-day="2" data-month="3">Fri 13 Nov</span></header>
+  <div class="groups">
+<!--rg-groups 0-71-->
+<section class="lp-bay" data-section="clock"><div class="lp-fill" data-need="0"><svg class="lp-art" viewBox="0 66 480 290" preserveAspectRatio="xMidYMid meet"><g class="lp-digits" data-time="0" data-hm="1714"></g><g class="lp-secs"></g><text class="caps" x="30" y="326" font-size="11">Seconds</text><text class="caps" x="450" y="326" font-size="11" text-anchor="end">60</text></svg></div></section>
+<section class="lp-bay" data-section="crystals"><div class="lp-fill"><svg class="lp-art" viewBox="0 356 480 414" preserveAspectRatio="xMidYMid meet"><text class="bold" x="28" y="392" font-size="14">CPU</text><g class="lp-crystal" data-need="5" data-cx="50" data-base="700" data-w="38" data-hmax="250" data-hue="temp" data-kind="temp" data-v="5" data-u="6" data-max="7" data-scale="100" data-seed="1" data-f="0.475"><g class="shape"></g><text class="bold val" x="50" y="728" font-size="15" text-anchor="middle">58°</text><text class="caps" x="50" y="746" font-size="9.5" text-anchor="middle" data-lab="temp">temp</text></g><g class="lp-crystal" data-need="9" data-cx="100" data-base="700" data-w="38" data-hmax="250" data-hue="cpu" data-kind="pct" data-v="9" data-u="10" data-max="11" data-scale="100" data-seed="2" data-f="0.34"><g class="shape"></g><text class="bold val" x="100" y="728" font-size="15" text-anchor="middle">34%</text><text class="caps" x="100" y="746" font-size="9.5" text-anchor="middle" data-lab="load">load</text></g><g class="lp-crystal" data-need="13" data-cx="150" data-base="700" data-w="38" data-hmax="250" data-hue="cpu" data-kind="ghz" data-v="13" data-u="14" data-max="15" data-scale="--cpu-clock-max" data-seed="3" data-f="0.765"><g class="shape"></g><text class="bold val" x="150" y="728" font-size="15" text-anchor="middle">4.21</text><text class="caps" x="150" y="746" font-size="9.5" text-anchor="middle" data-lab="GHz">GHz</text></g><g class="lp-crystal" data-need="17" data-cx="200" data-base="700" data-w="38" data-hmax="250" data-hue="cpu" data-kind="w" data-v="17" data-u="18" data-max="19" data-scale="--cpu-power-max" data-seed="4" data-f="0.52"><g class="shape"></g><text class="bold val" x="200" y="728" font-size="15" text-anchor="middle">65</text><text class="caps" x="200" y="746" font-size="9.5" text-anchor="middle" data-lab="watts">watts</text></g><text class="bold" x="252" y="392" font-size="14">GPU</text><g class="lp-crystal" data-need="21" data-cx="274" data-base="700" data-w="38" data-hmax="250" data-hue="temp" data-kind="temp" data-v="21" data-u="22" data-max="23" data-scale="100" data-seed="5" data-f="0.55"><g class="shape"></g><text class="bold val" x="274" y="728" font-size="15" text-anchor="middle">64°</text><text class="caps" x="274" y="746" font-size="9.5" text-anchor="middle" data-lab="temp">temp</text></g><g class="lp-crystal" data-need="25" data-cx="324" data-base="700" data-w="38" data-hmax="250" data-hue="gpu" data-kind="pct" data-v="25" data-u="26" data-max="27" data-scale="100" data-seed="6" data-f="0.71"><g class="shape"></g><text class="bold val" x="324" y="728" font-size="15" text-anchor="middle">71%</text><text class="caps" x="324" y="746" font-size="9.5" text-anchor="middle" data-lab="load">load</text></g><g class="lp-crystal" data-need="29" data-cx="374" data-base="700" data-w="38" data-hmax="250" data-hue="gpu" data-kind="ghz" data-v="29" data-u="30" data-max="31" data-scale="--gpu-clock-max" data-seed="7" data-f="0.738"><g class="shape"></g><text class="bold val" x="374" y="728" font-size="15" text-anchor="middle">1.92</text><text class="caps" x="374" y="746" font-size="9.5" text-anchor="middle" data-lab="GHz">GHz</text></g><g class="lp-crystal" data-need="33" data-cx="424" data-base="700" data-w="38" data-hmax="250" data-hue="gpu" data-kind="w" data-v="33" data-u="34" data-max="35" data-scale="--gpu-power-max" data-seed="8" data-f="0.607"><g class="shape"></g><text class="bold val" x="424" y="728" font-size="15" text-anchor="middle">182</text><text class="caps" x="424" y="746" font-size="9.5" text-anchor="middle" data-lab="watts">watts</text></g></svg></div></section>
+<section class="lp-bay" data-section="fans"><div class="lp-fill"><svg class="lp-art" viewBox="0 770 480 190" preserveAspectRatio="xMidYMid meet"><text class="caps" x="28" y="802" font-size="11">Fans</text><text class="caps" x="452" y="802" font-size="11" text-anchor="end">rpm</text><g class="lp-fan" data-need="37" data-v="37"><g class="lp-pin" data-cx="81" data-cy="858" transform="translate(81 858)"><g class="rot"></g></g><text class="bold rpm" x="81" y="920" font-size="17" text-anchor="middle">1240</text><text class="caps" x="81" y="938" font-size="9.5" text-anchor="middle" data-lab="CPU" data-cap="36" data-maxlen="10">CPU</text></g><g class="lp-fan" data-need="41" data-v="41"><g class="lp-pin" data-cx="187" data-cy="858" transform="translate(187 858)"><g class="rot"></g></g><text class="bold rpm" x="187" y="920" font-size="17" text-anchor="middle">1680</text><text class="caps" x="187" y="938" font-size="9.5" text-anchor="middle" data-lab="GPU" data-cap="40" data-maxlen="10">GPU</text></g><g class="lp-fan" data-need="45" data-v="45"><g class="lp-pin" data-cx="293" data-cy="858" transform="translate(293 858)"><g class="rot"></g></g><text class="bold rpm" x="293" y="920" font-size="17" text-anchor="middle">860</text><text class="caps" x="293" y="938" font-size="9.5" text-anchor="middle" data-lab="Intake" data-cap="44" data-maxlen="10">Intake</text></g><g class="lp-fan" data-need="49" data-v="49"><g class="lp-pin" data-cx="399" data-cy="858" transform="translate(399 858)"><g class="rot"></g></g><text class="bold rpm" x="399" y="920" font-size="17" text-anchor="middle">920</text><text class="caps" x="399" y="938" font-size="9.5" text-anchor="middle" data-lab="Exhaust" data-cap="48" data-maxlen="10">Exhaust</text></g></svg></div></section>
+<section class="lp-bay" data-section="storage"><div class="lp-fill"><svg class="lp-art" viewBox="0 960 480 270" preserveAspectRatio="xMidYMid meet"><text class="caps" x="28" y="986" font-size="11">Storage</text><text class="caps" x="452" y="986" font-size="11" text-anchor="end">in use</text><g class="lp-store" data-need="53" data-v="53" data-u="54" data-max="55"><g class="lp-gem" data-cx="98.5" data-cy="1072" data-r="60" data-hue="gold" data-f="0.569"></g><text class="bold pct" x="98.5" y="1170" font-size="26" text-anchor="middle">57%</text><text class="caps" x="98.5" y="1190" font-size="10.5" text-anchor="middle" data-lab="Memory">Memory</text><text class="caps" x="98.5" y="1206" font-size="10" text-anchor="middle" data-of>18.2 of 32 GB</text></g><g class="lp-store" data-need="57" data-v="57" data-u="58" data-max="59"><g class="lp-gem" data-cx="240" data-cy="1072" data-r="60" data-hue="rose" data-f="0.381"></g><text class="bold pct" x="240" y="1170" font-size="26" text-anchor="middle">38%</text><text class="caps" x="240" y="1190" font-size="10.5" text-anchor="middle" data-lab="Video">Video</text><text class="caps" x="240" y="1206" font-size="10" text-anchor="middle" data-of>6.1 of 16 GB</text></g><g class="lp-store" data-need="61" data-v="61" data-u="62" data-max="63"><g class="lp-gem" data-cx="381.5" data-cy="1072" data-r="60" data-hue="stone" data-f="0.412"></g><text class="bold pct" x="381.5" y="1170" font-size="26" text-anchor="middle">41%</text><text class="caps" x="381.5" y="1190" font-size="10.5" text-anchor="middle" data-lab="Disk">Disk</text><text class="caps" x="381.5" y="1206" font-size="10" text-anchor="middle" data-of>412 of 1000 GB</text></g></svg></div></section>
+<section class="lp-bay" data-section="network"><div class="lp-fill" data-need="65"><svg class="lp-art" viewBox="0 1230 480 482" preserveAspectRatio="xMidYMid meet"><g class="lp-net" data-in="65" data-in-unit="66" data-out="69" data-out-unit="70"><text class="caps" x="28" y="1262" font-size="11">Network, last 60 s</text><text class="bold rate" x="28" y="1310" font-size="34" data-rate="65" data-u="66">12.4</text><text class="caps" x="100" y="1310" font-size="11" data-unit-after data-dir="down">MB/s down</text><g data-need="69"><text class="thin rate" x="452" y="1310" font-size="34" text-anchor="end" data-rate="69" data-u="70">1.1</text><text class="caps" x="398" y="1310" font-size="11" text-anchor="end" data-unit-before data-dir="up">MB/s up</text></g><g class="range dn"></g><g class="range up" data-need="69"></g><text class="caps" x="28" y="1688" font-size="11">60 s ago</text><text class="caps" x="240" y="1688" font-size="11" text-anchor="middle" data-legend>Far range down · near range up</text><text class="caps" x="452" y="1688" font-size="11" text-anchor="end">Now</text></g></svg></div></section>
+<!--/rg-groups-->
+  </div>
+  <footer class="lp-foot"><div class="lp-up" data-need="73"><div class="lp-row"><span class="lp-caps">Uptime</span><span class="lp-caps">since boot</span></div><div class="lp-thin" data-up="73">4 d 7 h</div></div></footer>
+</div>
+<template data-rg-group="titled" data-rg-label="Titled">
+  <section class="lp-bay lp-shell" data-section><h2 class="lp-title"><span>{{title}}</span></h2><!--rg-items--></section>
+</template>
+<template data-rg-group="plain" data-rg-label="Untitled">
+  <section class="lp-bay lp-shell" data-section><!--rg-items--></section>
+</template>
+<template data-rg-widget="clock" data-rg-label="Faceted clock" data-rg-size="large" data-rg-sources="clock" data-rg-width="470" data-rg-height="278">
+  <div class="lp-w" data-need="{{time}}"><svg class="lp-art" viewBox="5 56 470 278" preserveAspectRatio="xMidYMid meet"><g class="lp-digits" data-time="{{time}}" data-hm="1714"></g><g class="lp-secs"></g><text class="caps" x="30" y="326" font-size="11">Seconds</text><text class="caps" x="450" y="326" font-size="11" text-anchor="end">60</text><text class="caps" x="452" y="74" font-size="11" text-anchor="end" data-date data-day-name="{{day_name}}" data-day="{{day}}" data-month="{{month_name}}">Fri 13 Nov</text></svg></div>
+</template>
+<template data-rg-widget="bar" data-rg-label="Crystal" data-rg-size="medium" data-rg-colors="stone cpu gpu gold rose ember" data-rg-width="110" data-rg-height="340">
+  <div class="lp-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="lp-art" viewBox="0 30 110 340" preserveAspectRatio="xMidYMid meet"><g class="lp-crystal" data-need="{{value}}" data-cx="55" data-base="330" data-w="38" data-hmax="250" data-hue="{{color}}" data-kind="auto" data-v="{{value}}" data-u="{{unit}}" data-max="{{max}}" data-scale="100" data-seed="9" data-f="0.6"><g class="shape"></g><text class="bold val" x="55" y="358" font-size="15" text-anchor="middle">58</text><text class="caps" x="55" y="376" font-size="9.5" text-anchor="middle" data-lab="Sensor" data-cap="{{caption}}" data-maxlen="10">Sensor</text></g></svg></div>
+</template>
+<template data-rg-widget="gauge" data-rg-label="Gem" data-rg-size="medium" data-rg-colors="stone cpu gpu gold rose ember" data-rg-width="160" data-rg-height="196">
+  <div class="lp-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="lp-art" viewBox="0 2 160 196" preserveAspectRatio="xMidYMid meet"><g class="lp-store" data-kind="auto" data-v="{{value}}" data-u="{{unit}}" data-max="{{max}}"><g class="lp-gem" data-cx="80" data-cy="70" data-r="60" data-hue="{{color}}" data-f="0.58"></g><text class="bold pct" x="80" y="166" font-size="24" text-anchor="middle">58</text><text class="caps" x="80" y="184" font-size="10.5" text-anchor="middle" data-lab="Sensor" data-cap="{{caption}}" data-maxlen="14">Sensor</text></g></svg></div>
+</template>
+<template data-rg-widget="pool" data-rg-label="Storage gem" data-rg-size="medium" data-rg-colors="stone cpu gpu gold rose ember" data-rg-default-for="memory disk" data-rg-width="160" data-rg-height="212">
+  <div class="lp-w" data-need="{{value}}"><svg class="lp-art" viewBox="0 2 160 212" preserveAspectRatio="xMidYMid meet"><g class="lp-store" data-need="{{value}}" data-v="{{value}}" data-u="{{unit}}" data-max="{{max}}"><g class="lp-gem" data-cx="80" data-cy="70" data-r="60" data-hue="{{color}}" data-f="0.569"></g><text class="bold pct" x="80" y="168" font-size="26" text-anchor="middle">57%</text><text class="caps" x="80" y="188" font-size="10.5" text-anchor="middle" data-lab="Storage" data-cap="{{caption}}" data-maxlen="14">Storage</text><text class="caps" x="80" y="204" font-size="10" text-anchor="middle" data-of>18.2 of 32 GB</text></g></svg></div>
+</template>
+<template data-rg-widget="fan" data-rg-label="Pinwheel" data-rg-size="small" data-rg-sources="fan" data-rg-width="106" data-rg-height="136">
+  <div class="lp-w" data-need="{{value}}"><svg class="lp-art" viewBox="0 4 106 136" preserveAspectRatio="xMidYMid meet"><g class="lp-fan" data-need="{{value}}" data-v="{{value}}"><g class="lp-pin" data-cx="53" data-cy="44" transform="translate(53 44)"><g class="rot"></g></g><text class="bold rpm" x="53" y="106" font-size="17" text-anchor="middle">1240</text><text class="caps" x="53" y="124" font-size="9.5" text-anchor="middle" data-lab="Fan" data-cap="{{caption}}" data-maxlen="10">Fan</text></g></svg></div>
+</template>
+<template data-rg-widget="graph" data-rg-label="Mountain ranges" data-rg-size="large" data-rg-default-for="network" data-rg-traces="2" data-rg-width="480" data-rg-height="460">
+  <div class="lp-w" data-need="{{value}}" data-traces="{{traces}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="lp-art" viewBox="0 1240 480 460" preserveAspectRatio="xMidYMid meet"><g class="lp-net" data-in="{{value}}" data-in-unit="{{unit}}" data-out="{{value@2}}" data-out-unit="{{unit@2}}"><text class="caps" x="28" y="1262" font-size="11">Network, last 60 s</text><text class="bold rate" x="28" y="1310" font-size="34" data-rate="{{value}}" data-u="{{unit}}">12.4</text><text class="caps" x="100" y="1310" font-size="11" data-unit-after data-dir="down">MB/s down</text><g data-need="{{value@2}}" data-trace2><text class="thin rate" x="452" y="1310" font-size="34" text-anchor="end" data-rate="{{value@2}}" data-u="{{unit@2}}">1.1</text><text class="caps" x="398" y="1310" font-size="11" text-anchor="end" data-unit-before data-dir="up">MB/s up</text></g><g class="range dn"></g><g class="range up" data-need="{{value@2}}" data-trace2></g><text class="caps" x="28" y="1688" font-size="11">60 s ago</text><text class="caps" x="240" y="1688" font-size="11" text-anchor="middle" data-legend>Far range down · near range up</text><text class="caps" x="452" y="1688" font-size="11" text-anchor="end">Now</text></g></svg></div>
+</template>
+<template data-rg-widget="reading" data-rg-label="Figure" data-rg-size="small" data-rg-width="160" data-rg-height="80">
+  <div class="lp-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="lp-art" viewBox="0 0 160 80" preserveAspectRatio="xMidYMid meet"><g class="lp-read" data-kind="auto" data-v="{{value}}" data-u="{{unit}}" data-max="{{max}}"><text class="caps" x="10" y="22" font-size="10.5" data-lab="Sensor" data-cap="{{caption}}" data-maxlen="16">Sensor</text><text class="bold val" x="10" y="66" font-size="34">58</text></g></svg></div>
+</template>
+<template data-rg-widget="uptime" data-rg-label="Thin figure" data-rg-size="medium" data-rg-sources="uptime" data-rg-width="300" data-rg-height="96">
+  <div class="lp-w" data-need="{{seconds}}"><svg class="lp-art" viewBox="0 0 300 96" preserveAspectRatio="xMidYMid meet"><text class="caps" x="10" y="22" font-size="11">Uptime</text><text class="thin up" x="10" y="80" font-size="52" data-up="{{seconds}}">4 d 7 h</text></svg></div>
+</template>
+<script type="application/json" id="rg-template-options">
+[
+    {"id": "stone", "label": "Stone", "type": "choice", "var": "--stone", "default": "glacier", "choices": [{"value": "glacier", "label": "Glacier"}, {"value": "amethyst", "label": "Amethyst"}, {"value": "moss", "label": "Moss"}]},
+    {"id": "fit", "label": "Fit to panel", "type": "choice", "var": "--rg-fit", "default": "fill", "help": "How the design is fitted to the panel's size", "choices": [{"value": "fill", "label": "Arrange and stretch to fit"}, {"value": "cover", "label": "Fill the panel (crop)"}, {"value": "contain", "label": "Fit inside (bands)"}, {"value": "stretch", "label": "Stretch"}]},
+    {"id": "columns", "label": "Layout", "type": "choice", "var": "--rg-columns", "default": "0", "help": "How many columns the groups are arranged in", "choices": [{"value": "0", "label": "Automatic"}, {"value": "1", "label": "One column (1 x 5)"}, {"value": "2", "label": "Two columns (2 x 3)"}, {"value": "3", "label": "Three columns (3 x 2)"}, {"value": "5", "label": "Five columns (5 x 1)"}]},
+    {"id": "fps", "label": "Motion frames per second", "type": "number", "var": "--motion-fps", "min": 0, "max": 30, "step": 1, "default": 10, "help": "The pinwheels; 0 stops them (the seconds strip still steps)"},
+    {"id": "cpu_clock_max", "label": "CPU clock full scale (GHz)", "type": "number", "var": "--cpu-clock-max", "min": 1, "max": 10, "step": 0.1, "default": 5.5, "help": "Used when the sensor has no maximum of its own"},
+    {"id": "cpu_power_max", "label": "CPU power full scale (W)", "type": "number", "var": "--cpu-power-max", "min": 10, "max": 1000, "step": 5, "default": 125},
+    {"id": "gpu_clock_max", "label": "GPU clock full scale (GHz)", "type": "number", "var": "--gpu-clock-max", "min": 0.5, "max": 10, "step": 0.1, "default": 2.6},
+    {"id": "gpu_power_max", "label": "GPU power full scale (W)", "type": "number", "var": "--gpu-power-max", "min": 10, "max": 1500, "step": 5, "default": 300},
+    {"id": "net_in_max", "label": "Download full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-in-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the range to the minute's peak"},
+    {"id": "net_out_max", "label": "Upload full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-out-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the range to the minute's peak"}
+]
+</script>
+
+<script type="application/json" id="rg-placeholder-config">
+{
+    "0": {"hint": "Clock - Time", "source": "clock", "instance": 1, "field": "time"},
+    "1": {"hint": "Clock - Day name", "source": "clock", "instance": 1, "field": "day_name"},
+    "2": {"hint": "Clock - Day of month", "source": "clock", "instance": 1, "field": "day", "format": "{:.0}"},
+    "3": {"hint": "Clock - Month name", "source": "clock", "instance": 1, "field": "month_name"},
+    "4": {"hint": "CPU temperature (gauge) - Caption", "source": "cpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "5": {"hint": "CPU temperature (gauge) - Value", "source": "cpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "6": {"hint": "CPU temperature (gauge) - Unit", "source": "cpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "7": {"hint": "CPU temperature (gauge) - Max", "source": "cpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "8": {"hint": "CPU usage - Caption", "source": "cpu", "metric": "usage", "instance": 0, "field": "caption"},
+    "9": {"hint": "CPU usage - Value", "source": "cpu", "metric": "usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "10": {"hint": "CPU usage - Unit", "source": "cpu", "metric": "usage", "instance": 0, "field": "unit"},
+    "11": {"hint": "CPU usage - Max", "source": "cpu", "metric": "usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "12": {"hint": "CPU frequency - Caption", "source": "cpu", "metric": "frequency", "instance": 0, "field": "caption"},
+    "13": {"hint": "CPU frequency - Value", "source": "cpu", "metric": "frequency", "instance": 0, "field": "value", "format": "{:.2}"},
+    "14": {"hint": "CPU frequency - Unit", "source": "cpu", "metric": "frequency", "instance": 0, "field": "unit"},
+    "15": {"hint": "CPU frequency - Max", "source": "cpu", "metric": "frequency", "instance": 0, "field": "max", "format": "{:.2}"},
+    "16": {"hint": "CPU power (no source; map by hand) - Caption", "source": "", "instance": 0, "field": "caption"},
+    "17": {"hint": "CPU power (no source; map by hand) - Value", "source": "", "instance": 0, "field": "value", "format": "{:.0}"},
+    "18": {"hint": "CPU power (no source; map by hand) - Unit", "source": "", "instance": 0, "field": "unit"},
+    "19": {"hint": "CPU power (no source; map by hand) - Max", "source": "", "instance": 0, "field": "max", "format": "{:.0}"},
+    "20": {"hint": "GPU temperature (gauge) - Caption", "source": "gpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "21": {"hint": "GPU temperature (gauge) - Value", "source": "gpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "22": {"hint": "GPU temperature (gauge) - Unit", "source": "gpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "23": {"hint": "GPU temperature (gauge) - Max", "source": "gpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "24": {"hint": "GPU utilisation - Caption", "source": "gpu", "metric": "utilization", "instance": 0, "field": "caption"},
+    "25": {"hint": "GPU utilisation - Value", "source": "gpu", "metric": "utilization", "instance": 0, "field": "value", "format": "{:.0}"},
+    "26": {"hint": "GPU utilisation - Unit", "source": "gpu", "metric": "utilization", "instance": 0, "field": "unit"},
+    "27": {"hint": "GPU utilisation - Max", "source": "gpu", "metric": "utilization", "instance": 0, "field": "max", "format": "{:.0}"},
+    "28": {"hint": "GPU core clock - Caption", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "caption"},
+    "29": {"hint": "GPU core clock - Value", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "value", "format": "{:.0}"},
+    "30": {"hint": "GPU core clock - Unit", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "unit"},
+    "31": {"hint": "GPU core clock - Max", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "max", "format": "{:.0}"},
+    "32": {"hint": "GPU power - Caption", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "caption"},
+    "33": {"hint": "GPU power - Value", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "34": {"hint": "GPU power - Unit", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "unit"},
+    "35": {"hint": "GPU power - Max", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "36": {"hint": "Fan 1 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "37": {"hint": "Fan 1 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "38": {"hint": "Fan 1 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "39": {"hint": "Fan 1 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "40": {"hint": "Fan 2 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "41": {"hint": "Fan 2 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "42": {"hint": "Fan 2 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "43": {"hint": "Fan 2 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "44": {"hint": "Fan 3 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "45": {"hint": "Fan 3 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "46": {"hint": "Fan 3 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "47": {"hint": "Fan 3 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "48": {"hint": "Fan 4 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "49": {"hint": "Fan 4 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "50": {"hint": "Fan 4 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "51": {"hint": "Fan 4 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "52": {"hint": "Memory used - Caption", "source": "memory", "metric": "used", "instance": 0, "field": "caption"},
+    "53": {"hint": "Memory used - Value", "source": "memory", "metric": "used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "54": {"hint": "Memory used - Unit", "source": "memory", "metric": "used", "instance": 0, "field": "unit"},
+    "55": {"hint": "Memory used - Max", "source": "memory", "metric": "used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "56": {"hint": "GPU memory used - Caption", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "caption"},
+    "57": {"hint": "GPU memory used - Value", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "58": {"hint": "GPU memory used - Unit", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "unit"},
+    "59": {"hint": "GPU memory used - Max", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "60": {"hint": "Disk used - Caption", "source": "disk", "metric": "used", "instance": 0, "field": "caption"},
+    "61": {"hint": "Disk used - Value", "source": "disk", "metric": "used", "instance": 0, "field": "value", "format": "{:.0}"},
+    "62": {"hint": "Disk used - Unit", "source": "disk", "metric": "used", "instance": 0, "field": "unit"},
+    "63": {"hint": "Disk used - Max", "source": "disk", "metric": "used", "instance": 0, "field": "max", "format": "{:.0}"},
+    "64": {"hint": "Network download - Caption", "source": "network", "metric": "download_speed", "instance": 0, "field": "caption"},
+    "65": {"hint": "Network download - Value", "source": "network", "metric": "download_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "66": {"hint": "Network download - Unit", "source": "network", "metric": "download_speed", "instance": 0, "field": "unit"},
+    "67": {"hint": "Network download - Max", "source": "network", "metric": "download_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "68": {"hint": "Network upload - Caption", "source": "network", "metric": "upload_speed", "instance": 0, "field": "caption"},
+    "69": {"hint": "Network upload - Value", "source": "network", "metric": "upload_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "70": {"hint": "Network upload - Unit", "source": "network", "metric": "upload_speed", "instance": 0, "field": "unit"},
+    "71": {"hint": "Network upload - Max", "source": "network", "metric": "upload_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "72": {"hint": "Clock - Hour (for morning / afternoon / evening / night)", "source": "clock", "instance": 1, "field": "hour", "format": "{:.0}"},
+    "73": {"hint": "Uptime - Seconds", "source": "uptime", "instance": 1, "field": "seconds", "format": "{:.0}"}
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var T_MIN = 20, T_MAX = 100, HOT = 85, FULL = 0.9, HOT_HUE = 4;
+  var SAMPLES = 31, SAMPLE_MS = 2000;            // one minute on the ranges
+  var root = document.documentElement;
+  var css = getComputedStyle(root);
+  function cssNum(name, fallback) { var n = parseFloat(css.getPropertyValue(name)); return isFinite(n) ? n : fallback; }
+
+  // The stone: six numbers colour everything (backdrop top and bottom hue,
+  // backdrop saturation, the bright key hue, the CPU and GPU hues).
+  var STONES = {
+    glacier: { h0: 218, h1: 196, sat: 52, key: 190, a: 268, b: 162 },
+    amethyst: { h0: 262, h1: 300, sat: 42, key: 285, a: 200, b: 330 },
+    moss: { h0: 170, h1: 140, sat: 38, key: 150, a: 80, b: 195 }
+  };
+  var stoneName = (css.getPropertyValue('--stone') || 'glacier').trim();
+  if (!STONES[stoneName]) stoneName = 'glacier';
+  var S = STONES[stoneName];
+  root.setAttribute('data-stone', stoneName);
+  root.style.setProperty('--ground', hsl(S.h0, S.sat, 12));
+  // A widget's colour names a hue.
+  var HUES = { stone: S.key, cpu: S.a, gpu: S.b, gold: 44, rose: 322, ember: 32 };
+  function hueOf(name) { return HUES[name] !== undefined ? HUES[name] : S.key; }
+
+  function rnd(n) { var x = Math.sin(12.9898 * n + 4.1) * 43758.5453; return x - Math.floor(x); }
+  function hsl(h, s, l) {
+    l = Math.max(3, Math.min(97, l));
+    return 'hsl(' + Math.round(((h % 360) + 360) % 360) + ',' + Math.round(s) + '%,' + Math.round(l) + '%)';
+  }
+  function f1(n) { return (Math.round(n * 10) / 10).toString(); }
+  function poly(pts, fill) {
+    var d = 'M' + pts.map(function (p) { return f1(p[0]) + ' ' + f1(p[1]); }).join(' L') + ' Z';
+    return '<path d="' + d + '" fill="' + fill + '" stroke="' + fill + '"></path>';      // the stroke hides hairline seams
+  }
+  function num(v) {
+    if (v === undefined || v === null) return NaN;
+    var n = parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? n : NaN;
+  }
+  function known(s) { return s !== undefined && s !== null && s !== '' && s !== '--'; }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function attr(el, name, value) { if (el && el.getAttribute(name) !== value) el.setAttribute(name, value); }
+  function text(el, value) { if (el && el.textContent !== value) el.textContent = value; }
+  function html(el, value) { if (el && el.lastHtml !== value) { el.lastHtml = value; el.innerHTML = value; } }
+  function each(sel, fn, scope) { Array.prototype.forEach.call((scope || document).querySelectorAll(sel), fn); }
+  function hide(el, on) { if (el.hasAttribute('hidden') !== on) el.toggleAttribute('hidden', on); }
+  function flag(el, cls, on) { if (el && el.classList.contains(cls) !== on) el.classList.toggle(cls, on); }
+  function isMhz(u) { return /^mhz$/i.test(String(u || '').trim()); }
+  function isTemp(u) { return /^°?[CFK]$|CELSIUS|FAHRENHEIT|KELVIN/.test(String(u || '').replace(/\s/g, '').toUpperCase()); }
+  function unitWord(u) { u = String(u || '').trim(); return isTemp(u) || isFinite(num(u)) ? '' : u; }
+  function degC(t, u) {
+    u = String(u || '').replace(/\s/g, '').toUpperCase();
+    return /F/.test(u) ? (t - 32) * 5 / 9 : /^K$|KELVIN/.test(u) ? t - 273.15 : t;
+  }
+  function fmt(n, places) {
+    if (!isFinite(n)) return '--';
+    var p = Math.abs(n) >= 100 ? 0 : places;
+    return n.toLocaleString('en-US', { maximumFractionDigits: p, useGrouping: false });
+  }
+  function plain(n) { return fmt(n, 1); }
+  function limits(v, id) {
+    var m = document.querySelector('[data-limits-for="' + id + '"]'), mx = NaN, mn = NaN;
+    if (m) { mx = num(v[m.getAttribute('data-max')]); mn = num(v[m.getAttribute('data-min')]); }
+    else if (/^\d+$/.test(String(id)) && +id < 1000) mx = num(v[String(+id + 2)]);
+    var lo = isFinite(mn) && mx > mn ? mn : 0;
+    return [lo, mx > lo ? mx : 100];
+  }
+  function fit(s, n) {
+    s = String(s).replace(/_/g, ' ').trim();
+    if (n > 0 && s.length > n) {
+      var fan = /\b(?:fan|pump)\s*\d+$/i.exec(s);
+      if (fan && fan[0].length <= n && fan.index > 0) s = fan[0];
+      else {
+        var first = s.split(/[\s·-]+/)[0];
+        s = first && first.length <= n ? first : s.slice(0, n - 1).replace(/[\s·-]+$/, '') + '…';
+      }
+    }
+    return s;
+  }
+  function speedFactor(unit) {
+    var u = String(unit == null ? '' : unit).replace(/\s/g, '').toUpperCase();
+    return u === 'B/S' ? 1 / 1048576 : u === 'KB/S' ? 1 / 1024 : u === 'MB/S' ? 1 : u === 'GB/S' ? 1024 : NaN;
+  }
+  function nice(peak) {
+    var want = Math.max(peak * 1.05, 0.1), p = Math.pow(10, Math.floor(Math.log(want) / Math.LN10));
+    var steps = [1, 2, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= want) return steps[i] * p;
+    return 10 * p;
+  }
+
+  // ------------------------------------------------------- the backdrop
+  // A grid of 60 px cells over the whole panel, each grid point moved by up
+  // to 35 % of a cell (edge points stay on the edge), each cell split along
+  // one diagonal or the other, tones from the stone's backdrop hues. Drawn
+  // once for the panel's size, and again only when that changes.
+  var back = document.querySelector('.lp-back'), backKey = '';
+  function drawBack() {
+    var panel = back.parentNode, w = panel.clientWidth, h = panel.clientHeight;
+    if (!(w > 0 && h > 0)) return;
+    var box = panel.getBoundingClientRect(), k = (box.width / w || 1) * (window.devicePixelRatio || 1);
+    var key = w + 'x' + h + '@' + k.toFixed(3);
+    if (key === backKey) return;
+    backKey = key;
+    back.width = Math.round(w * k); back.height = Math.round(h * k);
+    var cols = Math.max(1, Math.round(w / 60)), rows = Math.max(1, Math.round(h / 60)), cw = w / cols, ch = h / rows;
+    var P = [];
+    for (var j = 0; j <= rows; j++) {
+      P.push([]);
+      for (var i = 0; i <= cols; i++) {
+        var x = i * cw, y = j * ch;
+        if (i > 0 && i < cols) x += (rnd(i * 17.3 + j * 131.7 + 1) - 0.5) * 0.7 * cw;
+        if (j > 0 && j < rows) y += (rnd(i * 41.9 + j * 7.13 + 2) - 0.5) * 0.7 * ch;
+        P[j].push([x, y]);
+      }
+    }
+    var c = back.getContext('2d');
+    c.setTransform(k, 0, 0, k, 0, 0);
+    c.lineWidth = 0.7; c.lineJoin = 'round';
+    function tri(a, b, d, n, yy) {
+      var col = hsl(S.h0 + (S.h1 - S.h0) * yy + (rnd(n) - 0.5) * 10, S.sat, 11 + 7 * Math.sin(3.1 * yy) + 7 * rnd(n + 0.5));
+      c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(d[0], d[1]); c.closePath();
+      c.fillStyle = col; c.strokeStyle = col; c.fill(); c.stroke();
+    }
+    for (j = 0; j < rows; j++) {
+      var yy = (j + 0.5) / rows;
+      for (i = 0; i < cols; i++) {
+        var p00 = P[j][i], p10 = P[j][i + 1], p01 = P[j + 1][i], p11 = P[j + 1][i + 1], n = (j * cols + i) * 2 + 7;
+        if (rnd(n * 3.7) < 0.5) { tri(p00, p10, p11, n, yy); tri(p00, p11, p01, n + 1, yy); }
+        else { tri(p00, p10, p01, n, yy); tri(p10, p11, p01, n + 1, yy); }
+      }
+    }
+  }
+
+  // ------------------------------------------------------- the clock
+  // Seven-segment digits 76 x 148, segments 20 thick with a 2 px gap, each
+  // segment two facets (upper/lower or left/right).
+  var SEGS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+  var DIGIT_X = [40, 132, 272, 364], DIGIT_Y = 96;
+  function hseg(x, y, w, n) {
+    var L = 82 + 12 * rnd(n);
+    return poly([[x, y], [x + 10, y - 10], [x + w - 10, y - 10], [x + w, y]], hsl(S.key, 55, L)) +
+      poly([[x, y], [x + w, y], [x + w - 10, y + 10], [x + 10, y + 10]], hsl(S.key, 55, L - 20));
+  }
+  function vseg(x, y, h, n) {
+    var L = 78 + 12 * rnd(n);
+    return poly([[x, y], [x - 10, y + 10], [x - 10, y + h - 10], [x, y + h]], hsl(S.key, 55, L)) +
+      poly([[x, y], [x, y + h], [x + 10, y + h - 10], [x + 10, y + 10]], hsl(S.key, 55, L - 24));
+  }
+  function digit(d, x, y, k) {
+    var on = SEGS[d] || '', s = '', n = k * 11 + 3;
+    if (on.indexOf('a') >= 0) s += hseg(x + 2, y, 72, n + 1);
+    if (on.indexOf('g') >= 0) s += hseg(x + 2, y + 74, 72, n + 2);
+    if (on.indexOf('d') >= 0) s += hseg(x + 2, y + 148, 72, n + 3);
+    if (on.indexOf('f') >= 0) s += vseg(x, y + 2, 70, n + 4);
+    if (on.indexOf('e') >= 0) s += vseg(x, y + 76, 70, n + 5);
+    if (on.indexOf('b') >= 0) s += vseg(x + 76, y + 2, 70, n + 6);
+    if (on.indexOf('c') >= 0) s += vseg(x + 76, y + 76, 70, n + 7);
+    return s;
+  }
+  function diamond(cx, cy) {
+    return poly([[cx, cy - 11], [cx - 11, cy], [cx, cy + 11]], hsl(S.key, 55, 88)) + poly([[cx, cy - 11], [cx, cy + 11], [cx + 11, cy]], hsl(S.key, 55, 64));
+  }
+  function drawDigits(g, hm) {
+    var s = '';
+    for (var k = 0; k < 4; k++) s += digit(+hm.charAt(k), DIGIT_X[k], DIGIT_Y, k);
+    html(g, s + diamond(240, 144) + diamond(240, 196));
+  }
+  // Sixty interlocking triangles, 14 wide, stepping 7 px from x 30; one more
+  // lights each second.
+  var secBase = '', lastSec = -1;
+  (function () {
+    for (var j = 0; j < 60; j++) secBase += poly(secTri(j), hsl(S.h1, S.sat, 22 + 6 * rnd(j + 300)));
+  })();
+  function secTri(j) {
+    var x = 30 + 7 * j;
+    return j % 2 === 0 ? [[x, 300], [x + 7, 280], [x + 14, 300]] : [[x, 280], [x + 14, 280], [x + 7, 300]];
+  }
+  function seconds() {
+    var s = new Date().getSeconds();
+    if (s === lastSec) return;
+    lastSec = s;
+    var up = '', dn = '';
+    for (var j = 0; j < s; j++) {
+      var p = secTri(j), d = 'M' + p.map(function (q) { return q[0] + ' ' + q[1]; }).join(' L') + ' Z ';
+      if (j % 2 === 0) up += d; else dn += d;
+    }
+    var lit = (up ? '<path d="' + up + '" fill="' + hsl(S.key, 70, 78) + '"></path>' : '') +
+      (dn ? '<path d="' + dn + '" fill="' + hsl(S.key, 70, 62) + '"></path>' : '');
+    each('.lp-secs', function (g) { html(g, secBase + lit); });
+  }
+
+  // ------------------------------------------------------- crystals
+  function crystalShape(cx, base, w, h, hue, sat, L) {
+    var left = cx - w / 2, right = cx + w / 2, rx = cx + 0.12 * w, top = base - h, cap = Math.min(0.4 * h, 0.9 * w), apex = [cx - 0.05 * w, top];
+    return poly([[left, base], [rx, base], [rx, top + 0.55 * cap], [left, top + cap]], hsl(hue, sat, L)) +
+      poly([[rx, base], [right, base], [right, top + 0.8 * cap], [rx, top + 0.55 * cap]], hsl(hue, sat, L - 20)) +
+      poly([[left, top + cap], [rx, top + 0.55 * cap], apex], hsl(hue, sat, L + 20)) +
+      poly([[rx, top + 0.55 * cap], [right, top + 0.8 * cap], apex], hsl(hue, sat, L - 6));
+  }
+  function drawCrystal(g, v, hot) {
+    var cx = +g.getAttribute('data-cx'), base = +g.getAttribute('data-base'), w = +g.getAttribute('data-w'), hmax = +g.getAttribute('data-hmax');
+    var seed = +g.getAttribute('data-seed') * 13, name = g.getAttribute('data-hue'), sat = 58, hue;
+    if (name === 'temp') { sat = 78; hue = hot ? HOT_HUE : 200 - 170 * Math.pow(clamp01(v), 1.3); }
+    else hue = hot ? HOT_HUE : hueOf(name);
+    var s = crystalShape(cx + 17, base, 14, 12 + 28 * rnd(seed + 1), hue, sat - 20, 58 + 8 * rnd(seed + 2)) +
+      crystalShape(cx - 15, base, 12, 12 + 28 * rnd(seed + 3), hue, sat - 24, 58 + 8 * rnd(seed + 4)) +
+      crystalShape(cx, base, w, 36 + hmax * clamp01(v), hue, sat, 58 + 8 * rnd(seed + 5));
+    html(g.querySelector('.shape'), s);
+  }
+
+  // ------------------------------------------------------- pinwheels
+  function drawPin(g) {
+    var s = '', h = S.key;
+    for (var i = 0; i < 6; i++) {
+      var a0 = i * Math.PI / 3;
+      var p = function (r, a) { return [r * Math.cos(a), r * Math.sin(a)]; };
+      s += poly([[0, 0], p(34, a0), p(24, a0 + 0.62)], hsl(h, 60, 80)) + poly([[0, 0], p(24, a0 + 0.62), p(10, a0 + 1.0)], hsl(h, 55, 56));
+    }
+    var hub = [];
+    for (var k = 0; k < 6; k++) hub.push([7 * Math.cos(k * Math.PI / 3), 7 * Math.sin(k * Math.PI / 3)]);
+    html(g.querySelector('.rot'), s + poly(hub, hsl(h, 30, 96)));
+  }
+
+  // ------------------------------------------------------- gems
+  // An octagonal cut: eight ring trapezoids (two triangles each) and the
+  // table; empty in the backdrop's hue, filled below the fill line.
+  var gemId = 0;
+  function gemFacets(cx, cy, r, colour) {
+    var s = '', O = [], I = [];
+    for (var k = 0; k < 8; k++) {
+      var a = (22.5 + 45 * k) * Math.PI / 180;
+      O.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); I.push([cx + 0.56 * r * Math.cos(a), cy + 0.56 * r * Math.sin(a)]);
+    }
+    for (k = 0; k < 8; k++) {
+      var n = (k + 1) % 8, lit = Math.cos((45 * k + 45 - 225) * Math.PI / 180);
+      s += poly([O[k], O[n], I[n]], colour(lit, 0)) + poly([O[k], I[n], I[k]], colour(lit, 1));
+    }
+    return s + poly(I, colour(null, 0));
+  }
+  function drawGem(g, v, hot) {
+    var cx = +g.getAttribute('data-cx'), cy = +g.getAttribute('data-cy'), r = +g.getAttribute('data-r');
+    var hue = hot ? HOT_HUE : hueOf(g.getAttribute('data-hue')), y = cy + 0.924 * r - 1.848 * r * clamp01(v);
+    if (!g.clipId) g.clipId = 'lp-gemclip-' + (++gemId);
+    var key = hue + ':' + f1(y);
+    if (g.gemKey === key) return;
+    g.gemKey = key;
+    var empty = gemFacets(cx, cy, r, function (lit, second) { return hsl(S.h1, 20, lit === null ? 27 : 21 + 6 * lit + 3 * second); });
+    var full = gemFacets(cx, cy, r, function (lit) {
+      return lit === null ? hsl(hue, 80, 68) : lit > 0.3 ? hsl(hue, 80, 76) : lit >= -0.3 ? hsl(hue, 78, 60) : hsl(hue, 74, 44);
+    });
+    html(g, empty + '<clipPath id="' + g.clipId + '"><rect x="' + f1(cx - r - 2) + '" y="' + f1(y) + '" width="' + f1(2 * r + 4) + '" height="' + f1(cy + r - y + 2) + '"></rect></clipPath>' +
+      '<g clip-path="url(#' + g.clipId + ')">' + full + '</g>' +
+      (v > 0.003 && v < 0.997 ? '<path class="fill-line" d="M' + f1(cx - r) + ' ' + f1(y) + ' H' + f1(cx + r) + '"></path>' : ''));
+  }
+
+  // ------------------------------------------------------- the ranges
+  // 31 peaks from x 28 to 452 standing on y 1660, a mid point under each,
+  // four facets per pair of neighbours lit by the slope.
+  function range(list, full, hue, sat, base0, seed) {
+    var x0 = 28, x1 = 452, base = 1660, n = SAMPLES, p = [], m = [], b = [], s = '';
+    for (var k = 0; k < n; k++) {
+      var i = list.length - n + k, v = i < 0 ? (list.length ? list[0] : 0) : list[i];
+      var x = x0 + (x1 - x0) * k / (n - 1), y = base - full * clamp01(v);
+      var f = 0.38 + 0.18 * rnd(seed + k * 3.1), dx = k === 0 || k === n - 1 ? 0 : (rnd(seed + k * 5.7) - 0.5) * 8;
+      p.push([x, y]); b.push([x, base]); m.push([x + dx, base - (base - y) * f]);
+    }
+    for (k = 0; k < n - 1; k++) {
+      var L = base0 + Math.max(-14, Math.min(14, 0.7 * (p[k + 1][1] - p[k][1]))) + 7 * rnd(seed + k * 7.3);
+      s += poly([p[k], p[k + 1], m[k]], hsl(hue, sat, L)) + poly([p[k + 1], m[k + 1], m[k]], hsl(hue, sat, L - 9)) +
+        poly([m[k], m[k + 1], b[k]], hsl(hue, sat, L - 18)) + poly([m[k + 1], b[k + 1], b[k]], hsl(hue, sat, L - 25));
+    }
+    return s;
+  }
+  function drawNet(g, din, dout) {
+    html(g.querySelector('.dn'), range(din, 300, S.key, 58, 62 - 4, 500));
+    if (dout) html(g.querySelector('.up'), range(dout, 96, 32, 82, 60 - 4, 900));
+  }
+  var hist = {}, latest = {}, everMapped = false, STORE = 'rg-lowpoly-history';
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+    if (saved && Date.now() - saved.at < 90000 && saved.hist) {
+      Object.keys(saved.hist).forEach(function (id) {
+        if (Array.isArray(saved.hist[id])) hist[id] = saved.hist[id].filter(isFinite).slice(-SAMPLES);
+      });
+    }
+  } catch (e) { /* no storage: the ranges start flat */ }
+  var DEMO_IN = [0.721, 0.799, 0.557, 0.579, 0.571, 0.562, 0.681, 0.414, 0.195, 0.205, 0.157, 0.397, 0.517, 0.362, 0.448, 0.477, 0.6, 0.879, 0.739, 0.578, 0.491, 0.309, 0.457, 0.484, 0.268, 0.249, 0.139, 0.239, 0.587, 0.598, 0.775], DEMO_OUT = [0.484, 0.522, 0.306, 0.147, 0.222, 0.23, 0.109, 0.19, 0.431, 0.473, 0.393, 0.481, 0.553, 0.361, 0.18, 0.232, 0.242, 0.102, 0.144, 0.382, 0.451, 0.38, 0.471, 0.576, 0.415, 0.218, 0.249, 0.259, 0.105, 0.106, 0.275];
+  function scaled(list, fixed, isSpeed) {
+    var full = fixed > 0 && isSpeed ? fixed : nice(Math.max.apply(null, list.concat([0])));
+    return list.map(function (n) { return n / full; });
+  }
+  function drawAllNets() {
+    each('.lp-net', function (g) {
+      if (!everMapped) { drawNet(g, DEMO_IN, DEMO_OUT); return; }
+      drawNet(g, scaled(hist[g.getAttribute('data-in')] || [], cssNum('--net-in-max', 0), g.inSpeed),
+        g.hasOut ? scaled(hist[g.getAttribute('data-out')] || [], cssNum('--net-out-max', 0), g.outSpeed) : null);
+    });
+  }
+  function sample() {
+    var any = false;
+    Object.keys(latest).forEach(function (id) {
+      var n = latest[id];
+      if (!isFinite(n)) return;
+      var list = hist[id] || (hist[id] = []);
+      list.push(Math.round(n * 1000) / 1000);
+      if (list.length > SAMPLES) list.shift();
+      any = true;
+    });
+    if (!any) return;
+    drawAllNets();
+    try { sessionStorage.setItem(STORE, JSON.stringify({ at: Date.now(), hist: hist })); } catch (e) { /* ignore */ }
+  }
+  setInterval(sample, SAMPLE_MS);
+
+  // ------------------------------------------------------- readings
+  function reading(g, v) {
+    var kind = g.getAttribute('data-kind'), id = g.getAttribute('data-v'), u = v[g.getAttribute('data-u')];
+    var val = num(v[id]), max = num(v[g.getAttribute('data-max')]);
+    var sc = g.getAttribute('data-scale') || '100', scale = sc.charAt(0) === '-' ? cssNum(sc, 100) : +sc;
+    if (!isFinite(val)) return { t: '--', f: 0, lab: '' };
+    if (kind === 'auto' && isTemp(u)) kind = 'temp';
+    if (kind === 'temp' && known(u) && !isTemp(u) && !isFinite(num(u))) kind = 'auto';
+    if (kind === 'temp') {
+      var c = degC(val, u);
+      return { t: Math.round(val) + '°', f: clamp01((c - T_MIN) / (T_MAX - T_MIN)), hot: c >= HOT, temp: true };
+    }
+    if (kind === 'pct') return { t: Math.round(val) + '%', f: clamp01(val / (max > 0 ? max : 100)) };
+    if (kind === 'ghz') {
+      if (isMhz(u)) { val /= 1000; max /= 1000; }
+      return { t: fmt(val, 2), f: clamp01(val / (max > 0 ? max : scale)) };
+    }
+    if (kind === 'w') return { t: String(Math.round(val)), f: clamp01(val / (max > 0 ? max : scale)) };
+    var lim = limits(v, id), shown = val, uw = unitWord(u);
+    if (isMhz(u)) { shown = val / 1000; uw = 'GHz'; }
+    var o = clamp01((val - lim[0]) / (lim[1] - lim[0]));
+    return { t: fmt(shown, shown < 10 ? 2 : 1) + (uw === '%' ? '%' : ''), f: o, hot: o >= HOT / 100, unit: uw === '%' ? '' : uw };
+  }
+  function caption(v, el, fallback) {
+    var c = el.getAttribute('data-cap'), raw = c ? v[c] : undefined;
+    return known(raw) ? fit(raw, +el.getAttribute('data-maxlen') || 14) : fallback;
+  }
+
+  // ------------------------------------------------------- values
+  var MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  window.updateValues = function (v) {
+    if (!v || typeof v !== 'object') return;
+    if (!Object.keys(v).some(function (k) { return known(v[k]); })) return;   // nothing bound: the design's readings stay
+
+    each('.lp-digits', function (g) {
+      var raw = v[g.getAttribute('data-time')], m = /(\d{1,2}):(\d{2})/.exec(known(raw) ? String(raw) : '');
+      if (!m) return;
+      var h = +m[1];
+      if (/pm/i.test(raw) && h < 12) h += 12;
+      if (/am/i.test(raw) && h === 12) h = 0;
+      var hm = (h < 10 ? '0' : '') + h + m[2];
+      if (g.getAttribute('data-hm') !== hm) { g.setAttribute('data-hm', hm); drawDigits(g, hm); }
+    });
+    each('[data-date]', function (el) {
+      var dn = v[el.getAttribute('data-day-name')], d = num(v[el.getAttribute('data-day')]), mo = v[el.getAttribute('data-month')];
+      var mi = MONTHS.indexOf(String(mo || '').trim().toLowerCase());
+      var s = [known(dn) ? String(dn).trim().slice(0, 3) : '', isFinite(d) ? String(Math.round(d)) : '',
+        mi >= 0 ? MONTHS[mi].slice(0, 3) : known(mo) ? String(mo).trim().slice(0, 3) : ''].filter(Boolean).join(' ');
+      if (s) text(el, s);
+    });
+
+    // Crystals: height and hue from the reading; a hot temperature is red
+    // and its label reads "hot".
+    each('.lp-crystal', function (g) {
+      var r = reading(g, v), val = g.querySelector('.val'), lab = g.querySelector('[data-lab]');
+      drawCrystal(g, r.f, !!r.hot);
+      text(val, r.t);
+      flag(val, 'hot', !!r.hot);
+      var base = lab.getAttribute('data-lab');
+      if (lab.hasAttribute('data-cap')) base = caption(v, lab, base);
+      else if (r.temp) base = 'temp';
+      text(lab, r.hot && (r.temp || !lab.hasAttribute('data-cap')) ? 'hot' : base);
+    });
+    // Gems: filled to the share in use, red from 90 %.
+    each('.lp-store', function (g) {
+      var gem = g.querySelector('.lp-gem'), pct = g.querySelector('.pct'), lab = g.querySelector('[data-lab]'), of = g.querySelector('[data-of]');
+      if (g.hasAttribute('data-kind')) {                       // the Gem widget: any reading
+        var r = reading(g, v);
+        drawGem(gem, r.f, !!r.hot);
+        text(pct, r.t + (r.unit ? ' ' + r.unit : ''));
+        flag(pct, 'hot', !!r.hot);
+        text(lab, caption(v, lab, lab.getAttribute('data-lab')));
+        return;
+      }
+      var val = num(v[g.getAttribute('data-v')]), max = num(v[g.getAttribute('data-max')]), u = unitWord(v[g.getAttribute('data-u')]);
+      var p = isFinite(val) ? clamp01(val / (max > 0 ? max : 100)) : 0, full = p >= FULL;
+      drawGem(gem, p, full);
+      text(pct, isFinite(val) ? Math.round(p * 100) + '%' : '--');
+      flag(pct, 'hot', full);
+      if (lab.hasAttribute('data-cap')) text(lab, caption(v, lab, lab.getAttribute('data-lab')));
+      text(of, isFinite(val) ? plain(val) + (max > 0 ? ' of ' + plain(max) : '') + (u ? ' ' + u : '') : '');
+    });
+    each('.lp-read', function (g) {
+      var r = reading(g, v), val = g.querySelector('.val'), lab = g.querySelector('[data-lab]');
+      text(val, r.t + (r.unit ? ' ' + r.unit : ''));
+      flag(val, 'hot', !!r.hot);
+      text(lab, caption(v, lab, lab.getAttribute('data-lab')));
+    });
+
+    // Fans: the speed turns the pinwheel once every 4800 / rpm seconds.
+    each('.lp-fan', function (g) {
+      var r = num(v[g.getAttribute('data-v')]), lab = g.querySelector('[data-lab]');
+      g.rpm = isFinite(r) ? Math.max(0, r) : 0;
+      text(g.querySelector('.rpm'), isFinite(r) ? String(Math.round(r)) : '--');
+      text(lab, caption(v, lab, lab.getAttribute('data-lab')));
+    });
+
+    // Network: the rates as written, the latest for the ranges.
+    each('[data-rate]', function (el) {
+      var u = v[el.getAttribute('data-u')], fct = speedFactor(u), n = num(v[el.getAttribute('data-rate')]), unit = 'MB/s';
+      if (!isFinite(n)) { text(el, '--'); return; }
+      if (isFinite(fct)) { n *= fct; if (n >= 1000) { n /= 1024; unit = 'GB/s'; } } else unit = unitWord(u);
+      var w = n < 0.1 ? n.toFixed(2) : fmt(n, 1);
+      text(el, /^0(\.0+)?$/.test(w) ? '0' : w);
+      var lab = el.parentNode.querySelector('[data-dir]');
+      if (lab) text(lab, (unit ? unit + ' ' : '') + lab.getAttribute('data-dir'));
+    });
+    each('.lp-net', function (g) {
+      var din = g.getAttribute('data-in'), dout = g.getAttribute('data-out');
+      var fi = speedFactor(v[g.getAttribute('data-in-unit')]), fo = speedFactor(v[g.getAttribute('data-out-unit')]);
+      latest[din] = num(v[din]) * (isFinite(fi) ? fi : 1);
+      g.inSpeed = isFinite(fi);
+      g.hasOut = isFinite(num(v[dout])) && !g.closest('[data-traces="1"]');
+      if (g.hasOut) { latest[dout] = num(v[dout]) * (isFinite(fo) ? fo : 1); g.outSpeed = isFinite(fo); }
+      text(g.querySelector('[data-legend]'), g.hasOut ? 'Far range down · near range up' : '');
+    });
+    if (!everMapped) { everMapped = true; drawAllNets(); }
+
+    each('[data-up]', function (el) {
+      var sec = num(v[el.getAttribute('data-up')]);
+      if (!isFinite(sec)) return;
+      var d = Math.floor(sec / 86400), h = Math.floor(sec / 3600) % 24, m = Math.floor(sec / 60) % 60;
+      text(el, d ? d + ' d ' + h + ' h' : h + ' h ' + m + ' m');
+    });
+
+    each('[data-need]', function (el) {
+      var raw = v[el.getAttribute('data-need')];
+      hide(el, !isFinite(num(raw)) && !known(raw));
+    });
+    each('[data-section]', function (el) {
+      hide(el, el.querySelector('[data-need]') !== null && el.querySelector('[data-need]:not([hidden])') === null);
+    });
+    placeUnits();
+    evenScale();
+  };
+
+  // The unit captions sit beside their rates, whatever the rates' widths.
+  function placeUnits() {
+    each('[data-unit-after]', function (el) {
+      var r = el.parentNode.querySelector('[data-rate]');
+      try { attr(el, 'x', f1(+r.getAttribute('x') + r.getComputedTextLength() + 12)); } catch (e) { /* not laid out */ }
+    });
+    each('[data-unit-before]', function (el) {
+      var r = el.parentNode.querySelector('[data-rate]');
+      try { attr(el, 'x', f1(+r.getAttribute('x') - r.getComputedTextLength() - 12)); } catch (e) { /* not laid out */ }
+    });
+  }
+
+  // One size across the groups: 80 % of the median of what each could take
+  // (or the least, if that is more), capped by each group's own room.
+  function evenScale() {
+    var arts = [], ks = [];
+    each('.lp-fill > svg', function (svg) {
+      if (svg.closest('[hidden]')) return;
+      var box = svg.parentNode, vb = svg.viewBox.baseVal, w = box.clientWidth, h = box.clientHeight;
+      if (!(w > 0 && h > 0 && vb && vb.width > 0)) return;
+      var k = Math.min(w / vb.width, h / vb.height);
+      arts.push([svg, vb, k]);
+      ks.push(k);
+    });
+    if (!ks.length) return;
+    ks.sort(function (a, b) { return a - b; });
+    var mid = Math.max(ks[0], 0.8 * ks[Math.floor((ks.length - 1) / 2)]);
+    arts.forEach(function (a) {
+      var k = Math.min(a[2], mid), w = (a[1].width * k).toFixed(1) + 'px', h = (a[1].height * k).toFixed(1) + 'px';
+      if (a[0].style.width !== w) a[0].style.width = w;
+      if (a[0].style.height !== h) a[0].style.height = h;
+    });
+  }
+
+  // ------------------------------------------------------- first drawing
+  // The design's readings until sensors are bound.
+  each('.lp-digits', function (g) { drawDigits(g, g.getAttribute('data-hm')); });
+  each('.lp-crystal', function (g) { drawCrystal(g, +g.getAttribute('data-f'), false); });
+  each('.lp-gem', function (g) { drawGem(g, +g.getAttribute('data-f'), false); });
+  each('.lp-pin', drawPin);
+  each('.lp-fan', function (g) { var r = num(g.querySelector('.rpm').textContent); g.rpm = isFinite(r) ? r : 0; });
+  drawAllNets();
+  seconds();
+  drawBack();
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { drawBack(); evenScale(); }).observe(document.querySelector('.panel'));
+    new ResizeObserver(evenScale).observe(document.querySelector('.groups'));
+  }
+  window.addEventListener('resize', drawBack);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeUnits);
+  placeUnits();
+  evenScale();
+
+  // ------------------------------------------------------- motion
+  // The seconds strip steps once a second, always. With motion on, each
+  // pinwheel turns once every 4800 / rpm seconds at --motion-fps frames a
+  // second; a fan at 0 rpm stands still.
+  var fps = cssNum('--motion-fps', 0);
+  var reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduced = !!(reducedQuery && reducedQuery.matches);
+  var enabled = true, speed = 1, timer = null, last = Date.now(), moving = false;
+  function frame() {
+    var now = Date.now(), dt = Math.min((now - last) / 1000, 1);
+    last = now;
+    seconds();
+    if (!moving) return;
+    each('.lp-fan', function (g) {
+      if (!(g.rpm > 0) || g.closest('[hidden]')) return;
+      g.turn = ((g.turn || 0) + dt * speed * g.rpm / 4800 * 360) % 360;
+      attr(g.querySelector('.rot'), 'transform', 'rotate(' + g.turn.toFixed(1) + ')');
+    });
+  }
+  function applyMotion() {
+    moving = enabled && !reduced && fps > 0;
+    root.classList.toggle('still', !moving);
+    if (timer) clearInterval(timer);
+    last = Date.now();
+    timer = setInterval(frame, moving ? 1000 / Math.min(fps, 30) : 250);
+    frame();
+  }
+  window.addEventListener('rg-motion', function (e) {
+    enabled = !!e.detail.enabled;
+    speed = e.detail.speed > 0 ? e.detail.speed : 1;
+    applyMotion();
+  });
+  if (reducedQuery && reducedQuery.addEventListener) {
+    reducedQuery.addEventListener('change', function (e) { reduced = e.matches; applyMotion(); });
+  }
+  if (root.getAttribute('data-rg-motion') === 'off') enabled = false;
+  applyMotion();
+})();
+</script>
+</body>
+</html>

@@ -1692,6 +1692,18 @@ mod tests {
                 include_str!("../../examples/terminal_panel.html"),
                 include_str!("../../examples/terminal_panel.css"),
             ),
+            (
+                include_str!("../../examples/transit_panel.html"),
+                include_str!("../../examples/transit_panel.css"),
+            ),
+            (
+                include_str!("../../examples/lowpoly_panel.html"),
+                include_str!("../../examples/lowpoly_panel.css"),
+            ),
+            (
+                include_str!("../../examples/opart_panel.html"),
+                include_str!("../../examples/opart_panel.css"),
+            ),
         ];
         for (html, css) in panels {
             assert!(html.contains(r#"<meta name="rg-design-size" content="480x1920">"#));

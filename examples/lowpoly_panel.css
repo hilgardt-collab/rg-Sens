@@ -1,0 +1,96 @@
+/* Low-Poly Sensor Panel: stylesheet for lowpoly_panel.html (rg-Sens CSS
+   Template displayer). The font, the type and the layout; every facet's
+   colour comes from the stone, which the page script reads from --stone.
+   Setup notes are at the top of the HTML file. */
+
+/* Bundled font, SIL Open Font License (OFL.txt in its folder): Josefin
+   Sans, the variable font, at 300, 400 and 600. Keep the fonts folder next
+   to this file. */
+@font-face { font-family: "Josefin Sans"; font-weight: 100 700; font-style: normal;
+  src: local("Josefin Sans"), url("fonts/josefin-sans/JosefinSans%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Stone: glacier (Glacier), amethyst (Amethyst) or moss (Moss). */
+  --stone: glacier;
+  /* Frames a second for the pinwheels; 0 stops them. */
+  --motion-fps: 10;
+  /* Crystals' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The ranges' full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  --white: #FFFFFF; --label: rgba(255, 255, 255, 0.68); --hot: hsl(4, 90%, 72%);
+}
+
+html, body { margin: 0; background: var(--ground, #0C1830); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- type: thin geometric capitals and numerals in white */
+text { font-family: "Josefin Sans", system-ui, sans-serif; }
+text.bold { font-weight: 600; fill: var(--white); }
+text.thin { font-weight: 300; fill: var(--white); }
+text.caps { font-weight: 400; fill: var(--label); text-transform: uppercase; letter-spacing: 2px; }
+text.hot { fill: var(--hot); }
+text[data-of] { text-transform: none; letter-spacing: 1px; }
+/* Every facet carries a stroke in its own colour (hides hairline seams). */
+.lp-art path, .lp-w path { stroke-width: 0.6; stroke-linejoin: round; }
+.fill-line { fill: none; stroke: #FFFFFF; stroke-opacity: 0.8; stroke-width: 1.5; }
+.lp-caps { font: 400 12px/1 "Josefin Sans", system-ui, sans-serif; color: var(--label); text-transform: uppercase; letter-spacing: 2px; }
+
+/* ---- the page: the backdrop canvas covers it, the rest sits on top */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--ground, #0C1830); }
+.lp-back { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.panel > :not(.lp-back) { position: relative; }
+/* The title above, the uptime beneath, at the design's size. */
+.lp-head { flex: none; height: 66px; box-sizing: border-box; padding: 43px 28px 0; display: flex; justify-content: space-between; align-items: flex-start; }
+.lp-foot { flex: none; height: 208px; box-sizing: border-box; padding: 0 28px; }
+.lp-row { display: flex; justify-content: space-between; padding-top: 56px; }
+.lp-row .lp-caps { font-size: 11px; }
+.lp-thin { font: 300 76px/1 "Josefin Sans", system-ui, sans-serif; color: var(--white); letter-spacing: -1px; margin-top: 21px; white-space: nowrap; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.lp-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* The script gives every group the same scale; each sits in the middle of
+   its cell. */
+.lp-fill { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.lp-art { display: block; flex: none; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout in one column: each group's least height. */
+.groups > [data-section="clock"] { min-height: 250px; }
+.groups > [data-section="crystals"] { min-height: 330px; }
+.groups > [data-section="fans"] { min-height: 150px; }
+.groups > [data-section="storage"] { min-height: 210px; }
+.groups > [data-section="network"] { min-height: 330px; }
+/* Side by side the groups share rows: no least heights there. */
+[data-rg-columns]:not([data-rg-columns="1"]) .groups > * { min-height: 0; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a caps title */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The uptime takes no room when a custom layout shows it as a widget. */
+.panel:has(.rg-widget-uptime) .lp-foot { visibility: hidden; }
+.lp-shell { padding: 4px 14px; }
+.lp-title { margin: 12px 14px 4px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 400 11px/1.2 "Josefin Sans", system-ui, sans-serif; color: var(--label); text-transform: uppercase; letter-spacing: 2px; }
+.lp-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .lp-w { width: 100%; height: 100%; }
+.lp-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }

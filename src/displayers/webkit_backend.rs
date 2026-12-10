@@ -862,11 +862,14 @@ mod tests {
         let stickers = include_str!("../../examples/stickers_panel.html");
         let liquid = include_str!("../../examples/liquid_panel.html");
         let terminal = include_str!("../../examples/terminal_panel.html");
+        let transit = include_str!("../../examples/transit_panel.html");
+        let lowpoly = include_str!("../../examples/lowpoly_panel.html");
+        let opart = include_str!("../../examples/opart_panel.html");
         for panel in [
             hifi, atomic, blueprint, nixie, memphis, cockpit, porcelain, watch, submarine, railway,
             camera, embroidery, paper, pcb, glass, bricks, aquarium, fairground, mosaic, workbench,
             bakery, knit, observatory, greenhouse, jukebox, lighthouse, sushi, switchboard,
-            apothecary, billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial, risograph, terrain, clay, stickers, liquid, terminal,
+            apothecary, billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial, risograph, terrain, clay, stickers, liquid, terminal, transit, lowpoly, opart,
         ] {
             assert!(detect_placeholders(panel).is_empty());
             assert!(!panel.contains("fonts.googleapis.com"));
@@ -875,7 +878,7 @@ mod tests {
             hifi, atomic, nixie, memphis, cockpit, porcelain, watch, submarine, railway, camera,
             embroidery, paper, glass, bricks, aquarium, fairground, mosaic, workbench, bakery,
             knit, observatory, greenhouse, jukebox, lighthouse, sushi, switchboard, apothecary,
-            billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial, risograph, terrain, clay, stickers, liquid, terminal,
+            billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial, risograph, terrain, clay, stickers, liquid, terminal, transit, lowpoly, opart,
         ] {
             assert_eq!(extract_placeholder_defaults(plain).len(), deco.len());
         }
@@ -908,7 +911,7 @@ mod tests {
             memphis, cockpit, porcelain, watch, submarine, railway, camera, embroidery, paper, pcb,
             glass, bricks, aquarium, fairground, mosaic, workbench, bakery, knit,
             observatory, greenhouse, jukebox, lighthouse, sushi, switchboard, apothecary,
-            billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial, risograph, terrain, clay, stickers, liquid, terminal,
+            billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial, risograph, terrain, clay, stickers, liquid, terminal, transit, lowpoly, opart,
         ] {
             let other = extract_placeholder_defaults(other);
             for (index, default) in &deco {

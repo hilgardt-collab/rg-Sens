@@ -815,8 +815,11 @@ CSS Template panels are enabled by default; start rg-Sens with
   [Wireframe Terrain](../examples/terrain_panel.html),
   [Clay](../examples/clay_panel.html),
   [Sticker Sheet](../examples/stickers_panel.html),
-  [Liquid](../examples/liquid_panel.html) and
-  [Terminal](../examples/terminal_panel.html) panel examples - full 480x1920
+  [Liquid](../examples/liquid_panel.html),
+  [Terminal](../examples/terminal_panel.html),
+  [Transit Map](../examples/transit_panel.html),
+  [Low-Poly](../examples/lowpoly_panel.html) and
+  [Op Art](../examples/opart_panel.html) panel examples - full 480x1920
   panels sharing one placeholder mapping: gauges, fan meters, bars, sections
   that hide when unmapped; setup steps are in the comment at the top of each.
   They load their fonts from `examples/fonts/` (SIL Open Font License; Special
