@@ -1,0 +1,145 @@
+/* Aero Sensor Panel: stylesheet for aero_panel.html (rg-Sens CSS Template
+   displayer). The fonts, the sky, the glass panes, the type and the layout;
+   the liquid, the bubbles and the readings are drawn by the page script.
+   Setup notes are at the top of the HTML file. */
+
+/* Bundled font, SIL Open Font License (OFL.txt in its folder): Lato Light,
+   Regular and Bold. Keep the fonts folder next to this file. */
+@font-face { font-family: "Lato"; font-weight: 300; font-style: normal;
+  src: local("Lato Light"), url("fonts/lato/Lato-Light.ttf") format("truetype"); }
+@font-face { font-family: "Lato"; font-weight: 400; font-style: normal;
+  src: local("Lato Regular"), url("fonts/lato/Lato-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Lato"; font-weight: 700; font-style: normal;
+  src: local("Lato Bold"), url("fonts/lato/Lato-Bold.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the panes re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the panes are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* The sky: day, sunset or night. */
+  --sky: day;
+  /* Frames a second for the water, the bubbles and the fan icons; 0 stops
+     them. */
+  --motion-fps: 12;
+  /* Tubes' full scale when a sensor has no maximum of its own. Clocks are
+     in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The chart's full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  --sky-bg: linear-gradient(to bottom, #0A63C9 0%, #1E9BEA 28%, #53C8F2 55%, #8FE6B8 80%, #C9F27C 100%);
+  --rib-top: #B6FF5C; --rib-haze: #19C8F0;
+  --shadow: 0 1px 2px rgba(0, 50, 90, 0.7), 0 0 9px rgba(0, 60, 110, 0.38);
+}
+:root[data-sky="sunset"] { --sky-bg: linear-gradient(to bottom, #3A2C8C 0%, #9A3FA6 30%, #F0627A 58%, #FFA35C 82%, #FFE08A 100%);
+  --rib-top: #FFE27A; --rib-haze: #FF6FA8; }
+:root[data-sky="night"] { --sky-bg: linear-gradient(to bottom, #041A3C 0%, #0A3A6E 35%, #0E6E8E 68%, #1FA98A 100%);
+  --rib-top: #7CFFC4; --rib-haze: #2FA8FF; }
+
+html, body { margin: 0; background: #35B4F2; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- type: Lato, white with a soft dark-blue shadow, tabular figures */
+.t, text { font-family: "Lato", "Segoe UI", "Helvetica Neue", sans-serif; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+text.t { fill: #FFFFFF; text-shadow: var(--shadow); }
+text.thin { font-weight: 300; }
+text.reg { font-weight: 400; }
+text.num { font-weight: 700; }
+text.cap { font-weight: 400; opacity: 0.92; }
+text.time { letter-spacing: -2px; }
+
+/* ---- glass and liquid */
+.ae-glass { fill: url(#ae-tube); stroke: #FFFFFF; stroke-width: 1; }
+.ae-area { fill: url(#ae-aurora); }
+.ae-glow1 { fill: none; stroke: var(--rib-top); stroke-width: 13; stroke-linejoin: round; stroke-linecap: round; opacity: 0.14; }
+.ae-glow2 { fill: none; stroke: var(--rib-top); stroke-width: 8; stroke-linejoin: round; stroke-linecap: round; opacity: 0.25; }
+.ae-glow3 { fill: none; stroke: var(--rib-top); stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; opacity: 0.55; }
+.ae-line { fill: none; stroke: #FFFFFF; stroke-width: 2; stroke-linejoin: round; }
+.ae-upline { fill: none; stroke: #FFFFFF; stroke-width: 1.6; stroke-dasharray: 2 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
+
+/* ---- the sky: the gradient, the rays from the top right, the glow in the
+   corner and the bubbles, over the whole panel whatever its shape */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--sky-bg); }
+.ae-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ae-rays, .ae-bubbles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ae-glow { position: absolute; right: -160px; top: -170px; width: 420px; height: 420px; border-radius: 50%; pointer-events: none; opacity: 0.7;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.35) 25%, rgba(255, 255, 255, 0)); }
+.ae-head, .groups, .ae-foot { position: relative; }
+.ae-head { flex: none; height: 62px; box-sizing: border-box; padding: 0 24px 10px; display: flex; justify-content: space-between; align-items: flex-end;
+  color: #FFFFFF; text-shadow: var(--shadow); white-space: nowrap; }
+.ae-name { font-weight: 700; font-size: 15px; line-height: 20px; }
+.ae-date { font-weight: 400; font-size: 13px; line-height: 20px; opacity: 0.92; overflow: hidden; text-overflow: ellipsis; margin-left: 12px; }
+.ae-foot { flex: none; height: 176px; box-sizing: border-box; padding: 6px 20px 20px; display: flex; flex-direction: column; }
+
+/* The panes: a grid of --rg-cols columns. */
+.groups { flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.ae-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 6px 20px; }
+/* A glass pane: the sky behind blurred 9 px and saturated, a white tint
+   with a hard step at 39 px (the glossy title strip), a white edge with an
+   inner line along the top, and a soft blue shadow. */
+.ae-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.75);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.46) 0, rgba(255, 255, 255, 0.2) 38px, rgba(255, 255, 255, 0.1) 39px, rgba(255, 255, 255, 0.16) 100%);
+  -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5);
+  box-shadow: 0 10px 26px rgba(0, 40, 90, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 18px rgba(255, 255, 255, 0.18); }
+.ae-title { flex: none; height: 38px; margin: 0; box-sizing: border-box; padding: 0 19px 0 19px; display: flex; justify-content: space-between; align-items: baseline;
+  font-weight: 700; font-size: 13px; line-height: 54px; color: #FFFFFF; text-shadow: var(--shadow); white-space: nowrap; overflow: hidden; }
+.ae-title > span { overflow: hidden; text-overflow: ellipsis; }
+.ae-title small { font-weight: 400; font-size: 12px; opacity: 0.92; margin-left: 10px; }
+/* The script gives every pane the same scale; each sits in the middle of
+   its pane, so the orbs and tubes keep their shapes. */
+.ae-fill { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.ae-art { display: block; flex: none; width: 100%; height: 100%; overflow: visible; }
+.ae-foot .ae-art { width: 438px; height: 110px; max-width: 100%; }
+
+/* The default layout in one column: each pane's least height. */
+.groups > [data-section="clock"] { min-height: 236px; }
+.groups > [data-section="temps"] { min-height: 244px; }
+.groups > [data-section="bars"] { min-height: 298px; }
+.groups > [data-section="fans"] { min-height: 190px; }
+.groups > [data-section="storage"] { min-height: 302px; }
+.groups > [data-section="network"] { min-height: 412px; }
+/* Side by side the panes share rows: no least heights there. */
+[data-rg-columns]:not([data-rg-columns="1"]) .groups > * { min-height: 0; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, in a glass pane with or without a title, or on the sky */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The uptime takes no room when a custom layout shows it as a widget. */
+.panel:has(.rg-widget-uptime) .ae-foot { visibility: hidden; }
+.ae-shell .rg-items { position: relative; flex: 1; min-height: 0; margin: 4px 10px 8px; }
+.rg-fit > .ae-w { width: 100%; height: 100%; }
+.ae-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }
+
+/* ---- core bars: an upright glass tube of green liquid a core, in rows of
+   at most 16 (--cols x --rows). rg-Sens sets each bar's --rg-v (0 to 1);
+   the caption is filled by it too. */
+.ae-cores { display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0; padding: 2px; color: #FFFFFF; text-shadow: var(--shadow); }
+.ae-cores .cb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.ae-cores .cb-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 13px/1.2 "Lato", "Segoe UI", sans-serif; }
+.ae-cores .cb-n { white-space: nowrap; font: 300 30px/1 "Lato", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+.ae-cores .cb-n small { font: 400 11.5px/1 "Lato", "Segoe UI", sans-serif; opacity: 0.92; }
+.ae-cores.short .cb-cap { font-size: 11px; }
+.ae-cores.short .cb-n { font-size: 22px; }
+.ae-cores .cb-grid { flex: 1; min-height: 0; display: grid; gap: 7px 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.ae-cores .cb-grid > i { position: relative; min-width: 0; min-height: 0; box-sizing: border-box; border-radius: 999px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(to bottom, rgba(0, 42, 92, 0.34), rgba(0, 42, 92, 0.12) 50%, rgba(255, 255, 255, 0.2)); }
+.ae-cores .cb-grid > i > b { position: absolute; left: 1.5px; right: 1.5px; bottom: 1.5px; height: calc(var(--rg-v, 0) * (100% - 3px)); min-height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.08) 35%, transparent 35%),
+    linear-gradient(to right, #bcec9c, #6BD423 50%, #4b9a2a); }

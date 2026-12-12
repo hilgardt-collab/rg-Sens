@@ -1,0 +1,154 @@
+/* Glossy Web 2.0 Sensor Panel: stylesheet for web20_panel.html (rg-Sens CSS
+   Template displayer). The font, the page, the header band, the boxes, the
+   type and the layout; the glossy objects and the readings are drawn by the
+   page script. Setup notes are at the top of the HTML file. */
+
+/* Bundled font, SIL Open Font License (OFL.txt in its folder): Nunito, the
+   variable font, at 700, 800 and 900. Keep the fonts folder next to this
+   file. */
+@font-face { font-family: "Nunito"; font-weight: 200 1000; font-style: normal;
+  src: local("Nunito"), url("fonts/nunito/Nunito%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* The brand colour of the header, the clock, the chart and the download
+     pill: sky, lime or berry. */
+  --brand: sky;
+  /* Frames a second for the fan icons; 0 stops them. */
+  --motion-fps: 12;
+  /* Bars' full scale when a sensor has no maximum of its own. Clocks are in
+     GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The chart's full scale in MB/s, download and upload alike; 0 follows
+     the minute's peak. */
+  --net-max: 0;
+
+  --brand-c: #2F8DE4;
+  --title: #2B5C9E; --value: #33404D; --label: #7A8794; --hot: #C8201A;
+  --border: #C9D3DE; --track: #DDE4EB;
+}
+:root[data-brand="lime"] { --brand-c: #7DB928; }
+:root[data-brand="berry"] { --brand-c: #D6297E; }
+
+html, body { margin: 0; background: #FFFFFF; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- type: Nunito, tabular figures */
+text { font-family: "Nunito", "Arial Rounded MT Bold", "Helvetica Neue", sans-serif; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+/* white on gloss: a thin dark line above the letters and a soft shadow */
+text.white { font-weight: 900; fill: #FFFFFF; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.25); }
+text.word { letter-spacing: -1px; }
+text.sub { font-weight: 700; letter-spacing: 0.6px; opacity: 0.92; }
+text.secs, text.sec { text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3); }
+text.sec { letter-spacing: 1px; }
+text.unit, text.upsub { font-weight: 800; }
+text.title { font-weight: 800; fill: var(--title); }
+text.value { font-weight: 800; fill: var(--value); }
+text.label { font-weight: 700; fill: var(--label); }
+text.value.hot, text.title.hot { fill: var(--hot); }
+/* the clock: the brand gloss clipped to the digits, a tight shadow; the
+   reflection beneath without one */
+text.time { font-weight: 900; fill: url(#w2-g-clock); letter-spacing: -2px; text-shadow: 0 2px 1px rgba(20, 60, 110, 0.35); }
+text.time.refl { text-shadow: none; }
+
+/* ---- glossy objects */
+.w2-brand { fill: url(#w2-g-brand); stroke: color-mix(in srgb, var(--brand-c), black 35%); stroke-width: 1; }
+.w2-shine { fill: url(#w2-shine); }
+.w2-floor { fill: url(#w2-floor); }
+.w2-ring { fill: none; stroke: var(--track); stroke-width: 10; }
+.w2-arc { fill: none; stroke-width: 10; stroke-linecap: round; }
+.w2-well { fill: url(#w2-well); stroke: #BFC9D4; stroke-width: 1; }
+.w2-grid { fill: none; stroke: #DCE3EA; stroke-width: 1; }
+.w2-area { fill: url(#w2-g-brand); opacity: 0.92; }
+.w2-area-shine { fill: url(#w2-shine); opacity: 0.55; }
+.w2-line { fill: none; stroke: color-mix(in srgb, var(--brand-c), black 30%); stroke-width: 2; stroke-linejoin: round; }
+.w2-upline { fill: none; stroke: #FF8A00; stroke-width: 2.5; stroke-linejoin: round; }
+.w2-dot { fill: #FFFFFF; stroke: color-mix(in srgb, var(--brand-c), black 30%); stroke-width: 2; }
+
+/* ---- the page: white, fading to a pale blue-grey at the bottom */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: linear-gradient(to bottom, #FFFFFF 0%, #FFFFFF 60%, #EEF3F8 100%); }
+.w2-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* The header band: the brand gloss with a shine over its top half and a
+   darker line beneath; the wordmark at the left, the starburst at the
+   right. */
+.w2-head { flex: none; height: 100px; position: relative; display: flex; justify-content: space-between; align-items: stretch;
+  border-bottom: 1px solid color-mix(in srgb, var(--brand-c), black 30%);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.07) 50%, transparent 50%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--brand-c), white 42%), var(--brand-c) 50%, color-mix(in srgb, var(--brand-c), black 22%)); }
+.w2-word { display: block; flex: none; width: 300px; height: 100px; overflow: visible; }
+.w2-badge { display: block; flex: none; width: 120px; height: 116px; margin-right: 8px; overflow: visible; position: relative; z-index: 1; }
+.w2-foot { flex: none; height: 182px; display: flex; align-items: center; justify-content: center; }
+.w2-uptime { display: block; width: 400px; height: 120px; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.w2-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 5px 20px; }
+.w2-bay.w2-open { padding: 0 20px; }
+/* A box: white, a hairline border, radius 10 and a soft shadow; a pale
+   grey title strip 34 px tall with an orange glossy bullet. */
+.w2-box { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 3px 8px rgba(27, 58, 92, 0.22); overflow: hidden; }
+.w2-title { flex: none; height: 33px; margin: 0; box-sizing: border-box; padding: 0 12px 0 31px; position: relative;
+  background: linear-gradient(to bottom, #FDFEFF, #E6ECF3); border-bottom: 1px solid #D5DDE6;
+  font: 800 14px/33px "Nunito", "Arial Rounded MT Bold", "Helvetica Neue", sans-serif; color: var(--title);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w2-title::before { content: ""; position: absolute; left: 12px; top: 12px; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box;
+  border: 1px solid #a65a00; background: linear-gradient(to bottom, #ffbb6b, #FF8A00 50%, #c76c00); }
+/* The script gives every group the same scale; each sits in the middle of
+   its box, so the objects keep their shapes. */
+.w2-fill { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.w2-art { display: block; flex: none; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout in one column: each group's least height. */
+.groups > [data-section="clock"] { min-height: 238px; }
+.groups > [data-section="temps"] { min-height: 246px; }
+.groups > [data-section="bars"] { min-height: 302px; }
+.groups > [data-section="fans"] { min-height: 190px; }
+.groups > [data-section="storage"] { min-height: 276px; }
+.groups > [data-section="network"] { min-height: 382px; }
+/* Side by side the groups share rows: no least heights there. */
+[data-rg-columns]:not([data-rg-columns="1"]) .groups > * { min-height: 0; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, in a box with or without a title strip, or none */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The uptime takes no room when a custom layout shows it as a widget. */
+.panel:has(.rg-widget-uptime) .w2-foot { visibility: hidden; }
+.w2-shell .rg-items { position: relative; flex: 1; min-height: 0; margin: 4px 8px; }
+.rg-fit > .w2-w { width: 100%; height: 100%; }
+.w2-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }
+
+/* ---- core bars: an upright glossy lime pill a core in an inset well, in
+   rows of at most 16 (--cols x --rows). rg-Sens sets each bar's --rg-v
+   (0 to 1); the caption is filled by it too. */
+.w2-cores { display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0; padding: 2px; }
+.w2-cores .cb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.w2-cores .cb-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 800 12.5px/1.2 "Nunito", "Arial Rounded MT Bold", "Helvetica Neue", sans-serif; color: var(--title); }
+.w2-cores .cb-n { white-space: nowrap; font: 800 24px/1 "Nunito", "Arial Rounded MT Bold", "Helvetica Neue", sans-serif; color: var(--value); font-variant-numeric: tabular-nums; }
+.w2-cores .cb-n small { font: 700 11px/1 "Nunito", "Arial Rounded MT Bold", "Helvetica Neue", sans-serif; color: var(--label); }
+.w2-cores.short .cb-cap { font-size: 10.5px; }
+.w2-cores.short .cb-n { font-size: 18px; }
+.w2-cores .cb-grid { flex: 1; min-height: 0; display: grid; gap: 7px 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.w2-cores .cb-grid > i { position: relative; min-width: 0; min-height: 0; box-sizing: border-box; border-radius: 999px; overflow: hidden;
+  border: 1px solid #BFC9D4; background: linear-gradient(to right, #CBD3DC, #E7ECF1 40%, #F6F8FA); }
+.w2-cores .cb-grid > i > b { position: absolute; left: 1px; right: 1px; bottom: 1px; height: calc(var(--rg-v, 0) * (100% - 2px)); min-height: 4px;
+  box-sizing: border-box; border-radius: 999px; border: 1px solid #5b8129;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.12) 46%, transparent 46%),
+    linear-gradient(to right, #bcde90, #8CC63F 50%, #6d9a31); }

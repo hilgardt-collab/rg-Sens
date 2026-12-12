@@ -1,0 +1,163 @@
+/* Early-90s Desktop Sensor Panel: stylesheet for desk92_panel.html (rg-Sens
+   CSS Template displayer). The fonts, the schemes, the dither, the windows,
+   the type and the layout; the bars, pies, fans and chart are drawn by the
+   page script. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, SIL Open Font License (OFL.txt in each folder): Inter and
+   VT323. Keep the fonts folder next to this file. */
+@font-face { font-family: "Inter"; font-weight: 100 900; font-style: normal;
+  src: local("Inter"), url("fonts/inter/Inter%5Bopsz,wght%5D.ttf") format("truetype"); }
+@font-face { font-family: "VT323"; font-weight: 400; font-style: normal;
+  src: local("VT323"), url("fonts/vt323/VT323-Regular.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the windows re-arrange and
+     stretch to the panel's shape), cover (crop), contain (bands) or
+     stretch. */
+  --rg-fit: fill;
+  /* Columns the windows are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* The scheme: navy, plum or teal. */
+  --scheme: navy;
+  /* Frames a second for the fans; 0 stops them. */
+  --motion-fps: 12;
+  /* Bars' full scale when a sensor has no maximum of its own. Clocks are in
+     GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The network chart's full scale in MB/s; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  /* Navy: the title colour and the desktop's two greys */
+  --title: #000080; --dA: #808080; --dB: #A8A8A8;
+}
+:root[data-scheme="plum"] { --title: #800080; --dA: #9A8A9A; --dB: #C8BCC8; }
+:root[data-scheme="teal"] { --title: #008080; --dA: #6E8C8C; --dB: #9CB4B4; }
+
+html, body { margin: 0; background: var(--dB); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- type: Inter bold for titles, labels and values, Inter 500 for
+   captions and axes, VT323 for the clock */
+text { fill: #000000; font-family: "Inter", Arial, Helvetica, sans-serif; font-weight: 500; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+text.b { font-weight: 700; }
+text.m { font-weight: 500; }
+text.px { font-family: "VT323", monospace; font-weight: 400; }
+text.kt { fill: var(--title); }
+text.hot, text .d2-hot, .d2-hot { fill: #FF0000; font-weight: 700; }
+
+/* ---- the sixteen colours */
+.k-t { fill: var(--title); } .k-teal { fill: #008080; } .k-maroon { fill: #800000; }
+.k-green { fill: #008000; } .k-red { fill: #FF0000; }
+
+/* ---- controls: hard edges, 1 px lines on whole pixels */
+.d2-field { fill: #FFFFFF; stroke: #000000; stroke-width: 1; }
+.d2-inset { fill: none; stroke: #808080; stroke-width: 1; }
+.d2-line { fill: none; stroke: #000000; stroke-width: 1; }
+.d2-rule { fill: none; stroke: #808080; stroke-width: 1; }
+.d2-grid { fill: none; stroke: #808080; stroke-width: 1; stroke-dasharray: 1 3; }
+.d2-scale.off { display: none; }
+.d2-tile { fill: #C0C0C0; stroke: #000000; stroke-width: 1; }
+.d2-bev-l { fill: none; stroke: #FFFFFF; stroke-width: 1; }
+.d2-bev-d { fill: none; stroke: #808080; stroke-width: 1; }
+.d2-blade { fill: var(--title); stroke: #000000; stroke-width: 1; }
+.d2-hub { fill: #FFFF00; stroke: #000000; stroke-width: 1; }
+.d2-key { stroke: #000000; stroke-width: 1; }
+.d2-push { fill: #C0C0C0; stroke: #000000; stroke-width: 2; }
+/* Lines stay one screen pixel wide at any scale, so none drops out when a
+   window or widget is drawn smaller than the design. */
+.d2-field, .d2-inset, .d2-line, .d2-rule, .d2-grid, .d2-tile, .d2-bev-l, .d2-bev-d, .d2-key, .d2-blade, .d2-hub { vector-effect: non-scaling-stroke; }
+/* the round things are drawn smooth, as in the design */
+.d2-free { fill: #FFFFFF; stroke: #000000; stroke-width: 1.2; }
+.d2-slice { stroke: #000000; stroke-width: 1.2; stroke-linejoin: miter; }
+.d2-pie circle, .d2-slice, .d2-icon { shape-rendering: geometricPrecision; }
+.d2-icon { stroke: #000000; stroke-width: 1; }
+.d2-down, .d2-up { fill: none; stroke-width: 2; stroke-linejoin: miter; stroke-linecap: butt; shape-rendering: geometricPrecision; }
+.d2-down { stroke: var(--title); } .d2-up { stroke: #800000; }
+
+/* ---- the page: a two-grey checker dither of 2 px squares */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; padding: 6px 0 22px;
+  background: repeating-conic-gradient(var(--dA) 0 25%, var(--dB) 0 50%) 0 0 / 4px 4px; }
+
+/* ---- a window: grey frame with a black outline and a hard shadow; a white
+   body inset 4 px with a black outline; a title bar 20 px tall with a
+   button at the left and two at the right */
+.d2-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 6px 12px; }
+.d2-win { flex: 1; min-height: 0; display: flex; flex-direction: column; box-sizing: border-box; padding: 3px;
+  background: #C0C0C0; border: 1px solid #000000; box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45); }
+.d2-body { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #000000; }
+.d2-body.grey { background: #C0C0C0; }
+.d2-bar { flex: none; display: flex; height: 21px; box-sizing: border-box; background: var(--title); border-bottom: 1px solid #000000; }
+.d2-bar h2 { flex: 1; min-width: 0; margin: 0; font: 700 13px/20px "Inter", Arial, sans-serif; color: #FFFFFF; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d2-btn-l, .d2-btn-r { flex: none; position: relative; width: 21px; height: 20px; box-sizing: border-box; background: #C0C0C0; }
+.d2-btn-l { border-right: 1px solid #000000; }
+.d2-btn-r { border-left: 1px solid #000000; box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #808080; }
+/* the left button's small white bar, with a 1 px grey shadow */
+.d2-btn-l i { position: absolute; left: 5px; top: 8px; width: 10px; height: 4px; box-sizing: border-box;
+  background: #FFFFFF; border: 1px solid #000000; box-shadow: 1px 1px 0 #808080; }
+/* the right buttons' black triangles, down then up */
+.d2-btn-r i { position: absolute; left: 6px; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; }
+.d2-btn-r.down i { top: 8px; border-top: 4px solid #000000; }
+.d2-btn-r.up i { top: 7px; border-bottom: 4px solid #000000; }
+/* the status strip along the bottom of the clock and network windows */
+.d2-strip { flex: none; height: 32px; box-sizing: border-box; border-top: 1px solid #000000; background: #C0C0C0; display: flex; align-items: center;
+  padding: 0 10px; font: 500 12px/1 "Inter", Arial, sans-serif; color: #000000; white-space: nowrap; overflow: hidden; }
+.d2-strip.centre { height: 34px; justify-content: center; font-weight: 700; font-size: 13px; }
+/* The script gives every window the same scale; each drawing sits in the
+   middle of its body, so it keeps its proportions. */
+.d2-fill { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.d2-art { display: block; flex: none; width: 100%; height: 100%; overflow: visible; }
+.d2-foot .d2-art { width: 446px; height: 176px; max-width: 100%; }
+
+/* ---- the windows: a grid of --rg-cols columns, the System box beneath */
+.groups { flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.d2-foot { flex: none; height: 218px; display: flex; flex-direction: column; }
+.d2-foot > .d2-bay { flex: 1; }
+/* The default layout in one column: each window's least height. */
+.groups > [data-section="clock"] { min-height: 212px; }
+.groups > [data-section="temps"] { min-height: 232px; }
+.groups > [data-section="stats"] { min-height: 292px; }
+.groups > [data-section="fans"] { min-height: 198px; }
+.groups > [data-section="storage"] { min-height: 268px; }
+.groups > [data-section="network"] { min-height: 472px; }
+/* Side by side the windows share rows: no least heights there. */
+[data-rg-columns]:not([data-rg-columns="1"]) .groups > * { min-height: 0; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, in a white or grey window or straight on the desktop */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The uptime takes no room when a custom layout shows it as a widget. */
+.panel:has(.rg-widget-uptime) .d2-foot > .d2-bay { visibility: hidden; }
+.d2-shell .rg-items { position: relative; flex: 1; min-height: 0; margin: 6px; }
+.d2-open .rg-items { margin: 0; }
+.rg-fit > .d2-w { width: 100%; height: 100%; }
+.d2-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A chart widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }
+
+/* ---- core bars: an upright block bar a core in a white field, in rows of
+   at most 16 (--cols x --rows). rg-Sens sets each bar's --rg-v (0 to 1);
+   the caption is filled by it too. */
+.d2-cores { display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0; padding: 2px; color: #000000; }
+.d2-cores .cb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.d2-cores .cb-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 13px/1.2 "Inter", Arial, sans-serif; }
+.d2-cores .cb-n { white-space: nowrap; font: 700 18px/1 "Inter", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.d2-cores .cb-n small { font: 500 11px/1 "Inter", Arial, sans-serif; }
+.d2-cores.short .cb-cap { font-size: 11px; }
+.d2-cores.short .cb-n { font-size: 14px; }
+.d2-cores .cb-grid { flex: 1; min-height: 0; display: grid; gap: 6px 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.d2-cores .cb-grid > i { position: relative; min-width: 0; min-height: 0; box-sizing: border-box; background: #FFFFFF;
+  border: 1px solid #000000; box-shadow: inset 1px 1px 0 #808080; }
+/* solid blocks 6 px tall with 2 px gaps, from the bottom */
+.d2-cores .cb-grid > i > b { position: absolute; left: 3px; right: 2px; bottom: 2px; height: calc(var(--rg-v, 0) * (100% - 5px));
+  background: repeating-linear-gradient(to top, var(--title) 0 6px, transparent 6px 8px); }

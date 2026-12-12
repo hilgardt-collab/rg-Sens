@@ -864,8 +864,15 @@ CSS Template panels are enabled by default; start rg-Sens with
   [Orbits](../examples/orbits_panel.html),
   [Glitch](../examples/glitch_panel.html),
   [Heat Map](../examples/heatmap_panel.html),
-  [Watercolour](../examples/watercolour_panel.html) and
-  [Pride](../examples/pride_panel.html) panel examples - full 480x1920
+  [Watercolour](../examples/watercolour_panel.html),
+  [Pride](../examples/pride_panel.html),
+  [Glossy Web 2.0](../examples/web20_panel.html),
+  [Aero](../examples/aero_panel.html),
+  [Y2K Chrome](../examples/y2k_panel.html),
+  [Profile Page](../examples/profile_panel.html),
+  [Early-90s Desktop](../examples/desk92_panel.html),
+  [Mid-90s Desktop](../examples/desk95_panel.html) and
+  [Glass Desktop](../examples/desk09_panel.html) panel examples - full 480x1920
   panels sharing one placeholder mapping: gauges, fan meters, bars, sections
   that hide when unmapped; setup steps are in the comment at the top of each.
   They load their fonts from `examples/fonts/` (SIL Open Font License; Special

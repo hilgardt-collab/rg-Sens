@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=480">
+<meta name="rg-design-size" content="480x1920">
+<meta name="rg-layouts" content="480x1920 960x1192 1440x948 2880x650">
+<meta name="rg-group-size" content="480x280+238">
+<title>Aero Sensor Panel</title>
+<!--
+  Aero sensor panel for the rg-Sens CSS Template displayer, 480x1920
+  portrait: the sky, glass and water style of about 2006 to 2010. A bright
+  sky with soft light rays, a glow in the top right corner and floating
+  bubbles; translucent frosted glass panes; gauges that are glass tubes and
+  orbs holding coloured liquid, each with a white shine; white type with a
+  soft dark-blue shadow. A sibling of the other example panels: the same
+  placeholders 0-73 and the same setup.
+
+  Setup: give the panel a Combination source, choose this file as the template
+  under Display, and press Scan Placeholders. That adds the sensors below under
+  Content (ones you already have are kept and reused) and binds every
+  placeholder to the sensor with the matching source and metric:
+
+    Clock      time, day name, day, month
+    CPU        three sensors: temperature, usage, frequency
+    GPU        four sensors: temperature, utilization, core clock, power usage
+    Fan Speed  up to four fans (the sensor's caption names the fan)
+    Memory     used
+    GPU        memory used (the Video tube)
+    Disk       used
+    Network    two sensors: download speed, upload speed
+    Uptime     one sensor
+
+  Anything left unbound is hidden: a tube, a fan, a whole pane.
+  The processor's power tube has no rg-Sens source and stays hidden unless
+  you bind a sensor to it by hand.
+
+  The two temperatures are water orbs filled from 20 to 100 degrees: the
+  water is aqua when low, green in the middle, orange when warm and red from
+  85, when the name beneath reads "CPU — hot". Loads, clocks and power are
+  horizontal glass tubes of green, aqua and orange liquid (scaled to the
+  sensor's maximum or the full scales below); the fans are aqua orbs with a
+  turning fan icon; storage is three upright tubes, the liquid red and the
+  name "Disk — full" from 90 %. The network pane is the last minute (31
+  samples, 2 s apart): download as a glowing ribbon in the sky's colours,
+  upload as a dotted white line on its own scale (each the minute's peak or
+  a fixed full scale, in MB/s whatever unit the sensor reports).
+
+  Motion: the seconds tube fills over each minute; at --motion-fps frames a
+  second the water in the orbs ripples, the bubbles bob and each fan icon
+  turns once every 4800 / rpm seconds. 0 stops them, as do the panel's
+  Animation switch and the system's reduced-motion setting; the seconds
+  tube still fills, a second at a time.
+
+  Options (the panel's Display tab, or the top of aero_panel.css): the sky
+  (Day, Sunset, Night), how the design fits the panel, the frame rate and
+  the full scales.
+
+  Size: the design is drawn for 480x1920, but its six panes re-arrange to
+  suit the panel: one column of six, two or three columns, or six side by
+  side, the title above and the uptime pane beneath. The sky, its rays and
+  bubbles cover any shape; the panes stretch to their cells and what is
+  inside them keeps its proportions.
+
+  Font: Lato (Light, Regular and Bold), bundled under examples/fonts (SIL
+  Open Font License). Nothing is fetched from the network.
+-->
+<link rel="stylesheet" href="aero_panel.css">
+</head>
+<body>
+<div class="panel">
+  <svg class="ae-defs" aria-hidden="true" width="0" height="0"><defs><linearGradient id="ae-g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcec9c"></stop><stop offset="0.5" stop-color="#6BD423"></stop><stop offset="1" stop-color="#4ba335"></stop></linearGradient><linearGradient id="ae-g-aqua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#98dff8"></stop><stop offset="0.5" stop-color="#19B7F0"></stop><stop offset="1" stop-color="#128ec5"></stop></linearGradient><linearGradient id="ae-g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd798"></stop><stop offset="0.5" stop-color="#FFA61A"></stop><stop offset="1" stop-color="#b2832f"></stop></linearGradient><linearGradient id="ae-g-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdc4ff"></stop><stop offset="0.5" stop-color="#8F7BFF"></stop><stop offset="1" stop-color="#6464cf"></stop></linearGradient><linearGradient id="ae-g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8aaa6"></stop><stop offset="0.5" stop-color="#F0433A"></stop><stop offset="1" stop-color="#a83d45"></stop></linearGradient><linearGradient id="ae-tube" gradientUnits="userSpaceOnUse" x1="0" y1="246" x2="0" y2="1690"><stop offset="0" stop-color="#002A5C" stop-opacity="0.34"></stop><stop offset="0.5" stop-color="#002A5C" stop-opacity="0.12"></stop><stop offset="1" stop-color="#FFF" stop-opacity="0.2"></stop></linearGradient><linearGradient id="ae-shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity="0.8"></stop><stop offset="1" stop-color="#FFF" stop-opacity="0.08"></stop></linearGradient><linearGradient id="ae-shineV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF" stop-opacity="0.8"></stop><stop offset="1" stop-color="#FFF" stop-opacity="0.08"></stop></linearGradient><radialGradient id="ae-orb" cx="0.5" cy="0.5" r="0.5"><stop offset="0.6" stop-color="#FFF" stop-opacity="0.04"></stop><stop offset="0.92" stop-color="#FFF" stop-opacity="0.3"></stop><stop offset="1" stop-color="#FFF" stop-opacity="0.75"></stop></radialGradient><radialGradient id="ae-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFF" stop-opacity="0.9"></stop><stop offset="0.25" stop-color="#FFF" stop-opacity="0.35"></stop><stop offset="1" stop-color="#FFF" stop-opacity="0"></stop></radialGradient><radialGradient id="ae-bub" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#FFF" stop-opacity="0.5"></stop><stop offset="0.35" stop-color="#FFF" stop-opacity="0.06"></stop><stop offset="0.85" stop-color="#FFF" stop-opacity="0.1"></stop><stop offset="1" stop-color="#FFF" stop-opacity="0.5"></stop></radialGradient><linearGradient id="ae-aurora" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--rib-top); stop-opacity: 0.95"></stop><stop offset="0.6" style="stop-color: var(--rib-haze); stop-opacity: 0.55"></stop><stop offset="1" style="stop-color: var(--rib-haze); stop-opacity: 0.05"></stop></linearGradient><linearGradient id="ae-ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity="0.34"></stop><stop offset="1" stop-color="#FFF" stop-opacity="0"></stop></linearGradient></defs></svg>
+  <svg class="ae-rays" viewBox="0 0 480 1920" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><path d="M200 -20 L272 -20 L-120 1500 L-300 1500 Z M310 -20 L358 -20 L-70 1500 L-190 1500 Z M390 -20 L426 -20 L-20 1500 L-110 1500 Z M470 -20 L530 -20 L120 1500 L-30 1500 Z M540 -20 L568 -20 L110 1500 L40 1500 Z" fill="url(#ae-ray)"></path></svg><div class="ae-glow" aria-hidden="true"></div><svg class="ae-bubbles" aria-hidden="true"></svg>
+  <header class="ae-head"><span class="ae-name t">System sensors</span><span class="ae-date t cap" data-date data-day-name="1" data-day="2" data-month="3">Friday 13 November</span></header>
+  <div class="groups">
+<!--rg-groups 0-71-->
+<section class="ae-bay" data-section="clock"><div class="ae-pane ae-bare"><div class="ae-fill" data-need="0"><svg class="ae-art" viewBox="21 63 438 222" preserveAspectRatio="xMidYMid meet"><g class="ae-clock" data-time="0"><path d="M358 104 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z" fill="url(#ae-glow)"></path><path d="M300 104 H470 M404 70 V138" stroke="#FFFFFF" stroke-width="1.2" opacity="0.7" stroke-linecap="round" fill="none"></path><circle cx="352" cy="146" r="9" fill="#FFFFFF" opacity="0.16"></circle><circle cx="320" cy="172" r="15" fill="#B8FFE0" opacity="0.14"></circle><circle cx="286" cy="200" r="6" fill="#FFFFFF" opacity="0.2"></circle><text class="t thin time" x="240" y="206.4" font-size="138" text-anchor="middle" data-fitw="420">17:14</text><path class="ae-glass" d="M53 246 h374 a9 9 0 0 1 9 9 v0 a9 9 0 0 1 -9 9 h-374 a9 9 0 0 1 -9 -9 v0 a9 9 0 0 1 9 -9 Z" stroke-opacity="0.55"></path><g class="ae-secs"><rect class="ae-secs-fill" x="44" y="246" width="0" height="18" fill="url(#ae-g-green)"></rect><rect class="ae-secs-shine" x="48" y="248.5" width="0" height="6" rx="3" fill="url(#ae-shine)"></rect></g><text class="t cap" x="44" y="280" font-size="11.5">Seconds</text><text class="t cap" x="436" y="280" font-size="11.5" text-anchor="end">60</text></g></svg></div></div></section>
+<section class="ae-bay" data-section="temps"><div class="ae-pane"><h2 class="ae-title t"><span>Temperature</span></h2><div class="ae-fill"><svg class="ae-art" viewBox="21 339 438 192" preserveAspectRatio="xMidYMid meet"><g class="ae-orbg" data-need="5" data-kind="temp" data-v="5" data-u="6" data-max="7" data-cx="134" data-cy="420" data-f="0.475" data-front="2.8" data-back="4.6"><path d="M70 420 a64 64 0 1 0 128 0 a64 64 0 1 0 -128 0 Z" fill="#003A7A" opacity="0.2"></path><g class="ae-water"><g class="ae-back"><path d="" opacity="0.5"></path></g><g class="ae-front"><path d=""></path></g></g><path d="M70 420 a64 64 0 1 0 128 0 a64 64 0 1 0 -128 0 Z" fill="url(#ae-orb)"></path><path d="M70 420 a64 64 0 1 0 128 0 a64 64 0 1 0 -128 0 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.5"></path><path d="M90 390 a44 24 0 1 0 88 0 a44 24 0 1 0 -88 0 Z" fill="url(#ae-shine)" opacity="0.85"></path><text class="t reg val" x="134" y="436" font-size="44" text-anchor="middle" data-fitw="110">58°</text><text class="t cap" x="134" y="512" font-size="13" text-anchor="middle" data-lab="CPU" data-hotlab="CPU — hot">CPU</text></g><g class="ae-orbg" data-need="21" data-kind="temp" data-v="21" data-u="22" data-max="23" data-cx="346" data-cy="420" data-f="0.55" data-front="3.4" data-back="5.3"><path d="M282 420 a64 64 0 1 0 128 0 a64 64 0 1 0 -128 0 Z" fill="#003A7A" opacity="0.2"></path><g class="ae-water"><g class="ae-back"><path d="" opacity="0.5"></path></g><g class="ae-front"><path d=""></path></g></g><path d="M282 420 a64 64 0 1 0 128 0 a64 64 0 1 0 -128 0 Z" fill="url(#ae-orb)"></path><path d="M282 420 a64 64 0 1 0 128 0 a64 64 0 1 0 -128 0 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.5"></path><path d="M302 390 a44 24 0 1 0 88 0 a44 24 0 1 0 -88 0 Z" fill="url(#ae-shine)" opacity="0.85"></path><text class="t reg val" x="346" y="436" font-size="44" text-anchor="middle" data-fitw="110">64°</text><text class="t cap" x="346" y="512" font-size="13" text-anchor="middle" data-lab="GPU" data-hotlab="GPU — hot">GPU</text></g></svg></div></div></section>
+<section class="ae-bay" data-section="bars"><div class="ae-pane"><h2 class="ae-title t"><span>Load, clock and power</span></h2><div class="ae-fill"><svg class="ae-art" viewBox="21 581 438 246" preserveAspectRatio="xMidYMid meet"><g class="ae-bar" data-need="9" data-kind="pct" data-v="9" data-u="10" data-max="11" data-scale="100" data-wx="124" data-ww="232" data-y="590" data-color="green" data-f="0.34"><path class="ae-glass" d="M134 590 h212 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-212 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z" stroke-opacity="0.55"></path><path class="ae-liq" d="" fill="url(#ae-g-green)"></path><path class="ae-lshine" d="" fill="url(#ae-shine)"></path><text class="t cap" x="40" y="605" font-size="12.5" data-lab="CPU load" data-fitw="80">CPU load</text><text class="t num val" x="440" y="605" font-size="13.5" text-anchor="end" data-fitw="80">34 %</text></g><g class="ae-bar" data-need="13" data-kind="ghz" data-v="13" data-u="14" data-max="15" data-scale="--cpu-clock-max" data-wx="124" data-ww="232" data-y="627" data-color="aqua" data-f="0.765"><path class="ae-glass" d="M134 627 h212 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-212 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z" stroke-opacity="0.55"></path><path class="ae-liq" d="" fill="url(#ae-g-aqua)"></path><path class="ae-lshine" d="" fill="url(#ae-shine)"></path><text class="t cap" x="40" y="642" font-size="12.5" data-lab="CPU clock" data-fitw="80">CPU clock</text><text class="t num val" x="440" y="642" font-size="13.5" text-anchor="end" data-fitw="80">4.21 GHz</text></g><g class="ae-bar" data-need="17" data-kind="w" data-v="17" data-u="18" data-max="19" data-scale="--cpu-power-max" data-wx="124" data-ww="232" data-y="664" data-color="orange" data-f="0.52"><path class="ae-glass" d="M134 664 h212 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-212 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z" stroke-opacity="0.55"></path><path class="ae-liq" d="" fill="url(#ae-g-orange)"></path><path class="ae-lshine" d="" fill="url(#ae-shine)"></path><text class="t cap" x="40" y="679" font-size="12.5" data-lab="CPU power" data-fitw="80">CPU power</text><text class="t num val" x="440" y="679" font-size="13.5" text-anchor="end" data-fitw="80">65 W</text></g><g class="ae-bar" data-need="25" data-kind="pct" data-v="25" data-u="26" data-max="27" data-scale="100" data-wx="124" data-ww="232" data-y="709" data-color="green" data-f="0.71"><path class="ae-glass" d="M134 709 h212 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-212 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z" stroke-opacity="0.55"></path><path class="ae-liq" d="" fill="url(#ae-g-green)"></path><path class="ae-lshine" d="" fill="url(#ae-shine)"></path><text class="t cap" x="40" y="724" font-size="12.5" data-lab="GPU load" data-fitw="80">GPU load</text><text class="t num val" x="440" y="724" font-size="13.5" text-anchor="end" data-fitw="80">71 %</text></g><g class="ae-bar" data-need="29" data-kind="ghz" data-v="29" data-u="30" data-max="31" data-scale="--gpu-clock-max" data-wx="124" data-ww="232" data-y="746" data-color="aqua" data-f="0.738"><path class="ae-glass" d="M134 746 h212 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-212 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z" stroke-opacity="0.55"></path><path class="ae-liq" d="" fill="url(#ae-g-aqua)"></path><path class="ae-lshine" d="" fill="url(#ae-shine)"></path><text class="t cap" x="40" y="761" font-size="12.5" data-lab="GPU clock" data-fitw="80">GPU clock</text><text class="t num val" x="440" y="761" font-size="13.5" text-anchor="end" data-fitw="80">1.92 GHz</text></g><g class="ae-bar" data-need="33" data-kind="w" data-v="33" data-u="34" data-max="35" data-scale="--gpu-power-max" data-wx="124" data-ww="232" data-y="783" data-color="orange" data-f="0.607"><path class="ae-glass" d="M134 783 h212 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-212 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z" stroke-opacity="0.55"></path><path class="ae-liq" d="" fill="url(#ae-g-orange)"></path><path class="ae-lshine" d="" fill="url(#ae-shine)"></path><text class="t cap" x="40" y="798" font-size="12.5" data-lab="GPU power" data-fitw="80">GPU power</text><text class="t num val" x="440" y="798" font-size="13.5" text-anchor="end" data-fitw="80">182 W</text></g></svg></div></div></section>
+<section class="ae-bay" data-section="fans"><div class="ae-pane"><h2 class="ae-title t"><span>Fans</span><small class="cap">rpm</small></h2><div class="ae-fill"><svg class="ae-art" viewBox="21 877 438 138" preserveAspectRatio="xMidYMid meet"><g class="ae-fan" data-need="37" data-v="37" data-rpm="1240"><g transform="translate(84 918)"><circle r="34" fill="url(#ae-g-aqua)" opacity="0.9"></circle><circle r="34" fill="url(#ae-orb)"></circle><circle r="34" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.2"></circle><g class="ae-blades" fill="#FFFFFF"><ellipse cx="0" cy="-14" rx="7" ry="12"></ellipse><ellipse cx="0" cy="-14" rx="7" ry="12" transform="rotate(120)"></ellipse><ellipse cx="0" cy="-14" rx="7" ry="12" transform="rotate(240)"></ellipse><circle r="5"></circle></g><ellipse cx="0" cy="-16" rx="24" ry="12" fill="url(#ae-shine)" opacity="0.7"></ellipse></g><text class="t num rpm" x="84" y="976" font-size="18" text-anchor="middle" data-fitw="96">1240</text><text class="t cap" x="84" y="994" font-size="12" text-anchor="middle" data-lab="CPU" data-cap="36" data-maxlen="10">CPU</text></g><g class="ae-fan" data-need="41" data-v="41" data-rpm="1680"><g transform="translate(188 918)"><circle r="34" fill="url(#ae-g-aqua)" opacity="0.9"></circle><circle r="34" fill="url(#ae-orb)"></circle><circle r="34" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.2"></circle><g class="ae-blades" fill="#FFFFFF"><ellipse cx="0" cy="-14" rx="7" ry="12"></ellipse><ellipse cx="0" cy="-14" rx="7" ry="12" transform="rotate(120)"></ellipse><ellipse cx="0" cy="-14" rx="7" ry="12" transform="rotate(240)"></ellipse><circle r="5"></circle></g><ellipse cx="0" cy="-16" rx="24" ry="12" fill="url(#ae-shine)" opacity="0.7"></ellipse></g><text class="t num rpm" x="188" y="976" font-size="18" text-anchor="middle" data-fitw="96">1680</text><text class="t cap" x="188" y="994" font-size="12" text-anchor="middle" data-lab="GPU" data-cap="40" data-maxlen="10">GPU</text></g><g class="ae-fan" data-need="45" data-v="45" data-rpm="860"><g transform="translate(292 918)"><circle r="34" fill="url(#ae-g-aqua)" opacity="0.9"></circle><circle r="34" fill="url(#ae-orb)"></circle><circle r="34" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.2"></circle><g class="ae-blades" fill="#FFFFFF"><ellipse cx="0" cy="-14" rx="7" ry="12"></ellipse><ellipse cx="0" cy="-14" rx="7" ry="12" transform="rotate(120)"></ellipse><ellipse cx="0" cy="-14" rx="7" ry="12" transform="rotate(240)"></ellipse><circle r="5"></circle></g><ellipse cx="0" cy="-16" rx="24" ry="12" fill="url(#ae-shine)" opacity="0.7"></ellipse></g><text class="t num rpm" x="292" y="976" font-size="18" text-anchor="middle" data-fitw="96">860</text><text class="t cap" x="292" y="994" font-size="12" text-anchor="middle" data-lab="Intake" data-cap="44" data-maxlen="10">Intake</text></g><g class="ae-fan" data-need="49" data-v="49" data-rpm="920"><g transform="translate(396 918)"><circle r="34" fill="url(#ae-g-aqua)" opacity="0.9"></circle><circle r="34" fill="url(#ae-orb)"></circle><circle r="34" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.2"></circle><g class="ae-blades" fill="#FFFFFF"><ellipse cx="0" cy="-14" rx="7" ry="12"></ellipse><ellipse cx="0" cy="-14" rx="7" ry="12" transform="rotate(120)"></ellipse><ellipse cx="0" cy="-14" rx="7" ry="12" transform="rotate(240)"></ellipse><circle r="5"></circle></g><ellipse cx="0" cy="-16" rx="24" ry="12" fill="url(#ae-shine)" opacity="0.7"></ellipse></g><text class="t num rpm" x="396" y="976" font-size="18" text-anchor="middle" data-fitw="96">920</text><text class="t cap" x="396" y="994" font-size="12" text-anchor="middle" data-lab="Exhaust" data-cap="48" data-maxlen="10">Exhaust</text></g></svg></div></div></section>
+<section class="ae-bay" data-section="storage"><div class="ae-pane"><h2 class="ae-title t"><span>Storage</span><small class="cap">in use</small></h2><div class="ae-fill"><svg class="ae-art" viewBox="21 1065 438 250" preserveAspectRatio="xMidYMid meet"><g class="ae-tubev" data-need="53" data-v="53" data-u="54" data-max="55" data-cx="98" data-top="1070" data-f="0.5687" data-color="violet"><path class="ae-glass" d="M98 1070 h0 a26 26 0 0 1 26 26 v108 a26 26 0 0 1 -26 26 h0 a26 26 0 0 1 -26 -26 v-108 a26 26 0 0 1 26 -26 Z" stroke-opacity="0.55"></path><path class="ae-liq" d="" fill="url(#ae-g-violet)"></path><path class="ae-lshine" d="" fill="url(#ae-shineV)"></path><text class="t reg pct" x="98" y="1262" font-size="24" text-anchor="middle" data-fitw="130">57 %</text><text class="t num" x="98" y="1280" font-size="13" text-anchor="middle" data-lab="Memory" data-fitw="136">Memory</text><text class="t cap" x="98" y="1297" font-size="11.5" text-anchor="middle" data-of data-fitw="136">18.2 of 32 GB</text></g><g class="ae-tubev" data-need="57" data-v="57" data-u="58" data-max="59" data-cx="240" data-top="1070" data-f="0.3812" data-color="aqua"><path class="ae-glass" d="M240 1070 h0 a26 26 0 0 1 26 26 v108 a26 26 0 0 1 -26 26 h0 a26 26 0 0 1 -26 -26 v-108 a26 26 0 0 1 26 -26 Z" stroke-opacity="0.55"></path><path class="ae-liq" d="" fill="url(#ae-g-aqua)"></path><path class="ae-lshine" d="" fill="url(#ae-shineV)"></path><text class="t reg pct" x="240" y="1262" font-size="24" text-anchor="middle" data-fitw="130">38 %</text><text class="t num" x="240" y="1280" font-size="13" text-anchor="middle" data-lab="Video" data-fitw="136">Video</text><text class="t cap" x="240" y="1297" font-size="11.5" text-anchor="middle" data-of data-fitw="136">6.1 of 16 GB</text></g><g class="ae-tubev" data-need="61" data-v="61" data-u="62" data-max="63" data-cx="382" data-top="1070" data-f="0.412" data-color="green"><path class="ae-glass" d="M382 1070 h0 a26 26 0 0 1 26 26 v108 a26 26 0 0 1 -26 26 h0 a26 26 0 0 1 -26 -26 v-108 a26 26 0 0 1 26 -26 Z" stroke-opacity="0.55"></path><path class="ae-liq" d="" fill="url(#ae-g-green)"></path><path class="ae-lshine" d="" fill="url(#ae-shineV)"></path><text class="t reg pct" x="382" y="1262" font-size="24" text-anchor="middle" data-fitw="130">41 %</text><text class="t num" x="382" y="1280" font-size="13" text-anchor="middle" data-lab="Disk" data-fitw="136">Disk</text><text class="t cap" x="382" y="1297" font-size="11.5" text-anchor="middle" data-of data-fitw="136">412 of 1000 GB</text></g></svg></div></div></section>
+<section class="ae-bay" data-section="network"><div class="ae-pane"><h2 class="ae-title t"><span>Network, last 60 seconds</span></h2><div class="ae-fill" data-need="65"><svg class="ae-art" viewBox="21 1365 438 360" preserveAspectRatio="xMidYMid meet"><g class="ae-net" data-in="65" data-in-unit="66" data-out="69" data-out-unit="70"><text class="t thin rate" x="40" y="1410" font-size="40" data-rate="65" data-u="66" data-fitw="150">12.4</text><text class="t cap" x="124" y="1410" font-size="12" data-unit-after data-dir="down">MB/s down</text><g data-need="69"><text class="t thin rate" x="440" y="1410" font-size="40" text-anchor="end" data-rate="69" data-u="70" data-fitw="150">1.1</text><text class="t cap" x="382" y="1410" font-size="12" text-anchor="end" data-unit-before data-dir="up">MB/s up</text></g><path class="ae-glass" d="M44 1466 h392 a8 8 0 0 1 8 8 v208 a8 8 0 0 1 -8 8 h-392 a8 8 0 0 1 -8 -8 v-208 a8 8 0 0 1 8 -8 Z" stroke-opacity="0.55"></path><path d="M40 1631.5 H440 M40 1582.5 H440 M40 1533.5 H440" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1" fill="none"></path><g class="ae-chart"><path class="ae-area" d=""></path><path class="ae-glow1" d=""></path><path class="ae-glow2" d=""></path><path class="ae-glow3" d=""></path><path class="ae-line" d=""></path><path class="ae-upline" d=""></path></g><text class="t cap" x="40" y="1710" font-size="11.5">60 s ago</text><text class="t cap" x="240" y="1710" font-size="11.5" text-anchor="middle" data-legend>dotted = up, own scale</text><text class="t cap" x="440" y="1710" font-size="11.5" text-anchor="end">now</text></g></svg></div></div></section>
+<!--/rg-groups-->
+  </div>
+  <footer class="ae-foot" data-need="73"><div class="ae-pane"><h2 class="ae-title t"><span>Uptime</span><small class="cap">since boot</small></h2><div class="ae-fill"><svg class="ae-art" viewBox="21 1779 438 110" preserveAspectRatio="xMidYMid meet"><g class="ae-up"><text class="t thin upv" x="240" y="1855.6" font-size="74" text-anchor="middle" data-up="73" data-fitw="400">4 d 7 h</text></g></svg></div></div></footer>
+</div>
+<template data-rg-group="titled" data-rg-label="Glass pane with title">
+  <section class="ae-bay ae-shell" data-section><div class="ae-pane"><h2 class="ae-title t"><span>{{title}}</span></h2><!--rg-items--></div></section>
+</template>
+<template data-rg-group="plain" data-rg-label="Glass pane">
+  <section class="ae-bay ae-shell" data-section><div class="ae-pane ae-bare"><!--rg-items--></div></section>
+</template>
+<template data-rg-group="open" data-rg-label="On the sky">
+  <section class="ae-bay ae-shell ae-open" data-section><!--rg-items--></section>
+</template>
+<template data-rg-widget="clock" data-rg-label="Glass clock" data-rg-size="large" data-rg-sources="clock" data-rg-width="440" data-rg-height="214">
+  <div class="ae-w" data-need="{{time}}"><svg class="ae-art" viewBox="20 70 440 214" preserveAspectRatio="xMidYMid meet"><g class="ae-clock" data-time="{{time}}"><path d="M358 104 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z" fill="url(#ae-glow)"></path><path d="M300 104 H470 M404 70 V138" stroke="#FFFFFF" stroke-width="1.2" opacity="0.7" stroke-linecap="round" fill="none"></path><circle cx="352" cy="146" r="9" fill="#FFFFFF" opacity="0.16"></circle><circle cx="320" cy="172" r="15" fill="#B8FFE0" opacity="0.14"></circle><circle cx="286" cy="200" r="6" fill="#FFFFFF" opacity="0.2"></circle><text class="t thin time" x="240" y="206.4" font-size="138" text-anchor="middle" data-fitw="420">17:14</text><path class="ae-glass" d="M53 246 h374 a9 9 0 0 1 9 9 v0 a9 9 0 0 1 -9 9 h-374 a9 9 0 0 1 -9 -9 v0 a9 9 0 0 1 9 -9 Z" stroke-opacity="0.55"></path><g class="ae-secs"><rect class="ae-secs-fill" x="44" y="246" width="0" height="18" fill="url(#ae-g-green)"></rect><rect class="ae-secs-shine" x="48" y="248.5" width="0" height="6" rx="3" fill="url(#ae-shine)"></rect></g><text class="t cap" x="44" y="280" font-size="11.5">Seconds</text><text class="t cap" x="436" y="280" font-size="11.5" text-anchor="end">60</text></g></svg></div>
+</template>
+<template data-rg-widget="gauge" data-rg-label="Water orb" data-rg-size="medium" data-rg-width="150" data-rg-height="180">
+  <div class="ae-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="ae-art" viewBox="59 352 150 180" preserveAspectRatio="xMidYMid meet"><g class="ae-orbg" data-need="{{value}}" data-kind="auto" data-v="{{value}}" data-u="{{unit}}" data-max="{{max}}" data-cx="134" data-cy="420" data-f="0.55" data-front="2.8" data-back="4.6"><path d="M70 420 a64 64 0 1 0 128 0 a64 64 0 1 0 -128 0 Z" fill="#003A7A" opacity="0.2"></path><g class="ae-water"><g class="ae-back"><path d="" opacity="0.5"></path></g><g class="ae-front"><path d=""></path></g></g><path d="M70 420 a64 64 0 1 0 128 0 a64 64 0 1 0 -128 0 Z" fill="url(#ae-orb)"></path><path d="M70 420 a64 64 0 1 0 128 0 a64 64 0 1 0 -128 0 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.5"></path><path d="M90 390 a44 24 0 1 0 88 0 a44 24 0 1 0 -88 0 Z" fill="url(#ae-shine)" opacity="0.85"></path><text class="t reg val" x="134" y="436" font-size="44" text-anchor="middle" data-fitw="110">auto</text><text class="t cap" x="134" y="512" font-size="13" text-anchor="middle" data-lab="Sensor" data-hotlab="Sensor — hot" data-cap="{{caption}}" data-maxlen="14">Sensor</text></g></svg></div>
+</template>
+<template data-rg-widget="bar" data-rg-label="Glass tube" data-rg-size="medium" data-rg-width="212" data-rg-height="50">
+  <div class="ae-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="ae-art" viewBox="18 646 212 50" preserveAspectRatio="xMidYMid meet"><g class="ae-bar" data-need="{{value}}" data-kind="auto" data-v="{{value}}" data-u="{{unit}}" data-max="{{max}}" data-scale="100" data-wx="24" data-ww="200" data-y="672" data-color="auto" data-f="0.58"><path class="ae-glass" d="M34 672 h180 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-180 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z" stroke-opacity="0.55"></path><path class="ae-liq" d="" fill="url(#ae-g-green)"></path><path class="ae-lshine" d="" fill="url(#ae-shine)"></path><text class="t cap" x="26" y="664" font-size="12.5" data-lab="Sensor" data-fitw="120" data-cap="{{caption}}" data-maxlen="20">Sensor</text><text class="t num val" x="222" y="665" font-size="13.5" text-anchor="end" data-fitw="80">58</text></g></svg></div>
+</template>
+<template data-rg-widget="pool" data-rg-label="Upright tube" data-rg-size="medium" data-rg-default-for="memory disk" data-rg-width="140" data-rg-height="240">
+  <div class="ae-w" data-need="{{value}}"><svg class="ae-art" viewBox="28 1064 140 240" preserveAspectRatio="xMidYMid meet"><g class="ae-tubev" data-need="{{value}}" data-v="{{value}}" data-u="{{unit}}" data-max="{{max}}" data-cx="98" data-top="1070" data-f="0.5687" data-color="violet"><path class="ae-glass" d="M98 1070 h0 a26 26 0 0 1 26 26 v108 a26 26 0 0 1 -26 26 h0 a26 26 0 0 1 -26 -26 v-108 a26 26 0 0 1 26 -26 Z" stroke-opacity="0.55"></path><path class="ae-liq" d="" fill="url(#ae-g-violet)"></path><path class="ae-lshine" d="" fill="url(#ae-shineV)"></path><text class="t reg pct" x="98" y="1262" font-size="24" text-anchor="middle" data-fitw="130">57 %</text><text class="t num" x="98" y="1280" font-size="13" text-anchor="middle" data-lab="Storage" data-fitw="136" data-cap="{{caption}}" data-maxlen="14">Storage</text><text class="t cap" x="98" y="1297" font-size="11.5" text-anchor="middle" data-of data-fitw="136">18.2 of 32 GB</text></g></svg></div>
+</template>
+<template data-rg-widget="fan" data-rg-label="Fan orb" data-rg-size="small" data-rg-sources="fan" data-rg-width="110" data-rg-height="124">
+  <div class="ae-w" data-need="{{value}}"><svg class="ae-art" viewBox="29 880 110 124" preserveAspectRatio="xMidYMid meet"><g class="ae-fan" data-need="{{value}}" data-v="{{value}}" data-rpm="1240"><g transform="translate(84 918)"><circle r="34" fill="url(#ae-g-aqua)" opacity="0.9"></circle><circle r="34" fill="url(#ae-orb)"></circle><circle r="34" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.2"></circle><g class="ae-blades" fill="#FFFFFF"><ellipse cx="0" cy="-14" rx="7" ry="12"></ellipse><ellipse cx="0" cy="-14" rx="7" ry="12" transform="rotate(120)"></ellipse><ellipse cx="0" cy="-14" rx="7" ry="12" transform="rotate(240)"></ellipse><circle r="5"></circle></g><ellipse cx="0" cy="-16" rx="24" ry="12" fill="url(#ae-shine)" opacity="0.7"></ellipse></g><text class="t num rpm" x="84" y="976" font-size="18" text-anchor="middle" data-fitw="96">1240</text><text class="t cap" x="84" y="994" font-size="12" text-anchor="middle" data-lab="Fan" data-cap="{{caption}}" data-maxlen="10">Fan</text></g></svg></div>
+</template>
+<template data-rg-widget="graph" data-rg-label="Aurora chart" data-rg-size="large" data-rg-default-for="network" data-rg-traces="2" data-rg-width="424" data-rg-height="346">
+  <div class="ae-w" data-need="{{value}}" data-traces="{{traces}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="ae-art" viewBox="28 1368 424 346" preserveAspectRatio="xMidYMid meet"><g class="ae-net" data-in="{{value}}" data-in-unit="{{unit}}" data-out="{{value@2}}" data-out-unit="{{unit@2}}"><text class="t thin rate" x="40" y="1410" font-size="40" data-rate="{{value}}" data-u="{{unit}}" data-fitw="150">12.4</text><text class="t cap" x="124" y="1410" font-size="12" data-unit-after data-dir="down">MB/s down</text><g data-need="{{value@2}}" data-trace2><text class="t thin rate" x="440" y="1410" font-size="40" text-anchor="end" data-rate="{{value@2}}" data-u="{{unit@2}}" data-fitw="150">1.1</text><text class="t cap" x="382" y="1410" font-size="12" text-anchor="end" data-unit-before data-dir="up">MB/s up</text></g><path class="ae-glass" d="M44 1466 h392 a8 8 0 0 1 8 8 v208 a8 8 0 0 1 -8 8 h-392 a8 8 0 0 1 -8 -8 v-208 a8 8 0 0 1 8 -8 Z" stroke-opacity="0.55"></path><path d="M40 1631.5 H440 M40 1582.5 H440 M40 1533.5 H440" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1" fill="none"></path><g class="ae-chart"><path class="ae-area" d=""></path><path class="ae-glow1" d=""></path><path class="ae-glow2" d=""></path><path class="ae-glow3" d=""></path><path class="ae-line" d=""></path><path class="ae-upline" d="" data-trace2></path></g><text class="t cap" x="40" y="1710" font-size="11.5">60 s ago</text><text class="t cap" x="240" y="1710" font-size="11.5" text-anchor="middle" data-legend>dotted = up, own scale</text><text class="t cap" x="440" y="1710" font-size="11.5" text-anchor="end">now</text></g></svg></div>
+</template>
+<template data-rg-widget="reading" data-rg-label="Figure" data-rg-size="small" data-rg-width="170" data-rg-height="80">
+  <div class="ae-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="ae-art" viewBox="0 0 170 80" preserveAspectRatio="xMidYMid meet"><g class="ae-read" data-kind="auto" data-v="{{value}}" data-u="{{unit}}" data-max="{{max}}"><text class="t num" x="10" y="20" font-size="13" data-lab="Sensor" data-cap="{{caption}}" data-maxlen="16">Sensor</text><text class="t thin val" x="10" y="66" font-size="44" data-fitw="150">58</text></g></svg></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Glass tube per core" data-rg-size="large" data-rg-optional data-rg-sources="cpu" data-rg-width="340" data-rg-height="210">
+  <div class="ae-cores" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Glass tube per core" data-rg-size="medium" data-rg-optional data-rg-sources="cpu" data-rg-width="220" data-rg-height="140">
+  <div class="ae-cores" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Glass tube per core" data-rg-size="small" data-rg-optional data-rg-sources="cpu" data-rg-width="140" data-rg-height="100">
+  <div class="ae-cores short" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="uptime" data-rg-label="Thin uptime" data-rg-size="medium" data-rg-sources="uptime" data-rg-width="420" data-rg-height="100">
+  <div class="ae-w" data-need="{{seconds}}"><svg class="ae-art" viewBox="30 1784 420 100" preserveAspectRatio="xMidYMid meet"><g class="ae-up"><text class="t thin upv" x="240" y="1855.6" font-size="74" text-anchor="middle" data-up="{{seconds}}" data-fitw="400">4 d 7 h</text></g></svg></div>
+</template>
+<script type="application/json" id="rg-template-options">
+[
+    {"id": "sky", "label": "Sky", "type": "choice", "var": "--sky", "default": "day", "help": "The backdrop and the chart's ribbon colours", "choices": [{"value": "day", "label": "Day"}, {"value": "sunset", "label": "Sunset"}, {"value": "night", "label": "Night"}]},
+    {"id": "fit", "label": "Fit to panel", "type": "choice", "var": "--rg-fit", "default": "fill", "help": "How the design is fitted to the panel's size", "choices": [{"value": "fill", "label": "Arrange and stretch to fit"}, {"value": "cover", "label": "Fill the panel (crop)"}, {"value": "contain", "label": "Fit inside (bands)"}, {"value": "stretch", "label": "Stretch"}]},
+    {"id": "columns", "label": "Layout", "type": "choice", "var": "--rg-columns", "default": "0", "help": "How many columns the groups are arranged in", "choices": [{"value": "0", "label": "Automatic"}, {"value": "1", "label": "One column (1 x 6)"}, {"value": "2", "label": "Two columns (2 x 3)"}, {"value": "3", "label": "Three columns (3 x 2)"}, {"value": "6", "label": "Six columns (6 x 1)"}]},
+    {"id": "fps", "label": "Motion frames per second", "type": "number", "var": "--motion-fps", "min": 0, "max": 30, "step": 1, "default": 12, "help": "The water, the bubbles and the fan icons; 0 stops them (the seconds tube still fills)"},
+    {"id": "cpu_clock_max", "label": "CPU clock full scale (GHz)", "type": "number", "var": "--cpu-clock-max", "min": 1, "max": 10, "step": 0.1, "default": 5.5, "help": "Used when the sensor has no maximum of its own"},
+    {"id": "cpu_power_max", "label": "CPU power full scale (W)", "type": "number", "var": "--cpu-power-max", "min": 10, "max": 1000, "step": 5, "default": 125},
+    {"id": "gpu_clock_max", "label": "GPU clock full scale (GHz)", "type": "number", "var": "--gpu-clock-max", "min": 0.5, "max": 10, "step": 0.1, "default": 2.6},
+    {"id": "gpu_power_max", "label": "GPU power full scale (W)", "type": "number", "var": "--gpu-power-max", "min": 10, "max": 1500, "step": 5, "default": 300},
+    {"id": "net_in_max", "label": "Download full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-in-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the chart to the minute's peak"},
+    {"id": "net_out_max", "label": "Upload full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-out-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the dotted line to the minute's peak"}
+]
+</script>
+
+<script type="application/json" id="rg-placeholder-config">
+{
+    "0": {"hint": "Clock - Time", "source": "clock", "instance": 1, "field": "time"},
+    "1": {"hint": "Clock - Day name", "source": "clock", "instance": 1, "field": "day_name"},
+    "2": {"hint": "Clock - Day of month", "source": "clock", "instance": 1, "field": "day", "format": "{:.0}"},
+    "3": {"hint": "Clock - Month name", "source": "clock", "instance": 1, "field": "month_name"},
+    "4": {"hint": "CPU temperature (gauge) - Caption", "source": "cpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "5": {"hint": "CPU temperature (gauge) - Value", "source": "cpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "6": {"hint": "CPU temperature (gauge) - Unit", "source": "cpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "7": {"hint": "CPU temperature (gauge) - Max", "source": "cpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "8": {"hint": "CPU usage - Caption", "source": "cpu", "metric": "usage", "instance": 0, "field": "caption"},
+    "9": {"hint": "CPU usage - Value", "source": "cpu", "metric": "usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "10": {"hint": "CPU usage - Unit", "source": "cpu", "metric": "usage", "instance": 0, "field": "unit"},
+    "11": {"hint": "CPU usage - Max", "source": "cpu", "metric": "usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "12": {"hint": "CPU frequency - Caption", "source": "cpu", "metric": "frequency", "instance": 0, "field": "caption"},
+    "13": {"hint": "CPU frequency - Value", "source": "cpu", "metric": "frequency", "instance": 0, "field": "value", "format": "{:.2}"},
+    "14": {"hint": "CPU frequency - Unit", "source": "cpu", "metric": "frequency", "instance": 0, "field": "unit"},
+    "15": {"hint": "CPU frequency - Max", "source": "cpu", "metric": "frequency", "instance": 0, "field": "max", "format": "{:.2}"},
+    "16": {"hint": "CPU power (no source; map by hand) - Caption", "source": "", "instance": 0, "field": "caption"},
+    "17": {"hint": "CPU power (no source; map by hand) - Value", "source": "", "instance": 0, "field": "value", "format": "{:.0}"},
+    "18": {"hint": "CPU power (no source; map by hand) - Unit", "source": "", "instance": 0, "field": "unit"},
+    "19": {"hint": "CPU power (no source; map by hand) - Max", "source": "", "instance": 0, "field": "max", "format": "{:.0}"},
+    "20": {"hint": "GPU temperature (gauge) - Caption", "source": "gpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "21": {"hint": "GPU temperature (gauge) - Value", "source": "gpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "22": {"hint": "GPU temperature (gauge) - Unit", "source": "gpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "23": {"hint": "GPU temperature (gauge) - Max", "source": "gpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "24": {"hint": "GPU utilisation - Caption", "source": "gpu", "metric": "utilization", "instance": 0, "field": "caption"},
+    "25": {"hint": "GPU utilisation - Value", "source": "gpu", "metric": "utilization", "instance": 0, "field": "value", "format": "{:.0}"},
+    "26": {"hint": "GPU utilisation - Unit", "source": "gpu", "metric": "utilization", "instance": 0, "field": "unit"},
+    "27": {"hint": "GPU utilisation - Max", "source": "gpu", "metric": "utilization", "instance": 0, "field": "max", "format": "{:.0}"},
+    "28": {"hint": "GPU core clock - Caption", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "caption"},
+    "29": {"hint": "GPU core clock - Value", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "value", "format": "{:.0}"},
+    "30": {"hint": "GPU core clock - Unit", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "unit"},
+    "31": {"hint": "GPU core clock - Max", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "max", "format": "{:.0}"},
+    "32": {"hint": "GPU power - Caption", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "caption"},
+    "33": {"hint": "GPU power - Value", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "34": {"hint": "GPU power - Unit", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "unit"},
+    "35": {"hint": "GPU power - Max", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "36": {"hint": "Fan 1 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "37": {"hint": "Fan 1 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "38": {"hint": "Fan 1 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "39": {"hint": "Fan 1 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "40": {"hint": "Fan 2 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "41": {"hint": "Fan 2 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "42": {"hint": "Fan 2 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "43": {"hint": "Fan 2 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "44": {"hint": "Fan 3 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "45": {"hint": "Fan 3 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "46": {"hint": "Fan 3 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "47": {"hint": "Fan 3 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "48": {"hint": "Fan 4 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "49": {"hint": "Fan 4 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "50": {"hint": "Fan 4 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "51": {"hint": "Fan 4 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "52": {"hint": "Memory used - Caption", "source": "memory", "metric": "used", "instance": 0, "field": "caption"},
+    "53": {"hint": "Memory used - Value", "source": "memory", "metric": "used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "54": {"hint": "Memory used - Unit", "source": "memory", "metric": "used", "instance": 0, "field": "unit"},
+    "55": {"hint": "Memory used - Max", "source": "memory", "metric": "used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "56": {"hint": "GPU memory used - Caption", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "caption"},
+    "57": {"hint": "GPU memory used - Value", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "58": {"hint": "GPU memory used - Unit", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "unit"},
+    "59": {"hint": "GPU memory used - Max", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "60": {"hint": "Disk used - Caption", "source": "disk", "metric": "used", "instance": 0, "field": "caption"},
+    "61": {"hint": "Disk used - Value", "source": "disk", "metric": "used", "instance": 0, "field": "value", "format": "{:.0}"},
+    "62": {"hint": "Disk used - Unit", "source": "disk", "metric": "used", "instance": 0, "field": "unit"},
+    "63": {"hint": "Disk used - Max", "source": "disk", "metric": "used", "instance": 0, "field": "max", "format": "{:.0}"},
+    "64": {"hint": "Network download - Caption", "source": "network", "metric": "download_speed", "instance": 0, "field": "caption"},
+    "65": {"hint": "Network download - Value", "source": "network", "metric": "download_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "66": {"hint": "Network download - Unit", "source": "network", "metric": "download_speed", "instance": 0, "field": "unit"},
+    "67": {"hint": "Network download - Max", "source": "network", "metric": "download_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "68": {"hint": "Network upload - Caption", "source": "network", "metric": "upload_speed", "instance": 0, "field": "caption"},
+    "69": {"hint": "Network upload - Value", "source": "network", "metric": "upload_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "70": {"hint": "Network upload - Unit", "source": "network", "metric": "upload_speed", "instance": 0, "field": "unit"},
+    "71": {"hint": "Network upload - Max", "source": "network", "metric": "upload_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "72": {"hint": "Clock - Hour (for morning / afternoon / evening / night)", "source": "clock", "instance": 1, "field": "hour", "format": "{:.0}"},
+    "73": {"hint": "Uptime - Seconds", "source": "uptime", "instance": 1, "field": "seconds", "format": "{:.0}"}
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var T_MIN = 20, T_MAX = 100, HOT = 85, FULL = 0.9;
+  var SAMPLES = 31, SAMPLE_MS = 2000;            // one minute of samples
+  var NS = 'http://www.w3.org/2000/svg';
+  var root = document.documentElement;
+  var css = getComputedStyle(root);
+  function cssNum(name, fallback) { var n = parseFloat(css.getPropertyValue(name)); return isFinite(n) ? n : fallback; }
+  function cssWord(name) { return String(css.getPropertyValue(name) || '').trim().replace(/^["']|["']$/g, ''); }
+
+  // ------------------------------------------------------- the sky
+  // The backdrop and the chart's ribbon colours; the stylesheet maps
+  // data-sky to them.
+  var sky = /^(day|sunset|night)$/.test(cssWord('--sky')) ? cssWord('--sky') : 'day';
+  root.setAttribute('data-sky', sky);
+  var DEMO_IN = [0.762, 0.839, 0.597, 0.62, 0.612, 0.603, 0.722, 0.455, 0.236, 0.246, 0.198, 0.438, 0.558, 0.403, 0.489, 0.517, 0.641, 0.92, 0.78, 0.619, 0.532, 0.349, 0.498, 0.525, 0.309, 0.29, 0.18, 0.279, 0.628, 0.639, 0.816], DEMO_OUT = [0.525, 0.563, 0.347, 0.188, 0.263, 0.271, 0.15, 0.231, 0.472, 0.514, 0.434, 0.522, 0.594, 0.403, 0.221, 0.273, 0.282, 0.143, 0.185, 0.423, 0.492, 0.42, 0.511, 0.617, 0.455, 0.259, 0.29, 0.301, 0.146, 0.146, 0.316], BUBBLES = [[0.0006, 0.1805, 22.3, 12.5, -6.2], [0.0892, 0.2683, 31.1, 7.2, -0.1], [0.9742, 0.8384, 11.7, 13.5, -3.1], [0.9108, 0.5899, 15.4, 11.8, -1.6], [0.4356, 0.0769, 19.3, 10.8, -5.5], [0.1512, 0.9566, 8.3, 6.6, -6.5], [0.4002, 0.1558, 27.8, 13.0, -2.3], [0.8454, 0.6972, 20.8, 6.6, -5.9], [0.0231, 0.494, 17.9, 10.1, -0.1], [0.5583, 0.0903, 15.7, 11.7, -1.4], [0.8588, 0.1504, 10.0, 10.9, -4.8], [0.4275, 0.1893, 17.7, 7.4, -5.0], [0.2787, 0.2666, 16.7, 12.8, -6.3], [0.1221, 0.4503, 8.7, 8.0, -1.0], [0.1654, 0.1427, 27.7, 11.2, -1.0], [0.9435, 0.9158, 29.4, 10.4, -3.0], [0.8367, 0.9841, 27.5, 11.6, -0.3], [0.8692, 0.4404, 19.5, 12.0, -2.4], [0.4919, 0.843, 21.3, 8.4, -4.8], [0.9044, 0.3917, 26.0, 7.0, -8.0], [0.3937, 0.7123, 6.6, 7.3, -1.6], [0.9127, 0.2988, 26.8, 10.4, -6.0], [0.6408, 0.4299, 24.6, 13.0, -0.4], [0.0779, 0.3382, 20.2, 12.1, -7.2], [0.6163, 0.2318, 12.3, 10.0, -3.7], [0.8754, 0.5577, 12.5, 8.3, -0.6]];
+  var LIQ = { green: '#6BD423', aqua: '#19B7F0', orange: '#FFA61A', violet: '#8F7BFF', red: '#F0433A' };
+
+  function f1(n) { return (Math.round(n * 10) / 10).toString(); }
+  function num(v) {
+    if (v === undefined || v === null) return NaN;
+    var n = parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? n : NaN;
+  }
+  function known(s) { return s !== undefined && s !== null && s !== '' && s !== '--'; }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function attr(el, name, value) { if (el && el.getAttribute(name) !== value) el.setAttribute(name, value); }
+  function text(el, value) { if (el && el.textContent !== value) el.textContent = value; }
+  function each(sel, fn, scope) { Array.prototype.forEach.call((scope || document).querySelectorAll(sel), fn); }
+  function hide(el, on) { if (el.hasAttribute('hidden') !== on) el.toggleAttribute('hidden', on); }
+  function make(tag, parent, attrs) {
+    var el = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function isMhz(u) { return /^mhz$/i.test(String(u || '').trim()); }
+  function isTemp(u) { return /^°?[CFK]$|CELSIUS|FAHRENHEIT|KELVIN/.test(String(u || '').replace(/\s/g, '').toUpperCase()); }
+  function unitWord(u) { u = String(u || '').trim(); return isTemp(u) || isFinite(num(u)) ? '' : u; }
+  function degC(t, u) {
+    u = String(u || '').replace(/\s/g, '').toUpperCase();
+    return /F/.test(u) ? (t - 32) * 5 / 9 : /^K$|KELVIN/.test(u) ? t - 273.15 : t;
+  }
+  function fmt(n, places) {
+    if (!isFinite(n)) return '--';
+    var p = Math.abs(n) >= 100 ? 0 : places;
+    return n.toLocaleString('en-US', { maximumFractionDigits: p, useGrouping: false });
+  }
+  function plain(n) { return fmt(n, 1); }
+  function limits(v, id) {
+    var m = document.querySelector('[data-limits-for="' + id + '"]'), mx = NaN, mn = NaN;
+    if (m) { mx = num(v[m.getAttribute('data-max')]); mn = num(v[m.getAttribute('data-min')]); }
+    else if (/^\d+$/.test(String(id)) && +id < 1000) mx = num(v[String(+id + 2)]);
+    var lo = isFinite(mn) && mx > mn ? mn : 0;
+    return [lo, mx > lo ? mx : 100];
+  }
+  function fit(s, n) {
+    s = String(s).replace(/_/g, ' ').trim();
+    if (n > 0 && s.length > n) {
+      var fan = /\b(?:fan|pump)\s*\d+$/i.exec(s);
+      if (fan && fan[0].length <= n && fan.index > 0) s = fan[0];
+      else {
+        var first = s.split(/[\s·-]+/)[0];
+        s = first && first.length <= n ? first : s.slice(0, n - 1).replace(/[\s·-]+$/, '') + '…';
+      }
+    }
+    return s;
+  }
+  function speedFactor(unit) {
+    var u = String(unit == null ? '' : unit).replace(/\s/g, '').toUpperCase();
+    return u === 'B/S' ? 1 / 1048576 : u === 'KB/S' ? 1 / 1024 : u === 'MB/S' ? 1 : u === 'GB/S' ? 1024 : NaN;
+  }
+  function nice(peak) {
+    var want = Math.max(peak * 1.05, 0.1), p = Math.pow(10, Math.floor(Math.log(want) / Math.LN10));
+    var steps = [1, 2, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= want) return steps[i] * p;
+    return 10 * p;
+  }
+  function rrect(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    return 'M' + f1(x + r) + ' ' + f1(y) + ' h' + f1(w - 2 * r) + ' a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + ' v' + f1(h - 2 * r) +
+      ' a' + r + ' ' + r + ' 0 0 1 ' + (-r) + ' ' + r + ' h' + f1(-(w - 2 * r)) + ' a' + r + ' ' + r + ' 0 0 1 ' + (-r) + ' ' + (-r) +
+      ' v' + f1(-(h - 2 * r)) + ' a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + (-r) + ' Z';
+  }
+  // A clip of its own for each copy of a widget, so copies never share one.
+  var clipN = 0;
+  function ownClip(g, d) {
+    var svg = g.ownerSVGElement, defs = svg.querySelector('defs.ae-clips');
+    if (!defs) { defs = make('defs', null, { 'class': 'ae-clips' }); svg.insertBefore(defs, svg.firstChild); }
+    var id = 'ae-clip-' + (++clipN), clip = make('clipPath', defs, { id: id });
+    make('path', clip, { d: d });
+    return id;
+  }
+
+  // ------------------------------------------------------- bubbles
+  // The design's 26 bubbles at their fractions of the panel, at their own
+  // sizes (so they stay round in any shape); each bobs up 14 px and back
+  // over 6 to 14 s, out of phase with the others.
+  var bubbleLayer = document.querySelector('.ae-bubbles'), bubbleEls = [];
+  BUBBLES.forEach(function (b) { bubbleEls.push({ b: b, el: make('circle', bubbleLayer, { r: String(b[2]), fill: 'url(#ae-bub)' }) }); });
+  function placeBubbles() {
+    var w = bubbleLayer.clientWidth || 480, h = bubbleLayer.clientHeight || 1920;
+    bubbleEls.forEach(function (o) { attr(o.el, 'cx', f1(o.b[0] * w)); o.y = o.b[1] * h; });
+  }
+  function bob(now) {
+    bubbleEls.forEach(function (o) {
+      var t = now / 1000 - o.b[4], dy = moving ? -7 * (1 - Math.cos(2 * Math.PI * t / o.b[3])) : 0;
+      attr(o.el, 'cy', f1(o.y + dy));
+    });
+  }
+
+  // ------------------------------------------------------- the seconds tube
+  // Green liquid fills from the left, full at 60 s, empty at the minute.
+  function seconds(now) {
+    var d = new Date(now), s = d.getSeconds() + (moving ? d.getMilliseconds() / 1000 : 0), w = 392 * s / 60;
+    each('.ae-secs', function (g) {
+      if (!g.clipped) { g.clipped = true; g.setAttribute('clip-path', 'url(#' + ownClip(g, rrect(44, 246, 392, 18, 9)) + ')'); }
+      attr(g.querySelector('.ae-secs-fill'), 'width', f1(w));
+      attr(g.querySelector('.ae-secs-shine'), 'width', f1(Math.max(0, w - 8)));
+    });
+  }
+
+  // ------------------------------------------------------- water orbs
+  // The surface at centre + 64 - 128v, two wavy layers clipped to the orb:
+  // the front one the liquid gradient (wavelength 60, height 3.4), behind
+  // it, 3 px higher, the flat colour at half strength (height 5). Aqua below
+  // 0.45, green below 0.7, orange above, red from 85 degrees.
+  function wave(x0, y, a) {
+    var d = 'M' + f1(x0) + ' ' + f1(y);
+    for (var i = 0; i < 5; i++) d += ' q15 ' + (-a) + ' 30 0 t30 0';
+    return d;
+  }
+  function drawOrb(g, v, hot) {
+    v = Math.round(clamp01(v) * 200) / 200;
+    var cx = +g.getAttribute('data-cx'), cy = +g.getAttribute('data-cy'), water = g.querySelector('.ae-water');
+    if (!water.clipped) { water.clipped = true; water.setAttribute('clip-path', 'url(#' + ownClip(g, 'M' + (cx - 64) + ' ' + cy + ' a64 64 0 1 0 128 0 a64 64 0 1 0 -128 0 Z') + ')'); }
+    var c = hot ? 'red' : v < 0.45 ? 'aqua' : v < 0.7 ? 'green' : 'orange', y = cy + 64 - 128 * v, x0 = cx - 124;
+    var front = g.querySelector('.ae-front path'), back = g.querySelector('.ae-back path');
+    attr(front, 'd', wave(x0, y, 3.4) + ' V' + (cy + 70) + ' H' + x0 + ' Z');
+    attr(front, 'fill', 'url(#ae-g-' + c + ')');
+    attr(back, 'd', wave(x0, y - 3, 5) + ' V' + (cy + 70) + ' H' + x0 + ' Z');
+    attr(back, 'fill', LIQ[c]);
+  }
+
+  // ------------------------------------------------------- tubes
+  // Horizontal: liquid inset 1.5 px, max(17, (w - 3)v) long, a shine over
+  // its top 38 %. A bar widget takes the colour of what it shows.
+  function drawBar(g, v) {
+    var x = +g.getAttribute('data-wx') + 1.5, y = +g.getAttribute('data-y') + 1.5, L = Math.max(17, (+g.getAttribute('data-ww') - 3) * clamp01(v));
+    attr(g.querySelector('.ae-liq'), 'd', rrect(x, y, L, 17, 8.5));
+    attr(g.querySelector('.ae-lshine'), 'd', rrect(x + 3, y + 1, Math.max(0, L - 6), 6.5, 3.25));
+  }
+  // Upright: liquid from the bottom, max(49, 157v) tall, a shine down its
+  // left quarter; red from 90 %.
+  function drawTube(g, p, full) {
+    var cx = +g.getAttribute('data-cx'), top = +g.getAttribute('data-top'), h = Math.max(49, 157 * clamp01(p)), y = top + 158.5 - h;
+    var liq = g.querySelector('.ae-liq');
+    attr(liq, 'd', rrect(cx - 24.5, y, 49, h, 24.5));
+    attr(liq, 'fill', 'url(#ae-g-' + (full ? 'red' : g.getAttribute('data-color')) + ')');
+    attr(g.querySelector('.ae-lshine'), 'd', h > 20 ? rrect(cx - 21, y + 6.5, 13.5, h - 13, 6.76) : '');
+  }
+
+  // ------------------------------------------------------- network
+  // Download: the area under its line in the sky's ribbon colours, a glow
+  // and a crisp white line along its top. Upload: a dotted white line on
+  // its own scale.
+  function chartPts(list) {
+    var pts = [];
+    for (var q = 0; q < SAMPLES; q++) {
+      var j = list.length - SAMPLES + q, a = clamp01(j < 0 ? (list.length ? list[0] : 0) : list[j]);
+      pts.push([44 + 392 * q / (SAMPLES - 1), 1688 - 196 * a]);
+    }
+    return pts;
+  }
+  function line(pts) { return pts.map(function (p, i) { return (i ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1]); }).join(' '); }
+  function drawNet(g, din, dout) {
+    var d = line(chartPts(din || []));
+    attr(g.querySelector('.ae-area'), 'd', d + ' L436 1688 L44 1688 Z');
+    ['.ae-glow1', '.ae-glow2', '.ae-glow3', '.ae-line'].forEach(function (s) { attr(g.querySelector(s), 'd', d); });
+    attr(g.querySelector('.ae-upline'), 'd', dout ? line(chartPts(dout)) : '');
+  }
+  var hist = {}, latest = {}, everMapped = false, STORE = 'rg-aero-history';
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+    if (saved && Date.now() - saved.at < 90000 && saved.hist) {
+      Object.keys(saved.hist).forEach(function (id) {
+        if (Array.isArray(saved.hist[id])) hist[id] = saved.hist[id].filter(isFinite).slice(-SAMPLES);
+      });
+    }
+  } catch (e) { /* no storage: the chart starts flat */ }
+  function scaled(list, fixed, isSpeed) {
+    var full = fixed > 0 && isSpeed ? fixed : nice(Math.max.apply(null, list.concat([0])));
+    return list.map(function (n) { return n / full; });
+  }
+  function drawAllNets() {
+    each('.ae-net', function (g) {
+      if (!everMapped) { drawNet(g, DEMO_IN, DEMO_OUT); return; }
+      drawNet(g, scaled(hist[g.getAttribute('data-in')] || [], cssNum('--net-in-max', 0), g.inSpeed),
+        g.hasOut ? scaled(hist[g.getAttribute('data-out')] || [], cssNum('--net-out-max', 0), g.outSpeed) : null);
+    });
+  }
+  function sample() {
+    var any = false;
+    Object.keys(latest).forEach(function (id) {
+      var n = latest[id];
+      if (!isFinite(n)) return;
+      var list = hist[id] || (hist[id] = []);
+      list.push(Math.round(n * 1000) / 1000);
+      if (list.length > SAMPLES) list.shift();
+      any = true;
+    });
+    if (!any) return;
+    drawAllNets();
+    try { sessionStorage.setItem(STORE, JSON.stringify({ at: Date.now(), hist: hist })); } catch (e) { /* ignore */ }
+  }
+  setInterval(sample, SAMPLE_MS);
+
+  // ------------------------------------------------------- readings
+  function reading(g, v) {
+    var kind = g.getAttribute('data-kind'), id = g.getAttribute('data-v'), u = v[g.getAttribute('data-u')];
+    var val = num(v[id]), max = num(v[g.getAttribute('data-max')]);
+    var sc = g.getAttribute('data-scale') || '100', scale = sc.charAt(0) === '-' ? cssNum(sc, 100) : +sc;
+    if (!isFinite(val)) return { t: '--', f: 0 };
+    if (kind === 'auto' && isTemp(u)) kind = 'temp';
+    if (kind === 'temp' && known(u) && !isTemp(u) && !isFinite(num(u))) kind = 'auto';
+    if (kind === 'temp') {
+      var c = degC(val, u);
+      return { t: Math.round(val) + '°', f: clamp01((c - T_MIN) / (T_MAX - T_MIN)), hot: c >= HOT };
+    }
+    if (kind === 'pct') return { t: Math.round(val) + ' %', f: clamp01(val / (max > 0 ? max : 100)) };
+    if (kind === 'ghz') {
+      if (isMhz(u)) { val /= 1000; max /= 1000; }
+      return { t: fmt(val, 2) + ' GHz', f: clamp01(val / (max > 0 ? max : scale)) };
+    }
+    if (kind === 'w') return { t: Math.round(val) + ' W', f: clamp01(val / (max > 0 ? max : scale)) };
+    var lim = limits(v, id), shown = val, uw = unitWord(u);
+    if (isMhz(u)) { shown = val / 1000; uw = 'GHz'; }
+    var o = clamp01((val - lim[0]) / (lim[1] - lim[0]));
+    return { t: fmt(shown, shown < 10 ? 2 : 1) + (uw ? ' ' + uw : ''), f: o };
+  }
+  function caption(v, el, fallback) {
+    var c = el.getAttribute('data-cap'), raw = c ? v[c] : undefined;
+    return known(raw) ? fit(raw, +el.getAttribute('data-maxlen') || 14) : fallback;
+  }
+
+  // ------------------------------------------------------- values
+  var MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  var DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+  function title(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  var barTurn = 0;
+  window.updateValues = function (v) {
+    if (!v || typeof v !== 'object') return;
+    if (!Object.keys(v).some(function (k) { return known(v[k]); })) return;   // nothing bound: the design's readings stay
+
+    each('.ae-clock', function (g) {
+      var raw = v[g.getAttribute('data-time')], m = /(\d{1,2}):(\d{2})/.exec(known(raw) ? String(raw) : '');
+      if (!m) return;
+      var h = +m[1];
+      if (/pm/i.test(raw) && h < 12) h += 12;
+      if (/am/i.test(raw) && h === 12) h = 0;
+      text(g.querySelector('.time'), (h < 10 ? '0' : '') + h + ':' + m[2]);
+    });
+    each('[data-date]', function (el) {
+      var dn = String(v[el.getAttribute('data-day-name')] || '').trim().toLowerCase(), d = num(v[el.getAttribute('data-day')]), mo = v[el.getAttribute('data-month')];
+      var di = DAYS.filter(function (x) { return dn && x.indexOf(dn.slice(0, 3)) === 0; })[0];
+      var mi = MONTHS.indexOf(String(mo || '').trim().toLowerCase());
+      var s = [di ? title(di) : known(dn) ? title(dn) : '', isFinite(d) ? String(Math.round(d)) : '',
+        mi >= 0 ? title(MONTHS[mi]) : known(mo) ? String(mo).trim() : ''].filter(Boolean).join(' ');
+      if (s) text(el, s);
+    });
+
+    // Temperatures: from 85 degrees the water turns red and the name reads
+    // "CPU — hot".
+    each('.ae-orbg', function (g) {
+      var r = reading(g, v), lab = g.querySelector('[data-lab]'), name = caption(v, lab, lab.getAttribute('data-lab'));
+      drawOrb(g, r.f, !!r.hot);
+      text(g.querySelector('.val'), r.t);
+      text(lab, r.hot ? (lab.hasAttribute('data-cap') ? name + ' — hot' : lab.getAttribute('data-hotlab')) : name);
+    });
+    each('.ae-bar[data-color="auto"]', function (g) {
+      var u = String(v[g.getAttribute('data-u')] || ''), c = /%/.test(u) ? 'green' : /hz/i.test(u) ? 'aqua' : /^\s*w\s*$/i.test(u) ? 'orange' : null;
+      if (!c) { if (g.turn === undefined) g.turn = barTurn++; c = ['green', 'aqua', 'orange'][g.turn % 3]; }
+      attr(g.querySelector('.ae-liq'), 'fill', 'url(#ae-g-' + c + ')');
+    });
+    each('.ae-bar', function (g) {
+      var r = reading(g, v), lab = g.querySelector('[data-lab]'), name = caption(v, lab, lab.getAttribute('data-lab'));
+      drawBar(g, r.f);
+      if (r.hot) attr(g.querySelector('.ae-liq'), 'fill', 'url(#ae-g-red)');
+      text(g.querySelector('.val'), r.t);
+      text(lab, name + (r.hot ? ' — hot' : ''));
+    });
+    each('.ae-read', function (g) {
+      var r = reading(g, v), lab = g.querySelector('[data-lab]');
+      text(g.querySelector('.val'), r.t);
+      text(lab, caption(v, lab, lab.getAttribute('data-lab')) + (r.hot ? ' — hot' : ''));
+    });
+    // Storage: from 90 % the liquid turns red and the name reads
+    // "Disk — full".
+    each('.ae-tubev', function (g) {
+      var val = num(v[g.getAttribute('data-v')]), max = num(v[g.getAttribute('data-max')]), u = unitWord(v[g.getAttribute('data-u')]);
+      var p = isFinite(val) ? clamp01(val / (max > 0 ? max : 100)) : 0, lab = g.querySelector('[data-lab]');
+      drawTube(g, p, p >= FULL);
+      text(g.querySelector('.pct'), isFinite(val) ? Math.round(p * 100) + ' %' : '--');
+      text(lab, caption(v, lab, lab.getAttribute('data-lab')) + (p >= FULL ? ' — full' : ''));
+      text(g.querySelector('[data-of]'), isFinite(val) ? plain(val) + (max > 0 ? ' of ' + plain(max) : '') + (u ? ' ' + u : '') : '');
+    });
+    // Fans: the icon turns once every 4800 / rpm seconds.
+    each('.ae-fan', function (g) {
+      var r = num(v[g.getAttribute('data-v')]), lab = g.querySelector('[data-lab]');
+      g.rpm = isFinite(r) ? Math.max(0, r) : 0;
+      text(g.querySelector('.rpm'), isFinite(r) ? String(Math.round(r)) : '--');
+      text(lab, caption(v, lab, lab.getAttribute('data-lab')));
+    });
+
+    // Network: the rates in MB/s (GB/s from 1000), the latest for the chart.
+    each('[data-rate]', function (el) {
+      var u = v[el.getAttribute('data-u')], fct = speedFactor(u), n = num(v[el.getAttribute('data-rate')]), unit = 'MB/s';
+      if (!isFinite(n)) { text(el, '--'); return; }
+      if (isFinite(fct)) { n *= fct; if (n >= 1000) { n /= 1024; unit = 'GB/s'; } } else unit = unitWord(u);
+      var w = n < 0.1 ? n.toFixed(2) : fmt(n, 1);
+      text(el, /^0(\.0+)?$/.test(w) ? '0' : w);
+      var lab = el.parentNode.querySelector('[data-dir]');
+      if (lab) text(lab, (unit ? unit + ' ' : '') + lab.getAttribute('data-dir'));
+    });
+    each('.ae-net', function (g) {
+      var din = g.getAttribute('data-in'), dout = g.getAttribute('data-out');
+      var fi = speedFactor(v[g.getAttribute('data-in-unit')]), fo = speedFactor(v[g.getAttribute('data-out-unit')]);
+      latest[din] = num(v[din]) * (isFinite(fi) ? fi : 1);
+      g.inSpeed = isFinite(fi);
+      g.hasOut = isFinite(num(v[dout])) && !g.closest('[data-traces="1"]');
+      if (g.hasOut) { latest[dout] = num(v[dout]) * (isFinite(fo) ? fo : 1); g.outSpeed = isFinite(fo); }
+      text(g.querySelector('[data-legend]'), g.hasOut ? 'dotted = up, own scale' : 'download');
+    });
+    if (!everMapped) { everMapped = true; drawAllNets(); }
+
+    each('[data-up]', function (el) {
+      var sec = num(v[el.getAttribute('data-up')]);
+      if (!isFinite(sec)) return;
+      var d = Math.floor(sec / 86400), h = Math.floor(sec / 3600) % 24, m = Math.floor(sec / 60) % 60;
+      text(el, d ? d + ' d ' + h + ' h' : h + ' h ' + m + ' m');
+    });
+
+    each('[data-need]', function (el) {
+      var raw = v[el.getAttribute('data-need')];
+      hide(el, !isFinite(num(raw)) && !known(raw));
+    });
+    each('[data-section]', function (el) {
+      hide(el, el.querySelector('[data-need]') !== null && el.querySelector('[data-need]:not([hidden])') === null);
+    });
+    placeUnits();
+    fitWide();
+    evenScale();
+  };
+
+  // The unit captions sit beside their rates, whatever the rates' widths.
+  function placeUnits() {
+    each('[data-unit-after]', function (el) {
+      var r = el.parentNode.querySelector('[data-rate]');
+      try { attr(el, 'x', f1(+r.getAttribute('x') + r.getComputedTextLength() + 10)); } catch (e) { /* not laid out */ }
+    });
+    each('[data-unit-before]', function (el) {
+      var r = el.parentNode.querySelector('[data-rate]');
+      try { attr(el, 'x', f1(+r.getAttribute('x') - r.getComputedTextLength() - 10)); } catch (e) { /* not laid out */ }
+    });
+  }
+
+  // A reading wider than its data-fitw is drawn smaller.
+  function fitWide() {
+    each('[data-fitw]', function (el) {
+      if (!el.baseSize) el.baseSize = +el.getAttribute('font-size');
+      var room = +el.getAttribute('data-fitw'), size = el.baseSize;
+      attr(el, 'font-size', String(size));
+      try {
+        var w = el.getComputedTextLength();
+        if (w > room) attr(el, 'font-size', f1(size * room / w));
+      } catch (e) { /* not laid out */ }
+    });
+  }
+
+  // One size across the groups: 80 % of the median of what each could take
+  // (or the least, if that is more), capped by each group's own room.
+  function evenScale() {
+    var arts = [], ks = [];
+    each('.groups .ae-fill > svg', function (svg) {
+      if (svg.closest('[hidden]')) return;
+      var box = svg.parentNode, vb = svg.viewBox.baseVal, w = box.clientWidth, h = box.clientHeight;
+      if (!(w > 0 && h > 0 && vb && vb.width > 0)) return;
+      var k = Math.min(w / vb.width, h / vb.height);
+      arts.push([svg, vb, k]);
+      ks.push(k);
+    });
+    if (!ks.length) return;
+    ks.sort(function (a, b) { return a - b; });
+    var mid = Math.max(ks[0], 0.8 * ks[Math.floor((ks.length - 1) / 2)]);
+    arts.forEach(function (a) {
+      var k = Math.min(a[2], mid), w = (a[1].width * k).toFixed(1) + 'px', h = (a[1].height * k).toFixed(1) + 'px';
+      if (a[0].style.width !== w) a[0].style.width = w;
+      if (a[0].style.height !== h) a[0].style.height = h;
+    });
+  }
+
+  // ------------------------------------------------------- first drawing
+  // The design's readings until sensors are bound.
+  var moving = false;
+  each('.ae-fan', function (g) { g.rpm = +g.getAttribute('data-rpm'); });
+  each('.ae-orbg', function (g) { drawOrb(g, +g.getAttribute('data-f'), false); });
+  each('.ae-bar', function (g) { drawBar(g, +g.getAttribute('data-f')); });
+  each('.ae-tubev', function (g) { drawTube(g, +g.getAttribute('data-f'), false); });
+  drawAllNets();
+  placeBubbles();
+  function resized() { evenScale(); placeBubbles(); bob(Date.now()); }
+  if (window.ResizeObserver) new ResizeObserver(resized).observe(document.querySelector('.panel'));
+  window.addEventListener('rg-layout', resized);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeUnits(); fitWide(); });
+  placeUnits();
+  fitWide();
+  evenScale();
+
+  // ------------------------------------------------------- motion
+  // The seconds tube fills every second, always. With motion on, at
+  // --motion-fps frames a second: the water surfaces slide sideways by one
+  // wavelength (the front one every 2.8 s or 3.4 s, the back one the other
+  // way every 4.6 s or 5.3 s), the bubbles bob, and each fan icon turns once
+  // every 4800 / rpm seconds (a fan at 0 rpm stands still).
+  var fps = cssNum('--motion-fps', 0);
+  var reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduced = !!(reducedQuery && reducedQuery.matches);
+  var enabled = true, speed = 1, timer = null, last = Date.now(), clock = 0, bobTick = 0;
+  function frame() {
+    var now = Date.now(), dt = Math.min((now - last) / 1000, 1);
+    last = now;
+    seconds(now);
+    if (!moving) return;
+    clock += dt * speed;
+    // the bubbles drift a few pixels a second: a quarter of the frames is
+    // enough, and each bubble moved repaints the sky and the glass over it
+    if (++bobTick % 4 === 0) bob(clock * 1000);
+    each('.ae-orbg', function (g) {
+      if (g.closest('[hidden]')) return;
+      var fr = +g.getAttribute('data-front'), bk = +g.getAttribute('data-back');
+      attr(g.querySelector('.ae-front'), 'transform', 'translate(' + f1(60 * ((clock / fr) % 1)) + ' 0)');
+      attr(g.querySelector('.ae-back'), 'transform', 'translate(' + f1(60 - 60 * ((clock / bk) % 1)) + ' 0)');
+    });
+    each('.ae-fan', function (g) {
+      if (!(g.rpm > 0) || g.closest('[hidden]')) return;
+      g.turn = ((g.turn || 0) + dt * speed * g.rpm / 4800) % 1;
+      attr(g.querySelector('.ae-blades'), 'transform', 'rotate(' + f1(g.turn * 360) + ')');
+    });
+  }
+  function applyMotion() {
+    moving = enabled && !reduced && fps > 0;
+    root.classList.toggle('still', !moving);
+    if (timer) clearInterval(timer);
+    last = Date.now();
+    timer = setInterval(frame, moving ? 1000 / Math.min(fps, 30) : 250);
+    bob(clock * 1000);
+    frame();
+  }
+  window.addEventListener('rg-motion', function (e) {
+    enabled = !!e.detail.enabled;
+    speed = e.detail.speed > 0 ? e.detail.speed : 1;
+    applyMotion();
+  });
+  if (reducedQuery && reducedQuery.addEventListener) {
+    reducedQuery.addEventListener('change', function (e) { reduced = e.matches; applyMotion(); });
+  }
+  if (root.getAttribute('data-rg-motion') === 'off') enabled = false;
+  applyMotion();
+})();
+</script>
+</body>
+</html>

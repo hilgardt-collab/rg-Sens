@@ -1,0 +1,179 @@
+/* Y2K Chrome Sensor Panel: stylesheet for y2k_panel.html (rg-Sens CSS
+   Template displayer). The fonts, the accent colours, the backdrop, the type
+   and the layout; the fills, arcs and readings are drawn by the page script.
+   Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, SIL Open Font License (OFL.txt in each folder): Michroma
+   and Inter. Keep the fonts folder next to this file. */
+@font-face { font-family: "Michroma"; font-weight: 400; font-style: normal;
+  src: local("Michroma"), url("fonts/michroma/Michroma-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Inter"; font-weight: 100 900; font-style: normal;
+  src: local("Inter"), url("fonts/inter/Inter%5Bopsz,wght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the sections re-arrange and
+     stretch to the panel's shape), cover (crop), contain (bands) or
+     stretch. */
+  --rg-fit: fill;
+  /* Columns the sections are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* The accent pair: lime (and orange), blue (and pink) or pink (and
+     violet). */
+  --accent: lime;
+  /* Frames a second for the propellers and sparkles; 0 stops them. */
+  --motion-fps: 12;
+  /* Capsules' full scale when a sensor has no maximum of its own. Clocks
+     are in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The network screen's full scale in MB/s, shared by download and
+     upload; 0 follows the minute's peak. */
+  --net-max: 0;
+
+  --pri: #A6E800; --sec: #FF7A1A;
+  --ice: #7FD8FF; --red: #FF2D4A; --hot: #C4001F; --ink: #1C2832; --track: #3A4753;
+}
+:root[data-accent="blue"] { --pri: #2FB4FF; --sec: #FF4FB0; }
+:root[data-accent="pink"] { --pri: #FF4FA8; --sec: #8F6BFF; }
+
+html, body { margin: 0; background: #D7E7F1; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- type: Michroma for the techno words and numbers, Inter 700 small
+   caps for labels and units; all ink, never an accent colour */
+text { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; fill: var(--ink); }
+text.mi { font-family: "Michroma", "Eurostile", sans-serif; font-weight: 400; }
+text.sc { font-family: "Inter", "Helvetica Neue", sans-serif; font-weight: 700; letter-spacing: 0.08em; }
+text.cap { opacity: 0.75; }
+text.cap2 { opacity: 0.8; }
+text.ttl { letter-spacing: 0.16em; }
+text.word { letter-spacing: 0.06em; }
+text.time { fill: url(#yk-numeral); letter-spacing: -0.02em; }
+text.name { letter-spacing: 0.13em; }
+text.upv { letter-spacing: 0.1em; }
+text.hot { fill: var(--hot); }
+
+/* ---- chrome, screens, fills */
+.yk-outline { fill: none; stroke: #6F7F8E; stroke-width: 2.2; }
+.yk-hl { fill: none; stroke: #FFFFFF; stroke-opacity: 0.7; stroke-width: 1; }
+.yk-screen { fill: url(#yk-screen); stroke: #3E4C59; stroke-width: 1; }
+.yk-square { fill: var(--pri); stroke: var(--ink); stroke-width: 1; }
+.yk-rule { stroke: #51677A; stroke-width: 1; opacity: 0.55; fill: none; }
+.yk-track { fill: none; stroke: var(--track); stroke-width: 10; stroke-linecap: round; }
+.yk-arc, .yk-sarc { fill: none; stroke-linecap: round; }
+.yk-arc { stroke-width: 10; }
+.yk-sarc { stroke-width: 15; }
+.c-a { stroke: var(--pri); } .c-b { stroke: var(--sec); } .c-i { stroke: var(--ice); } .c-r { stroke: var(--red); }
+.f-a { fill: var(--pri); } .f-b { fill: var(--sec); } .f-i { fill: var(--ice); } .f-r { fill: var(--red); }
+.yk-moon { stroke: var(--ink); stroke-width: 1; }
+.yk-orbit-back { fill: none; stroke: #6E7D8B; stroke-width: 4; opacity: 0.8; }
+.yk-orbit-a { fill: none; stroke: #4B5967; stroke-width: 5.5; }
+.yk-orbit-b { fill: none; stroke: #F4F8FB; stroke-width: 2.5; }
+.yk-spark { stroke-linejoin: round; }
+.yk-spark.white { fill: #FFFFFF; }
+.yk-spark.acc-a { fill: var(--pri); } .yk-spark.acc-b { fill: var(--sec); }
+.yk-spark.inked { stroke: var(--ink); stroke-width: 1; }
+.yk-spark.inked-soft { stroke: #51677A; stroke-width: 1; }
+
+/* the network screen: grid and download in the primary colour, upload in
+   the secondary; the glow is three widening strokes, not a blur filter,
+   which WebKit would recompute on every change */
+.yk-grid { fill: none; stroke: var(--pri); stroke-opacity: 0.16; stroke-width: 1; }
+.yk-area { fill: var(--pri); opacity: 0.16; }
+.yk-glow1, .yk-glow2, .yk-glow3, .yk-line, .yk-upline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.yk-glow1 { stroke: var(--pri); stroke-width: 12; opacity: 0.12; }
+.yk-glow2 { stroke: var(--pri); stroke-width: 8; opacity: 0.2; }
+.yk-glow3 { stroke: var(--pri); stroke-width: 5; opacity: 0.4; }
+.yk-line { stroke: var(--pri); stroke-width: 2.5; }
+.yk-upline { stroke: var(--sec); stroke-width: 2; }
+.yk-dot { fill: #FFFFFF; stroke: var(--pri); stroke-width: 2; }
+
+/* ---- the backdrop: gradient and dot grid (24 px, about a quarter of the
+   points), the rings and crosshairs drawn by the script */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cg fill='%237C97AB' fill-opacity='0.4'%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='60' cy='36' r='1'/%3E%3Ccircle cx='36' cy='84' r='1'/%3E%3Ccircle cx='84' cy='60' r='1'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 96px 96px repeat,
+    linear-gradient(to bottom, #EEF6FB 0%, #D7E7F1 50%, #C3D8E6 100%); }
+.yk-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.yk-back { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.yk-ring-w { fill: none; stroke: #FFFFFF; stroke-width: 1.5; opacity: 0.8; }
+.yk-ring-g { fill: none; stroke: #8FA9BC; stroke-width: 1; opacity: 0.45; }
+.yk-cross { fill: none; stroke: #51677A; stroke-width: 1; opacity: 0.7; }
+.yk-head, .groups, .yk-foot { position: relative; }
+.yk-head { flex: none; height: 80px; z-index: 1; }
+.yk-head svg { position: absolute; overflow: visible; }
+.yk-hl-svg { left: 0; top: 0; width: 300px; height: 80px; }
+.yk-hr-svg { right: 0; top: 24px; width: 180px; height: 72px; }
+.yk-foot { flex: none; height: 182px; box-sizing: border-box; padding: 0 0 32px; display: flex; flex-direction: column; }
+
+/* The sections: a grid of --rg-cols columns. */
+.groups { flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.yk-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* The script gives every section the same scale; each sits in the middle
+   of its cell, so the chrome keeps its shapes. */
+.yk-fill { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.yk-art { display: block; flex: none; width: 100%; height: 100%; overflow: visible; }
+.yk-foot .yk-art { width: 480px; height: 150px; max-width: 100%; }
+
+/* The default layout in one column: each section's least height. */
+.groups > [data-section="clock"] { min-height: 272px; }
+.groups > [data-section="temps"] { min-height: 264px; }
+.groups > [data-section="bars"] { min-height: 282px; }
+.groups > [data-section="fans"] { min-height: 196px; }
+.groups > [data-section="storage"] { min-height: 244px; }
+.groups > [data-section="network"] { min-height: 400px; }
+/* Side by side the sections share rows: no least heights there. */
+[data-rg-columns]:not([data-rg-columns="1"]) .groups > * { min-height: 0; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, under a title and rule, on a chrome plate, or bare */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The uptime takes no room when a custom layout shows it as a widget. */
+.panel:has(.rg-widget-uptime) .yk-foot { visibility: hidden; }
+.yk-shell { padding: 8px 16px; }
+.yk-title { flex: none; display: flex; align-items: center; gap: 7px; margin: 0 0 4px; height: 20px; min-width: 0;
+  font: 400 11px/1 "Michroma", "Eurostile", sans-serif; letter-spacing: 0.16em; color: var(--ink); text-transform: uppercase; white-space: nowrap; }
+.yk-title i { flex: none; width: 9px; height: 9px; box-sizing: border-box; background: var(--pri); border: 1px solid var(--ink); }
+.yk-title span { overflow: hidden; text-overflow: ellipsis; }
+.yk-title b { flex: 1; min-width: 12px; height: 1px; background: #51677A; opacity: 0.55; }
+.yk-plate { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 12px; border-radius: 22px;
+  border: 3px solid transparent;
+  background: linear-gradient(#EAF2F8, #D3E1EC) padding-box,
+    linear-gradient(to bottom, #FFFFFF 0%, #D9E3EB 20%, #8794A2 46%, #5C6A78 52%, #C3CED8 58%, #F5F9FC 82%, #97A6B4 100%) border-box;
+  box-shadow: 0 0 0 1px #6F7F8E, 0 3px 6px rgba(43, 66, 86, 0.35); }
+.yk-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .yk-w { width: 100%; height: 100%; }
+.yk-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A chart widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }
+
+/* ---- core bars: an upright chrome capsule a core, its groove holding the
+   primary fill, in rows of at most 16 (--cols x --rows). rg-Sens sets each
+   bar's --rg-v (0 to 1); the caption is filled by it too. */
+.yk-cores { display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0; padding: 2px; color: var(--ink); }
+.yk-cores .cb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.yk-cores .cb-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase;
+  font: 700 10.5px/1.2 "Inter", sans-serif; letter-spacing: 0.08em; }
+.yk-cores .cb-n { white-space: nowrap; font: 400 22px/1 "Michroma", sans-serif; font-variant-numeric: tabular-nums; }
+.yk-cores .cb-n small { font: 700 9px/1 "Inter", sans-serif; letter-spacing: 0.08em; opacity: 0.75; }
+.yk-cores.short .cb-cap { font-size: 9px; }
+.yk-cores.short .cb-n { font-size: 16px; }
+.yk-cores .cb-grid { flex: 1; min-height: 0; display: grid; gap: 7px 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.yk-cores .cb-grid > i { position: relative; min-width: 0; min-height: 0; box-sizing: border-box; border-radius: 999px; overflow: hidden;
+  border: 3px solid transparent;
+  background: linear-gradient(#0B1218, #1B2731) padding-box,
+    linear-gradient(to right, #97A6B4 0%, #F5F9FC 18%, #C3CED8 42%, #5C6A78 48%, #8794A2 54%, #D9E3EB 80%, #FFFFFF 100%) border-box;
+  box-shadow: 0 0 0 1px #6F7F8E; }
+.yk-cores .cb-grid > i > b { position: absolute; left: 1px; right: 1px; bottom: 1px; height: calc(var(--rg-v, 0) * (100% - 2px)); min-height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.05) 42%, transparent 42%),
+    linear-gradient(to right, color-mix(in srgb, var(--pri), #FFFFFF 60%), var(--pri) 50%, color-mix(in srgb, var(--pri), #000000 28%)); }

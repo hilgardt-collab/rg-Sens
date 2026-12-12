@@ -871,11 +871,18 @@ mod tests {
         let heatmap = include_str!("../../examples/heatmap_panel.html");
         let watercolour = include_str!("../../examples/watercolour_panel.html");
         let pride = include_str!("../../examples/pride_panel.html");
+        let web20 = include_str!("../../examples/web20_panel.html");
+        let aero = include_str!("../../examples/aero_panel.html");
+        let y2k = include_str!("../../examples/y2k_panel.html");
+        let profile = include_str!("../../examples/profile_panel.html");
+        let desk92 = include_str!("../../examples/desk92_panel.html");
+        let desk95 = include_str!("../../examples/desk95_panel.html");
+        let desk09 = include_str!("../../examples/desk09_panel.html");
         for panel in [
             hifi, atomic, blueprint, nixie, memphis, cockpit, porcelain, watch, submarine, railway,
             camera, embroidery, paper, pcb, glass, bricks, aquarium, fairground, mosaic, workbench,
             bakery, knit, observatory, greenhouse, jukebox, lighthouse, sushi, switchboard,
-            apothecary, billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial, risograph, terrain, clay, stickers, liquid, terminal, transit, lowpoly, opart, holographic, orbits, glitch, heatmap, watercolour, pride,
+            apothecary, billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial, risograph, terrain, clay, stickers, liquid, terminal, transit, lowpoly, opart, holographic, orbits, glitch, heatmap, watercolour, pride, web20, aero, y2k, profile, desk92, desk95, desk09,
         ] {
             assert!(detect_placeholders(panel).is_empty());
             assert!(!panel.contains("fonts.googleapis.com"));
@@ -884,7 +891,7 @@ mod tests {
             hifi, atomic, nixie, memphis, cockpit, porcelain, watch, submarine, railway, camera,
             embroidery, paper, glass, bricks, aquarium, fairground, mosaic, workbench, bakery,
             knit, observatory, greenhouse, jukebox, lighthouse, sushi, switchboard, apothecary,
-            billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial, risograph, terrain, clay, stickers, liquid, terminal, transit, lowpoly, opart, holographic, orbits, glitch, heatmap, watercolour, pride,
+            billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial, risograph, terrain, clay, stickers, liquid, terminal, transit, lowpoly, opart, holographic, orbits, glitch, heatmap, watercolour, pride, web20, aero, y2k, profile, desk92, desk95, desk09,
         ] {
             assert_eq!(extract_placeholder_defaults(plain).len(), deco.len());
         }
@@ -917,7 +924,7 @@ mod tests {
             memphis, cockpit, porcelain, watch, submarine, railway, camera, embroidery, paper, pcb,
             glass, bricks, aquarium, fairground, mosaic, workbench, bakery, knit,
             observatory, greenhouse, jukebox, lighthouse, sushi, switchboard, apothecary,
-            billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial, risograph, terrain, clay, stickers, liquid, terminal, transit, lowpoly, opart, holographic, orbits, glitch, heatmap, watercolour, pride,
+            billiards, cellar, clockmaker, letterpress, chart, jeweller, swiss, softglass, neobrutalist, darkline, bento, duotone, isometric, editorial, risograph, terrain, clay, stickers, liquid, terminal, transit, lowpoly, opart, holographic, orbits, glitch, heatmap, watercolour, pride, web20, aero, y2k, profile, desk92, desk95, desk09,
         ] {
             let other = extract_placeholder_defaults(other);
             for (index, default) in &deco {
