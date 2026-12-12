@@ -1,0 +1,116 @@
+/* Watercolour Sensor Panel: stylesheet for watercolour_panel.html (rg-Sens
+   CSS Template displayer). The font, the paper, the type and the layout;
+   the washes are painted by the page script. Setup notes are at the top of
+   the HTML file. */
+
+/* Bundled font, SIL Open Font License (OFL.txt in its folder): Josefin
+   Sans, the variable font, at 300 and 400. Keep the fonts folder next to
+   this file. */
+@font-face { font-family: "Josefin Sans"; font-weight: 100 700; font-style: normal;
+  src: local("Josefin Sans"), url("fonts/josefin-sans/JosefinSans%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Palette: garden (Garden), sea (Sea) or autumn (Autumn). */
+  --palette: garden;
+  /* Frames a second for the pinwheels; 0 stops them. */
+  --motion-fps: 12;
+  /* A fan's bloom is full size at this speed, in rpm. */
+  --fan-max: 2000;
+  /* Strokes' full scale when a sensor has no maximum of its own. Clocks are
+     in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The chart's full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  --paper: #F6F2E9; --pencil: #55555C; --ink: #45454C; --label: #6A6A70;
+}
+
+html, body { margin: 0; background: var(--paper); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- type: Josefin Sans, tabular figures */
+text { font-family: "Josefin Sans", "Century Gothic", system-ui, sans-serif; font-variant-numeric: tabular-nums; fill: var(--ink); }
+text.thin { font-weight: 300; }
+text.reg { font-weight: 400; }
+text.caps { font-weight: 400; text-transform: uppercase; letter-spacing: 1.8px; fill: var(--label); }
+/* the pencil that moves or changes: pinwheels, seconds tick, storage
+   ticks, chart lines */
+.pen { stroke: var(--pencil); fill: none; stroke-linecap: round; }
+.wc-pin circle { fill: var(--pencil); stroke: none; }
+path.pen.wc-tick, path.pen.wc-lines { stroke-width: 1.1; opacity: 0.85; }
+
+/* ---- the page: paper grain under everything (baked once) */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--paper); }
+.wc-paper { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; pointer-events: none; }
+.wc-head, .groups, .wc-foot { position: relative; }
+/* The title and date above; the uptime beneath. */
+.wc-head { flex: none; height: 92px; }
+.wc-headart { display: block; width: 100%; height: 100%; max-width: 720px; margin: 0 auto; overflow: visible; }
+.wc-foot { flex: none; height: 190px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.wc-up { display: block; width: 100%; height: 120px; max-width: 720px; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.wc-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* The script gives every group the same scale; each sits in the middle of
+   its cell. */
+.wc-fill { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.wc-art { display: block; flex: none; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout in one column: each group's least height. */
+.groups > [data-section="clock"] { min-height: 180px; }
+.groups > [data-section="temps"] { min-height: 180px; }
+.groups > [data-section="strokes"] { min-height: 200px; }
+.groups > [data-section="fans"] { min-height: 130px; }
+.groups > [data-section="storage"] { min-height: 210px; }
+.groups > [data-section="network"] { min-height: 300px; }
+/* Side by side the groups share rows: no least heights there. */
+[data-rg-columns]:not([data-rg-columns="1"]) .groups > * { min-height: 0; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a caps title */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The uptime takes no room when a custom layout shows it as a widget. */
+.panel:has(.rg-widget-uptime) .wc-foot { visibility: hidden; }
+.wc-shell { padding: 4px 14px; }
+.wc-title { margin: 12px 14px 4px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 400 11px/1.2 "Josefin Sans", "Century Gothic", system-ui, sans-serif; color: var(--label); text-transform: uppercase; letter-spacing: 1.8px; }
+.wc-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .wc-w { width: 100%; height: 100%; }
+.wc-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }
+
+/* ---- core bars: an upright brush stroke a core over a pencil rule, in
+   rows of at most 16 (--cols x --rows). rg-Sens sets each stroke's --rg-v
+   (0 to 1); the caption is filled by it too. */
+.wc-cores { display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0; }
+.wc-cores .cb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.wc-cores .cb-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 400 11px/1.2 "Josefin Sans", "Century Gothic", system-ui, sans-serif; letter-spacing: 1.8px; text-transform: uppercase; color: var(--label); }
+.wc-cores .cb-n { white-space: nowrap; font: 300 30px/1 "Josefin Sans", "Century Gothic", system-ui, sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+.wc-cores .cb-n small { font: 400 10px/1 "Josefin Sans", "Century Gothic", system-ui, sans-serif; letter-spacing: 1.8px; text-transform: uppercase; color: var(--label); }
+.wc-cores.short .cb-cap { font-size: 9px; letter-spacing: 1px; }
+.wc-cores.short .cb-n { font-size: 22px; }
+.wc-cores .cb-grid { flex: 1; min-height: 0; display: grid; gap: 8px 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.wc-cores .cb-grid > i { position: relative; min-width: 0; min-height: 0; border-bottom: 1px solid rgba(85, 85, 92, 0.85); }
+/* the stroke: colour C, a darker rim where it dried, never shorter than a dab */
+.wc-cores .cb-grid > i > b { position: absolute; left: 12%; right: 12%; bottom: 1px; min-height: 3px;
+  height: calc(var(--rg-v, 0) * (100% - 2px)); border-radius: 999px 999px 3px 3px;
+  background: var(--wc-c, #5FAE86); opacity: 0.6; box-shadow: inset 0 0 0 1.5px rgba(40, 40, 48, 0.22); }

@@ -1,0 +1,143 @@
+/* Orbits Sensor Panel: stylesheet for orbits_panel.html (rg-Sens CSS
+   Template displayer). The font, the sky's colours and the layout.
+   Setup notes are at the top of the HTML file. */
+
+/* Bundled font, SIL Open Font License (OFL.txt in its folder): Inter, the
+   variable font, at 200, 400 and 600. Keep the fonts folder next to this
+   file. */
+@font-face { font-family: "Inter"; font-weight: 100 900; font-style: normal;
+  src: local("Inter"), url("fonts/inter/Inter%5Bopsz,wght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Sky: night (Night), dawn (Dawn) or mono (Mono). */
+  --sky-name: night;
+  /* 1 scatters the dust over the ground, 0 leaves it out. */
+  --dust: 1;
+  /* Frames a second for the fans' dots; 0 stops them. */
+  --motion-fps: 12;
+  /* A full circle when a sensor has no maximum of its own. Clocks are in
+     GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The spiral's full widths in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  --ground: #0A0C14; --ink: #EEF2FF; --coral: #FF7A6B; --sky: #6BB8FF; --mint: #6BE3B4;
+  --amber: #FFC36B; --violet: #A58BFF; --hot: #FF4A3D;
+}
+:root[data-sky="dawn"] { --ground: #F3F0EA; --ink: #1C2030; --coral: #E2543F; --sky: #2F7FD6; --mint: #16A06F;
+  --amber: #D98A00; --violet: #7A55E0; --hot: #D0241B; }
+:root[data-sky="mono"] { --ground: #08080A; --ink: #F4F4F2; --coral: #FFFFFF; --sky: #FFFFFF; --mint: #FFFFFF;
+  --amber: #FFFFFF; --violet: #FFFFFF; --hot: #FF5A4A; }
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- the orbit: a hairline track, a trail and a dot with a halo */
+.track { fill: none; stroke: var(--ink); stroke-opacity: 0.2; stroke-width: 1; }
+.tick { fill: none; stroke: var(--ink); stroke-opacity: 0.45; stroke-width: 1; }
+.trail { fill: none; stroke-linecap: round; }
+.halo { opacity: 0.22; }
+.arm { opacity: 0.9; }
+.k-coral { stroke: var(--coral); fill: var(--coral); } .k-sky { stroke: var(--sky); fill: var(--sky); }
+.k-mint { stroke: var(--mint); fill: var(--mint); } .k-amber { stroke: var(--amber); fill: var(--amber); }
+.k-violet { stroke: var(--violet); fill: var(--violet); } .k-hot { stroke: var(--hot); fill: var(--hot); }
+.k-ink { stroke: none; fill: var(--ink); }
+circle.dot, circle.halo, .arm { stroke: none; }
+.trail.k-coral, .trail.k-sky, .trail.k-mint, .trail.k-amber, .trail.k-violet, .trail.k-hot { fill: none; }
+
+/* ---- the dust: a fixed scatter over the whole panel */
+.or-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.or-dust .dust { fill: var(--ink); opacity: 0.28; }
+:root[data-dust="off"] .or-dust { display: none; }
+
+/* ---- type: Inter, tabular figures */
+text { font-family: "Inter", system-ui, sans-serif; font-variant-numeric: tabular-nums; fill: var(--ink); }
+text.thin { font-weight: 200; }
+text.time { letter-spacing: -1px; }
+text.up { letter-spacing: -0.5px; }
+text.semi { font-weight: 600; }
+text.caps { font-weight: 400; text-transform: uppercase; letter-spacing: 1.8px; fill-opacity: 0.6; }
+text.hot { fill: var(--hot); fill-opacity: 1; }
+.or-caps { font: 400 11px/1 "Inter", system-ui, sans-serif; color: var(--ink); opacity: 0.6; text-transform: uppercase; letter-spacing: 1.8px; }
+
+/* ---- the page */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--ground); }
+.panel > header, .panel > .groups, .panel > footer { position: relative; }
+/* The title and date above; the uptime beneath. */
+.or-head { flex: none; height: 64px; box-sizing: border-box; padding: 40px 28px 0; display: flex; justify-content: space-between; }
+.or-foot { flex: none; height: 116px; display: flex; align-items: center; justify-content: center; }
+.or-up { display: block; width: 100%; height: 100%; max-width: 640px; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns; side by side the spiral spans
+   two, so no cell is left empty. */
+.groups { flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+[data-rg-columns="2"] .groups > [data-section="network"],
+[data-rg-columns="3"] .groups > [data-section="network"] { grid-column: span 2; }
+.or-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* The script gives every group the same scale; each sits in the middle of
+   its cell. */
+.or-fill { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.or-art { display: block; flex: none; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout in one column: each group's least height. */
+.groups > [data-section="clock"] { min-height: 340px; }
+.groups > [data-section="systems"] { min-height: 270px; }
+.groups > [data-section="fans"] { min-height: 140px; }
+.groups > [data-section="storage"] { min-height: 180px; }
+.groups > [data-section="network"] { min-height: 380px; }
+/* Side by side the groups share rows: no least heights there. */
+[data-rg-columns]:not([data-rg-columns="1"]) .groups > * { min-height: 0; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a caps title */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; grid-column: auto !important; }
+/* The uptime takes no room when a custom layout shows it as a widget. */
+.panel:has(.rg-widget-uptime) .or-foot { visibility: hidden; }
+.or-shell { padding: 4px 14px; }
+.or-title { margin: 12px 14px 4px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 400 11px/1.2 "Inter", system-ui, sans-serif; color: var(--ink); opacity: 0.6; text-transform: uppercase; letter-spacing: 1.8px; }
+.or-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .or-w { width: 100%; height: 100%; }
+.or-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }
+
+/* ---- core bars as orbits: a ring a core, in rows of at most 16 (--cols x
+   --rows). rg-Sens sets each ring's --rg-v (0 to 1); the caption is filled
+   by it too. */
+.or-cores { display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0; }
+.or-cores .cb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.or-cores .cb-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.or-cores .cb-n { white-space: nowrap; }
+.or-cores .cb-grid { flex: 1; min-height: 0; display: grid; gap: 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.or-cores .cb-cap { font: 400 11px/1.2 "Inter", system-ui, sans-serif; letter-spacing: 1.8px; text-transform: uppercase; color: var(--ink); opacity: 0.6; }
+.or-cores .cb-n { font: 200 30px/1 "Inter", system-ui, sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+.or-cores .cb-n small { font: 400 10px/1 "Inter", system-ui, sans-serif; letter-spacing: 1.8px; text-transform: uppercase; color: var(--ink); opacity: 0.6; }
+.or-cores.short .cb-cap { font-size: 9px; letter-spacing: 1px; }
+.or-cores.short .cb-n { font-size: 22px; }
+/* each cell holds the largest circle that fits it: a hairline track (the
+   ring's border) and a sky trail from 12 o'clock through the reading, a
+   conic gradient masked to a ring */
+.or-cores .cb-grid > i { position: relative; min-width: 0; min-height: 0; container-type: size; }
+.or-cores .cb-grid > i > b { position: absolute; left: 50%; top: 50%; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh);
+  transform: translate(-50%, -50%); box-sizing: border-box; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent);
+  background: conic-gradient(var(--sky) calc(var(--rg-v, 0) * 360deg), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px)); }

@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=480">
+<meta name="rg-design-size" content="480x1920">
+<meta name="rg-layouts" content="480x1920 960x1246 1440x1006 2880x616">
+<meta name="rg-group-size" content="480x284+216">
+<title>Pride Sensor Panel</title>
+<!--
+  Pride sensor panel for the rg-Sens CSS Template displayer, 480x1920
+  portrait: a Pride flag hung from a gold bar and a set of hard-enamel pins
+  on dark denim. Every gauge is a pin with a polished gold rim, a dark
+  enamel face, the value in bright enamel and a glossy highlight; every
+  enamel colour comes from the chosen flag's stripes, and a colour says
+  which stripe it is, never how high a reading is. A sibling of the other
+  example panels: the same placeholders 0-73 and the same setup.
+
+  Setup: give the panel a Combination source, choose this file as the template
+  under Display, and press Scan Placeholders. That adds the sensors below under
+  Content (ones you already have are kept and reused) and binds every
+  placeholder to the sensor with the matching source and metric:
+
+    Clock      time, day name, day, month
+    CPU        three sensors: temperature, usage, frequency
+    GPU        four sensors: temperature, utilization, core clock, power usage
+    Fan Speed  up to four fans (the sensor's caption names the fan)
+    Memory     used
+    GPU        memory used (the Video heart)
+    Disk       used
+    Network    two sensors: download speed, upload speed
+    Uptime     one sensor
+
+  Anything left unbound is hidden: a bar, a fan, a heart, a whole group.
+  The processor's power bar has no rg-Sens source and stays hidden unless
+  you bind a sensor to it by hand.
+
+  The two temperature pins sweep 270 degrees from 20 to 100 degrees, one
+  segment per flag colour; from 85 the reading on the white centre turns
+  red and the label reads "CPU · hot". Loads, clocks and power are bar pins
+  (scaled to the sensor's maximum or the full scales below), each in its
+  own flag colour; the fans are pinwheel pins; storage fills a heart from
+  the bottom with the flag's stripes, the percentage pale red and " · full"
+  from 90 %. Hot and full are shown in the text only: the flag's colours
+  never change to signal a state. The network plaque is the last minute
+  (31 samples, 2 s apart): download as the flag's stripes under its line,
+  upload as a dotted line, each on its own scale (the minute's peak or a
+  fixed full scale, in MB/s whatever unit the sensor reports). Uptime is
+  engraved on a gold pin.
+
+  Motion: one more seconds bead lights each second and all clear at the top
+  of the minute; each fan's blades turn once every 4800 / rpm seconds, at
+  --motion-fps frames a second. 0 stops the pinwheels, as do the panel's
+  Animation switch and the system's reduced-motion setting; the beads still
+  light. Nothing else moves: the flag does not wave.
+
+  Options (the panel's Display tab, or the top of pride_panel.css): the
+  flag (Progress, Rainbow, Transgender, Bisexual, Pansexual, Lesbian,
+  Nonbinary), how the design fits the panel, the frame rate and the full
+  scales. The Nonbinary flag's near-black stripe would vanish on the dark
+  enamel, so with that flag the faces and tracks are a lighter slate.
+
+  Size: the design is drawn for 480x1920, but its six groups re-arrange to
+  suit the panel: one column of six, two or three columns, or six side by
+  side, the title above and the uptime beneath. The flag keeps its
+  proportions.
+
+  Font: Fredoka (the variable font, at 500 and 700), bundled under
+  examples/fonts (SIL Open Font License). Nothing is fetched from the
+  network.
+-->
+<link rel="stylesheet" href="pride_panel.css">
+</head>
+<body>
+<div class="panel">
+  <svg class="pr-denim" aria-hidden="true"><defs><radialGradient id="pr-vig" cx="0.5" cy="0.45" r="0.8"><stop offset="0.5" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity="0.5"></stop></radialGradient><linearGradient id="pr-gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1" gradientTransform="translate(28 476) scale(424 1408)"><stop offset="0" stop-color="#FFF1A8"></stop><stop offset="0.3" stop-color="#E2B646"></stop><stop offset="0.55" stop-color="#9A6A16"></stop><stop offset="0.78" stop-color="#F2D06A"></stop><stop offset="1" stop-color="#8A5C10"></stop></linearGradient><linearGradient id="pr-goldH" href="#pr-gold" gradientTransform="translate(32 1170) scale(416 112)"></linearGradient><linearGradient id="pr-goldBox" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1A8"></stop><stop offset="0.3" stop-color="#E2B646"></stop><stop offset="0.55" stop-color="#9A6A16"></stop><stop offset="0.78" stop-color="#F2D06A"></stop><stop offset="1" stop-color="#8A5C10"></stop></linearGradient><linearGradient id="pr-goldFlat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE48C"></stop><stop offset="0.5" stop-color="#D9A93A"></stop><stop offset="1" stop-color="#B07E1E"></stop></linearGradient><linearGradient id="pr-gloss" gradientUnits="userSpaceOnUse" x1="0" y1="483" x2="0" y2="1730"><stop offset="0" stop-color="#FFF" stop-opacity="0.38"></stop><stop offset="0.5" stop-color="#FFF" stop-opacity="0.04"></stop><stop offset="1" stop-color="#000" stop-opacity="0.12"></stop></linearGradient></defs><rect width="100%" height="100%" fill="url(#pr-vig)"></rect></svg>
+  <header class="pr-head"><svg class="pr-headart" viewBox="0 0 480 72" preserveAspectRatio="xMidYMid meet"><text class="caps" x="28" y="54" font-size="13">System sensors</text><text class="caps" x="452" y="54" font-size="13" text-anchor="end" data-date data-day-name="1" data-day="2" data-month="3">Fri 13 Nov</text></svg></header>
+  <div class="groups">
+<!--rg-groups 0-71-->
+<section class="pr-bay" data-section="clock"><div class="pr-fill" data-need="0"><svg class="pr-art" viewBox="0 72 480 390" preserveAspectRatio="xMidYMid meet"><g class="pr-clock" data-time="0"><g class="pr-flag" data-x="28" data-y="88" data-w="424" data-h="168"></g><rect x="22" y="80" width="436" height="9" rx="4.5" fill="url(#pr-goldFlat)" stroke="#6E4A0C" stroke-width="0.6"></rect><text class="time" x="240" y="385" font-size="132" text-anchor="middle" data-fitw="440">17:14</text><g class="pr-beads"><circle cx="33.5" cy="420" r="2.8"></circle><circle cx="40.5" cy="420" r="2.8"></circle><circle cx="47.5" cy="420" r="2.8"></circle><circle cx="54.5" cy="420" r="2.8"></circle><circle cx="61.5" cy="420" r="2.8"></circle><circle cx="68.5" cy="420" r="2.8"></circle><circle cx="75.5" cy="420" r="2.8"></circle><circle cx="82.5" cy="420" r="2.8"></circle><circle cx="89.5" cy="420" r="2.8"></circle><circle cx="96.5" cy="420" r="2.8"></circle><circle cx="103.5" cy="420" r="2.8"></circle><circle cx="110.5" cy="420" r="2.8"></circle><circle cx="117.5" cy="420" r="2.8"></circle><circle cx="124.5" cy="420" r="2.8"></circle><circle cx="131.5" cy="420" r="2.8"></circle><circle cx="138.5" cy="420" r="2.8"></circle><circle cx="145.5" cy="420" r="2.8"></circle><circle cx="152.5" cy="420" r="2.8"></circle><circle cx="159.5" cy="420" r="2.8"></circle><circle cx="166.5" cy="420" r="2.8"></circle><circle cx="173.5" cy="420" r="2.8"></circle><circle cx="180.5" cy="420" r="2.8"></circle><circle cx="187.5" cy="420" r="2.8"></circle><circle cx="194.5" cy="420" r="2.8"></circle><circle cx="201.5" cy="420" r="2.8"></circle><circle cx="208.5" cy="420" r="2.8"></circle><circle cx="215.5" cy="420" r="2.8"></circle><circle cx="222.5" cy="420" r="2.8"></circle><circle cx="229.5" cy="420" r="2.8"></circle><circle cx="236.5" cy="420" r="2.8"></circle><circle cx="243.5" cy="420" r="2.8"></circle><circle cx="250.5" cy="420" r="2.8"></circle><circle cx="257.5" cy="420" r="2.8"></circle><circle cx="264.5" cy="420" r="2.8"></circle><circle cx="271.5" cy="420" r="2.8"></circle><circle cx="278.5" cy="420" r="2.8"></circle><circle cx="285.5" cy="420" r="2.8"></circle><circle cx="292.5" cy="420" r="2.8"></circle><circle cx="299.5" cy="420" r="2.8"></circle><circle cx="306.5" cy="420" r="2.8"></circle><circle cx="313.5" cy="420" r="2.8"></circle><circle cx="320.5" cy="420" r="2.8"></circle><circle cx="327.5" cy="420" r="2.8"></circle><circle cx="334.5" cy="420" r="2.8"></circle><circle cx="341.5" cy="420" r="2.8"></circle><circle cx="348.5" cy="420" r="2.8"></circle><circle cx="355.5" cy="420" r="2.8"></circle><circle cx="362.5" cy="420" r="2.8"></circle><circle cx="369.5" cy="420" r="2.8"></circle><circle cx="376.5" cy="420" r="2.8"></circle><circle cx="383.5" cy="420" r="2.8"></circle><circle cx="390.5" cy="420" r="2.8"></circle><circle cx="397.5" cy="420" r="2.8"></circle><circle cx="404.5" cy="420" r="2.8"></circle><circle cx="411.5" cy="420" r="2.8"></circle><circle cx="418.5" cy="420" r="2.8"></circle><circle cx="425.5" cy="420" r="2.8"></circle><circle cx="432.5" cy="420" r="2.8"></circle><circle cx="439.5" cy="420" r="2.8"></circle><circle cx="446.5" cy="420" r="2.8"></circle></g><text class="caps" x="28" y="448" font-size="11.5">Seconds</text><text class="caps" x="452" y="448" font-size="11.5" text-anchor="end">60</text></g></svg></div></section>
+<section class="pr-bay" data-section="temps"><div class="pr-fill"><svg class="pr-art" viewBox="0 462 480 222" preserveAspectRatio="xMidYMid meet"><g class="pr-temp" data-need="5" data-kind="temp" data-v="5" data-u="6" data-max="7" data-cx="132" data-cy="556" data-f="0.475"><g class="pr-body"><path d="M52 556 a80 80 0 1 0 160 0 a80 80 0 1 0 -160 0 Z" fill="url(#pr-gold)"></path></g><path class="pr-face" d="M59 556 a73 73 0 1 0 146 0 a73 73 0 1 0 -146 0 Z"></path><path class="pr-track-arc" d="M91.69 596.31 A57 57 0 1 1 172.31 596.31"></path><g class="pr-arc"></g><path class="pr-white" d="M92 556 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z"></path><path class="pr-gloss" d="M59 556 a73 73 0 0 1 146 0 a73 50 0 0 0 -146 0 Z"></path><path class="pr-glint" d="M73.19 526.04 A66 66 0 0 1 115.59 492.07"></path><text class="dark val" x="132" y="571" font-size="42" text-anchor="middle" data-fitw="70">58°</text><text class="caps" x="132" y="662" font-size="12" text-anchor="middle" data-lab="CPU temperature" data-hotlab="CPU · hot">CPU temperature</text></g><g class="pr-temp" data-need="21" data-kind="temp" data-v="21" data-u="22" data-max="23" data-cx="348" data-cy="556" data-f="0.55"><g class="pr-body"><path d="M268 556 a80 80 0 1 0 160 0 a80 80 0 1 0 -160 0 Z" fill="url(#pr-gold)"></path></g><path class="pr-face" d="M275 556 a73 73 0 1 0 146 0 a73 73 0 1 0 -146 0 Z"></path><path class="pr-track-arc" d="M307.69 596.31 A57 57 0 1 1 388.31 596.31"></path><g class="pr-arc"></g><path class="pr-white" d="M308 556 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z"></path><path class="pr-gloss" d="M275 556 a73 73 0 0 1 146 0 a73 50 0 0 0 -146 0 Z"></path><path class="pr-glint" d="M289.19 526.04 A66 66 0 0 1 331.59 492.07"></path><text class="dark val" x="348" y="571" font-size="42" text-anchor="middle" data-fitw="70">64°</text><text class="caps" x="348" y="662" font-size="12" text-anchor="middle" data-lab="GPU temperature" data-hotlab="GPU · hot">GPU temperature</text></g></svg></div></section>
+<section class="pr-bay" data-section="bars"><div class="pr-fill"><svg class="pr-art" viewBox="0 684 480 240" preserveAspectRatio="xMidYMid meet"><g class="pr-bar" data-need="9" data-kind="pct" data-v="9" data-u="10" data-max="11" data-scale="100" data-x="28" data-y="728" data-ci="0" data-f="0.34"><g class="pr-body"><path d="M42 728 h172 a14 14 0 0 1 14 14 v0 a14 14 0 0 1 -14 14 h-172 a14 14 0 0 1 -14 -14 v0 a14 14 0 0 1 14 -14 Z" fill="url(#pr-gold)"></path></g><path class="pr-track" d="M42 732 h172 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-172 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z"></path><path class="pr-fill" d=""></path><path class="pr-gloss" d="M42 732 h172 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-172 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z"></path><path class="pr-glint pr-barglint" d=""></path><text class="caps" x="30" y="717" font-size="11.5" data-lab="CPU load">CPU load</text><text class="big val" x="226" y="719" font-size="16" text-anchor="end">34 %</text></g><g class="pr-bar" data-need="13" data-kind="ghz" data-v="13" data-u="14" data-max="15" data-scale="--cpu-clock-max" data-x="28" data-y="804" data-ci="2" data-f="0.765"><g class="pr-body"><path d="M42 804 h172 a14 14 0 0 1 14 14 v0 a14 14 0 0 1 -14 14 h-172 a14 14 0 0 1 -14 -14 v0 a14 14 0 0 1 14 -14 Z" fill="url(#pr-gold)"></path></g><path class="pr-track" d="M42 808 h172 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-172 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z"></path><path class="pr-fill" d=""></path><path class="pr-gloss" d="M42 808 h172 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-172 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z"></path><path class="pr-glint pr-barglint" d=""></path><text class="caps" x="30" y="793" font-size="11.5" data-lab="CPU clock">CPU clock</text><text class="big val" x="226" y="795" font-size="16" text-anchor="end">4.21 GHz</text></g><g class="pr-bar" data-need="17" data-kind="w" data-v="17" data-u="18" data-max="19" data-scale="--cpu-power-max" data-x="28" data-y="880" data-ci="4" data-f="0.52"><g class="pr-body"><path d="M42 880 h172 a14 14 0 0 1 14 14 v0 a14 14 0 0 1 -14 14 h-172 a14 14 0 0 1 -14 -14 v0 a14 14 0 0 1 14 -14 Z" fill="url(#pr-gold)"></path></g><path class="pr-track" d="M42 884 h172 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-172 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z"></path><path class="pr-fill" d=""></path><path class="pr-gloss" d="M42 884 h172 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-172 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z"></path><path class="pr-glint pr-barglint" d=""></path><text class="caps" x="30" y="869" font-size="11.5" data-lab="CPU power">CPU power</text><text class="big val" x="226" y="871" font-size="16" text-anchor="end">65 W</text></g><g class="pr-bar" data-need="25" data-kind="pct" data-v="25" data-u="26" data-max="27" data-scale="100" data-x="252" data-y="728" data-ci="1" data-f="0.71"><g class="pr-body"><path d="M266 728 h172 a14 14 0 0 1 14 14 v0 a14 14 0 0 1 -14 14 h-172 a14 14 0 0 1 -14 -14 v0 a14 14 0 0 1 14 -14 Z" fill="url(#pr-gold)"></path></g><path class="pr-track" d="M266 732 h172 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-172 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z"></path><path class="pr-fill" d=""></path><path class="pr-gloss" d="M266 732 h172 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-172 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z"></path><path class="pr-glint pr-barglint" d=""></path><text class="caps" x="254" y="717" font-size="11.5" data-lab="GPU load">GPU load</text><text class="big val" x="450" y="719" font-size="16" text-anchor="end">71 %</text></g><g class="pr-bar" data-need="29" data-kind="ghz" data-v="29" data-u="30" data-max="31" data-scale="--gpu-clock-max" data-x="252" data-y="804" data-ci="3" data-f="0.738"><g class="pr-body"><path d="M266 804 h172 a14 14 0 0 1 14 14 v0 a14 14 0 0 1 -14 14 h-172 a14 14 0 0 1 -14 -14 v0 a14 14 0 0 1 14 -14 Z" fill="url(#pr-gold)"></path></g><path class="pr-track" d="M266 808 h172 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-172 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z"></path><path class="pr-fill" d=""></path><path class="pr-gloss" d="M266 808 h172 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-172 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z"></path><path class="pr-glint pr-barglint" d=""></path><text class="caps" x="254" y="793" font-size="11.5" data-lab="GPU clock">GPU clock</text><text class="big val" x="450" y="795" font-size="16" text-anchor="end">1.92 GHz</text></g><g class="pr-bar" data-need="33" data-kind="w" data-v="33" data-u="34" data-max="35" data-scale="--gpu-power-max" data-x="252" data-y="880" data-ci="5" data-f="0.607"><g class="pr-body"><path d="M266 880 h172 a14 14 0 0 1 14 14 v0 a14 14 0 0 1 -14 14 h-172 a14 14 0 0 1 -14 -14 v0 a14 14 0 0 1 14 -14 Z" fill="url(#pr-gold)"></path></g><path class="pr-track" d="M266 884 h172 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-172 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z"></path><path class="pr-fill" d=""></path><path class="pr-gloss" d="M266 884 h172 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-172 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z"></path><path class="pr-glint pr-barglint" d=""></path><text class="caps" x="254" y="869" font-size="11.5" data-lab="GPU power">GPU power</text><text class="big val" x="450" y="871" font-size="16" text-anchor="end">182 W</text></g></svg></div></section>
+<section class="pr-bay" data-section="fans"><div class="pr-fill"><svg class="pr-art" viewBox="0 924 480 192" preserveAspectRatio="xMidYMid meet"><text class="caps" x="28" y="956" font-size="11.5">Fans</text><text class="caps" x="452" y="956" font-size="11.5" text-anchor="end">rpm</text><g class="pr-fan" data-need="37" data-v="37" data-rpm="1240"><g class="pr-body"><path d="M41 1012 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z" fill="url(#pr-gold)"></path></g><path class="pr-face" d="M46 1012 a35 35 0 1 0 70 0 a35 35 0 1 0 -70 0 Z"></path><g transform="translate(81 1012)"><g class="pr-blades"></g></g><path class="pr-gloss" d="M46 1012 a35 35 0 0 1 70 0 a35 24 0 0 0 -70 0 Z"></path><circle class="pr-stud" cx="81" cy="1012" r="6"></circle><text class="big rpm" x="81" y="1078" font-size="19" text-anchor="middle" data-fitw="96">1240</text><text class="caps" x="81" y="1096" font-size="11" text-anchor="middle" data-lab="CPU" data-cap="36" data-maxlen="10">CPU</text></g><g class="pr-fan" data-need="41" data-v="41" data-rpm="1680"><g class="pr-body"><path d="M147 1012 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z" fill="url(#pr-gold)"></path></g><path class="pr-face" d="M152 1012 a35 35 0 1 0 70 0 a35 35 0 1 0 -70 0 Z"></path><g transform="translate(187 1012)"><g class="pr-blades"></g></g><path class="pr-gloss" d="M152 1012 a35 35 0 0 1 70 0 a35 24 0 0 0 -70 0 Z"></path><circle class="pr-stud" cx="187" cy="1012" r="6"></circle><text class="big rpm" x="187" y="1078" font-size="19" text-anchor="middle" data-fitw="96">1680</text><text class="caps" x="187" y="1096" font-size="11" text-anchor="middle" data-lab="GPU" data-cap="40" data-maxlen="10">GPU</text></g><g class="pr-fan" data-need="45" data-v="45" data-rpm="860"><g class="pr-body"><path d="M253 1012 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z" fill="url(#pr-gold)"></path></g><path class="pr-face" d="M258 1012 a35 35 0 1 0 70 0 a35 35 0 1 0 -70 0 Z"></path><g transform="translate(293 1012)"><g class="pr-blades"></g></g><path class="pr-gloss" d="M258 1012 a35 35 0 0 1 70 0 a35 24 0 0 0 -70 0 Z"></path><circle class="pr-stud" cx="293" cy="1012" r="6"></circle><text class="big rpm" x="293" y="1078" font-size="19" text-anchor="middle" data-fitw="96">860</text><text class="caps" x="293" y="1096" font-size="11" text-anchor="middle" data-lab="Intake" data-cap="44" data-maxlen="10">Intake</text></g><g class="pr-fan" data-need="49" data-v="49" data-rpm="920"><g class="pr-body"><path d="M359 1012 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z" fill="url(#pr-gold)"></path></g><path class="pr-face" d="M364 1012 a35 35 0 1 0 70 0 a35 35 0 1 0 -70 0 Z"></path><g transform="translate(399 1012)"><g class="pr-blades"></g></g><path class="pr-gloss" d="M364 1012 a35 35 0 0 1 70 0 a35 24 0 0 0 -70 0 Z"></path><circle class="pr-stud" cx="399" cy="1012" r="6"></circle><text class="big rpm" x="399" y="1078" font-size="19" text-anchor="middle" data-fitw="96">920</text><text class="caps" x="399" y="1096" font-size="11" text-anchor="middle" data-lab="Exhaust" data-cap="48" data-maxlen="10">Exhaust</text></g></svg></div></section>
+<section class="pr-bay" data-section="storage"><div class="pr-fill"><svg class="pr-art" viewBox="0 1116 480 260" preserveAspectRatio="xMidYMid meet"><text class="caps" x="28" y="1150" font-size="11.5">Storage</text><text class="caps" x="452" y="1150" font-size="11.5" text-anchor="end">in use</text><g class="pr-heart" data-need="53" data-v="53" data-u="54" data-max="55" data-cx="92" data-top="1170" data-f="0.5687"><g class="pr-body"><path d="M92 1282 C71 1260 32 1232 32 1202 C32 1178 56 1170 66.8 1170 C80 1170 92 1184 92 1200 C92 1184 104 1170 117.2 1170 C128 1170 152 1178 152 1202 C152 1232 113 1260 92 1282 Z" fill="url(#pr-gold)"></path></g><path class="pr-face pr-hface" d="M92 1282 C71 1260 32 1232 32 1202 C32 1178 56 1170 66.8 1170 C80 1170 92 1184 92 1200 C92 1184 104 1170 117.2 1170 C128 1170 152 1178 152 1202 C152 1232 113 1260 92 1282 Z"></path><g class="pr-stripes"></g><path class="pr-hrim" d="M92 1282 C71 1260 32 1232 32 1202 C32 1178 56 1170 66.8 1170 C80 1170 92 1184 92 1200 C92 1184 104 1170 117.2 1170 C128 1170 152 1178 152 1202 C152 1232 113 1260 92 1282 Z"></path><path class="pr-gloss" d="M44 1200 c0 -16 14 -24 26 -22 c-12 4 -18 12 -20 26 Z"></path><text class="big pct" x="92" y="1322" font-size="28" text-anchor="middle" data-fitw="140">57 %</text><text class="caps" x="92" y="1342" font-size="11.5" text-anchor="middle" data-lab="Memory">Memory</text><text class="sub" x="92" y="1359" font-size="11.5" text-anchor="middle" data-of>18.2 of 32 GB</text></g><g class="pr-heart" data-need="57" data-v="57" data-u="58" data-max="59" data-cx="240" data-top="1170" data-f="0.3812"><g class="pr-body"><path d="M240 1282 C219 1260 180 1232 180 1202 C180 1178 204 1170 214.8 1170 C228 1170 240 1184 240 1200 C240 1184 252 1170 265.2 1170 C276 1170 300 1178 300 1202 C300 1232 261 1260 240 1282 Z" fill="url(#pr-gold)"></path></g><path class="pr-face pr-hface" d="M240 1282 C219 1260 180 1232 180 1202 C180 1178 204 1170 214.8 1170 C228 1170 240 1184 240 1200 C240 1184 252 1170 265.2 1170 C276 1170 300 1178 300 1202 C300 1232 261 1260 240 1282 Z"></path><g class="pr-stripes"></g><path class="pr-hrim" d="M240 1282 C219 1260 180 1232 180 1202 C180 1178 204 1170 214.8 1170 C228 1170 240 1184 240 1200 C240 1184 252 1170 265.2 1170 C276 1170 300 1178 300 1202 C300 1232 261 1260 240 1282 Z"></path><path class="pr-gloss" d="M192 1200 c0 -16 14 -24 26 -22 c-12 4 -18 12 -20 26 Z"></path><text class="big pct" x="240" y="1322" font-size="28" text-anchor="middle" data-fitw="140">38 %</text><text class="caps" x="240" y="1342" font-size="11.5" text-anchor="middle" data-lab="Video">Video</text><text class="sub" x="240" y="1359" font-size="11.5" text-anchor="middle" data-of>6.1 of 16 GB</text></g><g class="pr-heart" data-need="61" data-v="61" data-u="62" data-max="63" data-cx="388" data-top="1170" data-f="0.412"><g class="pr-body"><path d="M388 1282 C367 1260 328 1232 328 1202 C328 1178 352 1170 362.8 1170 C376 1170 388 1184 388 1200 C388 1184 400 1170 413.2 1170 C424 1170 448 1178 448 1202 C448 1232 409 1260 388 1282 Z" fill="url(#pr-gold)"></path></g><path class="pr-face pr-hface" d="M388 1282 C367 1260 328 1232 328 1202 C328 1178 352 1170 362.8 1170 C376 1170 388 1184 388 1200 C388 1184 400 1170 413.2 1170 C424 1170 448 1178 448 1202 C448 1232 409 1260 388 1282 Z"></path><g class="pr-stripes"></g><path class="pr-hrim" d="M388 1282 C367 1260 328 1232 328 1202 C328 1178 352 1170 362.8 1170 C376 1170 388 1184 388 1200 C388 1184 400 1170 413.2 1170 C424 1170 448 1178 448 1202 C448 1232 409 1260 388 1282 Z"></path><path class="pr-gloss" d="M340 1200 c0 -16 14 -24 26 -22 c-12 4 -18 12 -20 26 Z"></path><text class="big pct" x="388" y="1322" font-size="28" text-anchor="middle" data-fitw="140">41 %</text><text class="caps" x="388" y="1342" font-size="11.5" text-anchor="middle" data-lab="Disk">Disk</text><text class="sub" x="388" y="1359" font-size="11.5" text-anchor="middle" data-of>412 of 1000 GB</text></g></svg></div></section>
+<section class="pr-bay" data-section="network"><div class="pr-fill" data-need="65"><svg class="pr-art" viewBox="0 1376 480 400" preserveAspectRatio="xMidYMid meet"><g class="pr-net" data-in="65" data-in-unit="66" data-out="69" data-out-unit="70"><text class="caps" x="28" y="1410" font-size="11.5">Network, last 60 s</text><text class="big rate" x="28" y="1456" font-size="34" data-rate="65" data-u="66">12.4</text><text class="caps" x="104" y="1456" font-size="11.5" data-unit-after data-dir="down">MB/s down</text><g data-need="69"><text class="big rate" x="452" y="1456" font-size="34" text-anchor="end" data-rate="69" data-u="70">1.1</text><text class="caps" x="404" y="1456" font-size="11.5" text-anchor="end" data-unit-before data-dir="up">MB/s up</text></g><g class="pr-body"><path d="M50 1474 h380 a22 22 0 0 1 22 22 v218 a22 22 0 0 1 -22 22 h-380 a22 22 0 0 1 -22 -22 v-218 a22 22 0 0 1 22 -22 Z" fill="url(#pr-gold)"></path></g><path class="pr-face" d="M51 1480 h378 a17 17 0 0 1 17 17 v216 a17 17 0 0 1 -17 17 h-378 a17 17 0 0 1 -17 -17 v-216 a17 17 0 0 1 17 -17 Z"></path><g class="pr-bands"></g><path class="pr-keyline" d=""></path><path class="pr-line" d=""></path><path class="pr-dots-key" d=""></path><path class="pr-dots" d=""></path><path class="pr-gloss" d="M51 1480 h378 a17 17 0 0 1 17 17 v216 a17 17 0 0 1 -17 17 h-378 a17 17 0 0 1 -17 -17 v-216 a17 17 0 0 1 17 -17 Z"></path><text class="caps" x="28" y="1762" font-size="11.5">60 s ago</text><text class="caps" x="240" y="1762" font-size="11.5" text-anchor="middle" data-legend>Dotted = up, own scale</text><text class="caps" x="452" y="1762" font-size="11.5" text-anchor="end">Now</text></g></svg></div></section>
+<!--/rg-groups-->
+  </div>
+  <footer class="pr-foot" data-need="73"><svg class="pr-uptime" viewBox="0 1776 480 144" preserveAspectRatio="xMidYMid meet"><g class="pr-up"><g class="pr-body"><path d="M74 1792 h332 a46 46 0 0 1 46 46 v0 a46 46 0 0 1 -46 46 h-332 a46 46 0 0 1 -46 -46 v0 a46 46 0 0 1 46 -46 Z" fill="url(#pr-gold)"></path></g><path class="pr-glint" d="M74 1806 H300"></path><text class="engr cap" x="64" y="1834" font-size="12">Uptime</text><text class="engr cap" x="64" y="1856" font-size="12">Since boot</text><text class="engr upv" x="418" y="1856" font-size="46" text-anchor="end" data-up="73" data-fitw="230">4 d 7 h</text></g></svg></footer>
+</div>
+<template data-rg-group="titled" data-rg-label="Titled">
+  <section class="pr-bay pr-shell" data-section><h2 class="pr-title"><span>{{title}}</span></h2><!--rg-items--></section>
+</template>
+<template data-rg-group="plain" data-rg-label="Untitled">
+  <section class="pr-bay pr-shell" data-section><!--rg-items--></section>
+</template>
+<template data-rg-widget="clock" data-rg-label="Flag and clock" data-rg-size="large" data-rg-sources="clock" data-rg-width="460" data-rg-height="390">
+  <div class="pr-w" data-need="{{time}}"><svg class="pr-art" viewBox="10 72 460 390" preserveAspectRatio="xMidYMid meet"><g class="pr-clock" data-time="{{time}}"><g class="pr-flag" data-x="28" data-y="88" data-w="424" data-h="168"></g><rect x="22" y="80" width="436" height="9" rx="4.5" fill="url(#pr-goldFlat)" stroke="#6E4A0C" stroke-width="0.6"></rect><text class="time" x="240" y="385" font-size="132" text-anchor="middle" data-fitw="440">17:14</text><g class="pr-beads"><circle cx="33.5" cy="420" r="2.8"></circle><circle cx="40.5" cy="420" r="2.8"></circle><circle cx="47.5" cy="420" r="2.8"></circle><circle cx="54.5" cy="420" r="2.8"></circle><circle cx="61.5" cy="420" r="2.8"></circle><circle cx="68.5" cy="420" r="2.8"></circle><circle cx="75.5" cy="420" r="2.8"></circle><circle cx="82.5" cy="420" r="2.8"></circle><circle cx="89.5" cy="420" r="2.8"></circle><circle cx="96.5" cy="420" r="2.8"></circle><circle cx="103.5" cy="420" r="2.8"></circle><circle cx="110.5" cy="420" r="2.8"></circle><circle cx="117.5" cy="420" r="2.8"></circle><circle cx="124.5" cy="420" r="2.8"></circle><circle cx="131.5" cy="420" r="2.8"></circle><circle cx="138.5" cy="420" r="2.8"></circle><circle cx="145.5" cy="420" r="2.8"></circle><circle cx="152.5" cy="420" r="2.8"></circle><circle cx="159.5" cy="420" r="2.8"></circle><circle cx="166.5" cy="420" r="2.8"></circle><circle cx="173.5" cy="420" r="2.8"></circle><circle cx="180.5" cy="420" r="2.8"></circle><circle cx="187.5" cy="420" r="2.8"></circle><circle cx="194.5" cy="420" r="2.8"></circle><circle cx="201.5" cy="420" r="2.8"></circle><circle cx="208.5" cy="420" r="2.8"></circle><circle cx="215.5" cy="420" r="2.8"></circle><circle cx="222.5" cy="420" r="2.8"></circle><circle cx="229.5" cy="420" r="2.8"></circle><circle cx="236.5" cy="420" r="2.8"></circle><circle cx="243.5" cy="420" r="2.8"></circle><circle cx="250.5" cy="420" r="2.8"></circle><circle cx="257.5" cy="420" r="2.8"></circle><circle cx="264.5" cy="420" r="2.8"></circle><circle cx="271.5" cy="420" r="2.8"></circle><circle cx="278.5" cy="420" r="2.8"></circle><circle cx="285.5" cy="420" r="2.8"></circle><circle cx="292.5" cy="420" r="2.8"></circle><circle cx="299.5" cy="420" r="2.8"></circle><circle cx="306.5" cy="420" r="2.8"></circle><circle cx="313.5" cy="420" r="2.8"></circle><circle cx="320.5" cy="420" r="2.8"></circle><circle cx="327.5" cy="420" r="2.8"></circle><circle cx="334.5" cy="420" r="2.8"></circle><circle cx="341.5" cy="420" r="2.8"></circle><circle cx="348.5" cy="420" r="2.8"></circle><circle cx="355.5" cy="420" r="2.8"></circle><circle cx="362.5" cy="420" r="2.8"></circle><circle cx="369.5" cy="420" r="2.8"></circle><circle cx="376.5" cy="420" r="2.8"></circle><circle cx="383.5" cy="420" r="2.8"></circle><circle cx="390.5" cy="420" r="2.8"></circle><circle cx="397.5" cy="420" r="2.8"></circle><circle cx="404.5" cy="420" r="2.8"></circle><circle cx="411.5" cy="420" r="2.8"></circle><circle cx="418.5" cy="420" r="2.8"></circle><circle cx="425.5" cy="420" r="2.8"></circle><circle cx="432.5" cy="420" r="2.8"></circle><circle cx="439.5" cy="420" r="2.8"></circle><circle cx="446.5" cy="420" r="2.8"></circle></g><text class="caps" x="28" y="448" font-size="11.5">Seconds</text><text class="caps" x="452" y="448" font-size="11.5" text-anchor="end">60</text></g></svg></div>
+</template>
+<template data-rg-widget="gauge" data-rg-label="Enamel gauge" data-rg-size="medium" data-rg-width="196" data-rg-height="214">
+  <div class="pr-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="pr-art" viewBox="34 466 196 214" preserveAspectRatio="xMidYMid meet"><g class="pr-temp" data-need="{{value}}" data-kind="auto" data-v="{{value}}" data-u="{{unit}}" data-max="{{max}}" data-cx="132" data-cy="556" data-f="0.55"><g class="pr-body"><path d="M52 556 a80 80 0 1 0 160 0 a80 80 0 1 0 -160 0 Z" fill="url(#pr-gold)"></path></g><path class="pr-face" d="M59 556 a73 73 0 1 0 146 0 a73 73 0 1 0 -146 0 Z"></path><path class="pr-track-arc" d="M91.69 596.31 A57 57 0 1 1 172.31 596.31"></path><g class="pr-arc"></g><path class="pr-white" d="M92 556 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z"></path><path class="pr-gloss" d="M59 556 a73 73 0 0 1 146 0 a73 50 0 0 0 -146 0 Z"></path><path class="pr-glint" d="M73.19 526.04 A66 66 0 0 1 115.59 492.07"></path><text class="dark val" x="132" y="571" font-size="42" text-anchor="middle" data-fitw="70">auto</text><text class="caps" x="132" y="662" font-size="12" text-anchor="middle" data-lab="Sensor" data-hotlab="Sensor · hot" data-cap="{{caption}}" data-maxlen="16">Sensor</text></g></svg></div>
+</template>
+<template data-rg-widget="bar" data-rg-label="Bar pin" data-rg-size="medium" data-rg-width="216" data-rg-height="64">
+  <div class="pr-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="pr-art" viewBox="20 696 216 64" preserveAspectRatio="xMidYMid meet"><g class="pr-bar" data-need="{{value}}" data-kind="auto" data-v="{{value}}" data-u="{{unit}}" data-max="{{max}}" data-scale="100" data-x="28" data-y="728" data-ci="auto" data-f="0.58"><g class="pr-body"><path d="M42 728 h172 a14 14 0 0 1 14 14 v0 a14 14 0 0 1 -14 14 h-172 a14 14 0 0 1 -14 -14 v0 a14 14 0 0 1 14 -14 Z" fill="url(#pr-gold)"></path></g><path class="pr-track" d="M42 732 h172 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-172 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z"></path><path class="pr-fill" d=""></path><path class="pr-gloss" d="M42 732 h172 a10 10 0 0 1 10 10 v0 a10 10 0 0 1 -10 10 h-172 a10 10 0 0 1 -10 -10 v0 a10 10 0 0 1 10 -10 Z"></path><path class="pr-glint pr-barglint" d=""></path><text class="caps" x="30" y="717" font-size="11.5" data-lab="Sensor" data-cap="{{caption}}" data-maxlen="16">Sensor</text><text class="big val" x="226" y="719" font-size="16" text-anchor="end">58</text></g></svg></div>
+</template>
+<template data-rg-widget="pool" data-rg-label="Heart pin" data-rg-size="medium" data-rg-default-for="memory disk" data-rg-width="156" data-rg-height="214">
+  <div class="pr-w" data-need="{{value}}"><svg class="pr-art" viewBox="14 1160 156 214" preserveAspectRatio="xMidYMid meet"><g class="pr-heart" data-need="{{value}}" data-v="{{value}}" data-u="{{unit}}" data-max="{{max}}" data-cx="92" data-top="1170" data-f="0.5687"><g class="pr-body"><path d="M92 1282 C71 1260 32 1232 32 1202 C32 1178 56 1170 66.8 1170 C80 1170 92 1184 92 1200 C92 1184 104 1170 117.2 1170 C128 1170 152 1178 152 1202 C152 1232 113 1260 92 1282 Z" fill="url(#pr-gold)"></path></g><path class="pr-face pr-hface" d="M92 1282 C71 1260 32 1232 32 1202 C32 1178 56 1170 66.8 1170 C80 1170 92 1184 92 1200 C92 1184 104 1170 117.2 1170 C128 1170 152 1178 152 1202 C152 1232 113 1260 92 1282 Z"></path><g class="pr-stripes"></g><path class="pr-hrim" d="M92 1282 C71 1260 32 1232 32 1202 C32 1178 56 1170 66.8 1170 C80 1170 92 1184 92 1200 C92 1184 104 1170 117.2 1170 C128 1170 152 1178 152 1202 C152 1232 113 1260 92 1282 Z"></path><path class="pr-gloss" d="M44 1200 c0 -16 14 -24 26 -22 c-12 4 -18 12 -20 26 Z"></path><text class="big pct" x="92" y="1322" font-size="28" text-anchor="middle" data-fitw="140">57 %</text><text class="caps" x="92" y="1342" font-size="11.5" text-anchor="middle" data-lab="Storage" data-cap="{{caption}}" data-maxlen="14">Storage</text><text class="sub" x="92" y="1359" font-size="11.5" text-anchor="middle" data-of>18.2 of 32 GB</text></g></svg></div>
+</template>
+<template data-rg-widget="fan" data-rg-label="Pinwheel pin" data-rg-size="small" data-rg-sources="fan" data-rg-width="120" data-rg-height="150">
+  <div class="pr-w" data-need="{{value}}"><svg class="pr-art" viewBox="21 964 120 150" preserveAspectRatio="xMidYMid meet"><g class="pr-fan" data-need="{{value}}" data-v="{{value}}" data-rpm="1240"><g class="pr-body"><path d="M41 1012 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z" fill="url(#pr-gold)"></path></g><path class="pr-face" d="M46 1012 a35 35 0 1 0 70 0 a35 35 0 1 0 -70 0 Z"></path><g transform="translate(81 1012)"><g class="pr-blades"></g></g><path class="pr-gloss" d="M46 1012 a35 35 0 0 1 70 0 a35 24 0 0 0 -70 0 Z"></path><circle class="pr-stud" cx="81" cy="1012" r="6"></circle><text class="big rpm" x="81" y="1078" font-size="19" text-anchor="middle" data-fitw="96">1240</text><text class="caps" x="81" y="1096" font-size="11" text-anchor="middle" data-lab="Fan" data-cap="{{caption}}" data-maxlen="10">Fan</text></g></svg></div>
+</template>
+<template data-rg-widget="graph" data-rg-label="Flag chart" data-rg-size="large" data-rg-default-for="network" data-rg-traces="2" data-rg-width="448" data-rg-height="386">
+  <div class="pr-w" data-need="{{value}}" data-traces="{{traces}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="pr-art" viewBox="16 1390 448 386" preserveAspectRatio="xMidYMid meet"><g class="pr-net" data-in="{{value}}" data-in-unit="{{unit}}" data-out="{{value@2}}" data-out-unit="{{unit@2}}"><text class="caps" x="28" y="1410" font-size="11.5">Network, last 60 s</text><text class="big rate" x="28" y="1456" font-size="34" data-rate="{{value}}" data-u="{{unit}}">12.4</text><text class="caps" x="104" y="1456" font-size="11.5" data-unit-after data-dir="down">MB/s down</text><g data-need="{{value@2}}" data-trace2><text class="big rate" x="452" y="1456" font-size="34" text-anchor="end" data-rate="{{value@2}}" data-u="{{unit@2}}">1.1</text><text class="caps" x="404" y="1456" font-size="11.5" text-anchor="end" data-unit-before data-dir="up">MB/s up</text></g><g class="pr-body"><path d="M50 1474 h380 a22 22 0 0 1 22 22 v218 a22 22 0 0 1 -22 22 h-380 a22 22 0 0 1 -22 -22 v-218 a22 22 0 0 1 22 -22 Z" fill="url(#pr-gold)"></path></g><path class="pr-face" d="M51 1480 h378 a17 17 0 0 1 17 17 v216 a17 17 0 0 1 -17 17 h-378 a17 17 0 0 1 -17 -17 v-216 a17 17 0 0 1 17 -17 Z"></path><g class="pr-bands"></g><path class="pr-keyline" d=""></path><path class="pr-line" d=""></path><path class="pr-dots-key" d="" data-trace2></path><path class="pr-dots" d="" data-trace2></path><path class="pr-gloss" d="M51 1480 h378 a17 17 0 0 1 17 17 v216 a17 17 0 0 1 -17 17 h-378 a17 17 0 0 1 -17 -17 v-216 a17 17 0 0 1 17 -17 Z"></path><text class="caps" x="28" y="1762" font-size="11.5">60 s ago</text><text class="caps" x="240" y="1762" font-size="11.5" text-anchor="middle" data-legend>Dotted = up, own scale</text><text class="caps" x="452" y="1762" font-size="11.5" text-anchor="end">Now</text></g></svg></div>
+</template>
+<template data-rg-widget="reading" data-rg-label="Figure" data-rg-size="small" data-rg-width="170" data-rg-height="80">
+  <div class="pr-w" data-need="{{value}}"><i hidden data-limits-for="{{value}}" data-max="{{max}}" data-min="{{min}}"></i><svg class="pr-art" viewBox="0 0 170 80" preserveAspectRatio="xMidYMid meet"><g class="pr-read" data-kind="auto" data-v="{{value}}" data-u="{{unit}}" data-max="{{max}}"><text class="caps" x="10" y="20" font-size="11.5" data-lab="Sensor" data-cap="{{caption}}" data-maxlen="16">Sensor</text><text class="big val" x="10" y="64" font-size="40" data-fitw="150">58</text></g></svg></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Enamel bars per core" data-rg-size="large" data-rg-optional data-rg-sources="cpu" data-rg-width="340" data-rg-height="210">
+  <div class="pr-cores" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Enamel bars per core" data-rg-size="medium" data-rg-optional data-rg-sources="cpu" data-rg-width="220" data-rg-height="140">
+  <div class="pr-cores" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="cores" data-rg-label="Enamel bars per core" data-rg-size="small" data-rg-optional data-rg-sources="cpu" data-rg-width="140" data-rg-height="100">
+  <div class="pr-cores short" data-need="{{core_max}}"><div class="cb-head"><span class="cb-cap" data-placeholder="{{caption}}">cores</span><span class="cb-n">{{core_count}}<small> cores</small></span></div><div class="cb-grid" style="--cols:{{core_columns}};--rows:{{core_rows}}"><!--rg-cores--><i data-rg-level="{{core}}" data-rg-max="{{core_max}}"><b></b></i><!--/rg-cores--></div></div>
+</template>
+<template data-rg-widget="uptime" data-rg-label="Gold uptime pin" data-rg-size="medium" data-rg-sources="uptime" data-rg-width="448" data-rg-height="120">
+  <div class="pr-w" data-need="{{seconds}}"><svg class="pr-art" viewBox="16 1780 448 120" preserveAspectRatio="xMidYMid meet"><g class="pr-up"><g class="pr-body"><path d="M74 1792 h332 a46 46 0 0 1 46 46 v0 a46 46 0 0 1 -46 46 h-332 a46 46 0 0 1 -46 -46 v0 a46 46 0 0 1 46 -46 Z" fill="url(#pr-gold)"></path></g><path class="pr-glint" d="M74 1806 H300"></path><text class="engr cap" x="64" y="1834" font-size="12">Uptime</text><text class="engr cap" x="64" y="1856" font-size="12">Since boot</text><text class="engr upv" x="418" y="1856" font-size="46" text-anchor="end" data-up="{{seconds}}" data-fitw="230">4 d 7 h</text></g></svg></div>
+</template>
+<script type="application/json" id="rg-template-options">
+[
+    {"id": "flag", "label": "Flag", "type": "choice", "var": "--flag", "default": "progress", "help": "The flag on the panel; every enamel colour comes from its stripes", "choices": [{"value": "progress", "label": "Progress"}, {"value": "rainbow", "label": "Rainbow"}, {"value": "transgender", "label": "Transgender"}, {"value": "bisexual", "label": "Bisexual"}, {"value": "pansexual", "label": "Pansexual"}, {"value": "lesbian", "label": "Lesbian"}, {"value": "nonbinary", "label": "Nonbinary"}]},
+    {"id": "fit", "label": "Fit to panel", "type": "choice", "var": "--rg-fit", "default": "fill", "help": "How the design is fitted to the panel's size", "choices": [{"value": "fill", "label": "Arrange and stretch to fit"}, {"value": "cover", "label": "Fill the panel (crop)"}, {"value": "contain", "label": "Fit inside (bands)"}, {"value": "stretch", "label": "Stretch"}]},
+    {"id": "columns", "label": "Layout", "type": "choice", "var": "--rg-columns", "default": "0", "help": "How many columns the groups are arranged in", "choices": [{"value": "0", "label": "Automatic"}, {"value": "1", "label": "One column (1 x 6)"}, {"value": "2", "label": "Two columns (2 x 3)"}, {"value": "3", "label": "Three columns (3 x 2)"}, {"value": "6", "label": "Six columns (6 x 1)"}]},
+    {"id": "fps", "label": "Motion frames per second", "type": "number", "var": "--motion-fps", "min": 0, "max": 30, "step": 1, "default": 12, "help": "The pinwheels; 0 stops them (the seconds beads still light)"},
+    {"id": "cpu_clock_max", "label": "CPU clock full scale (GHz)", "type": "number", "var": "--cpu-clock-max", "min": 1, "max": 10, "step": 0.1, "default": 5.5, "help": "Used when the sensor has no maximum of its own"},
+    {"id": "cpu_power_max", "label": "CPU power full scale (W)", "type": "number", "var": "--cpu-power-max", "min": 10, "max": 1000, "step": 5, "default": 125},
+    {"id": "gpu_clock_max", "label": "GPU clock full scale (GHz)", "type": "number", "var": "--gpu-clock-max", "min": 0.5, "max": 10, "step": 0.1, "default": 2.6},
+    {"id": "gpu_power_max", "label": "GPU power full scale (W)", "type": "number", "var": "--gpu-power-max", "min": 10, "max": 1500, "step": 5, "default": 300},
+    {"id": "net_in_max", "label": "Download full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-in-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the chart to the minute's peak"},
+    {"id": "net_out_max", "label": "Upload full scale (MB/s, 0 = automatic)", "type": "number", "var": "--net-out-max", "min": 0, "max": 10000, "step": 1, "default": 0, "help": "0 scales the dotted line to the minute's peak"}
+]
+</script>
+
+<script type="application/json" id="rg-placeholder-config">
+{
+    "0": {"hint": "Clock - Time", "source": "clock", "instance": 1, "field": "time"},
+    "1": {"hint": "Clock - Day name", "source": "clock", "instance": 1, "field": "day_name"},
+    "2": {"hint": "Clock - Day of month", "source": "clock", "instance": 1, "field": "day", "format": "{:.0}"},
+    "3": {"hint": "Clock - Month name", "source": "clock", "instance": 1, "field": "month_name"},
+    "4": {"hint": "CPU temperature (gauge) - Caption", "source": "cpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "5": {"hint": "CPU temperature (gauge) - Value", "source": "cpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "6": {"hint": "CPU temperature (gauge) - Unit", "source": "cpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "7": {"hint": "CPU temperature (gauge) - Max", "source": "cpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "8": {"hint": "CPU usage - Caption", "source": "cpu", "metric": "usage", "instance": 0, "field": "caption"},
+    "9": {"hint": "CPU usage - Value", "source": "cpu", "metric": "usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "10": {"hint": "CPU usage - Unit", "source": "cpu", "metric": "usage", "instance": 0, "field": "unit"},
+    "11": {"hint": "CPU usage - Max", "source": "cpu", "metric": "usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "12": {"hint": "CPU frequency - Caption", "source": "cpu", "metric": "frequency", "instance": 0, "field": "caption"},
+    "13": {"hint": "CPU frequency - Value", "source": "cpu", "metric": "frequency", "instance": 0, "field": "value", "format": "{:.2}"},
+    "14": {"hint": "CPU frequency - Unit", "source": "cpu", "metric": "frequency", "instance": 0, "field": "unit"},
+    "15": {"hint": "CPU frequency - Max", "source": "cpu", "metric": "frequency", "instance": 0, "field": "max", "format": "{:.2}"},
+    "16": {"hint": "CPU power (no source; map by hand) - Caption", "source": "", "instance": 0, "field": "caption"},
+    "17": {"hint": "CPU power (no source; map by hand) - Value", "source": "", "instance": 0, "field": "value", "format": "{:.0}"},
+    "18": {"hint": "CPU power (no source; map by hand) - Unit", "source": "", "instance": 0, "field": "unit"},
+    "19": {"hint": "CPU power (no source; map by hand) - Max", "source": "", "instance": 0, "field": "max", "format": "{:.0}"},
+    "20": {"hint": "GPU temperature (gauge) - Caption", "source": "gpu", "metric": "temperature", "instance": 0, "field": "caption"},
+    "21": {"hint": "GPU temperature (gauge) - Value", "source": "gpu", "metric": "temperature", "instance": 0, "field": "value", "format": "{:.0}"},
+    "22": {"hint": "GPU temperature (gauge) - Unit", "source": "gpu", "metric": "temperature", "instance": 0, "field": "unit"},
+    "23": {"hint": "GPU temperature (gauge) - Max", "source": "gpu", "metric": "temperature", "instance": 0, "field": "max", "format": "{:.0}"},
+    "24": {"hint": "GPU utilisation - Caption", "source": "gpu", "metric": "utilization", "instance": 0, "field": "caption"},
+    "25": {"hint": "GPU utilisation - Value", "source": "gpu", "metric": "utilization", "instance": 0, "field": "value", "format": "{:.0}"},
+    "26": {"hint": "GPU utilisation - Unit", "source": "gpu", "metric": "utilization", "instance": 0, "field": "unit"},
+    "27": {"hint": "GPU utilisation - Max", "source": "gpu", "metric": "utilization", "instance": 0, "field": "max", "format": "{:.0}"},
+    "28": {"hint": "GPU core clock - Caption", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "caption"},
+    "29": {"hint": "GPU core clock - Value", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "value", "format": "{:.0}"},
+    "30": {"hint": "GPU core clock - Unit", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "unit"},
+    "31": {"hint": "GPU core clock - Max", "source": "gpu", "metric": "clock_core", "instance": 0, "field": "max", "format": "{:.0}"},
+    "32": {"hint": "GPU power - Caption", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "caption"},
+    "33": {"hint": "GPU power - Value", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "value", "format": "{:.0}"},
+    "34": {"hint": "GPU power - Unit", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "unit"},
+    "35": {"hint": "GPU power - Max", "source": "gpu", "metric": "power_usage", "instance": 0, "field": "max", "format": "{:.0}"},
+    "36": {"hint": "Fan 1 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "37": {"hint": "Fan 1 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "38": {"hint": "Fan 1 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "39": {"hint": "Fan 1 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "40": {"hint": "Fan 2 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "41": {"hint": "Fan 2 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "42": {"hint": "Fan 2 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "43": {"hint": "Fan 2 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "44": {"hint": "Fan 3 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "45": {"hint": "Fan 3 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "46": {"hint": "Fan 3 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "47": {"hint": "Fan 3 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "48": {"hint": "Fan 4 - Caption", "source": "fan", "instance": 0, "field": "caption"},
+    "49": {"hint": "Fan 4 - Value", "source": "fan", "instance": 0, "field": "value", "format": "{:.0}"},
+    "50": {"hint": "Fan 4 - Unit", "source": "fan", "instance": 0, "field": "unit"},
+    "51": {"hint": "Fan 4 - Max", "source": "fan", "instance": 0, "field": "max", "format": "{:.0}"},
+    "52": {"hint": "Memory used - Caption", "source": "memory", "metric": "used", "instance": 0, "field": "caption"},
+    "53": {"hint": "Memory used - Value", "source": "memory", "metric": "used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "54": {"hint": "Memory used - Unit", "source": "memory", "metric": "used", "instance": 0, "field": "unit"},
+    "55": {"hint": "Memory used - Max", "source": "memory", "metric": "used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "56": {"hint": "GPU memory used - Caption", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "caption"},
+    "57": {"hint": "GPU memory used - Value", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "value", "format": "{:.1}"},
+    "58": {"hint": "GPU memory used - Unit", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "unit"},
+    "59": {"hint": "GPU memory used - Max", "source": "gpu", "metric": "memory_used", "instance": 0, "field": "max", "format": "{:.1}"},
+    "60": {"hint": "Disk used - Caption", "source": "disk", "metric": "used", "instance": 0, "field": "caption"},
+    "61": {"hint": "Disk used - Value", "source": "disk", "metric": "used", "instance": 0, "field": "value", "format": "{:.0}"},
+    "62": {"hint": "Disk used - Unit", "source": "disk", "metric": "used", "instance": 0, "field": "unit"},
+    "63": {"hint": "Disk used - Max", "source": "disk", "metric": "used", "instance": 0, "field": "max", "format": "{:.0}"},
+    "64": {"hint": "Network download - Caption", "source": "network", "metric": "download_speed", "instance": 0, "field": "caption"},
+    "65": {"hint": "Network download - Value", "source": "network", "metric": "download_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "66": {"hint": "Network download - Unit", "source": "network", "metric": "download_speed", "instance": 0, "field": "unit"},
+    "67": {"hint": "Network download - Max", "source": "network", "metric": "download_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "68": {"hint": "Network upload - Caption", "source": "network", "metric": "upload_speed", "instance": 0, "field": "caption"},
+    "69": {"hint": "Network upload - Value", "source": "network", "metric": "upload_speed", "instance": 0, "field": "value", "format": "{:.1}"},
+    "70": {"hint": "Network upload - Unit", "source": "network", "metric": "upload_speed", "instance": 0, "field": "unit"},
+    "71": {"hint": "Network upload - Max", "source": "network", "metric": "upload_speed", "instance": 0, "field": "max", "format": "{:.1}"},
+    "72": {"hint": "Clock - Hour (for morning / afternoon / evening / night)", "source": "clock", "instance": 1, "field": "hour", "format": "{:.0}"},
+    "73": {"hint": "Uptime - Seconds", "source": "uptime", "instance": 1, "field": "seconds", "format": "{:.0}"}
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var T_MIN = 20, T_MAX = 100, HOT = 85, FULL = 0.9;
+  var SAMPLES = 31, SAMPLE_MS = 2000;            // one minute of samples
+  var NS = 'http://www.w3.org/2000/svg';
+  var root = document.documentElement;
+  var css = getComputedStyle(root);
+  function cssNum(name, fallback) { var n = parseFloat(css.getPropertyValue(name)); return isFinite(n) ? n : fallback; }
+  function cssWord(name) { return String(css.getPropertyValue(name) || '').trim().replace(/^["']|["']$/g, ''); }
+
+  // ------------------------------------------------------- the flag
+  // Each flag is its stripes, top to bottom, as published; a stripe listed
+  // twice is a double-height band. S, the stripes, colour what shows the
+  // flag itself (the hanging flag, the hearts, the chart); U, the colours
+  // with repeats removed, colour the gauges. The colours are never changed:
+  // contrast is the enamel's job.
+  var FLAGS = {
+    progress: ['#E40303', '#FF8C00', '#FFED00', '#008026', '#24408E', '#732982'],
+    rainbow: ['#E40303', '#FF8C00', '#FFED00', '#008026', '#24408E', '#732982'],
+    transgender: ['#5BCEFA', '#F5A9B8', '#FFFFFF', '#F5A9B8', '#5BCEFA'],
+    bisexual: ['#D60270', '#D60270', '#9B4F96', '#0038A8', '#0038A8'],
+    pansexual: ['#FF218C', '#FFD800', '#21B1FF'],
+    lesbian: ['#D52D00', '#EF7627', '#FF9A56', '#FFFFFF', '#D162A4', '#B55690', '#A30262'],
+    nonbinary: ['#FCF434', '#FFFFFF', '#9C59D1', '#2C2C2C']
+  };
+  // The Progress flag's chevron, outermost band first: offset s from the
+  // hoist, colour.
+  var CHEVRON = [[100, '#000000'], [75, '#613915'], [50, '#74D7EE'], [25, '#FFAFC8'], [0, '#FFFFFF']];
+  var flagName = FLAGS[cssWord('--flag')] ? cssWord('--flag') : 'progress';
+  var S = FLAGS[flagName];
+  var U = S.filter(function (c, i) { return S.indexOf(c) === i; });
+  root.setAttribute('data-flag', flagName);
+  // The core bars' fill: the stripes laid along each bar, as on the hearts.
+  root.style.setProperty('--pr-stripes', 'linear-gradient(to bottom, ' + S.map(function (c, i) {
+    return c + ' ' + (100 * i / S.length).toFixed(2) + '% ' + (100 * (i + 1) / S.length).toFixed(2) + '%';
+  }).join(', ') + ')');
+
+  // ------------------------------------------------------- the denim's grain
+  // Fine pale-blue specks at half strength, as the design's noise filter
+  // (base frequency 0.9) makes them, but made once here as a small tile:
+  // WebKit draws a noise filter in tiles that do not quite meet, which left
+  // a faint grid on the cloth. Each pixel's alpha follows the filter's
+  // colour matrix, 0.9 n - 0.32 of a noise value n about 0.5.
+  (function () {
+    var N = 160, c = document.createElement('canvas');
+    c.width = c.height = N;
+    var cx = c.getContext('2d'), im = cx.createImageData(N, N), d = im.data, seed = 3;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (var j = 0; j < N * N; j++) {
+      var n = (rnd() + rnd() + rnd()) / 3, a = Math.max(0, 0.9 * n - 0.32) * 0.5;
+      d[4 * j] = 191; d[4 * j + 1] = 204; d[4 * j + 2] = 255; d[4 * j + 3] = Math.round(a * 255);
+    }
+    cx.putImageData(im, 0, 0);
+    try { root.style.setProperty('--pr-grain', 'url(' + c.toDataURL('image/png') + ')'); } catch (e) { /* no grain */ }
+  })();
+
+  function f1(n) { return (Math.round(n * 10) / 10).toString(); }
+  function num(v) {
+    if (v === undefined || v === null) return NaN;
+    var n = parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? n : NaN;
+  }
+  function known(s) { return s !== undefined && s !== null && s !== '' && s !== '--'; }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function attr(el, name, value) { if (el && el.getAttribute(name) !== value) el.setAttribute(name, value); }
+  function text(el, value) { if (el && el.textContent !== value) el.textContent = value; }
+  function each(sel, fn, scope) { Array.prototype.forEach.call((scope || document).querySelectorAll(sel), fn); }
+  function hide(el, on) { if (el.hasAttribute('hidden') !== on) el.toggleAttribute('hidden', on); }
+  function cls(el, name, on) { if (el && el.classList.contains(name) !== on) el.classList.toggle(name, on); }
+  function make(tag, parent, attrs) {
+    var el = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function isMhz(u) { return /^mhz$/i.test(String(u || '').trim()); }
+  function isTemp(u) { return /^°?[CFK]$|CELSIUS|FAHRENHEIT|KELVIN/.test(String(u || '').replace(/\s/g, '').toUpperCase()); }
+  function unitWord(u) { u = String(u || '').trim(); return isTemp(u) || isFinite(num(u)) ? '' : u; }
+  function degC(t, u) {
+    u = String(u || '').replace(/\s/g, '').toUpperCase();
+    return /F/.test(u) ? (t - 32) * 5 / 9 : /^K$|KELVIN/.test(u) ? t - 273.15 : t;
+  }
+  function fmt(n, places) {
+    if (!isFinite(n)) return '--';
+    var p = Math.abs(n) >= 100 ? 0 : places;
+    return n.toLocaleString('en-US', { maximumFractionDigits: p, useGrouping: false });
+  }
+  function plain(n) { return fmt(n, 1); }
+  function limits(v, id) {
+    var m = document.querySelector('[data-limits-for="' + id + '"]'), mx = NaN, mn = NaN;
+    if (m) { mx = num(v[m.getAttribute('data-max')]); mn = num(v[m.getAttribute('data-min')]); }
+    else if (/^\d+$/.test(String(id)) && +id < 1000) mx = num(v[String(+id + 2)]);
+    var lo = isFinite(mn) && mx > mn ? mn : 0;
+    return [lo, mx > lo ? mx : 100];
+  }
+  function fit(s, n) {
+    s = String(s).replace(/_/g, ' ').trim();
+    if (n > 0 && s.length > n) {
+      var fan = /\b(?:fan|pump)\s*\d+$/i.exec(s);
+      if (fan && fan[0].length <= n && fan.index > 0) s = fan[0];
+      else {
+        var first = s.split(/[\s·-]+/)[0];
+        s = first && first.length <= n ? first : s.slice(0, n - 1).replace(/[\s·-]+$/, '') + '…';
+      }
+    }
+    return s;
+  }
+  function speedFactor(unit) {
+    var u = String(unit == null ? '' : unit).replace(/\s/g, '').toUpperCase();
+    return u === 'B/S' ? 1 / 1048576 : u === 'KB/S' ? 1 / 1024 : u === 'MB/S' ? 1 : u === 'GB/S' ? 1024 : NaN;
+  }
+  function nice(peak) {
+    var want = Math.max(peak * 1.05, 0.1), p = Math.pow(10, Math.floor(Math.log(want) / Math.LN10));
+    var steps = [1, 2, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= want) return steps[i] * p;
+    return 10 * p;
+  }
+  function rrect(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    return 'M' + f1(x + r) + ' ' + f1(y) + ' h' + f1(w - 2 * r) + ' a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + ' v' + f1(h - 2 * r) +
+      ' a' + r + ' ' + r + ' 0 0 1 ' + (-r) + ' ' + r + ' h' + f1(-(w - 2 * r)) + ' a' + r + ' ' + r + ' 0 0 1 ' + (-r) + ' ' + (-r) +
+      ' v' + f1(-(h - 2 * r)) + ' a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + (-r) + ' Z';
+  }
+  function rect(x, y, w, h) { return 'M' + f1(x) + ' ' + f1(y) + ' h' + f1(w) + ' v' + f1(h) + ' h' + f1(-w) + ' Z'; }
+
+  // ------------------------------------------------------- baking
+  // The flag's ripple and every pin's drop shadow are filters, and WebKit
+  // recomputes a live filter each time anything near it repaints, so each
+  // is drawn once off-screen into a bitmap, an <image> put in the place of
+  // the shapes it stands for, and again only when the panel's scale
+  // changes. The shapes show, without shadow, until their bitmap is ready.
+  var PAINT = '<linearGradient id="pr-gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1" gradientTransform="translate(28 476) scale(424 1408)">' +
+    '<stop offset="0" stop-color="#FFF1A8"/><stop offset="0.3" stop-color="#E2B646"/><stop offset="0.55" stop-color="#9A6A16"/>' +
+    '<stop offset="0.78" stop-color="#F2D06A"/><stop offset="1" stop-color="#8A5C10"/></linearGradient>' +
+    '<linearGradient id="pr-fold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0.28"/>' +
+    '<stop offset="0.14" stop-color="#FFF" stop-opacity="0.22"/><stop offset="0.3" stop-color="#000" stop-opacity="0.2"/>' +
+    '<stop offset="0.47" stop-color="#FFF" stop-opacity="0.26"/><stop offset="0.62" stop-color="#000" stop-opacity="0.24"/>' +
+    '<stop offset="0.8" stop-color="#FFF" stop-opacity="0.2"/><stop offset="1" stop-color="#000" stop-opacity="0.3"/></linearGradient>';
+  function shadowFilter(r) {
+    return '<filter id="s" filterUnits="userSpaceOnUse" x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '">' +
+      '<feDropShadow dx="2" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.6"/></filter>';
+  }
+  // Pixels per design unit the svg is shown at (0 while it is not laid
+  // out), in quarter steps.
+  function scaleOf(svg) {
+    var vb = svg && svg.viewBox && svg.viewBox.baseVal, r = svg ? svg.getBoundingClientRect() : null;
+    if (!(r && r.width > 0 && r.height > 0 && vb && vb.width > 0)) return 0;
+    var k = r.width / vb.width * (window.devicePixelRatio || 1);
+    return Math.min(3, Math.max(1, Math.ceil(k * 4) / 4));
+  }
+  var bakes = [], queued = [], busy = 0;
+  function pump() { while (busy < 2 && queued.length) run(queued.shift()); }
+  function run(b) {
+    b.queued = false;
+    var k = scaleOf(b.svg);
+    if (!k) { b.sig = ''; return; }                            // not shown: baked when it is
+    var sig = 'k' + k;
+    if (b.sig === sig) return;
+    b.sig = sig;
+    var r = b.region, pw = Math.max(1, Math.ceil(r[2] * k)), ph = Math.max(1, Math.ceil(r[3] * k));
+    var img = new Image();
+    busy++;
+    img.onload = img.onerror = function () {
+      busy--;
+      if (b.sig === sig && img.naturalWidth) {
+        var canvas = document.createElement('canvas'), png;
+        canvas.width = pw;
+        canvas.height = ph;
+        canvas.getContext('2d').drawImage(img, 0, 0, pw, ph);
+        try { png = canvas.toDataURL('image/png'); } catch (e) { png = null; }
+        if (png) {
+          attr(b.img, 'x', String(r[0]));
+          attr(b.img, 'y', String(r[1]));
+          attr(b.img, 'width', String(r[2]));
+          attr(b.img, 'height', String(r[3]));
+          b.img.setAttribute('href', png);
+          b.g.style.display = 'none';
+        }
+      }
+      pump();
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + pw + '" height="' + ph + '" viewBox="' + r.join(' ') + '"><defs>' + PAINT + b.defs + '</defs>' + b.body + '</svg>');
+  }
+  function bake(b) {
+    if (!b.queued) { b.queued = true; queued.push(b); }
+    pump();
+  }
+  // bakeGroup(g, grow, defs, wrap): g's shapes, drawn through wrap, in its
+  // bounds grown by grow = [left, top, right, bottom].
+  function bakeGroup(g, grow, defs, wrap) {
+    var b = { svg: g.ownerSVGElement, g: g, img: make('image', null, { preserveAspectRatio: 'none' }) };
+    g.parentNode.insertBefore(b.img, g);
+    b.prepare = function () {
+      if (b.body) return true;
+      var bb;
+      try { bb = g.getBBox(); } catch (e) { return false; }
+      if (!(bb.width > 0 && bb.height > 0)) return false;
+      b.region = [bb.x - grow[0], bb.y - grow[1], bb.width + grow[0] + grow[2], bb.height + grow[1] + grow[3]].map(function (n) { return Math.round(n); });
+      b.defs = defs(b.region, bb);
+      b.body = wrap(new XMLSerializer().serializeToString(g).replace(/ style="[^"]*"/, ''));
+      return true;
+    };
+    bakes.push(b);
+    if (b.prepare()) bake(b);
+  }
+  // A pin's gold body with its drop shadow (offset 2, 6, blur 5).
+  function bakeBody(g) {
+    bakeGroup(g, [14, 10, 18, 24], shadowFilter, function (s) { return '<g filter="url(#s)">' + s + '</g>'; });
+  }
+
+  // ------------------------------------------------------- the hanging flag
+  // The stripes (and the Progress chevron) under the fold overlay, the whole
+  // displaced by low-frequency noise so its edges and folds ripple, with
+  // the pins' shadow. It is still.
+  function buildFlag(g) {
+    var x = +g.getAttribute('data-x'), y = +g.getAttribute('data-y'), w = +g.getAttribute('data-w'), h = +g.getAttribute('data-h');
+    var band = h / S.length;
+    S.forEach(function (c, i) { make('path', g, { d: rect(x, y + band * i - 0.3, w, band + 0.6), fill: c }); });
+    if (flagName === 'progress') {
+      CHEVRON.forEach(function (c) {
+        var s = c[0];
+        make('path', g, { d: 'M' + x + ' ' + y + ' L' + (x + s) + ' ' + y + ' L' + (x + s + h / 2) + ' ' + (y + h / 2) + ' L' + (x + s) + ' ' + (y + h) + ' L' + x + ' ' + (y + h) + ' Z', fill: c[1] });
+      });
+    }
+    make('rect', g, { x: x, y: y, width: w, height: h, fill: 'url(#pr-fold)' });
+    bakeGroup(g, [24, 22, 26, 34], function (r, bb) {
+      return shadowFilter(r) + '<filter id="r" filterUnits="userSpaceOnUse" x="' + f1(bb.x - bb.width * 0.05) + '" y="' + f1(bb.y - bb.height * 0.1) +
+        '" width="' + f1(bb.width * 1.1) + '" height="' + f1(bb.height * 1.2) + '">' +
+        '<feTurbulence type="fractalNoise" baseFrequency="0.007 0.02" numOctaves="2" seed="6" result="w"/>' +
+        '<feDisplacementMap in="SourceGraphic" in2="w" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    }, function (s) { return '<g filter="url(#s)"><g filter="url(#r)">' + s + '</g></g>'; });
+  }
+
+  // ------------------------------------------------------- seconds beads
+  // One more bead lights each second; all clear at the top of the minute.
+  // Bead i takes U[floor(i / 60 * count)].
+  var lastSec = -1;
+  function seconds() {
+    var s = new Date().getSeconds();
+    if (s === lastSec) return;
+    lastSec = s;
+    each('.pr-beads', function (g) {
+      var beads = g.children;
+      for (var i = 0; i < beads.length; i++) {
+        var on = i < s;
+        cls(beads[i], 'lit', on);
+        var c = on ? U[Math.floor(i / 60 * U.length)] : '';
+        if (beads[i].c !== c) { beads[i].c = c; beads[i].style.fill = c; }   // over the stylesheet's track colour
+      }
+    });
+  }
+
+  // ------------------------------------------------------- temperature pins
+  // A 270 degree sweep from the lower left, one equal segment per unique
+  // colour with a hairline between them, drawn up to v = (T - 20) / 80.
+  function drawArc(g, v) {
+    v = Math.round(clamp01(v) * 200) / 200;
+    var cx = +g.getAttribute('data-cx'), cy = +g.getAttribute('data-cy'), layer = g.querySelector('.pr-arc');
+    var span = 270 / U.length, end = 135 + 270 * v, gap = 0.7, d = [];
+    var paths = layer.children;
+    while (paths.length < U.length) make('path', layer, { stroke: U[paths.length], fill: 'none', 'stroke-width': '14' });
+    U.forEach(function (c, i) {
+      var a0 = 135 + span * i + (i ? gap / 2 : 0), a1 = Math.min(135 + span * (i + 1) - (i < U.length - 1 ? gap / 2 : 0), end);
+      if (a1 <= a0) { attr(paths[i], 'd', ''); return; }
+      var p0 = [cx + 57 * Math.cos(a0 * Math.PI / 180), cy + 57 * Math.sin(a0 * Math.PI / 180)];
+      var p1 = [cx + 57 * Math.cos(a1 * Math.PI / 180), cy + 57 * Math.sin(a1 * Math.PI / 180)];
+      attr(paths[i], 'd', 'M' + f1(p0[0]) + ' ' + f1(p0[1]) + ' A57 57 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + f1(p1[0]) + ' ' + f1(p1[1]));
+    });
+  }
+
+  // ------------------------------------------------------- bar pins
+  // A fill max(20, 192v) long in one unique colour: the six bars take them
+  // in reading order, a widget its turn.
+  var barTurn = 6;
+  function drawBar(g, v) {
+    var x = +g.getAttribute('data-x'), y = +g.getAttribute('data-y'), L = Math.max(20, 192 * clamp01(v));
+    if (g.ci === undefined) { var ci = g.getAttribute('data-ci'); g.ci = ci === 'auto' ? barTurn++ : +ci; }
+    var fill = g.querySelector('.pr-fill');
+    attr(fill, 'fill', U[g.ci % U.length]);
+    attr(fill, 'd', rrect(x + 4, y + 4, L, 20, 10));
+    attr(g.querySelector('.pr-barglint'), 'd', L > 32 ? 'M' + f1(x + 16) + ' ' + f1(y + 8.5) + ' h' + f1(L - 28) : '');
+  }
+
+  // ------------------------------------------------------- pinwheels
+  // At least six blades (more if the flag has more colours), each a wedge to
+  // radius 31 over 92 % of its share, its trailing corner pulled in to
+  // radius 12 for the twist, taking the unique colours in turn.
+  function buildBlades(g) {
+    var layer = g.querySelector('.pr-blades'), n = Math.max(6, U.length), share = 360 / n;
+    function pt(r, a) { a *= Math.PI / 180; return f1(r * Math.cos(a)) + ' ' + f1(r * Math.sin(a)); }
+    for (var i = 0; i < n; i++) {
+      var a0 = share * i;
+      make('path', layer, { d: 'M0 0 L' + pt(31, a0) + ' A31 31 0 0 1 ' + pt(31, a0 + 0.92 * share) + ' L' + pt(12, a0 + 0.648 * share) + ' Z', fill: U[i % U.length] });
+    }
+  }
+
+  // ------------------------------------------------------- hearts
+  // The flag's stripes laid across the heart's height, shown below the fill
+  // line at top + 112 - 112v, clipped to the heart (a clip of its own, so
+  // copies of the widget never share one).
+  var clipN = 0;
+  function ownClip(g, d) {
+    var svg = g.ownerSVGElement, defs = svg.querySelector('defs.pr-clips');
+    if (!defs) { defs = make('defs', null, { 'class': 'pr-clips' }); svg.insertBefore(defs, svg.firstChild); }
+    var id = 'pr-clip-' + (++clipN), clip = make('clipPath', defs, { id: id });
+    return { id: id, shape: make('path', clip, { d: d }) };
+  }
+  function drawHeart(g, v) {
+    v = Math.round(clamp01(v) * 100) / 100;
+    var layer = g.querySelector('.pr-stripes'), cx = +g.getAttribute('data-cx'), top = +g.getAttribute('data-top');
+    if (!layer.built) {
+      layer.built = true;
+      layer.setAttribute('clip-path', 'url(#' + ownClip(g, g.querySelector('.pr-hface').getAttribute('d')).id + ')');
+      S.forEach(function (c) { make('path', layer, { fill: c }); });
+    }
+    var line = top + 112 - 112 * v, band = 112 / S.length;
+    S.forEach(function (c, i) {
+      var y0 = Math.max(line, top + band * i), y1 = top + band * (i + 1) + 0.4;
+      attr(layer.children[i], 'd', y1 > y0 + 0.2 ? rect(cx - 65, y0, 130, y1 - y0) : '');
+    });
+  }
+
+  // ------------------------------------------------------- network plaque
+  // Download: the area under its line, filled with the stripes laid across
+  // the chart's height, a white line along its top (over a dark keyline, so
+  // it shows on a white stripe). Upload: a dotted white line on its own
+  // scale, likewise keyed.
+  function chartPts(list) {
+    var pts = [];
+    for (var q = 0; q < SAMPLES; q++) {
+      var j = list.length - SAMPLES + q, a = clamp01(j < 0 ? (list.length ? list[0] : 0) : list[j]);
+      pts.push([44 + 392 * q / (SAMPLES - 1), 1720 - 220 * a]);
+    }
+    return pts;
+  }
+  function line(pts) { return pts.map(function (p, i) { return (i ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1]); }).join(' '); }
+  function drawNet(g, din, dout) {
+    var bands = g.querySelector('.pr-bands');
+    if (!bands.clip) {
+      bands.clip = ownClip(g, '');
+      bands.setAttribute('clip-path', 'url(#' + bands.clip.id + ')');
+      var h = 220 / S.length;
+      S.forEach(function (c, i) { make('path', bands, { d: rect(40, 1500 + h * i - 0.3, 400, h + 0.6), fill: c }); });
+    }
+    var pin = chartPts(din || []), d = line(pin);
+    attr(bands.clip.shape, 'd', d + ' L436 1720 L44 1720 Z');
+    attr(g.querySelector('.pr-line'), 'd', d);
+    attr(g.querySelector('.pr-keyline'), 'd', d);
+    var up = dout ? line(chartPts(dout)) : '';
+    attr(g.querySelector('.pr-dots'), 'd', up);
+    attr(g.querySelector('.pr-dots-key'), 'd', up);
+  }
+  var hist = {}, latest = {}, everMapped = false, STORE = 'rg-pride-history';
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+    if (saved && Date.now() - saved.at < 90000 && saved.hist) {
+      Object.keys(saved.hist).forEach(function (id) {
+        if (Array.isArray(saved.hist[id])) hist[id] = saved.hist[id].filter(isFinite).slice(-SAMPLES);
+      });
+    }
+  } catch (e) { /* no storage: the chart starts flat */ }
+  var DEMO_IN = [0.721, 0.799, 0.557, 0.579, 0.571, 0.562, 0.681, 0.415, 0.195, 0.205, 0.157, 0.397, 0.517, 0.362, 0.448, 0.477, 0.6, 0.88, 0.739, 0.578, 0.491, 0.309, 0.457, 0.485, 0.268, 0.25, 0.139, 0.239, 0.587, 0.598, 0.775], DEMO_OUT = [0.484, 0.522, 0.307, 0.147, 0.222, 0.23, 0.11, 0.19, 0.431, 0.473, 0.393, 0.482, 0.554, 0.362, 0.18, 0.232, 0.241, 0.102, 0.144, 0.382, 0.451, 0.38, 0.47, 0.576, 0.414, 0.218, 0.249, 0.26, 0.105, 0.106, 0.275];
+  function scaled(list, fixed, isSpeed) {
+    var full = fixed > 0 && isSpeed ? fixed : nice(Math.max.apply(null, list.concat([0])));
+    return list.map(function (n) { return n / full; });
+  }
+  function drawAllNets() {
+    each('.pr-net', function (g) {
+      if (!everMapped) { drawNet(g, DEMO_IN, DEMO_OUT); return; }
+      drawNet(g, scaled(hist[g.getAttribute('data-in')] || [], cssNum('--net-in-max', 0), g.inSpeed),
+        g.hasOut ? scaled(hist[g.getAttribute('data-out')] || [], cssNum('--net-out-max', 0), g.outSpeed) : null);
+    });
+  }
+  function sample() {
+    var any = false;
+    Object.keys(latest).forEach(function (id) {
+      var n = latest[id];
+      if (!isFinite(n)) return;
+      var list = hist[id] || (hist[id] = []);
+      list.push(Math.round(n * 1000) / 1000);
+      if (list.length > SAMPLES) list.shift();
+      any = true;
+    });
+    if (!any) return;
+    drawAllNets();
+    try { sessionStorage.setItem(STORE, JSON.stringify({ at: Date.now(), hist: hist })); } catch (e) { /* ignore */ }
+  }
+  setInterval(sample, SAMPLE_MS);
+
+  // ------------------------------------------------------- readings
+  function reading(g, v) {
+    var kind = g.getAttribute('data-kind'), id = g.getAttribute('data-v'), u = v[g.getAttribute('data-u')];
+    var val = num(v[id]), max = num(v[g.getAttribute('data-max')]);
+    var sc = g.getAttribute('data-scale') || '100', scale = sc.charAt(0) === '-' ? cssNum(sc, 100) : +sc;
+    if (!isFinite(val)) return { t: '--', f: 0 };
+    if (kind === 'auto' && isTemp(u)) kind = 'temp';
+    if (kind === 'temp' && known(u) && !isTemp(u) && !isFinite(num(u))) kind = 'auto';
+    if (kind === 'temp') {
+      var c = degC(val, u);
+      return { t: Math.round(val) + '°', f: clamp01((c - T_MIN) / (T_MAX - T_MIN)), hot: c >= HOT };
+    }
+    if (kind === 'pct') return { t: Math.round(val) + ' %', f: clamp01(val / (max > 0 ? max : 100)) };
+    if (kind === 'ghz') {
+      if (isMhz(u)) { val /= 1000; max /= 1000; }
+      return { t: fmt(val, 2) + ' GHz', f: clamp01(val / (max > 0 ? max : scale)) };
+    }
+    if (kind === 'w') return { t: Math.round(val) + ' W', f: clamp01(val / (max > 0 ? max : scale)) };
+    var lim = limits(v, id), shown = val, uw = unitWord(u);
+    if (isMhz(u)) { shown = val / 1000; uw = 'GHz'; }
+    var o = clamp01((val - lim[0]) / (lim[1] - lim[0]));
+    return { t: fmt(shown, shown < 10 ? 2 : 1) + (uw ? ' ' + uw : ''), f: o };
+  }
+  function caption(v, el, fallback) {
+    var c = el.getAttribute('data-cap'), raw = c ? v[c] : undefined;
+    return known(raw) ? fit(raw, +el.getAttribute('data-maxlen') || 14) : fallback;
+  }
+
+  // ------------------------------------------------------- values
+  var MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  window.updateValues = function (v) {
+    if (!v || typeof v !== 'object') return;
+    if (!Object.keys(v).some(function (k) { return known(v[k]); })) return;   // nothing bound: the design's readings stay
+
+    each('.pr-clock', function (g) {
+      var raw = v[g.getAttribute('data-time')], m = /(\d{1,2}):(\d{2})/.exec(known(raw) ? String(raw) : '');
+      if (!m) return;
+      var h = +m[1];
+      if (/pm/i.test(raw) && h < 12) h += 12;
+      if (/am/i.test(raw) && h === 12) h = 0;
+      text(g.querySelector('.time'), (h < 10 ? '0' : '') + h + ':' + m[2]);
+    });
+    each('[data-date]', function (el) {
+      var dn = v[el.getAttribute('data-day-name')], d = num(v[el.getAttribute('data-day')]), mo = v[el.getAttribute('data-month')];
+      var mi = MONTHS.indexOf(String(mo || '').trim().toLowerCase());
+      var s = [known(dn) ? String(dn).trim().slice(0, 3) : '', isFinite(d) ? String(Math.round(d)) : '',
+        mi >= 0 ? MONTHS[mi].slice(0, 3) : known(mo) ? String(mo).trim().slice(0, 3) : ''].filter(Boolean).join(' ');
+      if (s) text(el, s);
+    });
+
+    // Temperatures: hot from 85 degrees is the text only, the reading in
+    // red on the white centre and the label "CPU · hot".
+    each('.pr-temp', function (g) {
+      var r = reading(g, v), lab = g.querySelector('[data-lab]'), name = caption(v, lab, lab.getAttribute('data-lab')), val = g.querySelector('.val');
+      drawArc(g, r.f);
+      text(val, r.t);
+      cls(val, 'hot', !!r.hot);
+      text(lab, r.hot ? (lab.hasAttribute('data-cap') ? name + ' · hot' : lab.getAttribute('data-hotlab')) : name);
+    });
+    each('.pr-bar', function (g) {
+      var r = reading(g, v), lab = g.querySelector('[data-lab]'), name = caption(v, lab, lab.getAttribute('data-lab'));
+      drawBar(g, r.f);
+      text(g.querySelector('.val'), r.t);
+      text(lab, name + (r.hot ? ' · hot' : ''));
+    });
+    each('.pr-read', function (g) {
+      var r = reading(g, v), lab = g.querySelector('[data-lab]');
+      text(g.querySelector('.val'), r.t);
+      text(lab, caption(v, lab, lab.getAttribute('data-lab')) + (r.hot ? ' · hot' : ''));
+    });
+    // Storage: the percentage in pale red and " · full" from 90 %.
+    each('.pr-heart', function (g) {
+      var val = num(v[g.getAttribute('data-v')]), max = num(v[g.getAttribute('data-max')]), u = unitWord(v[g.getAttribute('data-u')]);
+      var p = isFinite(val) ? clamp01(val / (max > 0 ? max : 100)) : 0, lab = g.querySelector('[data-lab]'), pct = g.querySelector('.pct');
+      drawHeart(g, p);
+      text(pct, isFinite(val) ? Math.round(p * 100) + ' %' : '--');
+      cls(pct, 'full', p >= FULL);
+      text(lab, caption(v, lab, lab.getAttribute('data-lab')) + (p >= FULL ? ' · full' : ''));
+      text(g.querySelector('[data-of]'), isFinite(val) ? plain(val) + (max > 0 ? ' of ' + plain(max) : '') + (u ? ' ' + u : '') : '');
+    });
+    // Fans: the blades turn once every 4800 / rpm seconds.
+    each('.pr-fan', function (g) {
+      var r = num(v[g.getAttribute('data-v')]), lab = g.querySelector('[data-lab]');
+      g.rpm = isFinite(r) ? Math.max(0, r) : 0;
+      text(g.querySelector('.rpm'), isFinite(r) ? String(Math.round(r)) : '--');
+      text(lab, caption(v, lab, lab.getAttribute('data-lab')));
+    });
+
+    // Network: the rates as written, the latest for the chart.
+    each('[data-rate]', function (el) {
+      var u = v[el.getAttribute('data-u')], fct = speedFactor(u), n = num(v[el.getAttribute('data-rate')]), unit = 'MB/s';
+      if (!isFinite(n)) { text(el, '--'); return; }
+      if (isFinite(fct)) { n *= fct; if (n >= 1000) { n /= 1024; unit = 'GB/s'; } } else unit = unitWord(u);
+      var w = n < 0.1 ? n.toFixed(2) : fmt(n, 1);
+      text(el, /^0(\.0+)?$/.test(w) ? '0' : w);
+      var lab = el.parentNode.querySelector('[data-dir]');
+      if (lab) text(lab, (unit ? unit + ' ' : '') + lab.getAttribute('data-dir'));
+    });
+    each('.pr-net', function (g) {
+      var din = g.getAttribute('data-in'), dout = g.getAttribute('data-out');
+      var fi = speedFactor(v[g.getAttribute('data-in-unit')]), fo = speedFactor(v[g.getAttribute('data-out-unit')]);
+      latest[din] = num(v[din]) * (isFinite(fi) ? fi : 1);
+      g.inSpeed = isFinite(fi);
+      g.hasOut = isFinite(num(v[dout])) && !g.closest('[data-traces="1"]');
+      if (g.hasOut) { latest[dout] = num(v[dout]) * (isFinite(fo) ? fo : 1); g.outSpeed = isFinite(fo); }
+      text(g.querySelector('[data-legend]'), g.hasOut ? 'Dotted = up, own scale' : 'Download');
+    });
+    if (!everMapped) { everMapped = true; drawAllNets(); }
+
+    each('[data-up]', function (el) {
+      var sec = num(v[el.getAttribute('data-up')]);
+      if (!isFinite(sec)) return;
+      var d = Math.floor(sec / 86400), h = Math.floor(sec / 3600) % 24, m = Math.floor(sec / 60) % 60;
+      text(el, d ? d + ' d ' + h + ' h' : h + ' h ' + m + ' m');
+    });
+
+    each('[data-need]', function (el) {
+      var raw = v[el.getAttribute('data-need')];
+      hide(el, !isFinite(num(raw)) && !known(raw));
+    });
+    each('[data-section]', function (el) {
+      hide(el, el.querySelector('[data-need]') !== null && el.querySelector('[data-need]:not([hidden])') === null);
+    });
+    placeUnits();
+    fitWide();
+    evenScale();
+    shown();
+  };
+
+  // The unit captions sit beside their rates, whatever the rates' widths.
+  function placeUnits() {
+    each('[data-unit-after]', function (el) {
+      var r = el.parentNode.querySelector('[data-rate]');
+      try { attr(el, 'x', f1(+r.getAttribute('x') + r.getComputedTextLength() + 10)); } catch (e) { /* not laid out */ }
+    });
+    each('[data-unit-before]', function (el) {
+      var r = el.parentNode.querySelector('[data-rate]');
+      try { attr(el, 'x', f1(+r.getAttribute('x') - r.getComputedTextLength() - 10)); } catch (e) { /* not laid out */ }
+    });
+  }
+
+  // A reading wider than its data-fitw is drawn smaller.
+  function fitWide() {
+    each('[data-fitw]', function (el) {
+      if (!el.baseSize) el.baseSize = +el.getAttribute('font-size');
+      var room = +el.getAttribute('data-fitw'), size = el.baseSize;
+      attr(el, 'font-size', String(size));
+      try {
+        var w = el.getComputedTextLength();
+        if (w > room) attr(el, 'font-size', f1(size * room / w));
+      } catch (e) { /* not laid out */ }
+    });
+  }
+
+  // One size across the groups: 80 % of the median of what each could take
+  // (or the least, if that is more), capped by each group's own room.
+  function evenScale() {
+    var arts = [], ks = [];
+    each('.pr-fill > svg', function (svg) {
+      if (svg.closest('[hidden]')) return;
+      var box = svg.parentNode, vb = svg.viewBox.baseVal, w = box.clientWidth, h = box.clientHeight;
+      if (!(w > 0 && h > 0 && vb && vb.width > 0)) return;
+      var k = Math.min(w / vb.width, h / vb.height);
+      arts.push([svg, vb, k]);
+      ks.push(k);
+    });
+    if (!ks.length) return;
+    ks.sort(function (a, b) { return a - b; });
+    var mid = Math.max(ks[0], 0.8 * ks[Math.floor((ks.length - 1) / 2)]);
+    arts.forEach(function (a) {
+      var k = Math.min(a[2], mid), w = (a[1].width * k).toFixed(1) + 'px', h = (a[1].height * k).toFixed(1) + 'px';
+      if (a[0].style.width !== w) a[0].style.width = w;
+      if (a[0].style.height !== h) a[0].style.height = h;
+    });
+  }
+
+  // Something was shown or resized: what was not drawn yet is drawn, and
+  // anything shown at a new size is drawn again.
+  function shown() {
+    bakes.forEach(function (b) {
+      if (!b.prepare()) return;
+      if (b.sig !== 'k' + scaleOf(b.svg)) bake(b);
+    });
+  }
+
+  // ------------------------------------------------------- first drawing
+  // The design's readings until sensors are bound.
+  each('.pr-flag', buildFlag);
+  each('.pr-body', bakeBody);
+  each('.pr-fan', function (g) { buildBlades(g); g.rpm = +g.getAttribute('data-rpm'); });
+  each('.pr-temp', function (g) { drawArc(g, +g.getAttribute('data-f')); });
+  each('.pr-bar', function (g) { drawBar(g, +g.getAttribute('data-f')); });
+  each('.pr-heart', function (g) { drawHeart(g, +g.getAttribute('data-f')); });
+  drawAllNets();
+  seconds();
+  var resizeTimer = null;
+  function resized() { evenScale(); clearTimeout(resizeTimer); resizeTimer = setTimeout(shown, 150); }
+  if (window.ResizeObserver) new ResizeObserver(resized).observe(document.querySelector('.panel'));
+  window.addEventListener('rg-layout', resized);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeUnits(); fitWide(); });
+  placeUnits();
+  fitWide();
+  evenScale();
+  setTimeout(shown, 50);
+
+  // ------------------------------------------------------- motion
+  // The seconds beads light each second, always. With motion on, each
+  // pinwheel's blades turn once every 4800 / rpm seconds at --motion-fps
+  // frames a second (the gloss and stud stay still); a fan at 0 rpm stands
+  // still. Nothing else moves: the flag does not wave.
+  var fps = cssNum('--motion-fps', 0);
+  var reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduced = !!(reducedQuery && reducedQuery.matches);
+  var enabled = true, speed = 1, timer = null, last = Date.now(), moving = false;
+  function frame() {
+    var now = Date.now(), dt = Math.min((now - last) / 1000, 1);
+    last = now;
+    seconds();
+    if (!moving) return;
+    each('.pr-fan', function (g) {
+      if (!(g.rpm > 0) || g.closest('[hidden]')) return;
+      g.turn = ((g.turn || 0) + dt * speed * g.rpm / 4800) % 1;
+      attr(g.querySelector('.pr-blades'), 'transform', 'rotate(' + f1(g.turn * 360) + ')');
+    });
+  }
+  function applyMotion() {
+    moving = enabled && !reduced && fps > 0;
+    root.classList.toggle('still', !moving);
+    if (timer) clearInterval(timer);
+    last = Date.now();
+    timer = setInterval(frame, moving ? 1000 / Math.min(fps, 30) : 250);
+    frame();
+  }
+  window.addEventListener('rg-motion', function (e) {
+    enabled = !!e.detail.enabled;
+    speed = e.detail.speed > 0 ? e.detail.speed : 1;
+    applyMotion();
+  });
+  if (reducedQuery && reducedQuery.addEventListener) {
+    reducedQuery.addEventListener('change', function (e) { reduced = e.matches; applyMotion(); });
+  }
+  if (root.getAttribute('data-rg-motion') === 'off') enabled = false;
+  applyMotion();
+})();
+</script>
+</body>
+</html>

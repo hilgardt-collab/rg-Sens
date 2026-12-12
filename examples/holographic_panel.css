@@ -1,0 +1,149 @@
+/* Holographic Sensor Panel: stylesheet for holographic_panel.html (rg-Sens
+   CSS Template displayer). The font, the foil and matte colours and the
+   layout. Setup notes are at the top of the HTML file. */
+
+/* Bundled font, SIL Open Font License (OFL.txt in its folder): Saira
+   Condensed Light and SemiBold. Keep the fonts folder next to this file. */
+@font-face { font-family: "Saira Condensed"; font-weight: 300; font-style: normal;
+  src: local("Saira Condensed Light"), url("fonts/saira-condensed/SairaCondensed-Light.ttf") format("truetype"); }
+@font-face { font-family: "Saira Condensed"; font-weight: 600; font-style: normal;
+  src: local("Saira Condensed SemiBold"), url("fonts/saira-condensed/SairaCondensed-SemiBold.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Foil: pastel (Pastel), chrome (Chrome) or sunset (Sunset). */
+  --foil: pastel;
+  /* 1 draws the sparkle over the foil cards, 0 leaves it out. */
+  --sparkle: 1;
+  /* Frames a second for the foil's drift, the rotors and the seconds pill;
+     0 stops them. */
+  --motion-fps: 12;
+  /* Pills' full scale when a sensor has no maximum of its own. Clocks are
+     in GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The chart's full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  --ground: #0B0B12; --matte: #151520; --track: #24243A; --hot: #FF5E6C;
+  --emboss: #1A1234;
+  --f1: #FFB3E6; --f2: #C9B8FF; --f3: #A8E6FF; --f4: #B8FFD9; --f5: #FFF3B0; --f6: #FFC9B0;
+}
+:root[data-foil="chrome"] { --f1: #F4F7FF; --f2: #A9B6D6; --f3: #E4ECFF; --f4: #8E9CC4; --f5: #FFFFFF; --f6: #BCC8E6; }
+:root[data-foil="sunset"] { --f1: #FF9EC4; --f2: #FFB37A; --f3: #FFE08A; --f4: #FF8FA3; --f5: #C79BFF; --f6: #8FB8FF; }
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+.ho-defs { position: absolute; width: 0; height: 0; }
+
+/* ---- the foil: one gradient in user space, so every shape shows the
+   same sheet; its stops take the foil's six colours */
+.f1 { stop-color: var(--f1); } .f2 { stop-color: var(--f2); } .f3 { stop-color: var(--f3); }
+.f4 { stop-color: var(--f4); } .f5 { stop-color: var(--f5); } .f6 { stop-color: var(--f6); }
+.foil, .area { fill: url(#ho-foil); }
+.spark { fill: url(#ho-spark); opacity: 0.5; }
+:root[data-sparkle="off"] .spark { display: none; }
+.sheen { fill: url(#ho-sheen); }
+.edge { fill: none; stroke: #FFFFFF; stroke-opacity: 0.7; stroke-width: 1; }
+.matte { fill: var(--matte); stroke: #FFFFFF; stroke-opacity: 0.22; stroke-width: 1; }
+.track { fill: var(--track); }
+.hot-fill { fill: var(--hot); }
+.topline { fill: #FFFFFF; opacity: 0.9; }
+.ring-track { fill: none; stroke: var(--track); stroke-width: 16; }
+.arc { fill: none; stroke: url(#ho-foil); stroke-width: 16; stroke-linecap: round; }
+.arc.hot { stroke: var(--hot); }
+.ho-rotor .ring { fill: none; stroke: #FFFFFF; stroke-opacity: 0.25; stroke-width: 1; }
+.ho-rotor ellipse { fill: url(#ho-foil); }
+.ho-rotor .hub { fill: #FFFFFF; }
+.star { fill: #FFFFFF; opacity: 0.85; }
+.grid-l { fill: none; stroke: #FFFFFF; stroke-opacity: 0.1; stroke-width: 1; }
+.line { fill: none; stroke: #FFFFFF; stroke-width: 1.5; stroke-linejoin: round; }
+.dots { fill: none; stroke: #FFFFFF; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1 4; }
+
+/* ---- type: Saira Condensed, tabular figures; white on matte, embossed
+   on foil */
+text { font-family: "Saira Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; fill: #FFFFFF; }
+text.light { font-weight: 300; }
+text.semi { font-weight: 600; }
+text.caps { font-weight: 600; text-transform: uppercase; letter-spacing: 2px; fill-opacity: 0.66; }
+text.emb { font-weight: 600; fill: var(--emboss); fill-opacity: 0.8;
+  text-shadow: 0 1.5px 0 rgba(255, 255, 255, 0.6), 0 -1px 0 rgba(20, 10, 40, 0.25); }
+text.time { letter-spacing: 2px; }
+text.hot { fill: var(--hot); fill-opacity: 1; }
+.ho-caps { font: 600 13px/1 "Saira Condensed", "Arial Narrow", sans-serif; color: rgba(255, 255, 255, 0.66); text-transform: uppercase; letter-spacing: 2px; }
+
+/* ---- the page */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--ground); }
+/* The title above; the uptime card beneath. */
+.ho-head { flex: none; height: 64px; box-sizing: border-box; padding: 41px 28px 0; }
+.ho-foot { flex: none; height: 214px; display: flex; align-items: center; justify-content: center; }
+.ho-up { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.ho-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* The script gives every group the same scale; each sits in the middle of
+   its cell. */
+.ho-fill { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.ho-art { display: block; flex: none; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout in one column: each group's least height. */
+.groups > [data-section="clock"] { min-height: 230px; }
+.groups > [data-section="temps"] { min-height: 180px; }
+.groups > [data-section="bars"] { min-height: 210px; }
+.groups > [data-section="fans"] { min-height: 130px; }
+.groups > [data-section="storage"] { min-height: 200px; }
+.groups > [data-section="network"] { min-height: 330px; }
+/* Side by side the groups share rows: no least heights there. */
+[data-rg-columns]:not([data-rg-columns="1"]) .groups > * { min-height: 0; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a caps title */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The uptime takes no room when a custom layout shows it as a widget. */
+.panel:has(.rg-widget-uptime) .ho-foot { visibility: hidden; }
+.ho-shell { padding: 4px 14px; }
+.ho-title { margin: 12px 14px 4px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 600 12px/1.2 "Saira Condensed", "Arial Narrow", sans-serif; color: rgba(255, 255, 255, 0.66); text-transform: uppercase; letter-spacing: 2px; }
+.ho-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .ho-w { width: 100%; height: 100%; }
+.ho-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }
+
+/* ---- core bars: a bar a core, in rows of at most 16 (--cols x --rows).
+   rg-Sens sets each bar's --rg-v (0 to 1); the caption is filled by it too. */
+.ho-cores { display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0;
+  padding: 12px 14px; background: var(--matte); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 18px; }
+.ho-cores .cb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.ho-cores .cb-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ho-cores .cb-n { white-space: nowrap; }
+.ho-cores .cb-grid { flex: 1; min-height: 0; display: grid; gap: 5px 4px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.ho-cores .cb-grid > i { position: relative; min-width: 0; overflow: hidden; }
+.ho-cores .cb-grid > i > b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.ho-cores .cb-cap { font: 600 12px/1.2 "Saira Condensed", "Arial Narrow", sans-serif; letter-spacing: 2px; text-transform: uppercase; color: rgba(255, 255, 255, 0.66); }
+.ho-cores .cb-n { font: 300 30px/1 "Saira Condensed", "Arial Narrow", sans-serif; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.ho-cores .cb-n small { font: 600 11px/1 "Saira Condensed", "Arial Narrow", sans-serif; letter-spacing: 2px; text-transform: uppercase; color: rgba(255, 255, 255, 0.66); }
+.ho-cores.short { padding: 8px 10px; border-radius: 14px; }
+.ho-cores.short .cb-cap { font-size: 10px; letter-spacing: 1px; }
+.ho-cores.short .cb-n { font-size: 22px; }
+/* a rounded track a core, filled with the foil's colours, still: the
+   gradient spans the whole track, so a bar's hue says where it reaches,
+   never which core it is */
+.ho-cores .cb-grid > i { background: var(--track); border-radius: 4px; }
+.ho-cores .cb-grid > i > b { border-radius: 4px; border-top: 1.5px solid rgba(255, 255, 255, 0.9); box-sizing: border-box;
+  background: linear-gradient(to top, var(--f1), var(--f2), var(--f3), var(--f4), var(--f5), var(--f6)) left bottom / 100% calc(100% / var(--rg-v, 1)) no-repeat; }

@@ -1,0 +1,151 @@
+/* Pride Sensor Panel: stylesheet for pride_panel.html (rg-Sens CSS Template
+   displayer). The font, the denim, the enamel, the type and the layout;
+   the flag, the gold and the readings are drawn by the page script. Setup notes are at the top of the HTML file. */
+
+/* Bundled font, SIL Open Font License (OFL.txt in its folder): Fredoka,
+   the variable font, at 500 and 700. Keep the fonts folder next to this
+   file. */
+@font-face { font-family: "Fredoka"; font-weight: 300 700; font-stretch: 75% 125%; font-style: normal;
+  src: local("Fredoka"), url("fonts/fredoka/Fredoka%5Bwdth,wght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* The flag: progress, rainbow, transgender, bisexual, pansexual, lesbian
+     or nonbinary. Every enamel colour comes from its stripes. */
+  --flag: progress;
+  /* Frames a second for the pinwheels; 0 stops them. */
+  --motion-fps: 12;
+  /* Bars' full scale when a sensor has no maximum of its own. Clocks are in
+     GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The chart's full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  /* enamel: the face, the unfilled track, the white centre */
+  --face: #1B2030; --track: #2C344A; --white: #F7F5EE;
+  --label: rgba(255, 255, 255, 0.78); --ink: #1B2030; --engrave: #5A3C08;
+}
+/* The Nonbinary flag's #2C2C2C stripe would vanish on the dark enamel: the
+   faces and tracks turn a lighter slate (the stripe itself never changes). */
+:root[data-flag="nonbinary"] { --face: #3A4258; --track: #515A72; }
+
+html, body { margin: 0; background: #1A2030; }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- type: Fredoka, tabular figures */
+text { font-family: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+/* labels: caps at 78 % white */
+text.caps { font-weight: 500; text-transform: uppercase; letter-spacing: 1.4px; fill: var(--label); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+text.sub { font-weight: 500; letter-spacing: 0.4px; fill: var(--label); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+/* bold white: the time, rates, percentages, speeds, bar values */
+text.big { font-weight: 700; fill: #FFFFFF; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6); }
+text.time { font-weight: 700; fill: #FFFFFF; letter-spacing: 1px; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 8px 14px rgba(0, 0, 0, 0.55); }
+/* dark on the white enamel; hot is the text only */
+text.dark { font-weight: 700; fill: var(--ink); }
+text.dark.hot { fill: #C8102E; }
+text.big.pct.full { fill: #FF8A8A; }
+/* engraved in the gold */
+text.engr { font-weight: 700; fill: var(--engrave); text-shadow: 0 1px 0 rgba(255, 245, 190, 0.7); }
+text.engr.cap { text-transform: uppercase; letter-spacing: 2px; }
+
+/* ---- enamel */
+.pr-face { fill: var(--face); }
+.pr-track { fill: var(--track); }
+.pr-track-arc { fill: none; stroke: var(--track); stroke-width: 14; }
+.pr-white { fill: var(--white); }
+.pr-gloss { fill: url(#pr-gloss); }
+.pr-glint { fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; opacity: 0.5; }
+.pr-stud { fill: url(#pr-goldBox); stroke: #6E4A0C; stroke-width: 0.6; }
+.pr-hrim { fill: none; stroke: url(#pr-goldH); stroke-width: 5; stroke-linejoin: round; }
+.pr-beads circle { fill: var(--track); stroke: #11151F; stroke-width: 0.8; }
+.pr-beads circle.lit { stroke: none; }
+/* the chart's lines: white over a dark keyline, so they show on a white
+   stripe too */
+.pr-line { fill: none; stroke: #FFFFFF; stroke-width: 1.6; stroke-linejoin: round; opacity: 0.9; }
+.pr-keyline { fill: none; stroke: #1B2030; stroke-width: 3.6; stroke-linejoin: round; opacity: 0.5; }
+.pr-dots { fill: none; stroke: #FFFFFF; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1 5; }
+.pr-dots-key { fill: none; stroke: #1B2030; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1 5; opacity: 0.55; }
+
+/* ---- the page: denim under everything, the vignette over it */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  /* the grain (a tile the page script makes) over the twill: a 2.2 px band
+     of #273149 every 5 px, at -38 degrees */
+  background: var(--pr-grain, none) 0 0 / 160px 160px repeat, repeating-linear-gradient(142deg, #273149 0 2.2px, #1B2233 2.2px 5px); }
+.pr-denim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pr-head, .groups, .pr-foot { position: relative; }
+/* The title and date above; the uptime pin beneath. */
+.pr-head { flex: none; height: 72px; }
+.pr-headart { display: block; width: 100%; height: 100%; max-width: 720px; margin: 0 auto; overflow: visible; }
+.pr-foot { flex: none; height: 144px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.pr-uptime { display: block; width: 100%; height: 144px; max-width: 720px; overflow: visible; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.pr-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* The script gives every group the same scale; each sits in the middle of
+   its cell, so the flag and the pins keep their shapes. */
+.pr-fill { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.pr-art { display: block; flex: none; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout in one column: each group's least height. */
+.groups > [data-section="clock"] { min-height: 280px; }
+.groups > [data-section="temps"] { min-height: 170px; }
+.groups > [data-section="bars"] { min-height: 190px; }
+.groups > [data-section="fans"] { min-height: 140px; }
+.groups > [data-section="storage"] { min-height: 190px; }
+.groups > [data-section="network"] { min-height: 300px; }
+/* Side by side the groups share rows: no least heights there. */
+[data-rg-columns]:not([data-rg-columns="1"]) .groups > * { min-height: 0; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a caps title */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The uptime takes no room when a custom layout shows it as a widget. */
+.panel:has(.rg-widget-uptime) .pr-foot { visibility: hidden; }
+.pr-shell { padding: 4px 14px; }
+.pr-title { margin: 12px 14px 4px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 500 11.5px/1.2 "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif; color: var(--label); text-transform: uppercase; letter-spacing: 1.4px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.pr-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .pr-w { width: 100%; height: 100%; }
+.pr-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }
+
+/* ---- core bars: an upright enamel bar a core, in rows of at most 16
+   (--cols x --rows): a gold rim, the flag's stripes laid along the bar and
+   the dark track covering them above the level. rg-Sens sets each bar's
+   --rg-v (0 to 1); the caption is filled by it too. */
+.pr-cores { display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0; }
+.pr-cores .cb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.pr-cores .cb-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 500 11.5px/1.2 "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: var(--label);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.pr-cores .cb-n { white-space: nowrap; font: 700 30px/1 "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif; color: #FFFFFF; font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6); }
+.pr-cores .cb-n small { font: 500 10px/1 "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: var(--label); }
+.pr-cores.short .cb-cap { font-size: 9px; letter-spacing: 1px; }
+.pr-cores.short .cb-n { font-size: 22px; }
+.pr-cores .cb-grid { flex: 1; min-height: 0; display: grid; gap: 8px 5px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.pr-cores .cb-grid > i { position: relative; min-width: 0; min-height: 0; overflow: hidden; box-sizing: border-box;
+  border: 2px solid #D9A93A; border-color: #FBE48C #B07E1E #8A5C10 #E2B646; border-radius: 6px;
+  background: var(--pr-stripes, #E40303); box-shadow: 1px 3px 4px rgba(0, 0, 0, 0.55); }
+.pr-cores .cb-grid > i > b { position: absolute; left: 0; right: 0; top: 0; height: calc((1 - var(--rg-v, 0)) * 100%); background: var(--track); }
+/* the gloss over the top of each bar */
+.pr-cores .cb-grid > i::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.12)); }

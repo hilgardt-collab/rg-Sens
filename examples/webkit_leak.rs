@@ -33,6 +33,9 @@
 //!   options=ID=VALUE,...    values for the template's own options
 //!   jitter=on               with scan=on|custom: every core level changes at
 //!                           each feed (to measure the core bars)
+//!   jitter=all              as on, and every other number moves a few per
+//!                           cent each feed (to measure a page that redraws
+//!                           on value changes)
 //!   cores=N                 build per-core widgets (core bars) for N cores
 //!                           instead of this machine's count
 //!   layout=FILE             JSON of a custom layout (`CssLayoutConfig`)
@@ -422,7 +425,9 @@ fn main() {
         // Feed the fixed values, or changing ones.
         if let Some(mut feed) = feed.clone() {
             let displayer = displayer.clone();
-            let jitter = arg("jitter", "off") == "on";
+            let jitter_all = arg("jitter", "off") == "all";
+            let jitter = jitter_all || arg("jitter", "off") == "on";
+            let base = feed.clone();
             let mut tick = 0u64;
             glib::timeout_add_local(Duration::from_millis(feed_ms), move || {
                 if jitter {
@@ -436,6 +441,13 @@ fn main() {
                         {
                             let x = ((core * 7919 + tick * 104_729) % 1000) as f64 / 10.0;
                             *value = json!(x);
+                        } else if jitter_all {
+                            // a few per cent either way of the scanned value
+                            if let Some(x) = base.get(key).and_then(|v| v.as_f64()) {
+                                let h = key.bytes().fold(0u64, |h, b| h.wrapping_mul(31).wrapping_add(b as u64));
+                                let k = ((h + tick * 104_729) % 1000) as f64 / 1000.0 - 0.5;
+                                *value = json!(x * (1.0 + 0.08 * k));
+                            }
                         }
                     }
                 }

@@ -1,0 +1,142 @@
+/* Glitch Sensor Panel: stylesheet for glitch_panel.html (rg-Sens CSS
+   Template displayer). The fonts, the channel colours, the fringes and the
+   layout. Setup notes are at the top of the HTML file. */
+
+/* Bundled fonts, SIL Open Font License (OFL.txt in each folder): Archivo
+   Black, and JetBrains Mono (the variable font). Keep the fonts folder next
+   to this file. */
+@font-face { font-family: "Archivo Black"; font-weight: 400; font-style: normal;
+  src: local("Archivo Black"), url("fonts/archivo-black/ArchivoBlack-Regular.ttf") format("truetype"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-style: normal;
+  src: local("JetBrains Mono"), url("fonts/jetbrains-mono/JetBrainsMono%5Bwght%5D.ttf") format("truetype"); }
+
+:root {
+  /* How the design fits the panel: fill (the groups re-arrange and stretch
+     to the panel's shape), cover (crop), contain (bands) or stretch. */
+  --rg-fit: fill;
+  /* Columns the groups are arranged in: 0 chooses by the panel's shape. */
+  --rg-columns: 0;
+  /* Channels: redcyan (Red & Cyan), magentagreen (Magenta & Green) or grey
+     (Grey). */
+  --channels: redcyan;
+  /* 1 lays scanlines over the panel, 0 leaves them out. */
+  --scanlines: 1;
+  /* Frames a second for the rotors, the clock's jumps and the noise
+     flicker; 0 stops them. */
+  --motion-fps: 12;
+  /* Bars' full scale when a sensor has no maximum of its own. Clocks are in
+     GHz (a sensor that reports MHz is shown and scaled in GHz). */
+  --cpu-clock-max: 5.5;
+  --cpu-power-max: 125;
+  --gpu-clock-max: 2.6;
+  --gpu-power-max: 300;
+  /* The columns' full scales in MB/s; 0 follows the minute's peak. */
+  --net-in-max: 0;
+  --net-out-max: 0;
+
+  --ground: #050505; --white: #FFFFFF; --a: #FF2A4D; --b: #00E5FF;
+}
+:root[data-channels="magentagreen"] { --a: #FF2BD6; --b: #3DFF6E; }
+:root[data-channels="grey"] { --a: #8A8A8A; --b: #5A5A5A; }
+
+html, body { margin: 0; background: var(--ground); }
+[hidden] { display: none !important; }
+.rg-placeholder { transition: none; }
+
+/* ---- shapes: the three passes, dim blocks and frames */
+.ca { fill: var(--a); }
+.cb { fill: var(--b); }
+.white { fill: var(--white); }
+.dim { fill: var(--white); fill-opacity: 0.16; }
+.frame { fill: none; stroke: var(--white); stroke-opacity: 0.22; stroke-width: 1; }
+.gl-fan .ring { fill: none; stroke: var(--white); stroke-opacity: 0.22; stroke-width: 1; }
+.gl-rotor .cw { fill: var(--white); }
+.gl-rotor .hub { fill: var(--ground); }
+.hot-tag .tag { fill: var(--a); }
+
+/* ---- type: Archivo Black for the figures, JetBrains Mono for the rest;
+   the fringe is two hard shadows, colour A left and colour B right */
+text { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; fill: var(--white); }
+text.caps { font-weight: 400; text-transform: uppercase; letter-spacing: 1.2px; fill-opacity: 0.6; }
+text.mono { font-weight: 700; }
+text.tagtext { font-weight: 700; fill: #000000; letter-spacing: 1px; }
+text.disp { font-family: "Archivo Black", "JetBrains Mono", sans-serif; font-weight: 400; }
+text.time { letter-spacing: -3px; }
+text.val.disp, text.up { letter-spacing: -2px; }
+text.fr2 { text-shadow: -2px 0 var(--a), 2px 0 var(--b); }
+text.fr3 { text-shadow: -3px 0 var(--a), 3px 0 var(--b); }
+text.fr4 { text-shadow: -4px 0 var(--a), 4px 0 var(--b); }
+/* hot: the figure in colour A, a white fringe left and colour B right */
+text.hot { fill: var(--a); fill-opacity: 1; }
+text.fr2.hot { text-shadow: -2px 0 var(--white), 2px 0 var(--b); }
+text.fr3.hot { text-shadow: -3px 0 var(--white), 3px 0 var(--b); }
+.gl-caps { font: 400 11px/1 "JetBrains Mono", ui-monospace, monospace; color: rgba(255, 255, 255, 0.6); text-transform: uppercase; letter-spacing: 1.2px; }
+
+/* ---- the page */
+.panel { width: var(--rg-w, 480px); height: var(--rg-h, 1920px); box-sizing: border-box; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--ground); }
+/* The title and date over a white rule; the uptime beneath. */
+.gl-head { flex: none; height: 72px; box-sizing: border-box; padding: 41px 28px 0; }
+.gl-rule { height: 21px; box-sizing: border-box; border-bottom: 1.5px solid var(--white); display: flex; justify-content: space-between; align-items: flex-start; }
+.gl-foot { flex: none; height: 176px; display: flex; align-items: center; justify-content: center; }
+.gl-up { display: block; width: 100%; height: 100%; max-width: 720px; overflow: visible; }
+/* Scanlines: 1 px of black at 28 % every 4 px, over everything. */
+.gl-scan { position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.28) 0 1px, transparent 1px 4px); }
+:root[data-scanlines="off"] .gl-scan { display: none; }
+
+/* The groups: a grid of --rg-cols columns. */
+.groups { position: relative; flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 1), minmax(0, 1fr)); column-gap: 0; row-gap: 0; align-content: stretch; }
+.groups > * { min-width: 0; }
+.gl-bay { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* The script gives every group the same scale; each sits in the middle of
+   its cell. */
+.gl-fill { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.gl-art { display: block; flex: none; width: 100%; height: 100%; overflow: visible; }
+
+/* The default layout in one column: each group's least height. */
+.groups > [data-section="clock"] { min-height: 210px; }
+.groups > [data-section="temps"] { min-height: 150px; }
+.groups > [data-section="bars"] { min-height: 180px; }
+.groups > [data-section="fans"] { min-height: 180px; }
+.groups > [data-section="storage"] { min-height: 200px; }
+.groups > [data-section="network"] { min-height: 340px; }
+/* Side by side the groups share rows: no least heights there. */
+[data-rg-columns]:not([data-rg-columns="1"]) .groups > * { min-height: 0; }
+
+/* ---- custom layouts: groups built from the templates at the end of the
+   page, each under a caps title */
+.groups:has(.rg-items) { grid-auto-rows: minmax(0, 1fr); }
+.groups:has(.rg-items) > * { min-height: 0 !important; }
+/* The uptime takes no room when a custom layout shows it as a widget. */
+.panel:has(.rg-widget-uptime) .gl-foot { visibility: hidden; }
+.gl-shell { padding: 4px 14px; }
+.gl-title { margin: 12px 14px 4px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 400 11px/1.2 "JetBrains Mono", ui-monospace, monospace; color: rgba(255, 255, 255, 0.6); text-transform: uppercase; letter-spacing: 1.2px; }
+.gl-shell .rg-items { position: relative; flex: 1; min-height: 0; }
+.rg-fit > .gl-w { width: 100%; height: 100%; }
+.gl-w > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A graph widget with one trace hides the second one's parts. */
+[data-traces="1"] [data-trace2] { display: none; }
+
+/* ---- core bars: a bar a core, in rows of at most 16 (--cols x --rows).
+   rg-Sens sets each bar's --rg-v (0 to 1); the caption is filled by it too. */
+.gl-cores { display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; box-sizing: border-box; min-width: 0; padding: 0 3px; }
+.gl-cores .cb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.gl-cores .cb-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gl-cores .cb-n { white-space: nowrap; }
+.gl-cores .cb-grid { flex: 1; min-height: 0; display: grid; gap: 5px 7px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.gl-cores .cb-grid > i { position: relative; min-width: 0; }
+.gl-cores .cb-grid > i > b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rg-v, 0) * 100%); }
+.gl-cores .cb-cap { font: 400 11px/1.2 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+.gl-cores .cb-n { font: 400 30px/1 "Archivo Black", sans-serif; color: var(--white); text-shadow: -2px 0 var(--a), 2px 0 var(--b); }
+.gl-cores .cb-n small { font: 400 10px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); text-shadow: none; }
+.gl-cores.short .cb-cap { font-size: 9px; letter-spacing: 0.6px; }
+.gl-cores.short .cb-n { font-size: 20px; }
+/* a dim column a core, its reading white, colour A fringing left and
+   colour B right */
+.gl-cores .cb-grid > i { background: rgba(255, 255, 255, 0.16); }
+.gl-cores .cb-grid > i > b { background: var(--white); box-shadow: -2px 0 0 var(--a), 2px 0 0 var(--b); }
