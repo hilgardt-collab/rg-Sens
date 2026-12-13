@@ -43,6 +43,8 @@ use crate::ui::css_template_display::{
     detect_placeholders, extract_placeholder_hints, CssTemplateDisplayConfig,
 };
 
+use rg_sens_types::display_configs::css_template::CSS_CYCLE_NEXT_KEY as NEXT_THEME_KEY;
+
 /// CSS Template Combo Displayer
 pub struct CssTemplateDisplayer {
     id: String,
@@ -183,6 +185,14 @@ impl Displayer for CssTemplateDisplayer {
     }
 
     fn apply_config(&mut self, config: &HashMap<String, Value>) -> Result<()> {
+        // The panel menu's Next Theme: a command, not a setting.
+        if config.get(NEXT_THEME_KEY).is_some() {
+            if let Ok(mut display_data) = self.data.lock() {
+                display_data.ask_next_theme();
+            }
+            return Ok(());
+        }
+
         // Check for full config first
         if let Some(config_value) = config.get("css_template_config") {
             if let Ok(css_config) =
@@ -203,7 +213,7 @@ impl Displayer for CssTemplateDisplayer {
                     }
                     // An edit that leaves the cycle alone keeps the theme
                     // that is up.
-                    let keep = display_data.config.cycle == css_config.cycle
+                    let keep = display_data.config.cycle.same_sequence(&css_config.cycle)
                         && display_data.config.html_path == css_config.html_path;
                     display_data.config = css_config;
                     display_data.restart_cycle(keep, std::time::Instant::now());
@@ -361,9 +371,40 @@ mod tests {
         }
         assert_eq!(typed(&displayer), before, "the saved config is untouched");
         displayer.apply_config(&config).unwrap();
-        let data = displayer.data.lock().unwrap();
-        assert!(!data.config_changed, "same config: no reload");
-        assert_eq!(data.shown_html(), dir.join("b.html"), "and the theme stays up");
+        {
+            let data = displayer.data.lock().unwrap();
+            assert!(!data.config_changed, "same config: no reload");
+            assert_eq!(data.shown_html(), dir.join("b.html"), "and the theme stays up");
+        }
+
+        // Next Theme from the menu: at once, whatever the clock says, and
+        // still nothing saved.
+        let next = HashMap::from([(NEXT_THEME_KEY.to_string(), json!(true))]);
+        displayer.apply_config(&next).unwrap();
+        {
+            let mut data = displayer.data.lock().unwrap();
+            assert!(data.advance_cycle(Instant::now()));
+            assert_eq!(data.shown_html(), dir.join("a.html"), "round again");
+            assert!(!data.advance_cycle(Instant::now()), "asked once, moved once");
+            data.config_changed = false;
+        }
+        assert_eq!(typed(&displayer), before);
+
+        // A new transition or timing is not a new cycle: the theme stays.
+        // With the clock off only Next Theme moves on.
+        displayer.apply_config(&next).unwrap();
+        displayer.data.lock().unwrap().advance_cycle(Instant::now());
+        let mut manual = config.clone();
+        manual.get_mut("css_template_config").unwrap()["cycle"]["manual"] = json!(true);
+        manual.get_mut("css_template_config").unwrap()["cycle"]["transition"] = json!("iris");
+        displayer.apply_config(&manual).unwrap();
+        let mut data = displayer.data.lock().unwrap();
+        assert_eq!(data.shown_html(), dir.join("b.html"));
+        assert!(!data.advance_cycle(Instant::now() + Duration::from_secs(3600)));
+        assert!(data.ask_next_theme());
+        assert!(data.advance_cycle(Instant::now()));
+        assert_eq!(data.shown_html(), dir.join("a.html"));
+        drop(data);
         let _ = fs::remove_dir_all(&dir);
     }
 }

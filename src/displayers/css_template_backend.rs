@@ -65,8 +65,11 @@ pub struct DisplayData {
 pub struct CycleState {
     /// The theme on show; `None` shows the panel's own template.
     pub shown: Option<CssCycleTheme>,
-    /// When the next one is due; `None` while the cycle is off.
+    /// When the next one is due; `None` while the cycle is off or changes
+    /// only when asked.
     pub due: Option<std::time::Instant>,
+    /// The user asked for the next theme (the panel menu).
+    pub asked: bool,
 }
 
 impl DisplayData {
@@ -112,11 +115,15 @@ impl DisplayData {
             .cycle
             .shown
             .as_ref()
-            .filter(|_| keep && self.cycle.due.is_some())
+            .filter(|_| keep)
             .and_then(|shown| sequence.iter().find(|t| t.same_files(shown)))
             .cloned();
         if let Some(theme) = kept {
             self.cycle.shown = Some(theme);
+            // a clock that was switched on or off takes effect now
+            if self.config.cycle.manual || self.cycle.due.is_none() {
+                self.set_due(now);
+            }
             return;
         }
         let start = self
@@ -127,7 +134,18 @@ impl DisplayData {
         self.set_due(now);
     }
 
+    /// Ask for the next theme now (the panel menu's Next Theme); the
+    /// backend shows it at its next tick. False when the cycle is off.
+    pub fn ask_next_theme(&mut self) -> bool {
+        self.cycle.asked = self.config.cycle.enabled;
+        self.cycle.asked
+    }
+
     fn set_due(&mut self, now: std::time::Instant) {
+        if self.config.cycle.manual {
+            self.cycle.due = None;
+            return;
+        }
         let seconds = self
             .cycle
             .shown
@@ -136,12 +154,14 @@ impl DisplayData {
         self.cycle.due = Some(now + std::time::Duration::from_secs(seconds as u64));
     }
 
-    /// Move to the next theme once the one on show has had its time. True
+    /// Move to the next theme once the one on show has had its time, or at
+    /// once when it was asked for (which starts the next one's time). True
     /// when another theme is now up; `config_changed` then asks the backend
     /// to load it. The sequence is read from the disk here, once per
     /// change, so files added to a folder join in.
     pub fn advance_cycle(&mut self, now: std::time::Instant) -> bool {
-        if !self.config.cycle.enabled || self.cycle.due.is_none_or(|due| now < due) {
+        let asked = std::mem::take(&mut self.cycle.asked);
+        if !self.config.cycle.enabled || !(asked || self.cycle.due.is_some_and(|due| now >= due)) {
             return false;
         }
         let sequence = self.config.cycle.sequence();

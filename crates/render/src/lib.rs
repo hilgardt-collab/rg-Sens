@@ -7,6 +7,7 @@ pub mod bar_display;
 pub mod clock_display;
 pub mod combo_traits;
 pub mod core_bars_display;
+pub mod css_transition;
 pub mod cyberpunk_display;
 pub mod graph_display;
 pub mod group_title;

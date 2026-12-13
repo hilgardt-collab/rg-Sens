@@ -544,6 +544,15 @@ after another, with this panel's sensors:
 - **Change every** is how long a theme stays up (at least 5 seconds: loading
   a page blanks the panel for a moment). A file's own seconds override it;
   0 uses the interval.
+- Untick **Change by itself** and the theme changes only when you ask:
+  **Next Theme** in the panel's right-click menu, which is there for every
+  cycling panel, timed or not.
+- **Transition** is how the theme on show leaves: fade, slide away (left,
+  right, up, down), wipe (from the left, from the top), iris, blinds, zoom
+  and fade, a different one each time, or none. The panel keeps a picture
+  of the old theme up while the next one loads underneath, then moves the
+  picture away over the time you set, so the panel is never blank. "None"
+  simply reloads the page.
 - **Start with** is the theme shown first. Left at "This panel's template",
   the cycle starts at the template of the Template tab when the cycle
   contains it; when it does not, that template is shown first, once, and the

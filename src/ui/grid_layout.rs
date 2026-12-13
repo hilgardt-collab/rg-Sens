@@ -83,6 +83,14 @@ pub(crate) fn create_panel_context_menu() -> gtk4::gio::Menu {
     section1.append(Some("Properties..."), Some("panel.properties"));
     menu.append_section(None, &section1);
 
+    // A CSS Template panel that cycles through themes: on to the next one.
+    // Hidden for every other panel (`add_next_theme_action` disables it).
+    let cycle_section = gio::Menu::new();
+    let next_theme = gio::MenuItem::new(Some("Next Theme"), Some("panel.next_theme"));
+    next_theme.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
+    cycle_section.append_item(&next_theme);
+    menu.append_section(None, &cycle_section);
+
     // Section 2: Copy/Paste Style
     let section2 = gio::Menu::new();
     section2.append(Some("Copy Style"), Some("panel.copy_style"));
@@ -104,6 +112,42 @@ pub(crate) fn create_panel_context_menu() -> gtk4::gio::Menu {
     menu.append_section(None, &section4);
 
     menu
+}
+
+/// Whether `panel` shows a CSS Template that cycles through themes.
+fn panel_cycles_themes(panel: &Arc<RwLock<Panel>>) -> bool {
+    matches!(
+        panel.blocking_read().displayer.get_typed_config(),
+        Some(crate::core::DisplayerConfig::CssTemplate(config)) if config.cycle.enabled
+    )
+}
+
+/// The menu's Next Theme action, for all three places a panel's menu is
+/// built. It holds the panel, not its displayer, so it survives a displayer
+/// swap; it is enabled (and its item shown) only while the panel cycles
+/// through CSS themes, which is looked up each time the menu opens.
+pub(crate) fn add_next_theme_action(
+    action_group: &gtk4::gio::SimpleActionGroup,
+    popover: &PopoverMenu,
+    panel: &Arc<RwLock<Panel>>,
+) {
+    let action = gtk4::gio::SimpleAction::new("next_theme", None);
+    // Off until the menu opens: the panel may be locked by whoever is
+    // building this menu.
+    action.set_enabled(false);
+    let for_activate = panel.clone();
+    action.connect_activate(move |_, _| {
+        let command = HashMap::from([(
+            rg_sens_types::display_configs::css_template::CSS_CYCLE_NEXT_KEY.to_string(),
+            serde_json::Value::Bool(true),
+        )]);
+        if let Err(e) = for_activate.blocking_write().displayer.apply_config(&command) {
+            log::warn!("Next Theme failed: {e}");
+        }
+    });
+    action_group.add_action(&action);
+    let for_show = panel.clone();
+    popover.connect_show(move |_| action.set_enabled(panel_cycles_themes(&for_show)));
 }
 
 thread_local! {
@@ -2082,6 +2126,7 @@ impl GridLayout {
 
         // Setup action group for this panel
         let action_group = gio::SimpleActionGroup::new();
+        add_next_theme_action(&action_group, &popover, &panel);
 
         // Properties dialog
         let tree_action = gio::SimpleAction::new("properties", None);
@@ -3311,6 +3356,7 @@ impl GridLayout {
                                 let popover = PopoverMenu::from_model(Some(&menu));
                                 popover.set_parent(&frame_for_menu);
                                 popover.set_has_arrow(false);
+                                add_next_theme_action(&action_group, &popover, &panel_for_menu);
 
                                 // Ensure popover is unparented when widget is destroyed
                                 let popover_weak = popover.downgrade();
@@ -4536,6 +4582,7 @@ fn setup_copied_panel_interaction(
     let popover = PopoverMenu::from_model(Some(&menu));
     popover.set_parent(frame);
     popover.set_has_arrow(false);
+    add_next_theme_action(&action_group, &popover, &panel);
 
     // Ensure popover is unparented when widget is destroyed
     let popover_weak = popover.downgrade();
@@ -5248,5 +5295,67 @@ impl Default for GridLayout {
             GridConfig::default(),
             Rc::new(RefCell::new(crate::config::AppConfig::default())),
         )
+    }
+}
+
+#[cfg(test)]
+mod menu_tests {
+    use super::*;
+
+    fn labels(widget: &gtk4::Widget, out: &mut Vec<String>) {
+        if !widget.is_visible() {
+            return;
+        }
+        if let Some(label) = widget.downcast_ref::<gtk4::Label>() {
+            out.push(label.text().to_string());
+        }
+        let mut child = widget.first_child();
+        while let Some(c) = child {
+            labels(&c, out);
+            child = c.next_sibling();
+        }
+    }
+
+    /// Next Theme is in the menu only while its action is enabled, which
+    /// `add_next_theme_action` makes true for a cycling CSS panel alone.
+    /// Needs a display (CLAUDE.md gotcha 25).
+    #[test]
+    #[ignore]
+    fn next_theme_shows_only_for_a_cycling_panel() {
+        gtk4::init().expect("a display");
+        let window = gtk4::Window::new();
+        let anchor = gtk4::Button::with_label("panel");
+        window.set_child(Some(&anchor));
+        let group = gtk4::gio::SimpleActionGroup::new();
+        for name in ["properties", "copy_style", "delete"] {
+            group.add_action(&gtk4::gio::SimpleAction::new(name, None));
+        }
+        let next = gtk4::gio::SimpleAction::new("next_theme", None);
+        next.set_enabled(false);
+        group.add_action(&next);
+        anchor.insert_action_group("panel", Some(&group));
+        let popover = PopoverMenu::from_model(Some(&create_panel_context_menu()));
+        popover.set_parent(&anchor);
+        window.present();
+        let shown = |popover: &PopoverMenu| {
+            popover.popup();
+            let context = gtk4::glib::MainContext::default();
+            let until = std::time::Instant::now() + std::time::Duration::from_millis(300);
+            while std::time::Instant::now() < until {
+                context.iteration(false);
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
+            let mut out = Vec::new();
+            labels(popover.upcast_ref(), &mut out);
+            popover.popdown();
+            out
+        };
+        let without = shown(&popover);
+        assert!(without.contains(&"Properties...".to_string()), "{without:?}");
+        assert!(!without.contains(&"Next Theme".to_string()), "{without:?}");
+        next.set_enabled(true);
+        let with = shown(&popover);
+        assert!(with.contains(&"Next Theme".to_string()), "{with:?}");
+        assert_eq!(with.len(), without.len() + 1);
     }
 }

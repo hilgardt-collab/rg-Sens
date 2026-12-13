@@ -48,6 +48,7 @@ static CSS_HEX_COLOR: Lazy<Regex> = Lazy::new(|| {
 pub use rg_sens_types::display_configs::css_template::{
     CssTemplateDisplayConfig, PlaceholderDefault, PlaceholderMapping,
     is_theme_file, next_theme, theme_files, CssCycleConfig, CssCycleEntry, CssCycleTheme,
+    CssCycleTransition,
     CSS_CYCLE_MIN_SECS,
 };
 

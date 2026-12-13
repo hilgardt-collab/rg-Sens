@@ -11,7 +11,8 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use crate::ui::css_template_display::{
-    is_theme_file, theme_files, CssCycleEntry, CssTemplateDisplayConfig, CSS_CYCLE_MIN_SECS,
+    is_theme_file, theme_files, CssCycleEntry, CssCycleTransition, CssTemplateDisplayConfig,
+    CSS_CYCLE_MIN_SECS,
 };
 use crate::ui::widget_builder::{create_page_container, create_section_header};
 
@@ -33,7 +34,10 @@ pub(crate) struct CyclePane {
     folder: Entry,
     list_box: GtkBox,
     rows: GtkBox,
+    timed: CheckButton,
     interval: SpinButton,
+    transition: DropDown,
+    transition_ms: SpinButton,
     start: DropDown,
     /// The file behind each row of `start` after its first ("this panel's
     /// template").
@@ -103,11 +107,33 @@ impl CyclePane {
         settings.append(&list_box);
 
         let interval_row = GtkBox::new(Orientation::Horizontal, 6);
-        interval_row.append(&Label::new(Some("Change every")));
+        let timed = CheckButton::with_label("Change by itself every");
+        timed.set_tooltip_text(Some(
+            "Off: the theme changes only with Next Theme in the panel's menu \
+             (right-click the panel), which is there either way.",
+        ));
+        interval_row.append(&timed);
         let interval = SpinButton::with_range(CSS_CYCLE_MIN_SECS as f64, 86_400.0, 5.0);
         interval_row.append(&interval);
         interval_row.append(&Label::new(Some("seconds")));
         settings.append(&interval_row);
+
+        let transition_row = GtkBox::new(Orientation::Horizontal, 6);
+        transition_row.append(&Label::new(Some("Transition")));
+        let names: Vec<&str> = CssCycleTransition::ALL
+            .iter()
+            .map(|(_, name)| *name)
+            .collect();
+        let transition = DropDown::new(Some(StringList::new(&names)), None::<gtk4::Expression>);
+        transition.set_tooltip_text(Some(
+            "How the theme on show leaves. The next one is already live underneath.",
+        ));
+        transition_row.append(&transition);
+        transition_row.append(&Label::new(Some("taking")));
+        let transition_ms = SpinButton::with_range(100.0, 5000.0, 100.0);
+        transition_row.append(&transition_ms);
+        transition_row.append(&Label::new(Some("ms")));
+        settings.append(&transition_row);
 
         let start_row = GtkBox::new(Orientation::Horizontal, 6);
         start_row.append(&Label::new(Some("Start with")));
@@ -126,7 +152,8 @@ impl CyclePane {
              layout when that is on, and its options where it declares the same ones. \
              A template is loaded with the stylesheet of the same name beside it; a \
              stylesheet on its own restyles this panel's template. The template on \
-             the Template tab is what the panel shows when the cycle is off.",
+             the Template tab is what the panel shows when the cycle is off. \
+             Next Theme in the panel's menu moves on at any time.",
         ));
         help.set_wrap(true);
         help.set_xalign(0.0);
@@ -146,7 +173,10 @@ impl CyclePane {
             folder,
             list_box,
             rows,
+            timed,
             interval,
+            transition,
+            transition_ms,
             start,
             start_files: RefCell::new(Vec::new()),
             picking_start: Cell::new(false),
@@ -167,6 +197,23 @@ impl CyclePane {
         this.folder.connect_changed(move |entry| {
             let Some(this) = weak.upgrade() else { return };
             this.edit(|cycle| cycle.directory = PathBuf::from(entry.text().as_str()));
+        });
+        let weak = Rc::downgrade(&this);
+        this.timed.connect_toggled(move |check| {
+            let Some(this) = weak.upgrade() else { return };
+            this.edit(|cycle| cycle.manual = !check.is_active());
+        });
+        let weak = Rc::downgrade(&this);
+        this.transition.connect_selected_notify(move |dropdown| {
+            let Some(this) = weak.upgrade() else { return };
+            if let Some((kind, _)) = CssCycleTransition::ALL.get(dropdown.selected() as usize) {
+                this.edit(|cycle| cycle.transition = *kind);
+            }
+        });
+        let weak = Rc::downgrade(&this);
+        this.transition_ms.connect_value_changed(move |spin| {
+            let Some(this) = weak.upgrade() else { return };
+            this.edit(|cycle| cycle.transition_ms = spin.value() as u32);
         });
         let weak = Rc::downgrade(&this);
         this.interval.connect_value_changed(move |spin| {
@@ -264,6 +311,13 @@ impl CyclePane {
         });
         self.folder.set_text(&cycle.directory.to_string_lossy());
         self.interval.set_value(cycle.interval() as f64);
+        self.timed.set_active(!cycle.manual);
+        let kind = CssCycleTransition::ALL
+            .iter()
+            .position(|(kind, _)| *kind == cycle.transition)
+            .unwrap_or(0);
+        self.transition.set_selected(kind as u32);
+        self.transition_ms.set_value(cycle.transition_time() as f64);
         self.loading.set(false);
         self.rebuild_rows();
         self.refresh();
@@ -289,6 +343,9 @@ impl CyclePane {
             (config.cycle.clone(), config.html_path.clone())
         };
         self.settings.set_sensitive(cycle.enabled);
+        self.interval.set_sensitive(!cycle.manual);
+        self.transition_ms
+            .set_sensitive(cycle.transition != CssCycleTransition::None);
         self.folder_row.set_visible(cycle.whole_directory);
         self.list_box.set_visible(!cycle.whole_directory);
 
@@ -561,6 +618,13 @@ mod tests {
         );
         pane.interval.set_value(30.0);
         assert_eq!(config.borrow().cycle.interval_secs, 30);
+        // the clock off, and another way out
+        pane.timed.set_active(false);
+        assert!(config.borrow().cycle.manual && !pane.interval.is_sensitive());
+        pane.transition.set_selected(8);
+        assert_eq!(config.borrow().cycle.transition, CssCycleTransition::Iris);
+        pane.transition_ms.set_value(1200.0);
+        assert_eq!(config.borrow().cycle.transition_ms, 1200);
         let down = spin
             .next_sibling()
             .unwrap()
@@ -583,6 +647,9 @@ mod tests {
         assert_eq!(config.borrow().cycle, saved.cycle);
         assert_eq!(changes.get(), edits);
         assert_eq!(pane.interval.value(), 30.0);
+        assert!(!pane.timed.is_active());
+        assert_eq!(pane.transition.selected(), 8);
+        assert_eq!(pane.transition_ms.value(), 1200.0);
 
         if let Ok(path) = std::env::var("CYCLE_PNG") {
             pump(1500);

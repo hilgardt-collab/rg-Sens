@@ -13,13 +13,14 @@ use std::fs;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use webkit6::prelude::WebViewExt;
 use webkit6::{CacheModel, WebView};
 
 use crate::displayers::css_template_backend::{DisplayData, TemplateBackend};
-use crate::ui::css_template_display::{build_document, write_mapped_value};
+use crate::ui::css_template_display::{build_document, write_mapped_value, CssCycleTransition};
+use rg_sens_render::css_transition::draw_transition;
 
 /// Global shutdown flag - when set, all CSS template timers will stop
 static SHUTDOWN_FLAG: AtomicBool = AtomicBool::new(false);
@@ -161,6 +162,96 @@ struct WebViewState {
     last_css_modified: Option<std::time::SystemTime>,
     /// Consecutive housekeeping rounds the WebView has been orphaned (no root)
     orphan_ticks: u32,
+}
+
+/// The theme cycle's transition: a picture of the theme that is leaving,
+/// drawn over the WebView while the next one loads underneath and then
+/// animated away (`rg_sens_render::css_transition`).
+#[derive(Default)]
+struct Veil {
+    picture: Option<cairo::ImageSurface>,
+    effect: CssCycleTransition,
+    ms: u32,
+    /// When the picture went up.
+    held: Option<Instant>,
+    /// When the new page was first seen loaded.
+    loaded: Option<Instant>,
+    /// When the picture began to leave.
+    started: Option<Instant>,
+}
+
+/// The picture stays at least this long, so the load has begun before
+/// "not loading" is taken to mean "loaded".
+const VEIL_MIN_HOLD: Duration = Duration::from_millis(300);
+/// After the page has loaded: time for its values to arrive and its first
+/// frame to be painted.
+const VEIL_SETTLE: Duration = Duration::from_millis(350);
+/// How many ticks a cycle step waits for a picture of the page before it
+/// reloads without a transition.
+const PICTURE_TRIES: u8 = 5;
+/// A page that never finishes loading does not keep the picture up.
+const VEIL_MAX_HOLD: Duration = Duration::from_secs(5);
+
+impl Veil {
+    /// How far the picture has left: 0 while it is held, 1 when gone.
+    fn progress(&self) -> f64 {
+        self.started.map_or(0.0, |s| {
+            s.elapsed().as_secs_f64() * 1000.0 / self.ms.max(1) as f64
+        })
+    }
+
+    /// Whether it is time for the held picture to leave.
+    fn ready(&mut self, loading: bool) -> bool {
+        let Some(held) = self.held.filter(|_| self.picture.is_some() && self.started.is_none())
+        else {
+            return false;
+        };
+        if !loading && self.loaded.is_none() && held.elapsed() >= VEIL_MIN_HOLD {
+            self.loaded = Some(Instant::now());
+        }
+        self.loaded.is_some_and(|l| l.elapsed() >= VEIL_SETTLE) || held.elapsed() >= VEIL_MAX_HOLD
+    }
+}
+
+/// What `widget` shows now, as a picture. `None` when it has not been
+/// drawn yet.
+fn picture_of(widget: &impl IsA<Widget>) -> Option<cairo::ImageSurface> {
+    let (w, h) = (widget.width(), widget.height());
+    if w <= 0 || h <= 0 {
+        return None;
+    }
+    let paintable = gtk4::WidgetPaintable::new(Some(widget));
+    let snapshot = gtk4::Snapshot::new();
+    gtk4::gdk::prelude::PaintableExt::snapshot(&paintable, &snapshot, w as f64, h as f64);
+    let node = snapshot.to_node()?;
+    let renderer = widget.native()?.renderer()?;
+    let texture = renderer.render_texture(&node, None);
+    let mut picture =
+        cairo::ImageSurface::create(cairo::Format::ARgb32, texture.width(), texture.height())
+            .ok()?;
+    let stride = picture.stride() as usize;
+    texture.download(&mut picture.data().ok()?, stride);
+    picture.mark_dirty();
+    Some(picture)
+}
+
+/// Let the held picture leave: redraw it every frame until its time is up.
+fn run_veil(area: &DrawingArea, veil: &Rc<RefCell<Veil>>) {
+    veil.borrow_mut().started = Some(Instant::now());
+    let veil = veil.clone();
+    area.add_tick_callback(move |area, _| {
+        let mut v = veil.borrow_mut();
+        area.queue_draw();
+        if v.started.is_none() {
+            // another picture went up meanwhile: its own run follows
+            return glib::ControlFlow::Break;
+        }
+        if v.progress() >= 1.0 {
+            *v = Veil::default();
+            return glib::ControlFlow::Break;
+        }
+        glib::ControlFlow::Continue
+    });
 }
 
 /// WebKit-based backend for CSS Template rendering
@@ -314,6 +405,30 @@ impl TemplateBackend for WebKitBackend {
 
         // Set up the overlay with WebView and event layer
         overlay.set_child(Some(&webview));
+        // Between the page and the event layer: the picture of the theme a
+        // cycle is leaving. It draws nothing the rest of the time.
+        let veil: Rc<RefCell<Veil>> = Rc::default();
+        let veil_area = DrawingArea::new();
+        veil_area.set_hexpand(true);
+        veil_area.set_vexpand(true);
+        veil_area.set_can_target(false);
+        veil_area.set_draw_func({
+            let veil = veil.clone();
+            move |_, cr, width, height| {
+                let veil = veil.borrow();
+                if let Some(picture) = &veil.picture {
+                    draw_transition(
+                        cr,
+                        picture,
+                        width as f64,
+                        height as f64,
+                        veil.effect,
+                        veil.progress(),
+                    );
+                }
+            }
+        });
+        overlay.add_overlay(&veil_area);
         overlay.add_overlay(&event_layer);
 
         // Initialize modification times for hot-reload
@@ -362,6 +477,10 @@ impl TemplateBackend for WebKitBackend {
             let data_clone = data.clone();
             let state_clone = state.clone();
             let event_layer_clone = event_layer.clone();
+            let (veil, veil_area) = (veil.clone(), veil_area.clone());
+            let mut last_effect: Option<CssCycleTransition> = None;
+            // a cycle step whose reload waits for a picture: (kind, ms, tries)
+            let mut pending_step: Option<(CssCycleTransition, u32, u8)> = None;
             move || {
                 let housekeeping = ticks.is_multiple_of(housekeeping_every);
                 ticks = ticks.wrapping_add(1);
@@ -430,11 +549,25 @@ impl TemplateBackend for WebKitBackend {
                 // The theme cycle: a theme whose time is up makes way for the
                 // next, which sets `config_changed`. The deadline is a clock
                 // time, so a panel that was hidden moves on once when it is
-                // shown again.
-                if housekeeping {
-                    if let Ok(mut data) = data_clone.try_lock() {
-                        data.advance_cycle(std::time::Instant::now());
+                // shown again. Next Theme from the panel menu is not kept
+                // waiting for the housekeeping beat.
+                let mut cycle_step = None;
+                if let Ok(mut data) = data_clone.try_lock() {
+                    if (housekeeping || data.cycle.asked) && data.advance_cycle(Instant::now()) {
+                        let cycle = &data.config.cycle;
+                        cycle_step = Some((cycle.transition, cycle.transition_time()));
                     }
+                }
+                if let Some((kind, ms)) = cycle_step {
+                    pending_step = Some((kind, ms, 0));
+                }
+                // the reload below is this tick's business either way
+                let housekeeping = housekeeping || pending_step.is_some();
+
+                // A held picture leaves once the page under it is ready.
+                let loading = state.webview.as_ref().is_some_and(|w| w.is_loading());
+                if veil.borrow_mut().ready(loading) {
+                    run_veil(&veil_area, &veil);
                 }
 
                 // Check for config change. Once a second, as the files are:
@@ -478,7 +611,56 @@ impl TemplateBackend for WebKitBackend {
 
                 // Reload if files changed or config changed
                 if files_changed || config_changed {
-                    if let Some((html, base_uri)) = load_html_content(&data_clone) {
+                    // A cycle step with a transition: keep a picture of the
+                    // theme that is up, over the page, while the next loads.
+                    // Only a cycle step: an edited file or config just reloads.
+                    let mut wait_for_picture = false;
+                    if let Some((kind, ms, tries)) = pending_step.take() {
+                        // "A different one each time": by the clock, and
+                        // never the one just played.
+                        let seed = std::time::SystemTime::now()
+                            .duration_since(std::time::UNIX_EPOCH)
+                            .map_or(0, |d| d.subsec_micros() as usize);
+                        let effect = match kind.effect(seed) {
+                            again if again == last_effect && kind == CssCycleTransition::Random => {
+                                kind.effect(seed + 1)
+                            }
+                            effect => effect,
+                        };
+                        if let Some(effect) = effect {
+                            let mut veil = veil.borrow_mut();
+                            // A picture still held (Next Theme pressed again
+                            // before the page under it was ready) stays: the
+                            // page is half loaded and not worth a picture.
+                            let held = veil.picture.take().filter(|_| veil.started.is_none());
+                            let picture =
+                                held.or_else(|| state.webview.as_ref().and_then(picture_of));
+                            if picture.is_some() {
+                                last_effect = Some(effect);
+                                *veil = Veil {
+                                    picture,
+                                    effect,
+                                    ms,
+                                    held: Some(Instant::now()),
+                                    loaded: None,
+                                    started: None,
+                                };
+                                veil_area.queue_draw();
+                            } else {
+                                *veil = Veil::default();
+                                // The WebView has no frame to give just now
+                                // (it happens right after a resize): try on
+                                // the next ticks before reloading without.
+                                if tries < PICTURE_TRIES {
+                                    pending_step = Some((kind, ms, tries + 1));
+                                    wait_for_picture = true;
+                                }
+                            }
+                        }
+                    }
+                    if wait_for_picture {
+                        // the reload is still owed: `config_changed` stays set
+                    } else if let Some((html, base_uri)) = load_html_content(&data_clone) {
                         if let Some(ref webview) = state.webview {
                             webview.load_html(&html, base_uri.as_deref());
                         }

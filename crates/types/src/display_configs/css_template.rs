@@ -108,6 +108,11 @@ pub struct CssTemplateDisplayConfig {
     pub cycle: CssCycleConfig,
 }
 
+/// Applied to a CSS Template displayer as a config key, this moves a
+/// cycling panel to its next theme (the panel menu's Next Theme). It is a
+/// command: nothing is stored.
+pub const CSS_CYCLE_NEXT_KEY: &str = "css_cycle_next";
+
 /// The shortest time a theme stays up: loading a page blanks the panel for
 /// a moment, so anything faster would show mostly blanks.
 pub const CSS_CYCLE_MIN_SECS: u32 = 5;
@@ -169,6 +174,92 @@ pub struct CssCycleConfig {
     /// template.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start: Option<PathBuf>,
+    /// Change only when asked to (the panel menu's Next Theme), never by
+    /// the clock.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub manual: bool,
+    /// How one theme makes way for the next.
+    #[serde(default, skip_serializing_if = "CssCycleTransition::is_default")]
+    pub transition: CssCycleTransition,
+    /// How long that takes, in milliseconds.
+    #[serde(default = "default_transition_ms")]
+    pub transition_ms: u32,
+}
+
+/// How the theme on show leaves. The next theme is already live underneath:
+/// each of these moves a picture of the old one out of the way.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CssCycleTransition {
+    /// The page is simply reloaded (it is blank for a moment).
+    None,
+    #[default]
+    Fade,
+    SlideLeft,
+    SlideRight,
+    SlideUp,
+    SlideDown,
+    /// Wiped away from the left edge to the right.
+    WipeRight,
+    /// Wiped away from the top down.
+    WipeDown,
+    /// A circle opens from the centre.
+    Iris,
+    /// Horizontal strips close like a blind.
+    Blinds,
+    /// Grows and fades.
+    Zoom,
+    /// A different one of the above each time.
+    Random,
+}
+
+impl CssCycleTransition {
+    /// Every choice with its name, in the order the dialog lists them.
+    pub const ALL: [(Self, &'static str); 12] = [
+        (Self::None, "None (reload)"),
+        (Self::Fade, "Fade"),
+        (Self::SlideLeft, "Slide away to the left"),
+        (Self::SlideRight, "Slide away to the right"),
+        (Self::SlideUp, "Slide away upwards"),
+        (Self::SlideDown, "Slide away downwards"),
+        (Self::WipeRight, "Wipe from the left"),
+        (Self::WipeDown, "Wipe from the top"),
+        (Self::Iris, "Iris (circle from the centre)"),
+        (Self::Blinds, "Blinds"),
+        (Self::Zoom, "Zoom and fade"),
+        (Self::Random, "A different one each time"),
+    ];
+
+    /// The effects `Random` chooses from.
+    pub const EFFECTS: [Self; 10] = [
+        Self::Fade,
+        Self::SlideLeft,
+        Self::SlideRight,
+        Self::SlideUp,
+        Self::SlideDown,
+        Self::WipeRight,
+        Self::WipeDown,
+        Self::Iris,
+        Self::Blinds,
+        Self::Zoom,
+    ];
+
+    pub fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+
+    /// The effect to play: `Random` picks by `seed`, `None` plays nothing.
+    pub fn effect(self, seed: usize) -> Option<Self> {
+        match self {
+            Self::None => None,
+            Self::Random => Some(Self::EFFECTS[seed % Self::EFFECTS.len()]),
+            effect => Some(effect),
+        }
+    }
+}
+
+fn default_transition_ms() -> u32 {
+    700
 }
 
 fn is_empty_path(path: &std::path::Path) -> bool {
@@ -188,6 +279,9 @@ impl Default for CssCycleConfig {
             entries: Vec::new(),
             interval_secs: default_cycle_interval(),
             start: None,
+            manual: false,
+            transition: CssCycleTransition::default(),
+            transition_ms: default_transition_ms(),
         }
     }
 }
@@ -229,6 +323,27 @@ pub fn theme_files(path: &std::path::Path) -> Option<(Option<PathBuf>, Option<Pa
 impl CssCycleConfig {
     pub fn is_default(&self) -> bool {
         *self == Self::default()
+    }
+
+    /// Whether `other` shows the same themes in the same order from the
+    /// same start: a change of timing or transition is not a new cycle.
+    pub fn same_sequence(&self, other: &Self) -> bool {
+        self.enabled == other.enabled
+            && self.whole_directory == other.whole_directory
+            && self.directory == other.directory
+            && self.start == other.start
+            && self.entries.len() == other.entries.len()
+            && self
+                .entries
+                .iter()
+                .zip(&other.entries)
+                .all(|(a, b)| a.path == b.path)
+    }
+
+    /// The transition's length, kept to something that can be seen and
+    /// does not hold the panel up.
+    pub fn transition_time(&self) -> u32 {
+        self.transition_ms.clamp(100, 5000)
     }
 
     /// The interval, never under the minimum.
@@ -590,6 +705,42 @@ mod cycle_tests {
         assert_eq!(next_theme(&seq, Some(&gone)), Some(0));
         assert_eq!(next_theme(&[], None), None);
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn timing_and_transition_do_not_make_a_new_cycle() {
+        let cycle = CssCycleConfig {
+            enabled: true,
+            entries: vec![CssCycleEntry {
+                path: PathBuf::from("/a.html"),
+                seconds: None,
+            }],
+            ..Default::default()
+        };
+        let mut retimed = cycle.clone();
+        retimed.interval_secs = 10;
+        retimed.manual = true;
+        retimed.transition = CssCycleTransition::Iris;
+        retimed.entries[0].seconds = Some(30);
+        assert!(cycle.same_sequence(&retimed));
+        let mut other = cycle.clone();
+        other.entries[0].path = PathBuf::from("/b.html");
+        assert!(!cycle.same_sequence(&other));
+
+        // a 0.9.25 config has no transition: it fades
+        let old: CssCycleConfig = serde_json::from_str(r#"{"enabled": true}"#).unwrap();
+        assert_eq!(old.transition, CssCycleTransition::Fade);
+        assert_eq!(old.transition_ms, 700);
+        assert_eq!(CssCycleTransition::None.effect(3), None);
+        assert_eq!(CssCycleTransition::Iris.effect(3), Some(CssCycleTransition::Iris));
+        for seed in 0..40 {
+            let effect = CssCycleTransition::Random.effect(seed).unwrap();
+            assert!(CssCycleTransition::EFFECTS.contains(&effect));
+        }
+        assert_eq!(
+            serde_json::to_value(CssCycleTransition::SlideLeft).unwrap(),
+            "slide_left"
+        );
     }
 
     #[test]
