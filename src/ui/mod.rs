@@ -49,6 +49,8 @@ pub mod config_tree;
 pub mod context_menu;
 #[cfg(feature = "webkit")]
 mod css_template_config_widget; // Config widget only when webkit is available
+#[cfg(feature = "webkit")]
+mod css_template_cycle_pane; // its Cycle tab
 pub mod css_template_display; // Config types always available for serialization
 pub mod css_template_layout; // Custom layouts: groups and widgets built from prototypes
 pub mod editor_registry;

@@ -18,6 +18,8 @@
 //!                           (placeholder N is bound to slot group1_N+1, field
 //!                           "value"); replaces the changing feed
 //!   size=WxH                window size (default 900x600)
+//!   cycle=DIR               show every template of DIR in turn (theme cycle),
+//!                           cycle_secs=N apart (default and least: 5)
 //!   snapshot=FILE.png       save what the widget drew after 4 s
 //!   resize=WxH[,WxH...]     the widget sits in a Fixed at `size`, as a panel
 //!                           does in the grid, and is given each of these
@@ -364,6 +366,16 @@ fn main() {
         }
         if let Some(layout) = layout.clone() {
             css_config["layout"] = layout;
+        }
+        // cycle=DIR shows every template of DIR in turn, cycle_secs apart
+        let cycle = arg("cycle", "");
+        if !cycle.is_empty() {
+            css_config["cycle"] = json!({
+                "enabled": true,
+                "whole_directory": true,
+                "directory": std::fs::canonicalize(&cycle).expect("cycle folder"),
+                "interval_secs": arg("cycle_secs", "5").parse::<u32>().unwrap_or(5),
+            });
         }
         config.insert("css_template_config".to_string(), css_config);
         displayer.apply_config(&config).expect("config applies");

@@ -216,10 +216,10 @@ impl TemplateBackend for ServoBackend {
             let data_guard = data.lock().ok();
             let html = data_guard
                 .as_ref()
-                .and_then(|d| Self::load_template(&d.config));
+                .and_then(|d| Self::load_template(&d.shown_config()));
             let base_uri = data_guard
                 .as_ref()
-                .and_then(|d| Self::get_base_uri(&d.config));
+                .and_then(|d| Self::get_base_uri(&d.shown_config()));
             (html, base_uri)
         };
 
@@ -383,8 +383,8 @@ impl TemplateBackend for ServoBackend {
                 if config_changed {
                     if let Ok(mut data) = data_clone.try_lock() {
                         data.config_changed = false;
-                        if let Some(html) = Self::load_template(&data.config) {
-                            let base_uri = Self::get_base_uri(&data.config);
+                        if let Some(html) = Self::load_template(&data.shown_config()) {
+                            let base_uri = Self::get_base_uri(&data.shown_config());
                             if let Ok(mut inst) = servo_clone.lock() {
                                 inst.load_html(&html, base_uri.as_deref());
                             }

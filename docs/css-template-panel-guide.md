@@ -530,6 +530,41 @@ cargo run --example webkit_leak -- template=examples/bauhaus_panel.html \
     layout=layout.json feed=values.json size=480x1500 snapshot=out.png duration=8
 ```
 
+## Theme Cycle: Several Templates in Turn
+
+The **Cycle** tab of the panel's Display settings shows other templates one
+after another, with this panel's sensors:
+
+- **Every template in a folder** shows the folder's templates by name; files
+  added to the folder later join in. **The files I choose** is your own list,
+  in your own order, each file with an optional time of its own.
+- A template (`name.html`) is loaded with the stylesheet of the same name
+  beside it (`name.css`), whichever of the two was listed. A stylesheet with
+  no template beside it restyles this panel's own template.
+- **Change every** is how long a theme stays up (at least 5 seconds: loading
+  a page blanks the panel for a moment). A file's own seconds override it;
+  0 uses the interval.
+- **Start with** is the theme shown first. Left at "This panel's template",
+  the cycle starts at the template of the Template tab when the cycle
+  contains it; when it does not, that template is shown first, once, and the
+  cycle then begins.
+
+The template on the Template tab stays the panel's default: it is what the
+panel shows when the cycle is off or finds no files, and it is the one the
+Bindings tab and a custom layout are edited against.
+
+Every theme is shown with the panel's bindings, so the templates must agree
+on what each placeholder number means. The bundled example panels do
+(placeholder 0 is the clock's time in all of them, and so on). With a custom
+layout ("My own groups and widgets") each theme builds your groups from its
+own widget prototypes; a widget kind a template lacks is drawn with its first
+widget, and a template without prototypes falls back to the bindings.
+Template options keep their values for the templates that declare an option
+of the same id.
+
+A change of theme reloads the page, so what a page has collected itself (a
+history graph) starts again.
+
 ## Troubleshooting
 
 ### Placeholders not updating

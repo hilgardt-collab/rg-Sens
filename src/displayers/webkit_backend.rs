@@ -298,10 +298,10 @@ impl TemplateBackend for WebKitBackend {
             let data_guard = data.lock().ok();
             let html = data_guard
                 .as_ref()
-                .and_then(|d| Self::load_template(&d.config));
+                .and_then(|d| Self::load_template(&d.shown_config()));
             let base_uri = data_guard
                 .as_ref()
-                .and_then(|d| Self::get_base_uri(&d.config));
+                .and_then(|d| Self::get_base_uri(&d.shown_config()));
             (html, base_uri)
         };
 
@@ -322,10 +322,10 @@ impl TemplateBackend for WebKitBackend {
             let mut css_mod = None;
             if let Ok(data_guard) = data.lock() {
                 if data_guard.config.hot_reload {
-                    if let Ok(metadata) = std::fs::metadata(&data_guard.config.html_path) {
+                    if let Ok(metadata) = std::fs::metadata(data_guard.shown_html()) {
                         html_mod = metadata.modified().ok();
                     }
-                    if let Some(ref css_path) = data_guard.config.css_path {
+                    if let Some(css_path) = data_guard.shown_css() {
                         if let Ok(metadata) = std::fs::metadata(css_path) {
                             css_mod = metadata.modified().ok();
                         }
@@ -427,6 +427,16 @@ impl TemplateBackend for WebKitBackend {
                     return glib::ControlFlow::Continue;
                 }
 
+                // The theme cycle: a theme whose time is up makes way for the
+                // next, which sets `config_changed`. The deadline is a clock
+                // time, so a panel that was hidden moves on once when it is
+                // shown again.
+                if housekeeping {
+                    if let Ok(mut data) = data_clone.try_lock() {
+                        data.advance_cycle(std::time::Instant::now());
+                    }
+                }
+
                 // Check for config change. Once a second, as the files are:
                 // Panel Properties applies while a control is dragged, and
                 // each apply would otherwise reload the page.
@@ -443,8 +453,8 @@ impl TemplateBackend for WebKitBackend {
                     // the files are looked at once a second
                 } else if let Ok(data) = data_clone.try_lock() {
                     if data.config.hot_reload {
-                        if !data.config.html_path.as_os_str().is_empty() {
-                            if let Ok(metadata) = std::fs::metadata(&data.config.html_path) {
+                        if !data.shown_html().as_os_str().is_empty() {
+                            if let Ok(metadata) = std::fs::metadata(data.shown_html()) {
                                 if let Ok(modified) = metadata.modified() {
                                     if state.last_html_modified != Some(modified) {
                                         state.last_html_modified = Some(modified);
@@ -453,7 +463,7 @@ impl TemplateBackend for WebKitBackend {
                                 }
                             }
                         }
-                        if let Some(ref css_path) = data.config.css_path {
+                        if let Some(css_path) = data.shown_css() {
                             if let Ok(metadata) = std::fs::metadata(css_path) {
                                 if let Ok(modified) = metadata.modified() {
                                     if state.last_css_modified != Some(modified) {
@@ -509,9 +519,8 @@ impl TemplateBackend for WebKitBackend {
                                 data.last_js_values.clear();
 
                                 let cached_html = data.cached_html.clone();
-                                let base_uri = if !data.config.html_path.as_os_str().is_empty() {
-                                    data.config
-                                        .html_path
+                                let base_uri = if !data.shown_html().as_os_str().is_empty() {
+                                    data.shown_html()
                                         .parent()
                                         .map(|p| format!("file://{}/", p.display()))
                                 } else {
@@ -625,12 +634,12 @@ fn build_js_values(data: &DisplayData) -> String {
 /// Load HTML content from config
 fn load_html_content(data: &Arc<Mutex<DisplayData>>) -> Option<(String, Option<String>)> {
     let mut data_guard = data.try_lock().ok()?;
+    // the panel's config with the files of the theme on show
+    let config = data_guard.shown_config();
+    let from_file = !config.html_path.as_os_str().is_empty() && config.html_path.exists();
 
-    let base_uri = if !data_guard.config.html_path.as_os_str().is_empty()
-        && data_guard.config.html_path.exists()
-    {
-        data_guard
-            .config
+    let base_uri = if from_file {
+        config
             .html_path
             .parent()
             .map(|p| format!("file://{}/", p.display()))
@@ -638,15 +647,13 @@ fn load_html_content(data: &Arc<Mutex<DisplayData>>) -> Option<(String, Option<S
         None
     };
 
-    let html = if !data_guard.config.html_path.as_os_str().is_empty()
-        && data_guard.config.html_path.exists()
-    {
-        fs::read_to_string(&data_guard.config.html_path).ok()
+    let html = if from_file {
+        fs::read_to_string(&config.html_path).ok()
     } else {
-        data_guard.config.embedded_html.clone()
+        config.embedded_html.clone()
     };
 
-    let css = data_guard.config.css_path.as_ref().and_then(|p| {
+    let css = config.css_path.as_ref().and_then(|p| {
         if p.exists() {
             fs::read_to_string(p).ok()
         } else {
@@ -657,10 +664,7 @@ fn load_html_content(data: &Arc<Mutex<DisplayData>>) -> Option<(String, Option<S
     html.map(|h| {
         // A hot-reloaded template may have changed its prototypes.
         data_guard.refresh_layout(&h);
-        (
-            build_document(&h, &data_guard.config, css.as_deref()),
-            base_uri,
-        )
+        (build_document(&h, &config, css.as_deref()), base_uri)
     })
 }
 

@@ -102,6 +102,209 @@ pub struct CssTemplateDisplayConfig {
     /// template's own layout is shown.
     #[serde(default, skip_serializing_if = "CssLayoutConfig::is_default")]
     pub layout: CssLayoutConfig,
+    /// Show other templates in turn, with this panel's bindings or layout.
+    /// Off (and not written) by default.
+    #[serde(default, skip_serializing_if = "CssCycleConfig::is_default")]
+    pub cycle: CssCycleConfig,
+}
+
+/// The shortest time a theme stays up: loading a page blanks the panel for
+/// a moment, so anything faster would show mostly blanks.
+pub const CSS_CYCLE_MIN_SECS: u32 = 5;
+
+/// One file of a theme cycle's own list.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct CssCycleEntry {
+    /// A template (`.html`) or a stylesheet (`.css`); the file of the same
+    /// name with the other extension beside it is loaded with it.
+    pub path: PathBuf,
+    /// How long it stays up; `None` takes the cycle's interval.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seconds: Option<u32>,
+}
+
+/// A theme as it is loaded: the files, and how long it stays up.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CssCycleTheme {
+    /// `None` keeps the panel's own template and changes only the stylesheet.
+    pub html: Option<PathBuf>,
+    pub css: Option<PathBuf>,
+    pub seconds: u32,
+}
+
+impl CssCycleTheme {
+    /// The file that names the theme (`aero_panel.html`).
+    pub fn file(&self) -> &std::path::Path {
+        self.html
+            .as_deref()
+            .or(self.css.as_deref())
+            .unwrap_or(std::path::Path::new(""))
+    }
+
+    pub fn same_files(&self, other: &Self) -> bool {
+        self.html == other.html && self.css == other.css
+    }
+}
+
+/// Showing several templates in turn. The panel's own template (the
+/// Template tab) is the default: it is what a panel shows when the cycle is
+/// off or has nothing to show, and where the cycle starts when it is part
+/// of the sequence and no other start is chosen.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CssCycleConfig {
+    #[serde(default)]
+    pub enabled: bool,
+    /// Every template of `directory`, by name (true), or `entries` in
+    /// their order (false).
+    #[serde(default)]
+    pub whole_directory: bool,
+    #[serde(default, skip_serializing_if = "is_empty_path")]
+    pub directory: PathBuf,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub entries: Vec<CssCycleEntry>,
+    /// Seconds a theme stays up unless its entry says otherwise.
+    #[serde(default = "default_cycle_interval")]
+    pub interval_secs: u32,
+    /// The file of the theme shown first; `None` starts at the panel's own
+    /// template.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start: Option<PathBuf>,
+}
+
+fn is_empty_path(path: &std::path::Path) -> bool {
+    path.as_os_str().is_empty()
+}
+
+fn default_cycle_interval() -> u32 {
+    60
+}
+
+impl Default for CssCycleConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            whole_directory: false,
+            directory: PathBuf::new(),
+            entries: Vec::new(),
+            interval_secs: default_cycle_interval(),
+            start: None,
+        }
+    }
+}
+
+fn has_extension(path: &std::path::Path, extensions: &[&str]) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| extensions.iter().any(|x| e.eq_ignore_ascii_case(x)))
+}
+
+/// Whether a cycle can show `path`: a template or a stylesheet.
+pub fn is_theme_file(path: &std::path::Path) -> bool {
+    has_extension(path, &["html", "htm", "css"])
+}
+
+/// The files loaded for one theme file: a template with the stylesheet of
+/// the same name beside it, a stylesheet with its template. A stylesheet
+/// on its own restyles the panel's own template (`html` is `None`).
+/// `None` when the file is missing or neither kind.
+pub fn theme_files(path: &std::path::Path) -> Option<(Option<PathBuf>, Option<PathBuf>)> {
+    if !path.is_file() {
+        return None;
+    }
+    let beside = |extensions: &[&str]| {
+        extensions
+            .iter()
+            .map(|e| path.with_extension(e))
+            .find(|p| p.is_file())
+    };
+    if has_extension(path, &["css"]) {
+        Some((beside(&["html", "htm"]), Some(path.to_path_buf())))
+    } else if has_extension(path, &["html", "htm"]) {
+        Some((Some(path.to_path_buf()), beside(&["css"])))
+    } else {
+        None
+    }
+}
+
+impl CssCycleConfig {
+    pub fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+
+    /// The interval, never under the minimum.
+    pub fn interval(&self) -> u32 {
+        self.interval_secs.max(CSS_CYCLE_MIN_SECS)
+    }
+
+    /// The themes in the order they are shown, read from the disk: files
+    /// that are missing are left out, and a template and its stylesheet are
+    /// one theme however they were listed.
+    pub fn sequence(&self) -> Vec<CssCycleTheme> {
+        let listed: Vec<(PathBuf, Option<u32>)> = if self.whole_directory {
+            let mut files: Vec<PathBuf> = std::fs::read_dir(&self.directory)
+                .into_iter()
+                .flatten()
+                .flatten()
+                .map(|entry| entry.path())
+                .filter(|path| is_theme_file(path))
+                .collect();
+            files.sort();
+            files.into_iter().map(|path| (path, None)).collect()
+        } else {
+            self.entries
+                .iter()
+                .map(|e| (e.path.clone(), e.seconds))
+                .collect()
+        };
+        let mut themes: Vec<CssCycleTheme> = Vec::new();
+        for (path, seconds) in listed {
+            let Some((html, css)) = theme_files(&path) else {
+                continue;
+            };
+            let theme = CssCycleTheme {
+                html,
+                css,
+                seconds: seconds.unwrap_or(self.interval_secs).max(CSS_CYCLE_MIN_SECS),
+            };
+            if !themes.iter().any(|t| t.same_files(&theme)) {
+                themes.push(theme);
+            }
+        }
+        themes
+    }
+
+    /// Where the cycle starts: the chosen start, else the panel's own
+    /// template when the sequence has it. `None` shows the panel's own
+    /// template first and enters the sequence at its beginning.
+    pub fn start_index(
+        &self,
+        sequence: &[CssCycleTheme],
+        own_html: &std::path::Path,
+    ) -> Option<usize> {
+        let at = |file: &std::path::Path| {
+            sequence
+                .iter()
+                .position(|t| t.html.as_deref() == Some(file) || t.css.as_deref() == Some(file))
+        };
+        self.start
+            .as_deref()
+            .and_then(at)
+            .or_else(|| at(own_html))
+    }
+}
+
+/// The theme that follows `current` (`None`: the panel's own template is up
+/// and is not part of the sequence). `None` when there is nothing to show.
+///
+/// This is the cycle's policy in one place: in order, round and round; a
+/// theme that has left the sequence (its file was deleted, the list was
+/// edited) is followed by the first one.
+pub fn next_theme(sequence: &[CssCycleTheme], current: Option<&CssCycleTheme>) -> Option<usize> {
+    if sequence.is_empty() {
+        return None;
+    }
+    let position = current.and_then(|c| sequence.iter().position(|t| t.same_files(c)));
+    Some(position.map_or(0, |i| (i + 1) % sequence.len()))
 }
 
 /// How one group of a custom layout is presented.
@@ -293,6 +496,7 @@ impl Default for CssTemplateDisplayConfig {
             embedded_css: None,
             options: std::collections::BTreeMap::new(),
             layout: CssLayoutConfig::default(),
+            cycle: CssCycleConfig::default(),
         }
     }
 }
@@ -302,6 +506,100 @@ pub fn parse_slot(slot: &str) -> Option<(usize, usize)> {
     let (g, m) = slot.strip_prefix("group")?.split_once('_')?;
     let (g, m): (usize, usize) = (g.parse().ok()?, m.parse().ok()?);
     (g > 0 && m > 0).then(|| (g - 1, m - 1))
+}
+
+#[cfg(test)]
+mod cycle_tests {
+    use super::*;
+
+    fn dir(name: &str, files: &[&str]) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("rg-sens-cycle-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        for file in files {
+            std::fs::write(dir.join(file), "x").unwrap();
+        }
+        dir
+    }
+
+    #[test]
+    fn a_folder_is_shown_by_name_with_each_stylesheet_beside_its_template() {
+        let d = dir("folder", &["b.html", "b.css", "a.html", "c.css", "notes.txt"]);
+        let cycle = CssCycleConfig {
+            enabled: true,
+            whole_directory: true,
+            directory: d.clone(),
+            interval_secs: 30,
+            ..Default::default()
+        };
+        let seq = cycle.sequence();
+        let files: Vec<_> = seq.iter().map(|t| (t.html.clone(), t.css.clone())).collect();
+        assert_eq!(
+            files,
+            vec![
+                (Some(d.join("a.html")), None),
+                (Some(d.join("b.html")), Some(d.join("b.css"))),
+                // a stylesheet on its own restyles the panel's template
+                (None, Some(d.join("c.css"))),
+            ]
+        );
+        assert!(seq.iter().all(|t| t.seconds == 30));
+        // the panel's own template is where it starts
+        assert_eq!(cycle.start_index(&seq, &d.join("b.html")), Some(1));
+        assert_eq!(cycle.start_index(&seq, &d.join("other.html")), None);
+        let chosen = CssCycleConfig {
+            start: Some(d.join("c.css")),
+            ..cycle
+        };
+        assert_eq!(chosen.start_index(&seq, &d.join("b.html")), Some(2));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_list_keeps_its_order_and_timings_and_drops_missing_files() {
+        let d = dir("list", &["one.html", "two.html", "two.css"]);
+        let entry = |file: &str, seconds| CssCycleEntry {
+            path: d.join(file),
+            seconds,
+        };
+        let cycle = CssCycleConfig {
+            enabled: true,
+            entries: vec![
+                entry("two.css", Some(120)),
+                entry("gone.html", None),
+                entry("one.html", Some(1)),
+                entry("two.html", None), // the same theme as two.css
+            ],
+            interval_secs: 45,
+            ..Default::default()
+        };
+        let seq = cycle.sequence();
+        assert_eq!(seq.len(), 2);
+        assert_eq!(seq[0].html, Some(d.join("two.html")));
+        assert_eq!(seq[0].seconds, 120);
+        assert_eq!(seq[1].seconds, CSS_CYCLE_MIN_SECS, "never faster than the minimum");
+
+        assert_eq!(next_theme(&seq, None), Some(0));
+        assert_eq!(next_theme(&seq, Some(&seq[0])), Some(1));
+        assert_eq!(next_theme(&seq, Some(&seq[1])), Some(0), "round again");
+        let gone = CssCycleTheme {
+            html: Some(d.join("gone.html")),
+            css: None,
+            seconds: 5,
+        };
+        assert_eq!(next_theme(&seq, Some(&gone)), Some(0));
+        assert_eq!(next_theme(&[], None), None);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_cycle_that_is_off_is_not_written() {
+        let config = CssTemplateDisplayConfig::default();
+        let json = serde_json::to_value(&config).unwrap();
+        assert!(json.get("cycle").is_none());
+        let back: CssTemplateDisplayConfig = serde_json::from_value(json).unwrap();
+        assert_eq!(back.cycle, CssCycleConfig::default());
+    }
 }
 
 #[cfg(test)]

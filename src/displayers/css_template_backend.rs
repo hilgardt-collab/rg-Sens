@@ -6,7 +6,7 @@
 use gtk4::Widget;
 use std::sync::{Arc, Mutex};
 
-use crate::ui::css_template_display::CssTemplateDisplayConfig;
+use crate::ui::css_template_display::{next_theme, CssCycleTheme, CssTemplateDisplayConfig};
 
 /// Backend type enumeration for CSS Template rendering
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -55,9 +55,111 @@ pub struct DisplayData {
     /// The bindings of the widgets a custom layout generated; derived from
     /// the template and the config each time the page is built.
     pub layout_mappings: Vec<crate::ui::css_template_display::PlaceholderMapping>,
+    /// Where the theme cycle stands. Runtime state only: `config` always
+    /// holds what the user saved, never the theme that happens to be up.
+    pub cycle: CycleState,
+}
+
+/// The theme cycle's position (`CssTemplateDisplayConfig::cycle`).
+#[derive(Clone, Default)]
+pub struct CycleState {
+    /// The theme on show; `None` shows the panel's own template.
+    pub shown: Option<CssCycleTheme>,
+    /// When the next one is due; `None` while the cycle is off.
+    pub due: Option<std::time::Instant>,
 }
 
 impl DisplayData {
+    /// The template file on show: the cycle's, else the panel's own.
+    pub fn shown_html(&self) -> &std::path::Path {
+        self.cycle
+            .shown
+            .as_ref()
+            .and_then(|t| t.html.as_deref())
+            .unwrap_or(&self.config.html_path)
+    }
+
+    /// The stylesheet on show. A cycle theme brings its own or none: the
+    /// panel's stylesheet belongs to the panel's template.
+    pub fn shown_css(&self) -> Option<&std::path::Path> {
+        match &self.cycle.shown {
+            Some(theme) => theme.css.as_deref(),
+            None => self.config.css_path.as_deref(),
+        }
+    }
+
+    /// The config with the files on show: what every loader reads. The
+    /// bindings, options and layout are the panel's own.
+    pub fn shown_config(&self) -> CssTemplateDisplayConfig {
+        let mut config = self.config.clone();
+        if self.cycle.shown.is_some() {
+            config.html_path = self.shown_html().to_path_buf();
+            config.css_path = self.shown_css().map(|p| p.to_path_buf());
+        }
+        config
+    }
+
+    /// Begin the cycle of the config just applied. With `keep`, a theme
+    /// that is still part of the sequence stays up for the rest of its
+    /// time, so an unrelated edit does not jump back to the start.
+    pub fn restart_cycle(&mut self, keep: bool, now: std::time::Instant) {
+        if !self.config.cycle.enabled {
+            self.cycle = CycleState::default();
+            return;
+        }
+        let sequence = self.config.cycle.sequence();
+        let kept = self
+            .cycle
+            .shown
+            .as_ref()
+            .filter(|_| keep && self.cycle.due.is_some())
+            .and_then(|shown| sequence.iter().find(|t| t.same_files(shown)))
+            .cloned();
+        if let Some(theme) = kept {
+            self.cycle.shown = Some(theme);
+            return;
+        }
+        let start = self
+            .config
+            .cycle
+            .start_index(&sequence, &self.config.html_path);
+        self.cycle.shown = start.map(|i| sequence[i].clone());
+        self.set_due(now);
+    }
+
+    fn set_due(&mut self, now: std::time::Instant) {
+        let seconds = self
+            .cycle
+            .shown
+            .as_ref()
+            .map_or(self.config.cycle.interval(), |t| t.seconds);
+        self.cycle.due = Some(now + std::time::Duration::from_secs(seconds as u64));
+    }
+
+    /// Move to the next theme once the one on show has had its time. True
+    /// when another theme is now up; `config_changed` then asks the backend
+    /// to load it. The sequence is read from the disk here, once per
+    /// change, so files added to a folder join in.
+    pub fn advance_cycle(&mut self, now: std::time::Instant) -> bool {
+        if !self.config.cycle.enabled || self.cycle.due.is_none_or(|due| now < due) {
+            return false;
+        }
+        let sequence = self.config.cycle.sequence();
+        let next = next_theme(&sequence, self.cycle.shown.as_ref()).map(|i| sequence[i].clone());
+        let changed = match (&self.cycle.shown, &next) {
+            (Some(a), Some(b)) => !a.same_files(b),
+            (None, None) => false,
+            _ => true,
+        };
+        self.cycle.shown = next;
+        self.set_due(now);
+        if changed {
+            self.cached_html = None;
+            self.config_changed = true;
+        }
+        changed
+    }
+
     /// Derive the custom layout's bindings from the template that is about
     /// to be shown, and keep the values of the slots they read.
     pub fn refresh_layout(&mut self, html: &str) {
@@ -97,6 +199,7 @@ impl Default for DisplayData {
             js_update_count: 0,
             cached_prefix_set,
             layout_mappings: Vec::new(),
+            cycle: CycleState::default(),
         }
     }
 }

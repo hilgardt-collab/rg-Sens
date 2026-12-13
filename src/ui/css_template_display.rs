@@ -47,6 +47,8 @@ static CSS_HEX_COLOR: Lazy<Regex> = Lazy::new(|| {
 // Re-export CSS template config types from rg-sens-types
 pub use rg_sens_types::display_configs::css_template::{
     CssTemplateDisplayConfig, PlaceholderDefault, PlaceholderMapping,
+    is_theme_file, next_theme, theme_files, CssCycleConfig, CssCycleEntry, CssCycleTheme,
+    CSS_CYCLE_MIN_SECS,
 };
 
 /// Detect placeholder indices in an HTML template

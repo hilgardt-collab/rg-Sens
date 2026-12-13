@@ -49,6 +49,8 @@ pub struct CssTemplateConfigWidget {
     options: Rc<OptionsPane>,
     /// Template's own layout, or the user's groups and widgets.
     layout: Rc<LayoutPane>,
+    /// Other templates shown in turn.
+    cycle: Rc<crate::ui::css_template_cycle_pane::CyclePane>,
     // Display widgets
     animation_check: CheckButton,
     animation_speed_spin: SpinButton,
@@ -90,6 +92,10 @@ impl CssTemplateConfigWidget {
         display_page.append(&options.pane);
         notebook.append_page(&display_page, Some(&Label::new(Some("Display"))));
 
+        let cycle =
+            crate::ui::css_template_cycle_pane::CyclePane::new(config.clone(), on_change.clone());
+        notebook.append_page(&cycle.page, Some(&Label::new(Some("Cycle"))));
+
         container.append(&notebook);
 
         let widget = Self {
@@ -104,6 +110,7 @@ impl CssTemplateConfigWidget {
             bindings,
             options,
             layout,
+            cycle,
             animation_check,
             animation_speed_spin,
         };
@@ -504,6 +511,7 @@ impl CssTemplateConfigWidget {
         self.bindings.rebuild();
         self.options.rebuild();
         self.layout.refresh();
+        self.cycle.load();
         self.scan_btn
             .set_sensitive(self.bindings.template.borrow().readable);
     }
@@ -1828,7 +1836,7 @@ fn first_folder(files: &[Option<&std::path::Path>], fallbacks: &[PathBuf]) -> Op
 
 /// The folder the template pickers open in: where the file already chosen
 /// is, else the installed example templates.
-fn picker_folder(files: &[Option<&std::path::Path>]) -> Option<PathBuf> {
+pub(crate) fn picker_folder(files: &[Option<&std::path::Path>]) -> Option<PathBuf> {
     first_folder(files, &example_dir_candidates())
 }
 

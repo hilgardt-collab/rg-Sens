@@ -201,7 +201,12 @@ impl Displayer for CssTemplateDisplayer {
                     {
                         return Ok(());
                     }
+                    // An edit that leaves the cycle alone keeps the theme
+                    // that is up.
+                    let keep = display_data.config.cycle == css_config.cycle
+                        && display_data.config.html_path == css_config.html_path;
                     display_data.config = css_config;
+                    display_data.restart_cycle(keep, std::time::Instant::now());
                     // Keep exactly the slots the mappings read. The default
                     // set stops at 10 items per group, which silently dropped
                     // every later item of a larger group.
@@ -230,6 +235,14 @@ impl Displayer for CssTemplateDisplayer {
                         display_data.detected_placeholders = detect_placeholders(html);
                         display_data.placeholder_hints = extract_placeholder_hints(html);
                         display_data.refresh_layout(html);
+                    }
+                    // The hints above are the panel's own template's, for
+                    // the dialog; the layout's bindings are derived from
+                    // the template on show.
+                    if display_data.cycle.shown.is_some() {
+                        if let Ok(html) = fs::read_to_string(display_data.shown_html()) {
+                            display_data.refresh_layout(&html);
+                        }
                     }
                 }
                 return Ok(());
@@ -306,5 +319,51 @@ mod tests {
         clear(&displayer);
         displayer.apply_config(&manual).unwrap();
         assert!(reload_pending(&displayer), "hot reload off: apply reloads");
+    }
+
+    /// A cycle step changes what is shown, never what is saved: the config
+    /// read back is the one applied, and applying it again neither reloads
+    /// the page nor returns to the first theme.
+    #[test]
+    fn a_cycle_step_leaves_the_saved_config_alone() {
+        use std::time::{Duration, Instant};
+        let dir = std::env::temp_dir().join(format!("rg-sens-cycle-step-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        for name in ["a.html", "b.html", "b.css"] {
+            fs::write(dir.join(name), "<p>{{0}}</p>").unwrap();
+        }
+        let saved = json!({
+            "html_path": dir.join("a.html"),
+            "hot_reload": true,
+            "cycle": {"enabled": true, "whole_directory": true, "directory": dir, "interval_secs": 10},
+        });
+        let config = HashMap::from([("css_template_config".to_string(), saved)]);
+        let mut displayer = CssTemplateDisplayer::new();
+        displayer.apply_config(&config).unwrap();
+        let typed = |d: &CssTemplateDisplayer| match d.get_typed_config() {
+            Some(crate::core::DisplayerConfig::CssTemplate(c)) => serde_json::to_value(c).unwrap(),
+            _ => panic!("no config"),
+        };
+        let before = typed(&displayer);
+        {
+            let mut data = displayer.data.lock().unwrap();
+            assert_eq!(data.shown_html(), dir.join("a.html"), "starts at its own template");
+            data.config_changed = false;
+            let now = Instant::now();
+            assert!(!data.advance_cycle(now + Duration::from_secs(5)), "not due yet");
+            assert!(data.advance_cycle(now + Duration::from_secs(11)));
+            assert!(data.config_changed, "the backend is asked to load it");
+            assert_eq!(data.shown_html(), dir.join("b.html"));
+            assert_eq!(data.shown_css(), Some(dir.join("b.css").as_path()));
+            assert_eq!(data.shown_config().css_path, Some(dir.join("b.css")));
+            data.config_changed = false;
+        }
+        assert_eq!(typed(&displayer), before, "the saved config is untouched");
+        displayer.apply_config(&config).unwrap();
+        let data = displayer.data.lock().unwrap();
+        assert!(!data.config_changed, "same config: no reload");
+        assert_eq!(data.shown_html(), dir.join("b.html"), "and the theme stays up");
+        let _ = fs::remove_dir_all(&dir);
     }
 }
